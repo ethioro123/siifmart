@@ -153,40 +153,46 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                 </div>
 
                                 <div className="border-y border-[color-mix(in_srgb,var(--theme-print-text)_20%,transparent)] py-3 mb-4 space-y-2.5">
-                                    {selectedSale.items.map((item, i) => (
-                                        <div key={i} className="flex justify-between text-xs">
-                                            <div>
-                                                <div className="font-semibold text-[var(--theme-print-text)]">{item.name}</div>
-                                                <div className="text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_65%,transparent)] font-mono tabular-nums">
-                                                    {item.quantity} × {currencySymbol} {formatPriceValue(item.price)}
+                                    {Array.isArray(selectedSale.items) && selectedSale.items.length > 0 ? (
+                                        selectedSale.items.map((item, i) => (
+                                            <div key={i} className="flex justify-between text-xs">
+                                                <div>
+                                                    <div className="font-semibold text-[var(--theme-print-text)]">{item.name || 'Item'}</div>
+                                                    <div className="text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_65%,transparent)] font-mono tabular-nums">
+                                                        {item.quantity ?? 1} × {currencySymbol} {formatPriceValue(item.price)}
+                                                    </div>
+                                                </div>
+                                                <div className="font-mono tabular-nums font-semibold text-[var(--theme-print-text)]">
+                                                    {formatPriceValue((item.price ?? 0) * (item.quantity ?? 1))}
                                                 </div>
                                             </div>
-                                            <div className="font-mono tabular-nums font-semibold text-[var(--theme-print-text)]">
-                                                {formatPriceValue(item.price * item.quantity)}
-                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="text-center py-2 text-xs text-[color-mix(in_srgb,var(--theme-print-text)_65%,transparent)]">
+                                            Loading transaction items...
                                         </div>
-                                    ))}
+                                    )}
                                 </div>
 
                                 <div className="space-y-1 text-right mb-4">
                                     <div className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)]">
                                         <span>Subtotal</span>
-                                        <span className="font-mono tabular-nums">{selectedSale.subtotal.toLocaleString()}</span>
+                                        <span className="font-mono tabular-nums">{(selectedSale.subtotal ?? selectedSale.total ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)]">
                                         <span>Tax ({settings?.taxRate || 0}%)</span>
-                                        <span className="font-mono tabular-nums">{selectedSale.tax.toLocaleString()}</span>
+                                        <span className="font-mono tabular-nums">{(selectedSale.tax ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between font-bold text-sm border-t border-[color-mix(in_srgb,var(--theme-print-text)_30%,transparent)] pt-2 mt-2 text-[var(--theme-print-text)]">
                                         <span>TOTAL</span>
-                                        <span className="font-mono tabular-nums">{currencySymbol} {selectedSale.total.toLocaleString()}</span>
+                                        <span className="font-mono tabular-nums">{currencySymbol} {(selectedSale.total ?? 0).toLocaleString()}</span>
                                     </div>
                                 </div>
 
                                 <div className="text-[11px] border-t border-[color-mix(in_srgb,var(--theme-print-text)_20%,transparent)] border-dashed pt-3 mb-4 space-y-1">
                                     <div className="flex justify-between font-semibold text-[var(--theme-print-text)]">
-                                        <span>PAID ({selectedSale.mobilePaymentChannel ? selectedSale.mobilePaymentChannel.replace(/_/g, ' ') : selectedSale.method.toUpperCase()})</span>
-                                        <span className="font-mono tabular-nums">{currencySymbol} {selectedSale.total.toLocaleString()}</span>
+                                        <span>PAID ({selectedSale.mobilePaymentChannel ? selectedSale.mobilePaymentChannel.replace(/_/g, ' ') : (selectedSale.method ? selectedSale.method.toUpperCase() : 'CASH')})</span>
+                                        <span className="font-mono tabular-nums">{currencySymbol} {(selectedSale.total ?? 0).toLocaleString()}</span>
                                     </div>
                                     {selectedSale.mobileTransactionRef && (
                                         <div className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)] font-mono">

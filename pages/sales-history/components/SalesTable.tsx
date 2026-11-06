@@ -96,10 +96,10 @@ export const SalesTable: React.FC<SalesTableProps> = ({
                             </span>
                         </td>
                         <td className="py-3.5 px-4 text-xs font-mono tabular-nums text-[var(--theme-text-secondary)] text-right font-medium">
-                            {sale.itemCount ?? sale.items.length}
+                            {sale.itemCount ?? sale.items?.length ?? 0}
                         </td>
                         <td className="py-3.5 px-4 text-sm font-mono tabular-nums text-[var(--theme-text-primary)] font-semibold text-right">
-                            {currencySymbol} {sale.total.toLocaleString()}
+                            {currencySymbol} {(sale.total ?? 0).toLocaleString()}
                         </td>
                         <td className="py-3.5 px-4 text-center">
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${

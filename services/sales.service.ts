@@ -5,6 +5,8 @@ import { productsService } from './products.service';
 import { wmsJobsService, generateReadableJobNumber } from './wms-jobs.service';
 import { customersService } from './customers.service';
 function mapSaleRow(s: any): any {
+    const isCountAggregate = Array.isArray(s.sale_items) && s.sale_items[0]?.count !== undefined;
+    const hasFullItems = Array.isArray(s.sale_items) && !isCountAggregate;
     return {
         ...s,
         siteId: s.site_id,
@@ -16,18 +18,23 @@ function mapSaleRow(s: any): any {
         receiptNumber: s.receipt_number,
         offlineReceiptNumber: s.offline_receipt_number || undefined,
         offline_receipt_number: s.offline_receipt_number || undefined,
-        mobilePaymentChannel: s.mobile_payment_channel, mobileTransactionRef: s.mobile_transaction_ref, customerPhone: s.customer_phone,
+        mobilePaymentChannel: s.mobile_payment_channel,
+        mobileTransactionRef: s.mobile_transaction_ref,
+        customerPhone: s.customer_phone,
         customerName: s.customers?.name,
         itemCount: Array.isArray(s.sale_items)
-            ? (s.sale_items[0]?.count !== undefined ? Number(s.sale_items[0].count) : s.sale_items.length)
-            : 0,
+            ? (isCountAggregate ? Number(s.sale_items[0].count) : s.sale_items.length)
+            : (s.itemCount ?? 0),
         type: s.type || 'In-Store',
-        items: Array.isArray(s.sale_items)
+        items: hasFullItems
             ? s.sale_items.map((i: any) => ({
                 ...i,
-                id: i.product_id,
-                name: i.product_name,
-                costPrice: i.cost_price,
+                id: i.product_id || i.id,
+                productId: i.product_id || i.id,
+                name: i.product_name || i.name || 'Item',
+                price: Number(i.price ?? i.sale_price ?? i.unit_price ?? 0),
+                quantity: Number(i.quantity ?? 1),
+                costPrice: i.cost_price ?? i.costPrice,
                 sku: i.products?.sku || i.sku,
                 category: i.products?.category || i.category
             }))

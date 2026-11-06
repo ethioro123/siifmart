@@ -50,7 +50,7 @@ export const SalesMobileList: React.FC<SalesMobileListProps> = ({
                         key={sale.id}
                         role="button"
                         tabIndex={0}
-                        aria-label={`Sale ${receiptNum}, ${sale.status}, ${currencySymbol} ${sale.total.toLocaleString()}. Open details.`}
+                        aria-label={`Sale ${receiptNum}, ${sale.status}, ${currencySymbol} ${(sale.total ?? 0).toLocaleString()}. Open details.`}
                         onClick={() => onOpenSaleDetail(sale)}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
@@ -126,7 +126,7 @@ export const SalesMobileList: React.FC<SalesMobileListProps> = ({
 
                             <div className="flex items-center gap-2">
                                 <span className="text-sm font-mono font-bold text-[var(--theme-text-primary)] tabular-nums">
-                                    {currencySymbol} {sale.total.toLocaleString()}
+                                    {currencySymbol} {(sale.total ?? 0).toLocaleString()}
                                 </span>
                                 <ChevronRight size={15} className="text-[var(--theme-text-muted)] shrink-0" />
                             </div>

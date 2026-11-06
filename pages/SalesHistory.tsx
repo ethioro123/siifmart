@@ -176,7 +176,8 @@ export default function SalesHistory() {
    const handleOpenSaleDetail = async (sale: SaleRecord) => {
       setDetailTab('receipt');
       setSelectedSale(sale);
-      if (!sale.items || sale.items.length === 0) {
+      const needsFullItems = !sale.items || sale.items.length === 0 || sale.items.some(i => !i || typeof i.price !== 'number');
+      if (needsFullItems) {
          try {
             const fullSale = await salesService.getById(sale.id);
             if (fullSale) setSelectedSale(previous => previous?.id === sale.id ? fullSale : previous);
@@ -216,7 +217,7 @@ export default function SalesHistory() {
             formatDateTime(saleDate, { showTime: true }).split(', ')[1],
             s.cashierName || 'Unknown',
             s.customerName || 'Walk-in',
-            s.itemCount ?? s.items.length,
+            s.itemCount ?? s.items?.length ?? 0,
             s.method,
             s.total,
             s.status,
@@ -235,9 +236,22 @@ export default function SalesHistory() {
       window.setTimeout(() => URL.revokeObjectURL(encodedUri), 1000);
    };
 
-   const handleReprint = () => {
+   const handleReprint = async () => {
       if (!selectedSale) return;
-      triggerReceiptPrint(selectedSale, settings, countrySites, currencySymbol);
+      let saleToPrint = selectedSale;
+      const needsFullItems = !saleToPrint.items || saleToPrint.items.length === 0 || saleToPrint.items.some(i => !i || typeof i.price !== 'number');
+      if (needsFullItems) {
+         try {
+            const fullSale = await salesService.getById(selectedSale.id);
+            if (fullSale) {
+               saleToPrint = fullSale;
+               setSelectedSale(fullSale);
+            }
+         } catch (err) {
+            logger.warn('SalesHistory', 'Failed to lazy-fetch sale items for reprint', { id: selectedSale.id, err });
+         }
+      }
+      triggerReceiptPrint(saleToPrint, settings, countrySites, currencySymbol);
    };
 
    return (

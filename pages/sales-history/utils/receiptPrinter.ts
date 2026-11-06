@@ -1,4 +1,4 @@
-import { formatDateTime } from '../../../utils/formatting';
+import { formatDateTime, formatPriceValue } from '../../../utils/formatting';
 import { CURRENCY_SYMBOL } from '../../../constants';
 import { SaleRecord, Site } from '../../../types';
 import { printHtmlContent } from '../../../utils/printHelper';
@@ -131,44 +131,52 @@ export const triggerReceiptPrint = (selectedSale: SaleRecord, settings: any, sit
                     </div>` : ''}
                  </div>
                  <div class="border-y py-3 mb-4 space-y-2">
-                    ${selectedSale.items.map(item => `
+                    ${Array.isArray(selectedSale.items) && selectedSale.items.length > 0 ? selectedSale.items.map(item => {
+                       const qty = Number(item?.quantity ?? 1);
+                       const unitPrice = Number(item?.price ?? 0);
+                       const lineTotal = Math.round(unitPrice * qty);
+                       const itemName = item?.name || (item as any)?.product_name || 'Item';
+                       return `
                        <div class="flex justify-between text-[10px]">
                           <div>
-                             <div class="font-bold">${item.name}</div>
-                             <div class="text-[9px] opacity-60">${item.quantity} x ${currencySymbol}${item.price.toFixed(2)}</div>
+                             <div class="font-bold">${itemName}</div>
+                             <div class="text-[9px] opacity-60">${qty} x ${currencySymbol}${formatPriceValue(unitPrice)}</div>
                           </div>
-                          <div class="font-bold">${(item.price * item.quantity).toLocaleString()}</div>
+                          <div class="font-bold">${lineTotal.toLocaleString()}</div>
                        </div>
-                    `).join('')}
+                       `;
+                    }).join('') : `
+                       <div class="text-center text-[10px] opacity-60 py-2">No line items recorded</div>
+                    `}
                  </div>
                  <div class="space-y-1 text-right mb-4">
-                    <div class="flex justify-between text-[10px] opacity-60"><span>Subtotal</span><span>${selectedSale.subtotal.toLocaleString()}</span></div>
-                    ${(selectedSale.tax > 0 && selectedSale.taxBreakdown && selectedSale.taxBreakdown.length > 0) ? selectedSale.taxBreakdown.map(rule => `
+                    <div class="flex justify-between text-[10px] opacity-60"><span>Subtotal</span><span>${Number(selectedSale.subtotal ?? selectedSale.total ?? 0).toLocaleString()}</span></div>
+                    ${(Number(selectedSale.tax ?? 0) > 0 && Array.isArray(selectedSale.taxBreakdown) && selectedSale.taxBreakdown.length > 0) ? selectedSale.taxBreakdown.map(rule => `
                       <div class="flex justify-between text-[10px] opacity-60">
-                        <span>${rule.name} (${rule.rate}%)</span>
-                        <span>${rule.amount.toLocaleString()}</span>
+                        <span>${rule.name || 'Tax'} (${Number(rule.rate ?? 0)}%)</span>
+                        <span>${Number(rule.amount ?? 0).toLocaleString()}</span>
                       </div>
-                    `).join('') : (selectedSale.tax > 0) ? `
+                    `).join('') : (Number(selectedSale.tax ?? 0) > 0) ? `
                       <div class="flex justify-between text-[10px] opacity-60">
                         <span>Tax</span>
-                        <span>${selectedSale.tax.toLocaleString()}</span>
+                        <span>${Number(selectedSale.tax).toLocaleString()}</span>
                       </div>
                     ` : ''}
-                    ${(selectedSale.subtotal + selectedSale.tax - selectedSale.total) > 0.01 ? `
+                    ${(Number(selectedSale.subtotal ?? selectedSale.total ?? 0) + Number(selectedSale.tax ?? 0) - Number(selectedSale.total ?? 0)) > 0.01 ? `
                       <div class="flex justify-between text-[10px] opacity-60">
                         <span>Discount</span>
-                        <span>-${(selectedSale.subtotal + selectedSale.tax - selectedSale.total).toLocaleString()}</span>
+                        <span>-${(Number(selectedSale.subtotal ?? selectedSale.total ?? 0) + Number(selectedSale.tax ?? 0) - Number(selectedSale.total ?? 0)).toLocaleString()}</span>
                       </div>
                     ` : ''}
                     <div class="flex justify-between font-black text-base border-t-black pt-2 mt-2">
                        <span>TOTAL</span>
-                       <span>${currencySymbol} ${selectedSale.total.toLocaleString()}</span>
+                       <span>${currencySymbol} ${Number(selectedSale.total ?? 0).toLocaleString()}</span>
                     </div>
                  </div>
                  <div class="text-[10px] font-bold border-t-dashed pt-4 mb-4">
                     <div class="flex justify-between">
-                       <span>PAID (${selectedSale.mobilePaymentChannel ? selectedSale.mobilePaymentChannel.replace(/_/g, ' ') : selectedSale.method.toUpperCase()})</span>
-                       <span>${currencySymbol} ${selectedSale.total.toLocaleString()}</span>
+                       <span>PAID (${selectedSale.mobilePaymentChannel ? selectedSale.mobilePaymentChannel.replace(/_/g, ' ') : (selectedSale.method ? selectedSale.method.toUpperCase() : 'CASH')})</span>
+                       <span>${currencySymbol} ${Number(selectedSale.total ?? 0).toLocaleString()}</span>
                     </div>
                     ${selectedSale.mobileTransactionRef ? `
                       <div class="flex justify-between text-[9px] opacity-75 font-mono mt-0.5">
