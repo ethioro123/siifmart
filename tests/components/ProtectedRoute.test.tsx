@@ -25,6 +25,7 @@ function renderRoutes(path: string) {
         <Route path="/finance" element={<ProtectedRoute module="finance">Finance</ProtectedRoute>} />
         <Route path="/pos" element={<ProtectedRoute module="pos">POS terminal</ProtectedRoute>} />
         <Route path="/wms-ops" element={<ProtectedRoute module="warehouse">Warehouse operations</ProtectedRoute>} />
+        <Route path="/regional-ops" element={<ProtectedRoute module="regional-ops">Territory overview</ProtectedRoute>} />
         <Route path="/profile" element={<>Profile</>} />
     </Routes></MemoryRouter>);
 }
@@ -96,4 +97,10 @@ describe('desktop approval review links with operational sites', () => {
         expect(await screen.findByText('Warehouse operations')).toBeTruthy();
         expect(screen.queryByText('Product review queue')).toBeNull();
     });
+});
+
+it.each(['country_operations_director','country_finance_director','country_hr_director','regional_procurement_manager','regional_finance_manager'])('opens %s overview on mobile without selecting a facility', async role => {
+    state.role = role; state.mobile = true; state.site = undefined;
+    renderRoutes('/regional-ops');
+    expect(await screen.findByText('Territory overview')).toBeTruthy();
 });

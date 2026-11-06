@@ -1,3 +1,4 @@
+import { isTerritoryOverviewRole, facilityInspectionRoute } from '../../utils/territoryOverview';
 import { canSelectSite } from '../../utils/siteSwitching';
 import { getUserRegion } from '../../utils/userCountry';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
@@ -86,7 +87,8 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
    const availableSites = useMemo(() => canSwitchRegion && showOnlyActiveRegion && activeRegionCode
       ? permittedSites.filter(site => (site.region_code || site.regionCode) === activeRegionCode) : permittedSites,
       [permittedSites, canSwitchRegion, showOnlyActiveRegion, activeRegionCode]);
-   const canSwitchSites = Boolean(setActiveSite && permittedSites.length > 1);
+   const isInspection = isTerritoryOverviewRole(user?.role);
+   const canSwitchSites = Boolean((isInspection || setActiveSite) && permittedSites.length > (isInspection ? 0 : 1));
 
    // Region details for active site
    const siteRegionCode = displaySite?.region_code || displaySite?.regionCode;
@@ -96,25 +98,26 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
    // Deduplicated name logic:
    // If RegionBadge is already visible in the topbar and the site is an Administrative office for that region,
    // label it cleanly as "Regional Hub" to prevent stutter ("Nairobi Region Administration" next to "Nairobi Metro").
-   let displayLocationTitle = displaySite?.name || 'Administration';
+   let displayLocationTitle = isInspection ? 'Inspect facility' : displaySite?.name || 'Administration';
    const isRegionalAdminSite = (siteType === 'Administration' || siteType === 'Administrative') && Boolean(siteRegionCode);
-   if (isRegionBadgeVisible && isRegionalAdminSite) {
+   if (!isInspection && isRegionBadgeVisible && isRegionalAdminSite) {
       displayLocationTitle = 'Regional Hub';
    }
 
    // Subtitle logic:
    // When RegionBadge is hidden (frontline staff), append their territory cleanly (e.g. "SITE-0002 • Nairobi Metro").
    // When RegionBadge is visible (executives), display just the concise facility code.
-   const displaySubtitle = !isRegionBadgeVisible && cleanSiteRegionName
+   const displaySubtitle = isInspection ? 'Optional site detail' : !isRegionBadgeVisible && cleanSiteRegionName
       ? `${formatDisplaySiteId(displaySite)} • ${cleanSiteRegionName}`
       : formatDisplaySiteId(displaySite);
 
    // Dynamic bidirectional sync when selecting a site
    const handleSelectSite = (selectedSiteId: string) => {
-      if (!setActiveSite || !canSwitchSites) return;
+      if (!canSwitchSites) return;
       const selected = availableSites.find(site => site.id === selectedSiteId);
       if (!selected) return;
-      setActiveSite(selected.id);
+      if (isInspection) { setIsOpen(false); navigate(facilityInspectionRoute(selected.id)); return; }
+      setActiveSite?.(selected.id);
       setIsOpen(false);
       navigate(getRoleDashboardRoute(user?.role, selected.type));
    };
@@ -134,7 +137,7 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
                   ? 'border-[var(--theme-border)] border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] hover:border-[var(--theme-border)]/40 dark:hover:border-[var(--theme-border)]/30 bg-[color-mix(in_srgb,var(--theme-bg-card)_70%,transparent)] bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] hover:bg-[var(--theme-bg-card)] hover:bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)] cursor-pointer shadow-xs'
                   : 'border-[var(--theme-border)]/50 border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] bg-[color-mix(in_srgb,var(--theme-bg-card)_40%,transparent)] bg-[color-mix(in_srgb,var(--theme-overlay)_40%,transparent)] cursor-default select-none'
             }`}
-            aria-label={canSwitchSites ? "Current location and site switcher" : "Current location"}
+            aria-label={isInspection ? "Inspect facility" : canSwitchSites ? "Current location and site switcher" : "Current location"}
          >
             {/* Accent dot / indicator */}
             <div className={`w-2 h-2 rounded-full flex-shrink-0 ${

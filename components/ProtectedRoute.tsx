@@ -1,3 +1,4 @@
+import { isTerritoryOverviewRole } from '../utils/territoryOverview';
 import { isApprovalReviewRoute } from '../utils/approvalReviewRoute';
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
@@ -59,6 +60,7 @@ export function ProtectedRoute({
       : isPosMobile
         ? ['pos', 'sales', 'customers', 'profile', 'location', ...(canAccessProcurement ? ['procurement'] : [])]
         : ['profile', 'location', ...(canAccessProcurement ? ['procurement'] : [])];
+    if (isTerritoryOverviewRole(normalizedRole)) allowedMobileModules.push('regional-ops', 'approvals');
     if (module && !allowedMobileModules.includes(module) && !isAuthorizedReview) {
       const fallback = redirectTo || mobileRoute;
       const fallbackPath = fallback.split('?')[0];

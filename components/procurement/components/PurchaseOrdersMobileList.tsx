@@ -154,13 +154,13 @@ export const PurchaseOrdersMobileList: React.FC<PurchaseOrdersMobileListProps> =
 
                         {/* Middle detail: Supplier & Destination */}
                         <div className="grid grid-cols-2 gap-2 text-left bg-[var(--theme-bg-subtle)] p-3 rounded-xl border border-[var(--theme-border-subtle)]">
-                            <div>
+                            <div className="min-w-0">
                                 <span className="text-[9px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Supplier</span>
-                                <p className="text-xs text-[var(--theme-text-primary)] font-medium mt-0.5 truncate">{po.supplierName}</p>
+                                <p className="text-[11px] sm:text-xs text-[var(--theme-text-primary)] font-medium mt-0.5 break-words leading-snug">{po.supplierName}</p>
                             </div>
-                            <div>
+                            <div className="min-w-0">
                                 <span className="text-[9px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Destination</span>
-                                <p className="text-xs text-[var(--theme-text-secondary)] font-medium mt-0.5 truncate">
+                                <p className="text-[11px] sm:text-xs text-[var(--theme-text-secondary)] font-medium mt-0.5 break-words leading-snug">
                                     {po.destination || sites.find((s: any) => s.id === po.siteId)?.name || 'Central Operations'}
                                 </p>
                             </div>
@@ -185,8 +185,8 @@ export const PurchaseOrdersMobileList: React.FC<PurchaseOrdersMobileListProps> =
                         </div>
 
                         {/* Actions & request info */}
-                        <div className="flex items-center justify-between pt-1 border-t border-[var(--theme-border-subtle)]">
-                            <span className="text-[10px] text-[var(--theme-text-secondary)]">By: {po.requestedBy || po.createdBy || 'Unknown'}</span>
+                        <div className="flex items-center justify-between pt-1 border-t border-[var(--theme-border-subtle)] gap-2">
+                            <span className="text-[9px] sm:text-[10px] text-[var(--theme-text-secondary)] break-words leading-tight">By: {po.requestedBy || po.createdBy || 'Unknown'}</span>
                             <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                                 <button
                                     onClick={() => setSelectedPO(po)}

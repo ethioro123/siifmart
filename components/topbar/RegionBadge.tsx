@@ -1,3 +1,5 @@
+import { isTerritoryOverviewRole, isCountryOverviewRole } from '../../utils/territoryOverview';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import React, { useState, useRef, useEffect } from 'react';
 import { Network, ChevronDown, Check, ExternalLink, Shield, Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +12,7 @@ export function RegionBadge() {
     const { user } = useStore();
     const {
         regions = [],
-        activeRegionCode,
+        activeRegionCode: selectedRegionCode,
         setActiveRegionCode,
         canSwitchRegion,
         isRegionalUser,
@@ -21,6 +23,9 @@ export function RegionBadge() {
         setActiveSite
     } = useData();
 
+    const location = useLocation();
+    const [params] = useSearchParams();
+    const activeRegionCode = isCountryOverviewRole(user?.role) && location.pathname === '/regional-ops' ? params.get('regionCode') : selectedRegionCode;
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
@@ -64,6 +69,10 @@ export function RegionBadge() {
 
     const handleSelectRegion = (code: string | null) => {
         if (!setActiveRegionCode || !canSwitchRegion) return;
+        if (isTerritoryOverviewRole(user?.role)) {
+            navigate(code ? `/regional-ops?regionCode=${encodeURIComponent(code)}` : '/regional-ops');
+            setIsOpen(false); return;
+        }
         setActiveRegionCode(code);
         setIsOpen(false);
 

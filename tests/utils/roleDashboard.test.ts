@@ -6,50 +6,50 @@ import { getRoleDashboardRoute } from '../../utils/roleDashboard';
 afterEach(() => vi.restoreAllMocks());
 
 describe('getRoleDashboardRoute Sovereign Navigation', () => {
-  it('routes Oscar Kennedy (head_of_procurement) strictly to /procurement and never /admin', () => {
+  it('routes country commercial leadership to the territory overview', () => {
     // When active site is Administration HQ
     const adminSiteRoute = getRoleDashboardRoute('country_commercial_director', 'Administration');
-    expect(adminSiteRoute).toBe('/procurement');
+    expect(adminSiteRoute).toBe('/regional-ops');
 
     // When active site is unassigned or null
     const unassignedRoute = getRoleDashboardRoute('country_commercial_director', undefined);
-    expect(unassignedRoute).toBe('/procurement');
+    expect(unassignedRoute).toBe('/regional-ops');
 
     // Guaranteed to never route to /admin
     expect(adminSiteRoute).not.toBe('/admin');
   });
 
-  it('routes Specialized Level 2 Directors to their sovereign domain', () => {
-    expect(getRoleDashboardRoute('country_finance_director', 'Administration')).toBe('/finance');
-    expect(getRoleDashboardRoute('country_finance_director', 'Administration')).toBe('/finance');
-    expect(getRoleDashboardRoute('country_hr_director', 'Administration')).toBe('/employees');
-    expect(getRoleDashboardRoute('country_hr_director', 'Administration')).toBe('/employees');
+  it('defaults country directors to their overview and keeps specialist workspaces available', () => {
+    expect(getRoleDashboardRoute('country_finance_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_finance_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_hr_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_hr_director', 'Administration')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('hr_generalist', 'Administration')).toBe('/employees');
     expect(getRoleDashboardRoute('merchandising_specialist', 'Administration')).toBe('/pricing');
     expect(getRoleDashboardRoute('merchandiser', 'Administration')).toBe('/pricing');
-    expect(getRoleDashboardRoute('country_technology_director', 'Administration')).toBe('/settings');
+    expect(getRoleDashboardRoute('country_technology_director', 'Administration')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('it_support', 'Administration')).toBe('/settings');
     expect(getRoleDashboardRoute('regional_security_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_supply_chain_director', 'Administration')).toBe('/wms-ops');
-    expect(getRoleDashboardRoute('country_supply_chain_director', 'Administration')).toBe('/wms-ops');
-    expect(getRoleDashboardRoute('country_commercial_director', 'Administration')).toBe('/procurement');
+    expect(getRoleDashboardRoute('country_supply_chain_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_supply_chain_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_commercial_director', 'Administration')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('buyer', 'Administration')).toBe('/procurement');
-    expect(getRoleDashboardRoute('country_compliance_manager', 'Administration')).toBe('/finance');
+    expect(getRoleDashboardRoute('country_compliance_manager', 'Administration')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('auditor', 'Administration')).toBe('/finance');
   });
 
   it('routes Executive Leadership to Central Operations (/admin) unless scoped to a physical site', () => {
     expect(getRoleDashboardRoute('group_ceo', 'Administration')).toBe('/admin');
     expect(getRoleDashboardRoute('group_ceo', 'Administration')).toBe('/admin');
-    expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/admin');
-    expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/admin');
-    expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/admin');
+    expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_operations_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/admin');
+    expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/regional-ops');
 
     // Executive scoped to a Warehouse moves to WMS ops
     expect(getRoleDashboardRoute('group_ceo', 'Warehouse')).toBe('/wms-ops');
-    expect(getRoleDashboardRoute('country_operations_director', 'Distribution Center')).toBe('/wms-ops');
+    expect(getRoleDashboardRoute('country_operations_director', 'Distribution Center')).toBe('/regional-ops');
 
     // Executive scoped to a Store moves to POS command
     expect(getRoleDashboardRoute('group_ceo', 'Store')).toBe('/pos-dashboard');
@@ -58,34 +58,34 @@ describe('getRoleDashboardRoute Sovereign Navigation', () => {
 
   it('routes Warehouse and Floor Operations workers to their specific role landing tab on /wms-ops', () => {
     expect(getRoleDashboardRoute('warehouse_manager', 'Warehouse')).toBe('/wms-ops?tab=DOCKS');
-    expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Warehouse')).toBe('/wms-ops?tab=DOCKS');
-    expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Distribution Center')).toBe('/wms-ops?tab=DOCKS');
+    expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Warehouse')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Distribution Center')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Store')).toBe('/inventory');
+    expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Store')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_procurement_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('regional_procurement_manager', 'Warehouse')).toBe('/procurement');
-    expect(getRoleDashboardRoute('regional_procurement_manager', 'Store')).toBe('/procurement');
+    expect(getRoleDashboardRoute('regional_procurement_manager', 'Warehouse')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('regional_procurement_manager', 'Store')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_logistics_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('regional_logistics_manager', 'Warehouse')).toBe('/wms-ops?tab=DOCKS');
-    expect(getRoleDashboardRoute('regional_logistics_manager', 'Store')).toBe('/inventory');
+    expect(getRoleDashboardRoute('regional_logistics_manager', 'Warehouse')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('regional_logistics_manager', 'Store')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_finance_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('regional_finance_manager', 'Warehouse')).toBe('/finance');
-    expect(getRoleDashboardRoute('regional_finance_manager', 'Store')).toBe('/finance');
+    expect(getRoleDashboardRoute('regional_finance_manager', 'Warehouse')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('regional_finance_manager', 'Store')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_merchandising_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('regional_merchandising_manager', 'Warehouse')).toBe('/pricing');
-    expect(getRoleDashboardRoute('regional_merchandising_manager', 'Store')).toBe('/pricing');
+    expect(getRoleDashboardRoute('regional_merchandising_manager', 'Warehouse')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('regional_merchandising_manager', 'Store')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_hr_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('regional_hr_manager', 'Warehouse')).toBe('/employees');
-    expect(getRoleDashboardRoute('regional_hr_manager', 'Store')).toBe('/employees');
+    expect(getRoleDashboardRoute('regional_hr_manager', 'Warehouse')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('regional_hr_manager', 'Store')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_security_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('regional_security_manager', 'Store')).toBe('/pos-dashboard');
-    expect(getRoleDashboardRoute('regional_security_manager', 'Warehouse')).toBe('/settings');
+    expect(getRoleDashboardRoute('regional_security_manager', 'Store')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('regional_security_manager', 'Warehouse')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_it_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('regional_it_manager', 'Store')).toBe('/settings');
-    expect(getRoleDashboardRoute('regional_it_manager', 'Warehouse')).toBe('/settings');
+    expect(getRoleDashboardRoute('regional_it_manager', 'Store')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('regional_it_manager', 'Warehouse')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_compliance_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('regional_compliance_manager', 'Store')).toBe('/pos-dashboard');
-    expect(getRoleDashboardRoute('regional_compliance_manager', 'Warehouse')).toBe('/inventory');
+    expect(getRoleDashboardRoute('regional_compliance_manager', 'Store')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('regional_compliance_manager', 'Warehouse')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('dispatch_supervisor', 'Warehouse')).toBe('/wms-ops?tab=DOCKS');
     expect(getRoleDashboardRoute('picker', 'Warehouse')).toBe('/wms-ops?tab=PICK');
     expect(getRoleDashboardRoute('packer', 'Warehouse')).toBe('/wms-ops?tab=PACK');
@@ -149,7 +149,7 @@ describe('clean mobile role routing while the site loads', () => {
     expect(getRoleDashboardRoute('buyer', undefined)).toBe('/procurement');
     expect(getRoleDashboardRoute('buyer', 'Warehouse')).toBe('/procurement');
     expect(getRoleDashboardRoute('demand_planner', undefined)).toBe('/procurement');
-    expect(getRoleDashboardRoute('regional_procurement_manager', undefined)).toBe('/procurement');
+    expect(getRoleDashboardRoute('regional_procurement_manager', undefined)).toBe('/regional-ops');
     expect(getRoleDashboardRoute('customs_import_specialist', undefined)).toBe('/procurement');
     expect(getRoleDashboardRoute('vendor_relations_manager', undefined)).toBe('/procurement');
   });

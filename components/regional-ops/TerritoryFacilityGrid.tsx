@@ -1,3 +1,4 @@
+import { facilityInspectionRoute } from '../../utils/territoryOverview';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Store, Warehouse, Building2, ArrowUpRight } from 'lucide-react';
@@ -52,8 +53,7 @@ export const TerritoryFacilityGrid: React.FC<TerritoryFacilityGridProps> = ({ si
             </dl>
           </div>
           <button type="button" onClick={() => {
-            setActiveSite?.(site.id);
-            navigate(isAdministration ? '/regional-ops' : isWarehouse ? '/wms-dashboard' : '/pos-dashboard');
+            navigate(facilityInspectionRoute(site.id));
           }} className="mt-4 w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]">
             Inspect facility <ArrowUpRight size={14} />
           </button>

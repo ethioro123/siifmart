@@ -1,3 +1,4 @@
+import { isTerritoryOverviewRole } from './territoryOverview';
 /**
  * Role-to-Dashboard Route Resolver
  * Maps each organizational role to their sovereign operational dashboard.
@@ -11,6 +12,7 @@ import type { UserRole } from '../types';
 
 export function getRoleDashboardRoute(role?: UserRole | string, siteType?: string): string {
     if (!role) return '/profile';
+    if (isTerritoryOverviewRole(role)) return '/regional-ops';
 
     // Site hydration can lag authentication; never assume a missing site means POS.
     if (native.isCleanMobileMode()) {

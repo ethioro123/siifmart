@@ -42,9 +42,9 @@ export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
                     <Icon size={16} className="sm:w-[18px] sm:h-[18px]" strokeWidth={2} />
                 </div>
             </div>
-            <h3 className="text-[10px] sm:text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 sm:mb-1.5">{title}</h3>
-            <div className="text-xl sm:text-2xl md:text-3xl font-semibold text-[var(--theme-text-primary)] font-mono tabular-nums tracking-tight mb-0.5 sm:mb-1 truncate">{value}</div>
-            <p className="text-[11px] sm:text-xs text-[var(--theme-text-secondary)] font-normal truncate">{sub}</p>
+            <h3 className="text-[10px] sm:text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 sm:mb-1.5 break-words">{title}</h3>
+            <div className="text-base xs:text-lg sm:text-2xl md:text-3xl font-semibold text-[var(--theme-text-primary)] font-mono tabular-nums tracking-tight mb-0.5 sm:mb-1 break-words leading-tight">{value}</div>
+            <p className="text-[10px] sm:text-xs text-[var(--theme-text-secondary)] font-normal break-words leading-snug">{sub}</p>
         </div>
     );
 
@@ -182,7 +182,7 @@ export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
                                     className="w-2 h-2 rounded-full shrink-0"
                                     ref={(el) => { if (el) el.style.backgroundColor = COLORS[index % COLORS.length]; }}
                                 />
-                                <span className="truncate max-w-[140px] sm:max-w-none">{entry.name}</span>
+                                <span className="text-[11px] sm:text-xs break-words leading-tight">{entry.name}</span>
                             </div>
                         ))}
                     </div>

@@ -1,0 +1,54 @@
+/* ==========================================================================
+   SIIFMART Dynamic Typography & Anti-Truncation Engine
+   Replaces rigid truncation and ellipsis cutoff across all modules.
+   Dynamically scales text size and enforces clean word wrapping when space is constrained.
+   ========================================================================== */
+
+/* 1. Global Dynamic Text & Wrap Rules */
+.dynamic-text,
+[data-dynamic-text] {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+  min-width: 0;
+}
+
+/* 2. Anti-Truncation Fallback Utility */
+.no-truncate {
+  white-space: normal !important;
+  text-overflow: clip !important;
+  overflow: visible !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+}
+
+/* 3. Fluid Responsive Scaling for Cards, Badges and Headers */
+.dynamic-card-title {
+  font-size: clamp(0.72rem, 2.5vw, 0.875rem);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.dynamic-card-sub {
+  font-size: clamp(0.65rem, 2vw, 0.75rem);
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.dynamic-metric-value {
+  font-size: clamp(1.1rem, 3.8vw, 1.875rem);
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Mobile viewport text optimization */
+@media screen and (max-width: 640px) {
+  .table-responsive-wrap td,
+  .table-responsive-wrap th {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}

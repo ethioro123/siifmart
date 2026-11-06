@@ -1,3 +1,4 @@
+import { isTerritoryOverviewRole, isCountryOverviewRole } from '../utils/territoryOverview';
 import { useSidebarDismiss } from '../hooks/useSidebarDismiss';
 
 import React, { useEffect, useRef } from 'react';
@@ -85,6 +86,7 @@ export default function Sidebar() {
 
   // Regional leadership clicking "Regional Command": return activeSite to the Regional Hub for their region
   const handleRegionalCommandClick = () => {
+    if (isTerritoryOverviewRole(user.role)) { navigate('/regional-ops'); toggleSidebar(); return; }
     if (targetRegionCode) {
       const regionalHub = sites.find(s =>
         (s.regionCode === targetRegionCode || (s as any).region_code === targetRegionCode) &&
@@ -334,11 +336,11 @@ export default function Sidebar() {
                 <button
                   key={item.to}
                   type="button"
-                  onClick={handleAdminClick}
+                  onClick={isCountryOverviewRole(user.role) ? () => { navigate('/regional-ops'); toggleSidebar(); } : handleAdminClick}
                   className="w-full min-h-11 flex items-center gap-3 border-l-2 border-transparent px-4 py-3 rounded-xl transition-colors duration-200 group text-[var(--theme-text-secondary)] hover:bg-[var(--theme-bg-subtle)] hover:text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                 >
                   <Icon className="w-5 h-5" />
-                  <span className="font-medium tracking-wide">Central Operations</span>
+                  <span className="font-medium tracking-wide">{isCountryOverviewRole(user.role) ? 'Country overview' : 'Central Operations'}</span>
                 </button>
               );
             }

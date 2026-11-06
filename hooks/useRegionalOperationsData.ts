@@ -1,3 +1,4 @@
+import { isCountryOverviewRole } from '../utils/territoryOverview';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../contexts/CentralStore';
@@ -15,7 +16,8 @@ import type { OverrideVelocityBreach, RegionalSitePerformance, RegionalOperation
 export function useRegionalOperationsData(): RegionalOperationsData {
   const { user } = useStore();
   const {
-    sites = [],
+    sites: scopedSites = [],
+    countrySites,
     employees = [],
     regions = [],
     activeRegionCode,
@@ -23,6 +25,7 @@ export function useRegionalOperationsData(): RegionalOperationsData {
     settings
   } = useData();
 
+  const sites = countrySites || scopedSites;
   const [searchParams] = useSearchParams();
   const urlRegionParam = searchParams.get('regionCode');
 
@@ -47,7 +50,7 @@ export function useRegionalOperationsData(): RegionalOperationsData {
   const isHQExecutive = useMemo(() => {
     const role = (user?.role || '').toLowerCase();
     const scope = user?.scopeLevel || user?.scope_level || 'HQ';
-    return scope === 'HQ' && ['group_ceo', 'country_managing_director', 'country_operations_director'].includes(role);
+    return role === 'group_ceo' || isCountryOverviewRole(role);
   }, [user]);
 
   const effectiveRegionCode = useMemo(() => {
