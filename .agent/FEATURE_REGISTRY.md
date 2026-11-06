@@ -352,12 +352,10 @@
 - Profile sections use a swipeable mobile tab strip, touch-sized controls, and a persistent mobile photo action. The self-profile page and overview use responsive spacing and semantic theme tokens.
 - **Files**: `pages/Profile.tsx`, `components/StaffProfileView.tsx`, `components/staff-profile/StaffProfileHeader.tsx`, `components/staff-profile/StaffProfileNavigation.tsx`, `components/staff-profile/tabs/OverviewTab.tsx`, `hooks/useStaffProfile.ts`
 - **Database**: None
-
 ### Fulfillment Mobile Active-Job Focus (2026-10-18)
 - Receive, putaway, pick, and pack queues use denser mobile spacing and place in-progress work first. Receive keeps the active purchase order expanded while collapsing other order details; secondary mobile sort/count controls are reduced or hidden.
 - **Files**: `components/fulfillment/FulfillmentContent.tsx`, `components/fulfillment/TabSelectors.tsx`, `components/fulfillment/ReceiveTab.tsx`, `components/fulfillment/receive/ReceiveList.tsx`, `components/fulfillment/PutawayTab.tsx`, `components/fulfillment/putaway/PutawayList.tsx`, `components/fulfillment/PickTab.tsx`, `components/fulfillment/pick/PickList.tsx`, `components/fulfillment/PickHeader.tsx`, `components/fulfillment/PackTab.tsx`, `components/fulfillment/pack/PackList.tsx`, `components/fulfillment/pack/PackHeader.tsx`, `components/fulfillment/putaway/PutawayHeader.tsx`
 - **Database**: None
-
 ### Quick Login Visual Theming & Role Filter Chips
 - **Status**: ✅ IMPLEMENTED (2026-10-20)
 - Visual distinction by facility site types (Stores in Emerald, Warehouses in Amber, Distribution Centers in Cyan, Regional Admin in Violet, HQ in Purple) with matching site header accents and badges.
@@ -370,13 +368,11 @@
   - `components/login/KenyanQuickLogin.tsx`
   - `tests/components/quickLoginTheming.test.tsx`
   - `tests/components/KenyanQuickLogin.test.tsx`
-
 ### HR Payroll Attestation & Termination Submission Hardening (2026-10-18)
 - Regional payroll attestation now derives signer identity and role from the authenticated employee record and enforces country/site-region scope in Postgres; termination requests no longer persist sensitive backups in browser storage and failed submissions surface as errors.
 - **Files**: `services/payroll-runs.service.ts`, `services/terminations.service.ts`, `types/payroll-run.ts`, `pages/Employees.tsx`, `migrations/20261018_secure_regional_payroll_attestation.sql`
 - **Root Cause**: Client-supplied signer fields and local fallback behavior could create false or unverifiable HR records.
 - **Database**: `public.payroll_runs` regional attestation columns and `attest_payroll_regional_hr` RPC (migration not yet applied).
-
 ### Three-Level Facility Hierarchy & 55-Role Canonical Workforce Filtering
 - **Status**: ✅ IMPLEMENTED (2026-10-18)
 - Establishes 3 facility levels (`HQ`, `Regional Administration`, `Operation Sites` -> `Store`, `Warehouse`, `Distribution Center`) and all 55 canonical `SYSTEM_ROLES` per country (`ET` and `KE`) across Staging Database, Quick Login panels, and Employee Directory filtering.
@@ -391,7 +387,6 @@
   - `components/employees/WorkforceScopeBadge.tsx`
   - `tests/utils/stagingAccounts.test.ts`
 - **Database**: `public.sites`, `public.employees`, `public.users`, `auth.users`, `auth.identities`
-
 ### Fulfillment Module - Completed By Display
 - **Status**: ✅ FIXED (2026-02-05)
 - Shows who completed each job and when in all history tabs
