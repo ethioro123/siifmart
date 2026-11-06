@@ -47,7 +47,6 @@ export function useSiteActions(deps: UseSiteActionsDeps) {
         }
     }, [settings, logSystemEvent, addNotification]);
 
-    const setActiveSite = useCallback((id: string) => setActiveSiteId(id), []);
 
     const getTaxForSite = useCallback((siteId?: string) => {
         const id = siteId || activeSiteId;
@@ -138,5 +137,5 @@ export function useSiteActions(deps: UseSiteActionsDeps) {
     }, [sites, logSystemEvent, addNotification, setSites]);
 
     const applyConfirmedSettings=useCallback((confirmed:SystemConfig,country:Country,keys:ReadonlyArray<keyof SystemConfig>)=>setSettings(current=>mergeConfirmedGeneralSettings(current,confirmed,country,keys)),[setSettings]);
-    return { applyConfirmedSettings,updateSettings, setActiveSite, getTaxForSite, addSite, updateSite, deleteSite };
+    return { applyConfirmedSettings,updateSettings, getTaxForSite, addSite, updateSite, deleteSite };
 }

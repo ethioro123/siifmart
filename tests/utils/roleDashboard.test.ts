@@ -143,4 +143,14 @@ describe('clean mobile role routing while the site loads', () => {
     expect(getRoleDashboardRoute('warehouse_manager', 'Store')).toBe('/profile');
     expect(getRoleDashboardRoute('unknown_role', undefined)).toBe('/profile');
   });
+
+  it('routes procurement staff directly to procurement on mobile', () => {
+    vi.spyOn(native, 'isCleanMobileMode').mockReturnValue(true);
+    expect(getRoleDashboardRoute('buyer', undefined)).toBe('/procurement');
+    expect(getRoleDashboardRoute('buyer', 'Warehouse')).toBe('/procurement');
+    expect(getRoleDashboardRoute('demand_planner', undefined)).toBe('/procurement');
+    expect(getRoleDashboardRoute('regional_procurement_manager', undefined)).toBe('/procurement');
+    expect(getRoleDashboardRoute('customs_import_specialist', undefined)).toBe('/procurement');
+    expect(getRoleDashboardRoute('vendor_relations_manager', undefined)).toBe('/procurement');
+  });
 });

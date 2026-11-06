@@ -14,6 +14,10 @@ export function getRoleDashboardRoute(role?: UserRole | string, siteType?: strin
 
     // Site hydration can lag authentication; never assume a missing site means POS.
     if (native.isCleanMobileMode()) {
+        const isProcurementRole = ['buyer', 'demand_planner', 'vendor_relations_manager', 'customs_import_specialist', 'regional_procurement_manager'].includes(role);
+        if (isProcurementRole && canAccessModule(role as UserRole, 'procurement')) {
+            return '/procurement';
+        }
         const isWarehouse = ['Warehouse', 'Distribution Center', 'WMS', 'Fulfillment Center'].includes(siteType || '');
         const isStore = ['Store', 'Retail', 'POS'].includes(siteType || '');
         if ((isWarehouse || !siteType) && canAccessModule(role as UserRole, 'warehouse')) {

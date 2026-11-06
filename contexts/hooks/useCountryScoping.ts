@@ -1,3 +1,4 @@
+import { canSelectSite } from '../../utils/siteSwitching';
 import {setGlobalTimezone,setGlobalDateFormat} from '../../utils/formatting';
 import {resolveCountryGeneralSettings} from '../../utils/generalSettings';
 import { useMemo, useEffect, useRef, useCallback, useState } from 'react';
@@ -109,14 +110,6 @@ export function useCountryScoping({
     }
   }, [effectiveCountry, isRegionalUser, userRegionCode, canSwitchRegionUser]);
 
-  const setActiveRegionCode = useCallback((code: string | null) => {
-    if (isRegionalUser) {
-      logger.warn('useCountryScoping', 'Regional user cannot switch regional lens');
-      return;
-    }
-    setActiveRegionCodeState(code);
-  }, [isRegionalUser]);
-
   // 1. Site Country Lookup Map (all existing/unassigned sites default to Ethiopia ET)
   const siteCountryMap = useMemo(() => {
     const map = new Map<string, Country>();
@@ -137,8 +130,34 @@ export function useCountryScoping({
   const scopedSites = useMemo(() => {
     if (!activeRegionCode) return countrySites;
     const regionalSites = countrySites.filter(s => s.regionCode === activeRegionCode || s.region_code === activeRegionCode);
-    return regionalSites.length > 0 ? regionalSites : countrySites;
+    return regionalSites;
   }, [countrySites, activeRegionCode]);
+
+  const setActiveSite = useCallback((id: string) => {
+    const target = sites.find(site => site.id === id || site.code === id);
+    if (!target || !canSelectSite(user, target, sites, employees, effectiveCountry)) {
+      logger.warn('useCountryScoping', 'Site selection is outside the current user scope');
+      return;
+    }
+    setActiveSiteId(target.id);
+    if (canSwitchRegionUser) setActiveRegionCodeState(target.region_code || target.regionCode || null);
+  }, [user, sites, employees, effectiveCountry, canSwitchRegionUser, setActiveSiteId]);
+
+  const setActiveRegionCode = useCallback((code: string | null) => {
+    if (!canSwitchRegionUser) return;
+    if (code && !regions.some(region => region.code === code && region.country === effectiveCountry)) return;
+    const allowed = countrySites.filter(site => canSelectSite(user, site, sites, employees, effectiveCountry));
+    const candidates = code ? allowed.filter(site => (site.region_code || site.regionCode) === code) : allowed;
+    const current = candidates.find(site => site.id === activeSiteId);
+    const hubId = code ? regions.find(region => region.code === code)?.admin_hub_site_id : undefined;
+    const hub = code ? candidates.find(site => site.id === hubId)
+      || candidates.find(site => ['Administration', 'Administrative'].includes(site.type))
+      : findCountryAdminSite(candidates, effectiveCountry);
+    const target = code ? current || hub || candidates[0] : hub || current || candidates[0];
+    if (!target) return;
+    setActiveSiteId(target.id);
+    setActiveRegionCodeState(code);
+  }, [canSwitchRegionUser, regions, effectiveCountry, countrySites, user, sites, employees, activeSiteId, setActiveSiteId]);
 
   // 3. Auto-switch active site when effective country changes
   const prevCountryRef = useRef<Country>(effectiveCountry);
@@ -148,8 +167,8 @@ export function useCountryScoping({
     const currentSiteCountry = currentSite ? getSiteCountry(currentSite) : undefined;
 
     // If active site doesn't match the effective country, switch to that country's Administration HQ first
-    if (!currentSite || currentSiteCountry !== effectiveCountry) {
-      const countrySites = sites.filter(s => getSiteCountry(s) === effectiveCountry);
+    if (!currentSite || currentSiteCountry !== effectiveCountry || !canSelectSite(user, currentSite, sites, employees, effectiveCountry)) {
+      const countrySites = sites.filter(s => getSiteCountry(s) === effectiveCountry && canSelectSite(user, s, sites, employees, effectiveCountry));
       // For non-CEO staff, prioritize their assigned branch if located within sovereign country
       let targetSite = null;
       if (!isCeo && user?.siteId) {
@@ -165,7 +184,7 @@ export function useCountryScoping({
       }
     }
     prevCountryRef.current = effectiveCountry;
-  }, [effectiveCountry, sites, activeSiteId, setActiveSiteId, isCeo, user?.siteId]);
+  }, [effectiveCountry, sites, activeSiteId, setActiveSiteId, isCeo, user, employees]);
 
   // 4. Scoped Purchase Orders (Procurement History)
   const scopedAllOrders = useMemo(() => {
@@ -384,7 +403,7 @@ export function useCountryScoping({
     isCeo,
     regions,
     activeRegionCode,
-    setActiveRegionCode,
+    setActiveRegionCode, setActiveSite,
     canSwitchRegion: canSwitchRegionUser,
     isRegionalUser
   };

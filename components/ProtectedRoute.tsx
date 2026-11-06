@@ -53,11 +53,12 @@ export function ProtectedRoute({
     const mobileRoute = getRoleDashboardRoute(user.role, activeSite?.type);
     const isWmsMobile = mobileRoute.startsWith('/wms-ops');
     const isPosMobile = mobileRoute.startsWith('/pos');
+    const canAccessProcurement = canAccessModule(user.role, 'procurement');
     const allowedMobileModules = isWmsMobile
-      ? ['warehouse', 'inventory', 'profile', 'location']
+      ? ['warehouse', 'inventory', 'profile', 'location', ...(canAccessProcurement ? ['procurement'] : [])]
       : isPosMobile
-        ? ['pos', 'sales', 'customers', 'profile', 'location']
-        : ['profile', 'location'];
+        ? ['pos', 'sales', 'customers', 'profile', 'location', ...(canAccessProcurement ? ['procurement'] : [])]
+        : ['profile', 'location', ...(canAccessProcurement ? ['procurement'] : [])];
     if (module && !allowedMobileModules.includes(module) && !isAuthorizedReview) {
       const fallback = redirectTo || mobileRoute;
       const fallbackPath = fallback.split('?')[0];
@@ -72,7 +73,7 @@ export function ProtectedRoute({
       if (isExecutive || (mod === module && isAuthorizedReview)) return true;
       if (mod === 'pricing') return ['country_commercial_director', 'merchandising_specialist', 'regional_merchandising_manager', 'merchandiser'].includes(normalizedRole);
       if (mod === 'finance') return ['country_finance_director', 'accountant', 'treasury_officer', 'tax_compliance_officer', 'credit_control_officer', 'country_compliance_manager', 'auditor'].includes(normalizedRole);
-      if (mod === 'procurement') return ['country_commercial_director', 'country_supply_chain_director', 'buyer', 'demand_planner', 'replenishment_planner', 'vendor_relations_manager', 'customs_import_specialist'].includes(normalizedRole);
+      if (mod === 'procurement') return ['country_commercial_director', 'country_supply_chain_director', 'buyer', 'demand_planner', 'replenishment_planner', 'vendor_relations_manager', 'customs_import_specialist', 'regional_procurement_manager'].includes(normalizedRole);
       return false;
     };
 

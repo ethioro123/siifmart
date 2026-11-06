@@ -48,6 +48,21 @@ describe('mobile protected route fallback', () => {
         renderRoutes('/pos');
         expect(await screen.findByText('POS terminal')).toBeTruthy();
     });
+
+    it('allows an authorized buyer to access procurement on mobile', async () => {
+        state.role = 'buyer';
+        state.mobile = true;
+        renderRoutes('/procurement');
+        expect(await screen.findByText('Purchase order queue')).toBeTruthy();
+    });
+
+    it('allows a regional procurement manager to access procurement on mobile', async () => {
+        state.role = 'regional_procurement_manager';
+        state.mobile = true;
+        state.site = { type: 'Warehouse', name: 'Warehouse' };
+        renderRoutes('/procurement');
+        expect(await screen.findByText('Purchase order queue')).toBeTruthy();
+    });
 });
 
 describe('approval review route entry', () => {

@@ -320,7 +320,7 @@ export const DataProvider = ({ children }: { children?: ReactNode }) => {
     scopedExpenses, scopedAllProducts, scopedProducts, scopedCustomers, scopedSuppliers,
     scopedDiscountCodes, scopedSettings, effectiveCountry, isCeo,
     regions, activeRegionCode, setActiveRegionCode, canSwitchRegion, isRegionalUser,
-    countrySites
+    countrySites, setActiveSite
   } = useCountryScoping({
     country: settings?.country || 'ET',
     settings,
@@ -389,7 +389,7 @@ export const DataProvider = ({ children }: { children?: ReactNode }) => {
     // Site Actions (from hook)
     applyConfirmedSettings:siteActions.applyConfirmedSettings,
     updateSettings: async (settings, user) => { await siteActions.updateSettings(settings, user); },
-    setActiveSite: siteActions.setActiveSite,
+    setActiveSite,
     addSite: siteActions.addSite,
     updateSite: siteActions.updateSite,
     deleteSite: siteActions.deleteSite,
@@ -474,7 +474,7 @@ export const DataProvider = ({ children }: { children?: ReactNode }) => {
   }), [
     settings, scopedSettings, scopedProducts, orders, scopedSuppliers, sales, scopedExpenses, scopedMovements,
     scopedEmployees, scopedCustomers, scopedShifts, heldOrders, scopedSites, activeSite,
-    effectiveCountry, isCeo, regions, activeRegionCode, setActiveRegionCode, canSwitchRegion, isRegionalUser, notifications, systemLogs, promotions, tasks, storePoints, scopedAllProducts,
+    effectiveCountry, isCeo, regions, activeRegionCode, setActiveRegionCode, setActiveSite, canSwitchRegion, isRegionalUser, notifications, systemLogs, promotions, tasks, storePoints, scopedAllProducts,
     scopedAllSales, scopedAllOrders, scopedDiscountCodes, isDataInitialLoading, loadError, syncStatus, pendingCount, posLatencyMs,
     siteActions, productActions, poActions, saleActions, employeeActions, customerActions, financeActions, gamificationActions,
     triggerSync, holdOrder, releaseHold, markNotificationsRead, addNotification, clearNotification, clearAllNotifications,

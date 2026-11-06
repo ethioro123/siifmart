@@ -1,3 +1,4 @@
+import { useInitialSiteSelection } from './useInitialSiteSelection';
 import React, { useEffect, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { sitesService, systemConfigService, productsService, salesService, purchaseOrdersService } from '../../services/supabase.service';
@@ -54,69 +55,8 @@ export function useDataInitialization({
 }: UseDataInitializationProps) {
   const queryClient = useQueryClient();
 
-  // --- SYNC USER'S SITE ---
-  const userSiteSyncRef = React.useRef<boolean>(false);
-  const missingSiteWarningRef = React.useRef<string | null>(null);
+  useInitialSiteSelection(user, sites, activeSiteId, setActiveSiteId, settings?.country);
 
-  useEffect(() => {
-    const role = user?.role || '';
-    const canSwitchSites = ['group_ceo', 'auditor'].includes(role);
-    const isRegionalSiteSwitcher =
-      role === 'regional_operations_manager' ||
-      role === 'area_operations_manager' ||
-      role.startsWith('regional_') ||
-      role === 'vendor_relations_manager' ||
-      role === 'cs_manager';
-
-    if (user && sites.length > 0 && !activeSiteId) {
-      if (canSwitchSites) {
-        // The group_ceo role defaults to the Administration / Central Operations site for the active country
-        const activeCountry = (settings?.country || 'ET') as Country;
-        const countrySites = sites.filter(s => (s.country || 'ET') === activeCountry);
-        const adminSite = findCountryAdminSite(countrySites, activeCountry) || countrySites[0];
-        if (adminSite) {
-          setActiveSiteId(adminSite.id);
-        }
-        userSiteSyncRef.current = true;
-        return;
-      }
-    }
-
-    if (canSwitchSites && userSiteSyncRef.current && activeSiteId) {
-      return;
-    }
-
-    if (user?.siteId && sites.length > 0) {
-      const userSite = sites.find(s => s.id === user.siteId || (s as any).code === user.siteId);
-
-      if (!userSite) {
-        // The site directory is access scoped; a stale assignment can be absent
-        // while country scoping has already selected an accessible site.
-        if (!sites.some(s => s.id === activeSiteId) && missingSiteWarningRef.current !== user.siteId) {
-          logger.warn('useDataInitialization', 'Assigned site is unavailable in the accessible site directory', { siteId: user.siteId });
-          missingSiteWarningRef.current = user.siteId;
-        }
-        return;
-      }
-
-      missingSiteWarningRef.current = null;
-      const userRegionCode = (user as any)?.region_code || (user as any)?.regionCode || (userSite as any)?.region_code || userSite?.regionCode;
-      const activeSiteObj = activeSiteId ? sites.find(s => s.id === activeSiteId || (s as any).code === activeSiteId) : null;
-      const activeSiteRegionCode = (activeSiteObj as any)?.region_code || activeSiteObj?.regionCode;
-      const isValidRegionalSwitch = Boolean(
-        userSiteSyncRef.current &&
-        isRegionalSiteSwitcher &&
-        userRegionCode &&
-        activeSiteObj &&
-        activeSiteRegionCode === userRegionCode
-      );
-
-      if ((!canSwitchSites && !isValidRegionalSwitch) && (!activeSiteId || (activeSiteId !== userSite.id && activeSiteId !== userSite.code))) {
-        setActiveSiteId(userSite.id);
-      }
-      userSiteSyncRef.current = true;
-    }
-  }, [user, sites, activeSiteId, setActiveSiteId]);
 
   const loadSites = useCallback(async () => {
     try {

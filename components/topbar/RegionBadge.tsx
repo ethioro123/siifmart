@@ -16,6 +16,7 @@ export function RegionBadge() {
         isRegionalUser,
         effectiveCountry = 'ET',
         sites = [],
+        countrySites,
         activeSite,
         setActiveSite
     } = useData();
@@ -66,27 +67,7 @@ export function RegionBadge() {
         setActiveRegionCode(code);
         setIsOpen(false);
 
-        // Dynamic bidirectional synchronization with active site
-        if (setActiveSite && sites.length > 0) {
-            if (code) {
-                const regionalSites = sites.filter(s => s.regionCode === code || s.region_code === code);
-                if (regionalSites.length > 0) {
-                    const isCurrentInRegion = activeSite && (activeSite.regionCode === code || activeSite.region_code === code);
-                    if (!isCurrentInRegion) {
-                        const hubSite = regionalSites.find(s => s.type === 'Administration' || s.type === 'Administrative') || regionalSites[0];
-                        setActiveSite(hubSite.id);
-                    }
-                }
-            } else {
-                const nationalHq = sites.find(s =>
-                    (s.type === 'Administration' || s.type === 'Administrative' || s.type === 'HQ') &&
-                    !s.regionCode && !s.region_code
-                ) || sites.find(s => s.code?.endsWith('-HQ') || s.code === 'SITE-0001');
-                if (nationalHq) {
-                    setActiveSite(nationalHq.id);
-                }
-            }
-        }
+
     };
 
     return (
@@ -186,11 +167,14 @@ export function RegionBadge() {
                         ) : (
                             regions.map(r => {
                                 const isSelected = activeRegionCode === r.code;
+                                const hasSites = (countrySites || sites).some(site => (site.region_code || site.regionCode) === r.code);
                                 return (
                                     <button
                                         key={r.code}
                                         type="button"
                                         onClick={() => handleSelectRegion(r.code)}
+                                        disabled={!hasSites}
+                                        title={!hasSites ? 'No accessible facilities in this region' : undefined}
                                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
                                             isSelected
                                                 ? 'bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:text-[var(--theme-accent)] font-bold'

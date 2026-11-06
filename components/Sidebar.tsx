@@ -15,6 +15,7 @@ import { native } from '../utils/native';
 import { findCountryAdminSite } from '../utils/countryAdmin';
 import Logo from './Logo';
 import { ACTION_PERMISSIONS } from '../services/permissions.matrix';
+import { canAccessModule } from '../utils/permissions';
 
 interface SidebarItemProps {
   to: string;
@@ -177,11 +178,14 @@ export default function Sidebar() {
       const isHQ = !isStore && !isWarehouse;
 
       if (native.isCleanMobileMode()) {
-        // On Mobile/Android: retail stores get POS & sales; warehouses get WMS & inventory
+        if (!hasRole) return false;
+        const canAccessProc = (item.section === 'procurement' || item.to === '/procurement') && canAccessModule(userRole, 'procurement');
+        const canAccessRequests = item.section === 'requests' || item.to === '/purchase-requests';
         if (isStore) {
-          return ['/pos', '/pos-dashboard', '/sales'].includes(item.to);
+          const storeAllowed = ['/pos', '/pos-dashboard', '/sales', ...(canAccessProc ? ['/procurement'] : []), ...(canAccessRequests ? ['/purchase-requests'] : [])];
+          return storeAllowed.includes(item.to);
         }
-        const mobileAllowed = ['/wms-ops', '/wms-dashboard', '/inventory', '/sales'];
+        const mobileAllowed = ['/wms-ops', '/wms-dashboard', '/inventory', '/sales', ...(canAccessProc ? ['/procurement'] : []), ...(canAccessRequests ? ['/purchase-requests'] : [])];
         return mobileAllowed.includes(item.to);
       }
 

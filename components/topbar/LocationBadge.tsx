@@ -1,3 +1,5 @@
+import { canSelectSite } from '../../utils/siteSwitching';
+import { getUserRegion } from '../../utils/userCountry';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Building, Store, ChevronDown, Check, MapPin, ExternalLink, Filter } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -23,6 +25,7 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
 
    const {
       regions = [],
+      countrySites: directorySites = sites, effectiveCountry,
       activeRegionCode,
       setActiveRegionCode,
       canSwitchRegion,
@@ -53,14 +56,14 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
    }
 
    const employeeSite = currentEmployee
-      ? sites.find(s => s.id === currentEmployee.siteId || s.id === currentEmployee.site_id)
+      ? directorySites.find(s => s.id === currentEmployee.siteId || s.id === currentEmployee.site_id)
       : null;
 
    const siteId = currentEmployee
       ? (currentEmployee.siteId || currentEmployee.site_id)
       : user?.siteId;
 
-   const finalSite = employeeSite || (siteId ? sites.find(s => s.id === siteId) : null);
+   const finalSite = employeeSite || (siteId ? directorySites.find(s => s.id === siteId) : null);
    const displaySite = activeSite || finalSite;
    const siteType = displaySite?.type;
 
@@ -77,29 +80,13 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
    const isRegionBadgeVisible = canSwitchRegion || isRegionalOfficer;
 
    // Authoritative region code for the user (locked for regional officers)
-   const userRegionCode = activeRegionCode
-      || currentEmployee?.region_code
-      || (currentEmployee as any)?.regionCode
-      || (user as any)?.region_code
-      || (user as any)?.regionCode
-      || finalSite?.region_code
-      || finalSite?.regionCode
-      || null;
-
-   // Filter sites in dropdown based on active regional lens (strictly locked to userRegionCode for non-CEO regional officers)
+   const userRegionCode = activeRegionCode || getUserRegion(user, directorySites, employees);
    const availableSites = useMemo(() => {
-      if (!isCeo && userRegionCode) {
-         return sites.filter(s => (s.region_code === userRegionCode || s.regionCode === userRegionCode));
-      }
-      if (showOnlyActiveRegion && activeRegionCode) {
-         const regionalSites = sites.filter(s => (s.region_code === activeRegionCode || s.regionCode === activeRegionCode));
-         if (regionalSites.length > 0) return regionalSites;
-      }
-      return sites;
-   }, [sites, isCeo, userRegionCode, showOnlyActiveRegion, activeRegionCode]);
-
-   const canSwitchRegionalSites = isRegionalOfficer && Boolean(userRegionCode);
-   const canSwitchSites = !!setActiveSite && (isCeo || canSwitchRegionalSites) && availableSites.length > 1;
+      const allowed = directorySites.filter(site => canSelectSite(user, site, directorySites, employees, effectiveCountry));
+      return canSwitchRegion && showOnlyActiveRegion && activeRegionCode
+         ? allowed.filter(site => (site.region_code || site.regionCode) === activeRegionCode) : allowed;
+   }, [directorySites, user, employees, effectiveCountry, canSwitchRegion, showOnlyActiveRegion, activeRegionCode]);
+   const canSwitchSites = Boolean(setActiveSite && availableSites.length > 1);
 
    // Region details for active site
    const siteRegionCode = displaySite?.region_code || displaySite?.regionCode;
@@ -125,19 +112,10 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
    // Dynamic bidirectional sync when selecting a site
    const handleSelectSite = (selectedSiteId: string) => {
       if (!setActiveSite || !canSwitchSites) return;
-      const selected = sites.find(s => s.id === selectedSiteId);
+      const selected = availableSites.find(site => site.id === selectedSiteId);
       if (!selected) return;
-      if (!isCeo && userRegionCode) {
-         const selectedRegion = selected.region_code || selected.regionCode || null;
-         if (selectedRegion !== userRegionCode) return;
-      }
-      setActiveSite(selectedSiteId);
+      setActiveSite(selected.id);
       setIsOpen(false);
-      // Sync active region lens with the selected site's territory for CEO/country switchers
-      if (isCeo && setActiveRegionCode) {
-         const selectedRegion = selected.region_code || selected.regionCode || null;
-         setActiveRegionCode(selectedRegion);
-      }
       navigate(getRoleDashboardRoute(user?.role, selected.type));
    };
 
@@ -193,7 +171,7 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
                   </span>
                   {isCeo ? (
                      <div className="flex items-center gap-2">
-                        {activeRegionCode && (
+                        {canSwitchRegion && activeRegionCode && (
                            <button
                               type="button"
                               onClick={() => setShowOnlyActiveRegion(!showOnlyActiveRegion)}
