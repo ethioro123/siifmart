@@ -1,15 +1,19 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { cleanup, renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useCountryScoping } from '../../contexts/hooks/useCountryScoping';
 import { Site, PurchaseOrder, SaleRecord, Employee, StockMovement, ShiftRecord, ExpenseRecord, Product } from '../../types';
 
+vi.mock('../../services/regions.service', () => ({ regionsService: { getRegions: vi.fn().mockResolvedValue([]) } }));
+const clients: QueryClient[] = [];
+afterEach(() => { cleanup(); clients.splice(0).forEach(client => client.clear()); });
 const createWrapper = () => {
     const queryClient = new QueryClient({
         defaultOptions: { queries: { retry: false } }
     });
+    clients.push(queryClient);
     return ({ children }: { children: React.ReactNode }) =>
         React.createElement(QueryClientProvider, { client: queryClient }, children);
 };
@@ -247,6 +251,7 @@ describe('useCountryScoping Hook', () => {
         const setActiveSiteId = vi.fn();
         renderHookWithQuery(() =>
             useCountryScoping({
+                user: { id: 'ceo-country-switch', role: 'group_ceo' } as import('../../types').User,
                 country: 'KE',
                 sites: mockSites,
                 activeSiteId: 'site-eth-1', // Initially set to Ethiopian site

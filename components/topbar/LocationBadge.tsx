@@ -81,12 +81,12 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
 
    // Authoritative region code for the user (locked for regional officers)
    const userRegionCode = activeRegionCode || getUserRegion(user, directorySites, employees);
-   const availableSites = useMemo(() => {
-      const allowed = directorySites.filter(site => canSelectSite(user, site, directorySites, employees, effectiveCountry));
-      return canSwitchRegion && showOnlyActiveRegion && activeRegionCode
-         ? allowed.filter(site => (site.region_code || site.regionCode) === activeRegionCode) : allowed;
-   }, [directorySites, user, employees, effectiveCountry, canSwitchRegion, showOnlyActiveRegion, activeRegionCode]);
-   const canSwitchSites = Boolean(setActiveSite && availableSites.length > 1);
+   const permittedSites = useMemo(() => directorySites.filter(site => canSelectSite(user, site, directorySites, employees, effectiveCountry)),
+      [directorySites, user, employees, effectiveCountry]);
+   const availableSites = useMemo(() => canSwitchRegion && showOnlyActiveRegion && activeRegionCode
+      ? permittedSites.filter(site => (site.region_code || site.regionCode) === activeRegionCode) : permittedSites,
+      [permittedSites, canSwitchRegion, showOnlyActiveRegion, activeRegionCode]);
+   const canSwitchSites = Boolean(setActiveSite && permittedSites.length > 1);
 
    // Region details for active site
    const siteRegionCode = displaySite?.region_code || displaySite?.regionCode;
@@ -167,9 +167,9 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
             <div className="absolute left-0 mt-1.5 w-64 sm:w-72 bg-[var(--theme-bg-card)] dark:bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-2xl shadow-xl z-50 p-2 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                <div className="px-3 py-1.5 mb-1 border-b border-[var(--theme-border)]/60 border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-secondary)]">
-                     {activeRegionShortName && (showOnlyActiveRegion || !isCeo) ? `${activeRegionShortName} Sites` : 'Switch Location'}
+                     {activeRegionShortName && (showOnlyActiveRegion || !canSwitchRegion) ? `${activeRegionShortName} Sites` : 'Switch Location'}
                   </span>
-                  {isCeo ? (
+                  {canSwitchRegion ? (
                      <div className="flex items-center gap-2">
                         {canSwitchRegion && activeRegionCode && (
                            <button
@@ -182,6 +182,7 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
                               <span>{showOnlyActiveRegion ? 'All' : activeRegionShortName}</span>
                            </button>
                         )}
+                        {isCeo && (
                         <button
                            type="button"
                            onClick={() => { setIsOpen(false); navigate('/location-select'); }}
@@ -190,6 +191,7 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
                            <span>All</span>
                            <ExternalLink size={10} />
                         </button>
+                        )}
                      </div>
                   ) : (
                      <span className="text-[9px] font-mono font-semibold text-[var(--theme-text-secondary)]">
