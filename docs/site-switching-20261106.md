@@ -1,5 +1,7 @@
 # Country and regional site switching — 6 November 2026
 
+Leadership now uses the [territory overview workflow](territory-overview-workflow.md): facility inspection is optional and read-only. The guard implementation below remains relevant to operational site setters; the leadership top-bar picker now opens inspection instead.
+
 ## Implemented
 
 - A shared frontend scope predicate validates every exposed site selection against the loaded directory, authenticated identity, home country, selected country and regional/area assignment.

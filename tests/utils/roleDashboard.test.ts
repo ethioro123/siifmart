@@ -154,3 +154,13 @@ describe('clean mobile role routing while the site loads', () => {
     expect(getRoleDashboardRoute('vendor_relations_manager', undefined)).toBe('/procurement');
   });
 });
+
+const territoryLeaders = ['country_managing_director','country_operations_director','country_finance_director','country_commercial_director','country_supply_chain_director','country_hr_director','country_technology_director','country_compliance_manager','regional_operations_manager','regional_supply_chain_manager','regional_procurement_manager','regional_finance_manager','regional_merchandising_manager','regional_hr_manager','regional_logistics_manager','regional_security_manager','regional_it_manager','regional_compliance_manager'];
+it.each(territoryLeaders)('%s defaults to territory oversight regardless of device or assigned facility', role => {
+    for (const mobile of [false, true]) {
+        vi.spyOn(native, 'isCleanMobileMode').mockReturnValue(mobile);
+        for (const siteType of [undefined, 'Administration', 'Warehouse', 'Store']) {
+            expect(getRoleDashboardRoute(role, siteType)).toBe('/regional-ops');
+        }
+    }
+});

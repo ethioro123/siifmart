@@ -1,5 +1,5 @@
 import { TerritoryOverview } from '../components/regional-ops/TerritoryOverview';
-import { isTerritoryOverviewRole } from '../utils/territoryOverview';
+import { isCountryOverviewRole, isTerritoryOverviewRole } from '../utils/territoryOverview';
 import { useSearchParams } from 'react-router-dom';
 import { ProductApprovalInboxButton } from '../components/approvals/ProductApprovalInboxButton';
 import React, { useState } from 'react';
@@ -56,7 +56,8 @@ function getDefaultRegionalDeskTab(role?: string): RegionalDeskTab {
 export default function RegionalOperations() {
   const { user } = useStore();
   const [params] = useSearchParams();
-  return isTerritoryOverviewRole(user?.role) && !params.has('desk')
+  const detailedDesk = params.has('desk') && (!isCountryOverviewRole(user?.role) || params.has('regionCode'));
+  return isTerritoryOverviewRole(user?.role) && !detailedDesk
     ? <TerritoryOverview /> : <RegionalOperationsDetail />;
 }
 function RegionalOperationsDetail() {

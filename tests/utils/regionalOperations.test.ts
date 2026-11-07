@@ -19,10 +19,10 @@ describe('Regional Operations Architecture & RBAC', () => {
       });
     });
 
-    it('routes HQ executives (CEO, super_admin, head_of_operations) to /admin', () => {
+    it('keeps the group CEO at HQ and country operations on the country overview', () => {
       expect(getRoleDashboardRoute('group_ceo')).toBe('/admin');
       expect(getRoleDashboardRoute('group_ceo')).toBe('/admin');
-      expect(getRoleDashboardRoute('country_operations_director')).toBe('/admin');
+      expect(getRoleDashboardRoute('country_operations_director')).toBe('/regional-ops');
     });
 
     it('routes floor staff to terminal interfaces (POS or WMS)', () => {

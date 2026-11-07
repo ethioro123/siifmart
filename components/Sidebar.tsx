@@ -331,7 +331,7 @@ export default function Sidebar() {
           {navItems.map(item => {
             const Icon = item.icon;
             // "Central Operations" for national multi-site leadership: switch to Admin site before navigating
-            if (item.to === '/admin' && ['group_ceo', 'country_managing_director', 'country_operations_director'].includes(user.role)) {
+            if (item.to === '/admin' && (user.role === 'group_ceo' || isCountryOverviewRole(user.role))) {
               return (
                 <button
                   key={item.to}

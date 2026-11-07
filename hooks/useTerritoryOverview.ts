@@ -18,7 +18,7 @@ export function useTerritoryOverview() {
     const homeDirectory = [...(directory.data || []), ...countrySites, ...cachedSites];
     const lockedRegion = getUserRegion(user, homeDirectory, employees);
     const requestedRegion = countryRole ? params.get('regionCode') : lockedRegion;
-    const regions = (regionQuery.data || []).filter(region => region.country === country && (!requestedRegion || region.code === requestedRegion));
+    const regions = (regionQuery.data || []).filter(region => region.country === country && (countryRole || Boolean(lockedRegion)) && (!requestedRegion || region.code === requestedRegion));
     const queries = useQueries({ queries: regions.map(region => ({ queryKey: ['regional-operating-summary', user?.id, region.code, country],
         queryFn: () => territoryOverviewService.summary(region.code, country), enabled: Boolean(user?.id && directory.isSuccess), staleTime: 60_000, retry: false })) });
     const available = countryRole || Boolean(lockedRegion);
@@ -29,7 +29,7 @@ export function useTerritoryOverview() {
     const rows = queries.flatMap(query => query.data || []);
     const empty = regionQuery.isSuccess && !regions.length;
     const complete = available && directory.isSuccess && regionQuery.isSuccess && queries.every(query => query.isSuccess);
-    const error = !available || directory.isError || regionQuery.isError || queries.some(query => query.isError)
+    const error = (!available && directory.isSuccess) || directory.isError || regionQuery.isError || queries.some(query => query.isError)
         || Boolean(requestedRegion && regionQuery.isSuccess && !regions.length) || Boolean(requestedSite && directory.isSuccess && !inspection);
     return { empty, user, country, countryRole, requestedRegion, regions, sites, requestedSite, inspection, rows, complete, error,
         refresh: () => { void directory.refetch(); void regionQuery.refetch(); queries.forEach(query => { void query.refetch(); }); } };

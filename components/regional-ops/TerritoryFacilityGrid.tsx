@@ -1,4 +1,5 @@
-import { facilityInspectionRoute } from '../../utils/territoryOverview';
+import { useStore } from '../../contexts/CentralStore';
+import { isTerritoryOverviewRole, facilityInspectionRoute } from '../../utils/territoryOverview';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Store, Warehouse, Building2, ArrowUpRight } from 'lucide-react';
@@ -16,6 +17,7 @@ interface TerritoryFacilityGridProps {
 export const TerritoryFacilityGrid: React.FC<TerritoryFacilityGridProps> = ({ sites, summaryRows, currencySymbol }) => {
   const navigate = useNavigate();
   const { setActiveSite } = useData();
+  const { user } = useStore();
   if (sites.length === 0) return (
     <div className="p-8 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)]">
       <Store className="w-10 h-10 mx-auto text-[var(--theme-text-secondary)] mb-3" />
@@ -53,7 +55,9 @@ export const TerritoryFacilityGrid: React.FC<TerritoryFacilityGridProps> = ({ si
             </dl>
           </div>
           <button type="button" onClick={() => {
-            navigate(facilityInspectionRoute(site.id));
+            if (isTerritoryOverviewRole(user?.role)) { navigate(facilityInspectionRoute(site.id)); return; }
+            setActiveSite?.(site.id);
+            navigate(isAdministration ? '/regional-ops' : isWarehouse ? '/wms-dashboard' : '/pos-dashboard');
           }} className="mt-4 w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]">
             Inspect facility <ArrowUpRight size={14} />
           </button>

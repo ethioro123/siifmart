@@ -94,7 +94,7 @@ describe('desktop approval review links with operational sites', () => {
     it('still denies product rules at a warehouse to regional supply chain', async () => {
         state.mobile=false; state.role='regional_supply_chain_manager'; state.site={type:'Warehouse',name:'Warehouse'};
         renderRoutes('/pricing?tab=rules');
-        expect(await screen.findByText('Warehouse operations')).toBeTruthy();
+        expect(await screen.findByText('Territory overview')).toBeTruthy();
         expect(screen.queryByText('Product review queue')).toBeNull();
     });
 });
