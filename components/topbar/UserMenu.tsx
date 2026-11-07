@@ -178,9 +178,9 @@ export function UserMenu({
                            <span className="absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-[var(--theme-bg-panel)] bg-[var(--theme-status-success-bg)]" />
                         </div>
                         <div className="min-w-0 flex-1 pt-0.5">
-                           <p className="mt-0.5 truncate text-base font-bold text-[var(--theme-text-primary)]">{user.name}</p>
-                           <p className="mt-1 truncate text-xs font-medium text-[var(--theme-text-secondary)]">{formatRole(user.role)}</p>
-                           {user.email && <p className="mt-1 truncate text-xs text-[var(--theme-text-muted)]" title={user.email}>{user.email}</p>}
+                           <p className="mt-0.5 text-sm sm:text-base font-bold text-[var(--theme-text-primary)] break-words leading-tight">{user.name}</p>
+                           <p className="mt-1 text-[11px] sm:text-xs font-medium text-[var(--theme-text-secondary)] break-words leading-tight">{formatRole(user.role)}</p>
+                           {user.email && <p className="mt-1 text-[10px] sm:text-xs text-[var(--theme-text-muted)] break-all leading-tight" title={user.email}>{user.email}</p>}
                         </div>
                         <button type="button" onClick={() => setIsUserMenuOpen(false)} aria-label="Close user menu" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--theme-text-secondary)] hover:bg-[var(--theme-bg-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]">
                            <X size={18} />

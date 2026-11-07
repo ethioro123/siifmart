@@ -93,15 +93,15 @@ export const CatalogSearch: React.FC<CatalogSearchProps> = ({
                                         className="px-3.5 py-2.5 hover:bg-[var(--theme-bg-subtle)] rounded-xl cursor-pointer flex justify-between items-start gap-3 group transition-colors"
                                     >
                                         <div className="flex flex-col min-w-0 flex-1">
-                                            <span className="text-xs text-[var(--theme-text-primary)] font-semibold group-hover:text-[var(--theme-accent)] transition-colors truncate">
+                                            <span className="text-[11px] sm:text-xs text-[var(--theme-text-primary)] font-semibold group-hover:text-[var(--theme-accent)] transition-colors break-words leading-snug">
                                                 {formatProductDisplayName(p) || p.name}
                                             </span>
-                                            <div className="flex items-center gap-1.5 mt-0.5">
-                                                <span className="text-[11px] text-[var(--theme-text-secondary)] font-mono font-semibold uppercase">
+                                            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                                <span className="text-[10px] sm:text-[11px] text-[var(--theme-text-secondary)] font-mono font-semibold uppercase">
                                                     {p.sku || 'No SKU'}
                                                 </span>
                                                 <span className="text-[11px] text-[var(--theme-text-muted)]">·</span>
-                                                <span className="text-[11px] text-[var(--theme-text-secondary)] font-medium truncate">
+                                                <span className="text-[10px] sm:text-[11px] text-[var(--theme-text-secondary)] font-medium break-words">
                                                     {smart.subcategory ? `${p.category} › ${smart.subcategory}` : p.category}
                                                 </span>
                                             </div>

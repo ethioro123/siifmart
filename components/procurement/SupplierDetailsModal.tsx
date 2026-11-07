@@ -95,7 +95,7 @@ export const SupplierDetailsModal: React.FC<SupplierDetailsModalProps> = ({ isOp
                             </div>
                             <div className="flex-1 text-left">
                                 <p className="text-[var(--theme-text-primary)] font-semibold text-xs">Send Email</p>
-                                <p className="text-xs text-[var(--theme-text-secondary)] truncate">{supplier.email}</p>
+                                <p className="text-[11px] sm:text-xs text-[var(--theme-text-secondary)] break-all leading-tight">{supplier.email}</p>
                             </div>
                             <ExternalLink size={14} className="text-[var(--theme-text-secondary)] group-hover:text-[var(--theme-text-primary)] transition-colors" />
                         </button>

@@ -229,7 +229,7 @@ export const SupplierManagement: React.FC<SupplierManagementProps> = ({
                                             {sup.email && (
                                                 <div className="flex items-center gap-2 text-xs text-[var(--theme-text-secondary)] font-medium">
                                                     <Mail size={12} className="shrink-0 text-[var(--theme-text-secondary)]" />
-                                                    <span className="truncate max-w-[160px]">{sup.email}</span>
+                                                    <span className="text-[11px] sm:text-xs break-all leading-tight">{sup.email}</span>
                                                 </div>
                                             )}
                                             {sup.phone && (
@@ -313,7 +313,7 @@ export const SupplierManagement: React.FC<SupplierManagementProps> = ({
                                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--theme-border-subtle)]">
                                     <div className="flex flex-col text-left min-w-0">
                                         {sup.email && (
-                                            <span className="text-[11px] text-[var(--theme-text-secondary)] truncate max-w-[170px]">{sup.email}</span>
+                                            <span className="text-[10px] sm:text-[11px] text-[var(--theme-text-secondary)] break-all leading-tight">{sup.email}</span>
                                         )}
                                         {sup.phone && (
                                             <span className="text-[11px] text-[var(--theme-text-secondary)] font-mono">{sup.phone}</span>

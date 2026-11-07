@@ -144,12 +144,12 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
                isWarehouse ? 'bg-[var(--theme-status-info-bg)]' : 'bg-[var(--theme-primary)] dark:bg-[var(--theme-primary-muted)]'
             }`} />
 
-            <div className="flex flex-col min-w-0 max-w-[110px] sm:max-w-[160px]">
-               <span className="text-[11px] sm:text-[13px] font-bold text-[var(--theme-text-primary)] dark:text-[var(--theme-text-secondary)] truncate leading-tight">
+            <div className="flex flex-col min-w-0">
+               <span className="text-[10px] sm:text-[12px] md:text-[13px] font-bold text-[var(--theme-text-primary)] dark:text-[var(--theme-text-secondary)] break-words leading-tight">
                   {displayLocationTitle}
                </span>
                {displaySubtitle && (
-                  <span className="font-mono text-[9px] text-[var(--theme-text-secondary)] font-semibold leading-none truncate mt-0.5">
+                  <span className="font-mono text-[8px] sm:text-[9px] text-[var(--theme-text-secondary)] font-semibold leading-none break-all mt-0.5">
                      {displaySubtitle}
                   </span>
                )}
@@ -229,7 +229,7 @@ export function LocationBadge({ user, sites, employees, activeSite, setActiveSit
                                  <MapPin size={14} className="text-[var(--theme-primary)] dark:text-[var(--theme-text-secondary)] flex-shrink-0" />
                               )}
                               <div className="min-w-0">
-                                 <p className="text-xs font-semibold truncate leading-tight">{site.name}</p>
+                                 <p className="text-[11px] sm:text-xs font-semibold break-words leading-tight">{site.name}</p>
                                  <p className="text-[9px] font-mono opacity-60 leading-none">
                                     {formatDisplaySiteId(site)} • {site.type}
                                     {siteRegionName && !activeRegionCode && ` • ${siteRegionName}`}

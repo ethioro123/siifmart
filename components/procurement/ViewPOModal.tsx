@@ -181,19 +181,19 @@ export const ViewPOModal: React.FC<ViewPOModalProps> = ({ isOpen, onClose, po, o
                     </div>
                     <div className="rounded-2xl p-4 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] shadow-sm">
                         <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase tracking-wider font-semibold mb-1">Requested By</p>
-                        <p className="text-[var(--theme-text-primary)] font-semibold text-sm truncate">{po.requestedBy || po.createdBy || 'Unknown'}</p>
+                        <p className="text-[var(--theme-text-primary)] font-semibold text-xs sm:text-sm break-words leading-tight">{po.requestedBy || po.createdBy || 'Unknown'}</p>
                     </div>
                     {po.approvedBy && (
                         <div className="rounded-2xl p-4 border border-[var(--theme-status-success-border)] bg-[var(--theme-status-success-bg)] shadow-sm">
                             <p className="text-[10px] text-[var(--theme-status-success-text)] uppercase tracking-wider font-semibold mb-1">Approved By</p>
-                            <p className="text-[var(--theme-text-primary)] font-semibold text-sm truncate">{po.approvedBy}</p>
+                            <p className="text-[var(--theme-text-primary)] font-semibold text-xs sm:text-sm break-words leading-tight">{po.approvedBy}</p>
                         </div>
                     )}
                     <div className="rounded-2xl p-4 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] shadow-sm">
                         <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase tracking-wider font-semibold mb-1">Destination</p>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
                             <MapPin size={13} className="text-[var(--theme-text-secondary)] shrink-0" />
-                            <p className="text-[var(--theme-text-primary)] font-semibold text-sm truncate">
+                            <p className="text-[var(--theme-text-primary)] font-semibold text-xs sm:text-sm break-words leading-tight">
                                 {sites?.find(s => s.id === po.siteId)?.name || po.destination || 'N/A'}
                             </p>
                         </div>

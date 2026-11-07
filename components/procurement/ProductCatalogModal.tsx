@@ -189,7 +189,7 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({ isOpen
                                     )}
                                     <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-start gap-1">
-                                            <h4 className="text-[var(--theme-text-primary)] font-bold text-xs truncate pr-1 group-hover:text-[var(--theme-accent)] transition-colors">
+                                            <h4 className="text-[var(--theme-text-primary)] font-bold text-[11px] sm:text-xs break-words pr-1 leading-snug group-hover:text-[var(--theme-accent)] transition-colors">
                                                 {formatProductDisplayName(product) || product.name}
                                             </h4>
                                             {(product.stock || 0) <= (product.minStock || 10) && (

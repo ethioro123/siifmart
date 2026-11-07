@@ -145,7 +145,7 @@ export const PurchaseOrdersList: React.FC<PurchaseOrdersListProps> = ({
                             aria-label="Filter by Supplier"
                             value={supplierFilter}
                             onChange={(e) => onSupplierFilterChange(e.target.value)}
-                            className="w-full md:w-auto rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-3 sm:px-4 h-11 text-xs sm:text-sm font-medium text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] md:min-w-[160px] transition-all cursor-pointer truncate"
+                            className="w-full md:w-auto rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-3 sm:px-4 h-11 text-[11px] sm:text-xs md:text-sm font-medium text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] md:min-w-[160px] transition-all cursor-pointer"
                         >
                             <option value="All" className="bg-[var(--theme-bg-panel)] text-[var(--theme-text-primary)]">All Suppliers</option>
                             {suppliers.map(s => (
@@ -158,7 +158,7 @@ export const PurchaseOrdersList: React.FC<PurchaseOrdersListProps> = ({
                             aria-label="Sort POs"
                             value={sort}
                             onChange={(e) => onSortChange(e.target.value as any)}
-                            className="w-full md:w-auto rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-3 sm:px-4 h-11 text-xs sm:text-sm font-medium text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] md:min-w-[160px] transition-all cursor-pointer truncate"
+                            className="w-full md:w-auto rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-3 sm:px-4 h-11 text-[11px] sm:text-xs md:text-sm font-medium text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] md:min-w-[160px] transition-all cursor-pointer"
                         >
                             <option value="dateDesc" className="bg-[var(--theme-bg-panel)] text-[var(--theme-text-primary)]">Date: Newest</option>
                             <option value="dateAsc" className="bg-[var(--theme-bg-panel)] text-[var(--theme-text-primary)]">Date: Oldest</option>
@@ -295,9 +295,9 @@ export const PurchaseOrdersList: React.FC<PurchaseOrdersListProps> = ({
                                         {po.supplierName}
                                     </td>
                                     <td className="px-5 py-4 align-middle text-xs text-[var(--theme-text-secondary)]">
-                                        <div className="flex items-center gap-1.5 max-w-[180px]">
+                                        <div className="flex items-center gap-1.5 min-w-0">
                                             <MapPin size={12} className="text-[var(--theme-text-secondary)] shrink-0" />
-                                            <span className="truncate">{po.destination || sites.find(s => s.id === po.siteId)?.name || 'Central Operations'}</span>
+                                            <span className="text-[11px] sm:text-xs break-words leading-tight">{po.destination || sites.find(s => s.id === po.siteId)?.name || 'Central Operations'}</span>
                                         </div>
                                     </td>
                                     <td className="px-5 py-4 align-middle text-xs font-mono tabular-nums text-[var(--theme-text-secondary)] whitespace-nowrap">
@@ -323,7 +323,7 @@ export const PurchaseOrdersList: React.FC<PurchaseOrdersListProps> = ({
                                             )}
                                         </div>
                                     </td>
-                                    <td className="px-5 py-4 align-middle text-xs text-[var(--theme-text-secondary)] max-w-[120px] truncate whitespace-nowrap">
+                                    <td className="px-5 py-4 align-middle text-[11px] sm:text-xs text-[var(--theme-text-secondary)] break-words leading-tight">
                                         {po.requestedBy || po.createdBy || 'Unknown'}
                                     </td>
                                     <td className="px-5 py-4 align-middle text-right whitespace-nowrap">

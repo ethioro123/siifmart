@@ -274,8 +274,8 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                                 {destinationSiteIds.includes(s.id) && <Check size={10} />}
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <div className="flex items-center gap-1.5">
-                                                    <span className="text-xs font-bold text-[var(--theme-text-primary)] truncate">{s.name}</span>
+                                                <div className="flex items-center gap-1.5 min-w-0">
+                                                    <span className="text-[11px] sm:text-xs font-bold text-[var(--theme-text-primary)] break-words leading-tight">{s.name}</span>
                                                     <span className="text-[9px] px-1 py-0.5 rounded font-mono font-bold uppercase bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                                         {s.type === 'Distribution Center' ? 'DC' : 'Warehouse'}
                                                     </span>
@@ -301,7 +301,7 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                     return (
                                         <span key={id} className="text-xs bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] px-3 py-1.5 rounded-xl flex items-center gap-2 font-bold shadow-sm backdrop-blur-sm">
                                             <span className="font-mono text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-bold">{formatDisplaySiteId(site)}</span>
-                                            <span className="truncate max-w-[140px] text-[var(--theme-text-primary)] font-bold">{site?.name}</span>
+                                            <span className="text-[11px] sm:text-xs text-[var(--theme-text-primary)] font-bold break-words leading-tight">{site?.name}</span>
                                             <span className="text-[10px] uppercase font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                                 [{site?.type === 'Distribution Center' ? 'DC' : 'WH'}]
                                             </span>

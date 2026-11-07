@@ -101,11 +101,11 @@ export function RegionBadge() {
                     <Network size={14} />
                 </div>
 
-                <div className="flex flex-col min-w-0 max-w-[100px] sm:max-w-[150px]">
-                    <span className="text-[11px] sm:text-[13px] font-bold text-[var(--theme-text-primary)] truncate leading-tight">
+                <div className="flex flex-col min-w-0">
+                    <span className="text-[10px] sm:text-[12px] md:text-[13px] font-bold text-[var(--theme-text-primary)] break-words leading-tight">
                         {cleanRegionName}
                     </span>
-                    <span className="text-[9px] font-medium text-[var(--theme-text-secondary)] leading-none truncate">
+                    <span className="text-[8px] sm:text-[9px] font-medium text-[var(--theme-text-secondary)] leading-none break-words mt-0.5">
                         {regionSubtitle}
                     </span>
                 </div>
@@ -152,7 +152,7 @@ export function RegionBadge() {
                             <div className="flex items-center gap-2 min-w-0">
                                 <Shield size={14} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)] shrink-0" />
                                 <div className="min-w-0">
-                                    <p className="text-xs font-semibold truncate leading-tight">All Regions (National HQ)</p>
+                                    <p className="text-[11px] sm:text-xs font-semibold break-words leading-tight">All Regions (National HQ)</p>
                                     <p className="text-[9px] text-[var(--theme-text-secondary)] leading-none mt-0.5">Aggregate Country View</p>
                                 </div>
                             </div>
@@ -193,7 +193,7 @@ export function RegionBadge() {
                                         <div className="flex items-center gap-2 min-w-0">
                                             <Building2 size={14} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)] shrink-0" />
                                             <div className="min-w-0">
-                                                <p className="text-xs font-semibold truncate leading-tight">{r.name}</p>
+                                                <p className="text-[11px] sm:text-xs font-semibold break-words leading-tight">{r.name}</p>
                                                 <p className="text-[9px] font-mono text-[var(--theme-text-secondary)] leading-none mt-0.5">
                                                     {r.code} • {r.status}
                                                 </p>

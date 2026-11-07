@@ -178,7 +178,7 @@ export const POItemExpandedDetails: React.FC<POItemExpandedDetailsProps> = ({
                                 <span className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-tight">
                                     {spec.label}
                                 </span>
-                                <span className="text-xs font-bold text-[var(--theme-text-primary)] mt-0.5 truncate">
+                                <span className="text-[11px] sm:text-xs font-bold text-[var(--theme-text-primary)] mt-0.5 break-words leading-tight">
                                     {spec.value}
                                 </span>
                             </div>
@@ -223,7 +223,7 @@ export const POItemExpandedDetails: React.FC<POItemExpandedDetailsProps> = ({
                         {(storage.inboundQcDirective || smart.inboundQcDirective) && (
                             <div className="flex justify-between border-b border-[var(--theme-border-subtle)] pb-0.5">
                                 <span className="text-[var(--theme-text-secondary)]">Inbound QC:</span>
-                                <span className="font-semibold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] truncate max-w-[160px]" title={storage.inboundQcDirective || smart.inboundQcDirective || ''}>
+                                <span className="font-semibold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] break-words text-[11px] sm:text-xs leading-tight" title={storage.inboundQcDirective || smart.inboundQcDirective || ''}>
                                     {storage.inboundQcDirective || smart.inboundQcDirective}
                                 </span>
                             </div>

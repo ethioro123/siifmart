@@ -163,19 +163,19 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-[var(--theme-bg-subtle)]/60 border border-[var(--theme-border)] p-3.5 rounded-2xl font-mono">
                   <div>
                     <span className="text-[10px] text-[var(--theme-text-secondary)] font-semibold uppercase block">Bill of Lading:</span>
-                    <span className="font-semibold text-[var(--theme-text-primary)] truncate block">{d.billOfLading || 'N/A'}</span>
+                    <span className="font-semibold text-[var(--theme-text-primary)] break-words block leading-tight text-xs sm:text-sm">{d.billOfLading || 'N/A'}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-[var(--theme-text-secondary)] font-semibold uppercase block">Letter of Credit (LC):</span>
-                    <span className="font-semibold text-[var(--theme-text-primary)] truncate block">{d.letterOfCreditRef || 'Direct Transfer'}</span>
+                    <span className="font-semibold text-[var(--theme-text-primary)] break-words block leading-tight text-xs sm:text-sm">{d.letterOfCreditRef || 'Direct Transfer'}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-[var(--theme-text-secondary)] font-semibold uppercase block">Clearing Agent:</span>
-                    <span className="font-semibold text-[var(--theme-text-primary)] truncate block">{d.clearingAgent || 'In-House'}</span>
+                    <span className="font-semibold text-[var(--theme-text-primary)] break-words block leading-tight text-xs sm:text-sm">{d.clearingAgent || 'In-House'}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-[var(--theme-text-secondary)] font-semibold uppercase block">Carrier / Line:</span>
-                    <span className="font-semibold text-[var(--theme-text-primary)] truncate block">{d.carrierName || 'Maersk'}</span>
+                    <span className="font-semibold text-[var(--theme-text-primary)] break-words block leading-tight text-xs sm:text-sm">{d.carrierName || 'Maersk'}</span>
                   </div>
                 </div>
 

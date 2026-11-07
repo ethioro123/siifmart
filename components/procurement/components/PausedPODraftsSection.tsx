@@ -75,7 +75,7 @@ export const PausedPODraftsSection: React.FC<PausedPODraftsSectionProps> = ({
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex items-center gap-2 min-w-0">
                                         <Building2 size={15} className="text-[var(--theme-text-secondary)] shrink-0" />
-                                        <span className="text-xs sm:text-sm font-semibold text-[var(--theme-text-primary)] truncate" title={supplier}>
+                                        <span className="text-[11px] sm:text-xs md:text-sm font-semibold text-[var(--theme-text-primary)] break-words leading-tight" title={supplier}>
                                             {supplier}
                                         </span>
                                     </div>
@@ -102,10 +102,10 @@ export const PausedPODraftsSection: React.FC<PausedPODraftsSectionProps> = ({
                                         {items.slice(0, 2).map((item, idx) => (
                                             <span
                                                 key={idx}
-                                                className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border border-[var(--theme-border-subtle)] truncate max-w-[200px]"
+                                                className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] px-2 py-0.5 rounded-lg bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border border-[var(--theme-border-subtle)] break-words leading-tight"
                                                 title={item.productName}
                                             >
-                                                <span className="truncate">{item.productName}</span>
+                                                <span className="break-words leading-tight">{item.productName}</span>
                                                 <span className="font-mono opacity-80 shrink-0">x{item.quantity}</span>
                                             </span>
                                         ))}

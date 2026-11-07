@@ -47,7 +47,7 @@ export const PODraftBanner: React.FC<PODraftBannerProps> = ({
                             Saved Locally
                         </span>
                     </div>
-                    <p className="text-[11px] text-[var(--theme-text-secondary)] font-medium mt-0.5 truncate">
+                    <p className="text-[10px] sm:text-[11px] text-[var(--theme-text-secondary)] font-medium mt-0.5 break-words leading-tight">
                         Saved {timeAgo} • {meta.itemCount} {meta.itemCount === 1 ? 'added item' : 'added items'}
                         {meta.itemInProgress ? ' • item in progress' : ''}
                         {meta.supplierDisplay && meta.supplierDisplay !== 'Unspecified' ? ` • ${meta.supplierDisplay}` : ''}

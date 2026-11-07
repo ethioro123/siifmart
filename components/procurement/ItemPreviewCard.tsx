@@ -103,7 +103,7 @@ export const ItemPreviewCard: React.FC<ItemPreviewCardProps> = ({
                         {displayLabel}
                     </span>
                 )}
-                <span className="text-[11px] font-bold font-mono tabular-nums leading-none truncate text-[var(--theme-text-primary)]">
+                <span className="text-[10px] sm:text-[11px] font-bold font-mono tabular-nums leading-none break-all text-[var(--theme-text-primary)]">
                     {displayValue}
                 </span>
             </div>

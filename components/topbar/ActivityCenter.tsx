@@ -174,7 +174,7 @@ export function ActivityCenter({
                                           </div>
                                           <div className="flex-1 min-w-0">
                                              <div className="flex items-center justify-between gap-2 mb-0.5">
-                                                <p className="text-xs font-bold text-[var(--theme-text-primary)] truncate">{notif.title}</p>
+                                                <p className="text-[11px] sm:text-xs font-bold text-[var(--theme-text-primary)] break-words leading-tight">{notif.title}</p>
                                                 <span className="text-[10px] text-[var(--theme-text-secondary)] font-mono whitespace-nowrap">
                                                    {formatRelativeTime(getSafeTime(notif))}
                                                 </span>
