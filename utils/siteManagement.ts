@@ -1,0 +1,2 @@
+export const SITE_MANAGEMENT_ROLES = ['store_manager', 'assistant_store_manager', 'shift_supervisor', 'warehouse_manager', 'receiving_supervisor', 'stock_control_supervisor', 'pos_supervisor', 'inventory_control_supervisor', 'putaway_replenishment_supervisor', 'picking_supervisor', 'packing_supervisor', 'dispatch_supervisor', 'returns_waste_supervisor', 'fleet_maintenance_supervisor', 'inbound_operations_supervisor', 'outbound_operations_supervisor'];
+export const isSiteManagementRole = (role?: string) => SITE_MANAGEMENT_ROLES.includes(role || '');

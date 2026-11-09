@@ -50,6 +50,14 @@ async function command(id: string, action: string, notes?: string, reference?: s
     return mapDBToPayrollRun(data);
 }
 export const payrollRunsService = {
+    async reviewQueue(country: string, page = 0): Promise<PayrollRun[]> {
+        if (!country) throw new Error('Payroll country required');
+        const offset = Math.max(0, Math.trunc(page)) * 25;
+        const { data, error } = await supabase.from('payroll_runs').select(columns).eq('country_code', country)
+            .not('status', 'in', '(draft,rejected,disbursed,prepared,approved)').order('created_at').order('id').range(offset, offset + 24);
+        if (error) throw error;
+        return (data || []).map(mapDBToPayrollRun);
+    },
     async getById(id: string): Promise<PayrollRun | null> {
         const { data, error } = await supabase.from('payroll_runs').select(columns).eq('id', id).maybeSingle();
         if (error) throw error;

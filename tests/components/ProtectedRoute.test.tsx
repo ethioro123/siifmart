@@ -29,6 +29,7 @@ function renderRoutes(path: string) {
         <Route path="/regional-ops" element={<ProtectedRoute module="regional-ops">Territory overview</ProtectedRoute>} />
         <Route path="/employees" element={<ProtectedRoute module="employees">Employees</ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute module="settings">Settings</ProtectedRoute>} />
+        <Route path="/site-command" element={<ProtectedRoute module="site-command">Site Command</ProtectedRoute>} />
         <Route path="/profile" element={<>Profile</>} />
     </Routes></MemoryRouter>);
 }
@@ -36,13 +37,13 @@ function renderRoutes(path: string) {
 describe('mobile protected route fallback', () => {
     it('opens fulfillment from a stale POS route while the warehouse site is loading', async () => {
         renderRoutes('/pos');
-        expect(await screen.findByText('Warehouse operations')).toBeTruthy();
+        expect(await screen.findByText('Site Command')).toBeTruthy();
         expect(screen.queryByText('POS terminal')).toBeNull();
     });
 
     it('redirects a blocked module to the permitted warehouse route without a POS/profile loop', async () => {
         renderRoutes('/finance');
-        expect(await screen.findByText('Warehouse operations')).toBeTruthy();
+        expect(await screen.findByText('Site Command')).toBeTruthy();
         expect(screen.queryByText('Profile')).toBeNull();
     });
 
@@ -78,7 +79,7 @@ describe('approval review route entry', () => {
     it('does not grant warehouse managers finance access through a review query', async () => {
         state.site={type:'Warehouse',name:'Warehouse'};
         renderRoutes('/finance?tab=expenses');
-        expect(await screen.findByText('Warehouse operations')).toBeTruthy();
+        expect(await screen.findByText('Site Command')).toBeTruthy();
         expect(screen.queryByText('Finance')).toBeNull();
     });
 });
@@ -132,4 +133,9 @@ it('denies a regional manager direct entry to Country Command', async () => {
     state.role = 'regional_operations_manager'; renderRoutes('/country-command');
     expect(await screen.findByText('Territory overview')).toBeTruthy();
     expect(screen.queryByText('Country Command')).toBeNull();
+});
+
+it('keeps fulfillment available from Site Command on mobile', async () => {
+    state.role='warehouse_manager'; state.mobile=true; state.site={type:'Warehouse',name:'Warehouse'};
+    renderRoutes('/wms-ops');expect(await screen.findByText('Warehouse operations')).toBeTruthy();
 });

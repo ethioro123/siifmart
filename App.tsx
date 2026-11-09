@@ -13,6 +13,8 @@ import { ModuleErrorBoundary } from './components/shared';
 const POSTerminal = lazy(() => import('./pages/POSTerminal'));
 const POSCommand = lazy(() => import('./pages/POSCommand'));
 const CentralOperations = lazy(() => import('./pages/CentralOperations'));
+const SiteCommand = lazy(() => import('./pages/SiteCommand'));
+const GroupCommand = lazy(() => import('./pages/GroupCommand'));
 const CountryCommand = lazy(() => import('./pages/CountryCommand'));
 const RegionalOperations = lazy(() => import('./pages/RegionalOperations'));
 const WMSDashboard = lazy(() => import('./pages/WMSDashboard'));
@@ -228,6 +230,8 @@ export default function App() {
               </ProtectedRoute>
             } />
 
+            <Route path="/site-command" element={<ProtectedRoute module="site-command"><ModuleErrorBoundary moduleName="Site Command"><SiteCommand /></ModuleErrorBoundary></ProtectedRoute>} />
+            <Route path="/group-command" element={<ProtectedRoute module="group-command"><ModuleErrorBoundary moduleName="Group Command"><GroupCommand /></ModuleErrorBoundary></ProtectedRoute>} />
             <Route path="/country-command" element={
               <ProtectedRoute module="country-command">
                 <ModuleErrorBoundary moduleName="Country Command"><CountryCommand /></ModuleErrorBoundary>

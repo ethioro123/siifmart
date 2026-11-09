@@ -1,3 +1,4 @@
+import { isSiteManagementRole } from './siteManagement';
 /**
  * Role-Based Access Control (RBAC) Utilities
  * Migrated to use enterprise-grade permission system
@@ -259,6 +260,8 @@ export function hasAllPermissions(userRole: UserRole | undefined, permissions: (
 export function canAccessModule(userRole: UserRole | undefined, module: string): boolean {
     if (!userRole) return false;
     const norm = userRole as string;
+    if (module === 'site-command') return isSiteManagementRole(norm);
+    if (module === 'group-command') return norm === 'group_ceo';
     if (module === 'country-command') return norm === 'group_ceo' || isCountryOverviewRole(norm);
     // Level 1 Global CEO and Level 2 Country Managing Director have complete module access
     if (norm === 'group_ceo' || norm === 'country_managing_director') return true;

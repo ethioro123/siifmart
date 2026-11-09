@@ -39,8 +39,8 @@ describe('getRoleDashboardRoute Sovereign Navigation', () => {
   });
 
   it('routes Executive Leadership to Central Operations (/admin) unless scoped to a physical site', () => {
-    expect(getRoleDashboardRoute('group_ceo', 'Administration')).toBe('/admin');
-    expect(getRoleDashboardRoute('group_ceo', 'Administration')).toBe('/admin');
+    expect(getRoleDashboardRoute('group_ceo', 'Administration')).toBe('/group-command');
+    expect(getRoleDashboardRoute('group_ceo', 'Administration')).toBe('/group-command');
     expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/country-command');
     expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/country-command');
     expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/country-command');
@@ -48,16 +48,16 @@ describe('getRoleDashboardRoute Sovereign Navigation', () => {
     expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/country-command');
 
     // Executive scoped to a Warehouse moves to WMS ops
-    expect(getRoleDashboardRoute('group_ceo', 'Warehouse')).toBe('/wms-ops');
+    expect(getRoleDashboardRoute('group_ceo', 'Warehouse')).toBe('/group-command');
     expect(getRoleDashboardRoute('country_operations_director', 'Distribution Center')).toBe('/country-command');
 
     // Executive scoped to a Store moves to POS command
-    expect(getRoleDashboardRoute('group_ceo', 'Store')).toBe('/pos-dashboard');
+    expect(getRoleDashboardRoute('group_ceo', 'Store')).toBe('/group-command');
     expect(getRoleDashboardRoute('regional_operations_manager', 'Retail')).toBe('/regional-ops');
   });
 
   it('routes Warehouse and Floor Operations workers to their specific role landing tab on /wms-ops', () => {
-    expect(getRoleDashboardRoute('warehouse_manager', 'Warehouse')).toBe('/wms-ops?tab=DOCKS');
+    expect(getRoleDashboardRoute('warehouse_manager', 'Warehouse')).toBe('/site-command');
     expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Warehouse')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Distribution Center')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_supply_chain_manager', 'Administration')).toBe('/regional-ops');
@@ -86,7 +86,7 @@ describe('getRoleDashboardRoute Sovereign Navigation', () => {
     expect(getRoleDashboardRoute('regional_compliance_manager', 'Administration')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_compliance_manager', 'Store')).toBe('/regional-ops');
     expect(getRoleDashboardRoute('regional_compliance_manager', 'Warehouse')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('dispatch_supervisor', 'Warehouse')).toBe('/wms-ops?tab=DOCKS');
+    expect(getRoleDashboardRoute('dispatch_supervisor', 'Warehouse')).toBe('/site-command');
     expect(getRoleDashboardRoute('picker', 'Warehouse')).toBe('/wms-ops?tab=PICK');
     expect(getRoleDashboardRoute('packer', 'Warehouse')).toBe('/wms-ops?tab=PACK');
     expect(getRoleDashboardRoute('receiver', 'Warehouse')).toBe('/wms-ops?tab=RECEIVE');
@@ -100,10 +100,10 @@ describe('getRoleDashboardRoute Sovereign Navigation', () => {
   });
 
   it('routes Store Operations staff to POS or POS Dashboard', () => {
-    expect(getRoleDashboardRoute('store_manager', 'Store')).toBe('/pos-dashboard');
-    expect(getRoleDashboardRoute('assistant_store_manager', 'Store')).toBe('/pos-dashboard');
-    expect(getRoleDashboardRoute('shift_supervisor', 'Store')).toBe('/pos-dashboard');
-    expect(getRoleDashboardRoute('shift_supervisor', 'Store')).toBe('/pos-dashboard');
+    expect(getRoleDashboardRoute('store_manager', 'Store')).toBe('/site-command');
+    expect(getRoleDashboardRoute('assistant_store_manager', 'Store')).toBe('/site-command');
+    expect(getRoleDashboardRoute('shift_supervisor', 'Store')).toBe('/site-command');
+    expect(getRoleDashboardRoute('shift_supervisor', 'Store')).toBe('/site-command');
 
     expect(getRoleDashboardRoute('cashier', 'Store')).toBe('/pos');
     expect(getRoleDashboardRoute('sales_associate', 'Store')).toBe('/pos');
@@ -123,13 +123,13 @@ describe('getRoleDashboardRoute Sovereign Navigation', () => {
 describe('clean mobile role routing while the site loads', () => {
   it('routes warehouse workers to fulfillment role tab without assuming POS', () => {
     vi.spyOn(native, 'isCleanMobileMode').mockReturnValue(true);
-    expect(getRoleDashboardRoute('warehouse_manager', undefined)).toBe('/wms-ops?tab=DOCKS');
+    expect(getRoleDashboardRoute('warehouse_manager', undefined)).toBe('/site-command');
     expect(getRoleDashboardRoute('picker', undefined)).toBe('/wms-ops?tab=PICK');
     expect(getRoleDashboardRoute('packer', undefined)).toBe('/wms-ops?tab=PACK');
     expect(getRoleDashboardRoute('receiver', undefined)).toBe('/wms-ops?tab=RECEIVE');
     expect(getRoleDashboardRoute('driver', undefined)).toBe('/wms-ops?tab=DRIVER');
 
-    expect(getRoleDashboardRoute('warehouse_manager', 'Warehouse')).toBe('/wms-ops?tab=DOCKS');
+    expect(getRoleDashboardRoute('warehouse_manager', 'Warehouse')).toBe('/site-command');
     expect(getRoleDashboardRoute('picker', 'Warehouse')).toBe('/wms-ops?tab=PICK');
     expect(getRoleDashboardRoute('packer', 'Warehouse')).toBe('/wms-ops?tab=PACK');
     expect(getRoleDashboardRoute('receiver', 'Warehouse')).toBe('/wms-ops?tab=RECEIVE');
@@ -140,7 +140,7 @@ describe('clean mobile role routing while the site loads', () => {
 
   it('does not route a warehouse worker to POS at a store or grant operations to unknown roles', () => {
     vi.spyOn(native, 'isCleanMobileMode').mockReturnValue(true);
-    expect(getRoleDashboardRoute('warehouse_manager', 'Store')).toBe('/profile');
+    expect(getRoleDashboardRoute('warehouse_manager', 'Store')).toBe('/site-command');
     expect(getRoleDashboardRoute('unknown_role', undefined)).toBe('/profile');
   });
 

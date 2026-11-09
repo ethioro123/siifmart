@@ -85,7 +85,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
             Autonomous Procurement Desk (SOP-MGT-020)
           </h3>
           <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-            Regional authority up to {formatCompactNumber(autonomousLimit, { currency: currencySymbol })} per PO. POs exceeding threshold require Central HQ approval.
+            Regional authority up to {formatCompactNumber(autonomousLimit, { currency: currencySymbol })} per PO. Above this limit, Country Finance clearance and country leadership approval are required. Orders above the country limit require Group Executive sign-off.
           </p>
         </div>
 
@@ -111,7 +111,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
                 : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
             }`}
           >
-            HQ Escalated ({pendingEscalatedPOs.length})
+            Country / group review ({pendingEscalatedPOs.length})
           </button>
           <button
             type="button"
@@ -292,7 +292,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
                       {formatPONumber(po)}
                     </span>
                     <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]">
-                      Escalated to HQ
+                      Escalated for country / group review
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-[var(--theme-text-secondary)] mt-1">

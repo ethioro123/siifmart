@@ -464,7 +464,6 @@
 - Group CEO has no country facility or region assignment; database constraint prevents reassignment to country facilities.
 - Country employee directory uses the same explicit facility filter for ET and KE, excluding unassigned global leadership.
 - Migration: `migrations/20261023_correct_group_ceo_global_assignment.sql`.
-
 ### Procurement & Appearance Refinements (2026-10-23)
 - Facility selection defaults to signed-in employee's receiving hub; assignment boundaries guarded in DB (`20261023_enforce_procurement_assignment_boundaries.sql`).
 - Device appearance follows system theme with labeled Device/Light/Dark controls in user profile and header.
@@ -498,3 +497,4 @@
 - 2026-11-06: Unified country-director and regional-manager site switching: shared scope validation, persistent valid selections, full-directory hub navigation and aligned site/region state. 34 targeted checks and TypeScript passed; no database change. [Verification](../docs/site-switching-20261106.md).
 - Territory overview workflow: country directors and regional managers now default to territory summaries and approvals on desktop/mobile; optional read-only facility inspection leaves operational site and employee assignment unchanged. 74 targeted checks and live staging reads for 11 roles passed; no migration. [Verification](../docs/territory-overview-workflow.md).
 - 2026-11-10: Added dedicated Country Command, country-leader landing/navigation, regional comparisons and department links; aligned Country MD PO permissions/guards, removed title-based country switching, and denied site scope without an assigned country. See `docs/country-command-access-20261110.md`.
+- 2026-11-10: Added four management dashboards: Group, Country, Regional and Site Command; separate country summaries, country budget/payroll review, assigned-site management scope, configured PO escalation and explicit country/group terminology. See `docs/management-level-workflows-20261110.md`.

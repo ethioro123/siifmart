@@ -6,6 +6,9 @@ export interface NavigationTarget {
 }
 
 export const NAVIGATION_TARGETS: NavigationTarget[] = [
+    { title: 'Site Command', path: '/site-command', module: 'site-command', keywords: ['site', 'facility', 'branch management'] },
+    { title: 'Group Command', path: '/group-command', module: 'group-command', keywords: ['global', 'group', 'countries'] },
+    { title: 'Country Command', path: '/country-command', module: 'country-command', keywords: ['country', 'national', 'country management'] },
     { title: 'Central Operations', path: '/admin', module: 'admin', keywords: ['hq', 'dashboard', 'control', 'central'] },
     { title: 'Regional Command', path: '/regional-ops', module: 'regional-ops', keywords: ['region', 'territory', 'regional command', 'regional operations', 'hub'] },
     { title: 'POS Terminal', path: '/pos', module: 'pos', keywords: ['register', 'sale', 'checkout', 'till'] },

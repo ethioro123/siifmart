@@ -1,3 +1,4 @@
+import { isSiteManagementRole } from './siteManagement';
 import { isCountryOverviewRole, isTerritoryOverviewRole } from './territoryOverview';
 /**
  * Role-to-Dashboard Route Resolver
@@ -12,8 +13,10 @@ import type { UserRole } from '../types';
 
 export function getRoleDashboardRoute(role?: UserRole | string, siteType?: string): string {
     if (!role) return '/profile';
+    if (role === 'group_ceo') return '/group-command';
     if (isCountryOverviewRole(role)) return '/country-command';
     if (isTerritoryOverviewRole(role)) return '/regional-ops';
+    if (isSiteManagementRole(role)) return '/site-command';
 
     // Site hydration can lag authentication; never assume a missing site means POS.
     if (native.isCleanMobileMode()) {

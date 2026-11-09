@@ -1,3 +1,4 @@
+import { isSiteManagementRole } from '../utils/siteManagement';
 import { isTerritoryOverviewRole, isCountryOverviewRole } from '../utils/territoryOverview';
 import { useSidebarDismiss } from '../hooks/useSidebarDismiss';
 
@@ -104,6 +105,7 @@ export default function Sidebar() {
   // Map each nav item to its required permission section
   const getNavItems = (userRole: UserRole) => {
     const allItems = [
+      ...(isSiteManagementRole(userRole) ? [{ to: '/site-command', icon: LayoutDashboard, label: 'Site Command', section: 'dashboard', roles: [userRole] }] : []),
       // WMS DASHBOARD - Overview (Managers Only)
       { to: "/wms-dashboard", icon: LayoutDashboard, label: "WMS Dashboard", section: "warehouse", roles: ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_supply_chain_director', 'warehouse_manager', 'dispatcher', 'inventory_specialist', 'regional_operations_manager', 'regional_logistics_manager', 'inventory_manager', 'regional_supply_chain_manager', 'fleet_maintenance_supervisor'] },
 
@@ -125,6 +127,7 @@ export default function Sidebar() {
       { to: "/roadmap", icon: Map, label: "Roadmap", section: "dashboard", roles: ['group_ceo'] },
 
       ...((userRole === 'group_ceo' || isCountryOverviewRole(userRole)) ? [{ to: '/country-command', icon: Globe, label: 'Country Command', section: 'dashboard', roles: [userRole] }] : []),
+      ...(userRole === 'group_ceo' ? [{ to: '/group-command', icon: Globe, label: 'Group Command', section: 'dashboard', roles: [userRole] }] : []),
       // CENTRAL HQ vs REGIONAL COMMAND - Dynamic Persona Navigation
       ...(isRegionalStaff ? [
         {
@@ -184,7 +187,8 @@ export default function Sidebar() {
 
       if (native.isCleanMobileMode()) {
         if (!hasRole) return false;
-        if (userRole === 'group_ceo' && ['/admin', '/country-command'].includes(item.to)) return true;
+        if (isSiteManagementRole(userRole) && (item.to === '/site-command' || (item.to === '/employees' && canAccessModule(userRole, 'employees')))) return true;
+        if (userRole === 'group_ceo' && ['/group-command', '/admin', '/country-command'].includes(item.to)) return true;
         const canAccessProc = (item.section === 'procurement' || item.to === '/procurement') && canAccessModule(userRole, 'procurement');
         const canAccessRequests = item.section === 'requests' || item.to === '/purchase-requests';
         if (isStore) {

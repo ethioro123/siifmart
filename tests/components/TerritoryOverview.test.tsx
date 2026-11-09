@@ -8,6 +8,8 @@ import type { useTerritoryOverview } from '../../hooks/useTerritoryOverview';
 const { state } = vi.hoisted(() => ({ state: { data: {} as ReturnType<typeof useTerritoryOverview> } }));
 vi.mock('../../hooks/useTerritoryOverview', () => ({ useTerritoryOverview: () => state.data }));
 vi.mock('../../hooks/useApprovalInbox', () => ({ useApprovalInbox: () => ({ enabled: true, isError: false, data: { total: 3, unavailable: 0 } }) }));
+vi.mock('../../components/regional-ops/CountryBudgetReviews', () => ({ CountryBudgetReviews: () => <section>Budget controls</section> }));
+vi.mock('../../components/employees/CountryPayrollReviewQueue', () => ({ CountryPayrollReviewQueue: () => <section>Country payroll reviews</section> }));
 afterEach(cleanup);
 function path() { const location = useLocation(); return <output data-testid="path">{location.pathname}{location.search}</output>; }
 const RouteProbe = path;

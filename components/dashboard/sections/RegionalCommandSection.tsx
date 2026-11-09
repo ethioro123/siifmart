@@ -193,7 +193,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
                         {autonomyRate}%
                     </div>
                     <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1 font-medium">
-                        {totalAutonomousOrders} within limit · {totalEscalatedOrders} escalated to HQ
+                        {totalAutonomousOrders} within limit · {totalEscalatedOrders} requiring country / group review
                     </p>
                 </div>
 

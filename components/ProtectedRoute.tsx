@@ -1,3 +1,4 @@
+import { isSiteManagementRole } from '../utils/siteManagement';
 import { isCountryOverviewRole, isTerritoryOverviewRole } from '../utils/territoryOverview';
 import { isApprovalReviewRoute } from '../utils/approvalReviewRoute';
 import React from 'react';
@@ -60,6 +61,9 @@ export function ProtectedRoute({
       : isPosMobile
         ? ['pos', 'sales', 'customers', 'profile', 'location', ...(canAccessProcurement ? ['procurement'] : [])]
         : ['profile', 'location', ...(canAccessProcurement ? ['procurement'] : [])];
+    if (isSiteManagementRole(normalizedRole)) {
+      allowedMobileModules.push('site-command', ...(canAccessModule(user.role, 'employees') ? ['employees'] : []), ...(canAccessModule(user.role, 'warehouse') ? ['warehouse', 'inventory'] : []), ...(canAccessModule(user.role, 'pos') ? ['pos', 'sales', 'customers'] : []));
+    }
     if (isTerritoryOverviewRole(normalizedRole)) allowedMobileModules.push('regional-ops', 'country-command', 'approvals');
     if (!isCountryOverviewRole(normalizedRole) && module && !allowedMobileModules.includes(module) && !isAuthorizedReview) {
       const fallback = redirectTo || mobileRoute;

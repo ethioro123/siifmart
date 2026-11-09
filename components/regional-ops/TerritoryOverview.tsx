@@ -1,3 +1,5 @@
+import { CountryBudgetReviews } from './CountryBudgetReviews';
+import { CountryPayrollReviewQueue } from '../employees/CountryPayrollReviewQueue';
 import React, { useState } from 'react';
 import { CountryManagementLinks, CountryRegionComparison } from './CountryManagement';
 import { Link } from 'react-router-dom';
@@ -45,6 +47,7 @@ export function TerritoryOverview({ mode }: { mode?: 'country' }) {
             <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[[`Today sales (${profile.currency})`, sum('today_sales_total').toLocaleString()], ['Regional facility staff', sum('staff_count')], ['Pending receiving jobs', sum('pending_receives')], ['Low-stock items', sum('low_stock_count')]].map(([label, value]) => <div key={label} className="rounded-3xl bg-[var(--theme-bg-subtle)] p-5"><dt className="text-sm text-[var(--theme-text-secondary)]">{label}</dt><dd className="mt-2 text-xl font-semibold">{value}</dd></div>)}
             </dl>
+            {mode === 'country' && <><CountryBudgetReviews regions={data.regions} country={data.country} /><CountryPayrollReviewQueue country={data.country} sites={data.sites} /></>}
             {mode === 'country' ? <CountryRegionComparison data={data} currency={profile.currency} /> : <section aria-label="Regional coverage" className="space-y-3"><h2 className="text-lg font-semibold">{data.countryRole ? 'Regions' : 'Your region'}</h2>
                 {!data.regions.length && <p>No regional administrations are available in this territory.</p>}
                 <div className="flex flex-wrap gap-3">{data.regions.map(region => <Link className={control} key={region.code} to={`/regional-ops?regionCode=${encodeURIComponent(region.code)}`}>{region.name} · {region.status}<ArrowRight size={16} /></Link>)}</div>

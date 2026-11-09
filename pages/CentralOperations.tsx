@@ -1,3 +1,4 @@
+import { needsCountryPoReview } from '../utils/poEscalation';
 import React, { useMemo, useState } from 'react';
 import { useData } from '../contexts/DataContext';
 import { useFulfillmentData } from '../components/fulfillment/FulfillmentDataProvider';
@@ -137,12 +138,7 @@ export default function CentralOperations() {
     const activeAlerts = metrics?.activeAlerts || 0;
     const inventoryValue = metrics?.totalNetworkStockValue || 0;
 
-    const pendingEscalatedPOCount = useMemo(() => {
-        return (allOrders || []).filter(o =>
-            (o.status === 'Pending' || o.status === 'Draft') &&
-            ((o.totalAmount || 0) > 150000 || (o as any).requiresHqApproval)
-        ).length;
-    }, [allOrders]);
+    const pendingEscalatedPOCount = useMemo(() => (allOrders || []).filter(order => needsCountryPoReview(order, regions, sites)).length, [allOrders, regions, sites]);
 
     const interRegionTransfersCount = useMemo(() => {
         return (transfers || []).filter(t =>

@@ -1,3 +1,5 @@
+import { managementScope } from '../utils/managementScope';
+import { CountryPayrollReviewQueue } from '../components/employees/CountryPayrollReviewQueue';
 import { useApprovalDestination } from '../hooks/useApprovalDestination';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -39,8 +41,9 @@ const ITEMS_PER_PAGE = 25;
 export default function Employees() {
    const navigate = useNavigate();
    const { user, updateUserAvatar, onlineIds } = useStore();
-   const { employees, addEmployee, updateEmployee, deleteEmployee, activeSite, sites, addNotification, tasks, shifts, effectiveCountry, activeRegionCode, regions } = useData();
+   const { employees, addEmployee, updateEmployee, deleteEmployee, activeSite, sites: cachedSites, countrySites, addNotification, tasks, shifts, effectiveCountry, activeRegionCode, regions } = useData();
 
+   const sites = countrySites || cachedSites;
    // --- STATE ---
    const [viewMode, setViewMode] = useState<ViewMode>('directory');
    const [searchTerm, setSearchTerm] = useState('');
@@ -91,22 +94,13 @@ export default function Employees() {
       } catch { /* Fallback */ }
    }, [effectiveCountry]);
 
+   const scope = React.useMemo(() => managementScope(user, effectiveCountry || '', sites, filterRegion, activeRegionCode), [user, effectiveCountry, sites, filterRegion, activeRegionCode]);
+   const scopedSites = scope.sites;
    const refreshPayrollRun = useCallback(async () => {
-      try {
-         const run = await payrollRunsService.getLatestRun(activeSite?.id, effectiveCountry);
-         setPendingPayrollRun(run);
-      } catch {
-         // Fallback
-      }
-   }, [activeSite?.id, effectiveCountry]);
-
-   const scopedSites = React.useMemo(() => {
-      const targetRegion = (filterRegion !== 'All' ? filterRegion : null) || activeRegionCode || user?.regionCode || (user as any)?.region_code;
-      if (targetRegion) {
-         return sites.filter(s => s.regionCode === targetRegion || (s as any).region_code === targetRegion);
-      }
-      return sites;
-   }, [sites, filterRegion, activeRegionCode, user?.regionCode, (user as any)?.region_code]);
+      if (scope.countryWide) { setPendingPayrollRun(null); return; }
+      try { setPendingPayrollRun(await payrollRunsService.getLatestRun(activeSite?.id, effectiveCountry)); }
+      catch { setPendingPayrollRun(null); }
+   }, [scope.countryWide, activeSite?.id, effectiveCountry]);
 
    const [pendingRecruits, setPendingRecruits] = useState<Employee[]>(() => {
       const targetSiteIds = new Set(scopedSites.map(s => s.id));
@@ -199,7 +193,7 @@ export default function Employees() {
       country: effectiveCountry,
       countrySites: sites,
       fallbackEmployees: employees,
-      regionCode: (filterRegion !== 'All' ? filterRegion : undefined) || activeRegionCode || user?.regionCode
+      regionCode: scope.region
    });
    const actions = useEmployeeActions({ user, employees, updateEmployee, deleteEmployee, addNotification, updateUserAvatar });
    const wizard = useEmployeeWizard({ user, employees, sites, activeSite, addEmployee, addNotification });
@@ -297,6 +291,7 @@ export default function Employees() {
             }}
          />
 
+         {scope.countryWide && <CountryPayrollReviewQueue country={effectiveCountry || ''} sites={sites} />}
          <PhotoApprovalList photoRequests={actions.photoRequests} onApprove={actions.handleApprovePhoto} onReject={actions.handleRejectPhoto} />
          
          {/* Governance Alert Banners */}
