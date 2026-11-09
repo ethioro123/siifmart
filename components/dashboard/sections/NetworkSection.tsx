@@ -85,11 +85,12 @@ export const NetworkSection = ({
                     </WidgetErrorBoundary>
                     <WidgetErrorBoundary title="Inbound Velocity">
                         <GlassKPICard
-                            title="Arrival Rate"
-                            value="8.2"
-                            sub="Shipments / Day"
+                            title="Inbound Shipments"
+                            value={metrics.inboundPOs || metrics.pendingPOs || 0}
+                            sub="Pending Deliveries"
                             icon={Truck}
                             swatch="obsidian"
+                            route="/procurement"
                         />
                     </WidgetErrorBoundary>
                 </div>

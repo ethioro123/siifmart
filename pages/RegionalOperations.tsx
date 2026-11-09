@@ -153,61 +153,77 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
       />
 
       {/* Macro Regional Metrics Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Today Sales */}
-        <div className={`${dashboardPanelClass} `}>
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
-            <span>Today Sales</span>
-            <DollarSign className="w-4 h-4 text-[var(--theme-status-success)]" aria-hidden="true" />
+        <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-secondary)] tracking-tight">Today Sales</span>
+            <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-status-success)] flex items-center justify-center shrink-0">
+              <DollarSign size={16} aria-hidden="true" />
+            </div>
           </div>
-          <div className="text-lg font-bold font-mono text-[var(--theme-text-primary)] mt-2">
-            {formatCompactNumber(metrics.todaySalesTotal, { currency: currencySymbol })}
+          <div className="mt-2">
+            <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)]">
+              {formatCompactNumber(metrics.todaySalesTotal, { currency: currencySymbol })}
+            </div>
+            <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
+              {metrics.todaySalesCount} Transactions
+            </p>
           </div>
-          <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
-            {metrics.todaySalesCount} Transactions
-          </p>
         </div>
 
         {/* Monthly Procurement Spend */}
-        <div className={`${dashboardPanelClass} `}>
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
-            <span>Monthly PO Spend</span>
-            <Truck className="w-4 h-4 text-[var(--theme-accent)]" />
+        <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-secondary)] tracking-tight">Monthly PO Spend</span>
+            <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+              <Truck size={16} aria-hidden="true" />
+            </div>
           </div>
-          <div className="text-lg font-bold font-mono text-[var(--theme-text-primary)] mt-2 truncate">
-            {formatCompactNumber(metrics.monthlySpent, { currency: currencySymbol })}
+          <div className="mt-2">
+            <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)] truncate">
+              {formatCompactNumber(metrics.monthlySpent, { currency: currencySymbol })}
+            </div>
+            <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
+              Cap: {formatCompactNumber(metrics.monthlyBudget, { currency: currencySymbol })}
+            </p>
           </div>
-          <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
-            Cap: {formatCompactNumber(metrics.monthlyBudget, { currency: currencySymbol })}
-          </p>
         </div>
 
         {/* Workforce */}
-        <div className={`${dashboardPanelClass} `}>
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
-            <span>Regional Staff</span>
-            <Users className="w-4 h-4 text-[var(--theme-accent)]" aria-hidden="true" />
+        <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-secondary)] tracking-tight">Regional Staff</span>
+            <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+              <Users size={16} aria-hidden="true" />
+            </div>
           </div>
-          <div className="text-lg font-bold font-mono text-[var(--theme-text-primary)] mt-2">
-            {regionalEmployees.length}
+          <div className="mt-2">
+            <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)]">
+              {regionalEmployees.length}
+            </div>
+            <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
+              {metrics.pendingCandidateCount} Pending Sign-Off
+            </p>
           </div>
-          <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
-            {metrics.pendingCandidateCount} Pending Sign-Off
-          </p>
         </div>
 
         {/* Risk & LP Incidents */}
-        <div className={`${dashboardPanelClass} `}>
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
-            <span>Flagged Incidents</span>
-            <ShieldAlert className="w-4 h-4 text-[var(--theme-status-warning)]" aria-hidden="true" />
+        <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-secondary)] tracking-tight">Flagged Incidents</span>
+            <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-status-warning)] flex items-center justify-center shrink-0">
+              <ShieldAlert size={16} aria-hidden="true" />
+            </div>
           </div>
-          <div className="text-lg font-bold font-mono text-[var(--theme-text-primary)] mt-2">
-            {metrics.varianceShiftCount}
+          <div className="mt-2">
+            <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)]">
+              {metrics.varianceShiftCount}
+            </div>
+            <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
+              Till cash variances
+            </p>
           </div>
-          <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
-            Till cash variances
-          </p>
         </div>
       </div>
 

@@ -19,6 +19,7 @@ interface InventorySectionProps {
     tooltipText: string;
     currencySymbol: string;
     navigate: (route: string) => void;
+    embedded?: boolean;
 }
 
 export const InventorySection = ({
@@ -30,7 +31,8 @@ export const InventorySection = ({
     tooltipBorder,
     tooltipText,
     currencySymbol,
-    navigate
+    navigate,
+    embedded = false
 }: InventorySectionProps) => {
     return (
         <DashboardSection title="Inventory & Logistics Hub" icon={Box} className="col-span-1 md:col-span-4">
@@ -73,16 +75,16 @@ export const InventorySection = ({
                 </WidgetErrorBoundary>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-[400px]">
+            <div className={`grid grid-cols-1 ${embedded ? 'lg:grid-cols-2' : 'lg:grid-cols-4'} gap-6 min-h-[360px]`}>
                 {/* Stock Health */}
-                <div className={`${dashboardPanelClass} lg:col-span-1 relative flex flex-col bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
+                <div className={`${dashboardPanelClass} ${embedded ? 'lg:col-span-1' : 'lg:col-span-1'} relative flex flex-col bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
                     <WidgetErrorBoundary title="Stock Health">
                         <h3 className="font-bold text-[var(--theme-text-primary)] mb-2 flex items-center gap-2 text-sm">
                             <PieChartIcon className="text-[var(--chart-series-2)]" size={16} />
                             Stock Health
                         </h3>
                         <div className="flex-1 w-full min-h-0 relative">
-                            <ResponsiveContainer width="100%" height={280}>
+                            <ResponsiveContainer width="100%" height={260}>
                                 <PieChart>
                                     <Pie data={stockStatusData} innerRadius={40} outerRadius={60} paddingAngle={5} dataKey="value">
                                         {stockStatusData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />)}
@@ -110,27 +112,29 @@ export const InventorySection = ({
                 </div>
 
                 {/* Critical Alerts */}
-                <div className={`${dashboardPanelClass} lg:col-span-1 relative flex flex-col justify-between group bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
+                <div className={`${dashboardPanelClass} ${embedded ? 'lg:col-span-1' : 'lg:col-span-1'} relative flex flex-col justify-between group bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
                     <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-sm">
                         <AlertTriangle className="text-[var(--theme-status-danger-text)]" size={16} />
                         Critical Alerts
                     </h3>
                     <div>
-                        <p className="text-4xl font-mono font-bold text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] tabular-nums">{activeAlerts}</p>
-                        <p className="text-xs text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] mt-1 font-medium">{metrics.lowStockCount} Low Stock Items</p>
-                        <p className="text-xs text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] font-semibold">{metrics.outOfStockCount} Out of Stock</p>
+                        <p className="text-4xl font-mono font-bold text-[var(--theme-status-danger-text)] tabular-nums">{activeAlerts}</p>
+                        <p className="text-xs text-[var(--theme-status-warning-text)] mt-1 font-medium">{metrics.lowStockCount} Low Stock Items</p>
+                        <p className="text-xs text-[var(--theme-status-danger-text)] font-semibold">{metrics.outOfStockCount} Out of Stock</p>
                     </div>
-                    <button onClick={() => navigate(METRIC_ROUTES.lowStock)} className="w-full py-2 bg-[var(--theme-bg-subtle)] bg-[var(--theme-status-danger-bg)] hover:text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-xl border border-[var(--theme-border)] transition-colors active:scale-[0.98] cursor-pointer">
+                    <button onClick={() => navigate(METRIC_ROUTES.lowStock)} className="w-full py-2 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-xl border border-[var(--theme-border)] transition-colors active:scale-[0.98] cursor-pointer">
                         View Alerts
                     </button>
                 </div>
 
-                {/* Top Products */}
-                <div className="lg:col-span-2">
-                    <WidgetErrorBoundary title="Top Products">
-                        <TopProductsWidget products={topProducts} />
-                    </WidgetErrorBoundary>
-                </div>
+                {/* Top Products (Only in standalone view mode) */}
+                {!embedded && (
+                    <div className="lg:col-span-2">
+                        <WidgetErrorBoundary title="Top Products">
+                            <TopProductsWidget products={topProducts} />
+                        </WidgetErrorBoundary>
+                    </div>
+                )}
             </div>
         </DashboardSection>
     );

@@ -314,6 +314,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                     currencySymbol={currencySymbol}
                     dateRange={dateRange}
                     inventoryValue={inventoryValue}
+                    embedded={embedded}
                 />
             )}
 
@@ -328,6 +329,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                     tooltipText={tooltipText}
                     currencySymbol={currencySymbol}
                     navigate={navigate}
+                    embedded={embedded}
                 />
             )}
 

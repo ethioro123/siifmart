@@ -307,7 +307,7 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
                 movements={movements}
                 handleViewAllLogs={handleViewAllLogs}
               />
-              <div className="lg:col-span-1 hidden lg:block">
+              <div className="lg:col-span-1">
                 <ZoneOccupancyCard
                   warehouseMetrics={warehouseMetrics}
                   fastMovers={FAST_MOVERS}
@@ -319,7 +319,7 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
         )}
 
         {/* 2. Zones & Capacity Panel */}
-        {(embedded || activeTab === 'storage') && (
+        {(!embedded && activeTab === 'storage') && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-1">

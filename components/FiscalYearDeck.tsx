@@ -1,8 +1,9 @@
 
 import React from 'react';
-import { Calendar, TrendingUp, CheckCircle, Clock, Lock } from 'lucide-react';
+import { TrendingUp, CheckCircle, Clock, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatDateTime } from '../utils/formatting';
+import { dashboardPanelClass } from './dashboard/shared/DashboardLayout';
 
 interface FiscalYearDeckProps {
     year: number;
@@ -17,7 +18,6 @@ interface FiscalYearDeckProps {
 }
 
 const FiscalYearDeck: React.FC<FiscalYearDeckProps> = ({ year, currentQuarter, metrics, onQuarterSelect }) => {
-
     // Helper to get quarter dates
     const getQuarterDates = (q: number) => {
         const start = new Date(year, (q - 1) * 3, 1);
@@ -29,9 +29,8 @@ const FiscalYearDeck: React.FC<FiscalYearDeckProps> = ({ year, currentQuarter, m
     const getProgress = () => {
         const now = new Date();
         const q = Math.floor(now.getMonth() / 3) + 1;
-        if (q !== currentQuarter || now.getFullYear() !== year) return 100; // If past/future, handle logic
+        if (q !== currentQuarter || now.getFullYear() !== year) return 100;
 
-        // If we are displaying the current year's deck
         const start = new Date(year, (q - 1) * 3, 1);
         const end = new Date(year, q * 3, 0);
         const totalDays = (end.getTime() - start.getTime()) / (1000 * 3600 * 24);
@@ -53,62 +52,78 @@ const FiscalYearDeck: React.FC<FiscalYearDeckProps> = ({ year, currentQuarter, m
                 return (
                     <motion.div
                         key={q}
-                        whileHover={{ y: -5 }}
+                        whileHover={{ y: -2 }}
+                        transition={{ duration: 0.15 }}
                         onClick={() => onQuarterSelect && onQuarterSelect(q)}
                         className={`
-                            relative overflow-hidden rounded-2xl p-4 border transition-all cursor-pointer
+                            ${dashboardPanelClass} relative min-w-0 flex flex-col justify-between transition-all duration-200 cursor-pointer
                             ${isCurrent
-                                ? 'bg-cyber-primary/10 border-cyber-primary shadow-[0_0_20px_rgba(0,255,157,0.2)]'
+                                ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-subtle)]/40 shadow-xs ring-1 ring-[var(--theme-accent)]/20'
                                 : isCompleted
-                                    ? 'bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)] border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--theme-bg-card)_10%,transparent)]'
-                                    : 'bg-[color-mix(in_srgb,var(--theme-overlay)_20%,transparent)] border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] opacity-60'}
+                                    ? 'hover:border-[var(--theme-border-focus)] hover:bg-[var(--theme-bg-card-hover)]'
+                                    : 'opacity-65 hover:opacity-85'}
                         `}
                     >
-                        {/* Header */}
-                        <div className="flex justify-between items-start mb-3">
-                            <div>
-                                <h3 className={`font-bold text-lg font-mono ${isCurrent ? 'text-cyber-primary' : 'text-[var(--theme-text-primary)]'}`}>Q{q}</h3>
-                                <p className="text-[10px] text-[var(--theme-text-muted)] font-mono uppercase">{getQuarterDates(q)}</p>
+                        <div>
+                            {/* Header */}
+                            <div className="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 className={`font-mono font-bold text-lg ${isCurrent ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-text-primary)]'}`}>
+                                        Q{q}
+                                    </h3>
+                                    <p className="text-[11px] text-[var(--theme-text-secondary)] font-mono mt-0.5">
+                                        {getQuarterDates(q)}
+                                    </p>
+                                </div>
+                                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
+                                    isCurrent
+                                        ? 'bg-[var(--theme-accent-subtle)] text-[var(--theme-accent)] border-[var(--theme-border-accent)]'
+                                        : isCompleted
+                                            ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
+                                            : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]'
+                                }`}>
+                                    {isCurrent ? <Clock size={15} /> : isCompleted ? <CheckCircle size={15} /> : <Lock size={15} />}
+                                </div>
                             </div>
-                            <div className={`p-2 rounded-lg ${isCurrent ? 'bg-cyber-primary/20 text-cyber-primary' : isCompleted ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-bg-panel)] text-[var(--theme-text-secondary)]'}`}>
-                                {isCurrent ? <Clock size={16} className="animate-pulse" /> : isCompleted ? <CheckCircle size={16} /> : <Lock size={16} />}
-                            </div>
-                        </div>
 
-                        {/* Metric (if provided) */}
-                        {data ? (
-                            <div className="mb-3">
-                                <p className="text-2xl font-bold text-[var(--theme-text-primary)] tracking-tight">{data.value}</p>
-                                <p className="text-[10px] text-[var(--theme-text-secondary)]">{data.label}</p>
-                                {data.trend && (
-                                    <div className="mt-1 text-xs flex items-center gap-1 text-[var(--theme-status-success-text)]">
-                                        <TrendingUp size={10} /> {data.trend}
-                                    </div>
-                                )}
-                            </div>
-                        ) : (
-                            <div className="h-12 flex items-center">
-                                {isFuture ? (
-                                    <p className="text-xs text-[var(--theme-text-secondary)] italic">Locked</p>
-                                ) : (
-                                    <p className="text-xs text-[var(--theme-text-muted)] italic">--</p>
-                                )}
-                            </div>
-                        )}
+                            {/* Metric (if provided) */}
+                            {data ? (
+                                <div className="mb-2">
+                                    <p className="text-2xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)]">
+                                        {data.value}
+                                    </p>
+                                    <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">{data.label}</p>
+                                    {data.trend && (
+                                        <div className="mt-1 text-xs flex items-center gap-1 text-[var(--theme-status-success-text)] font-mono">
+                                            <TrendingUp size={12} /> {data.trend}
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="h-10 flex items-center">
+                                    {isFuture ? (
+                                        <p className="text-xs text-[var(--theme-text-secondary)] italic">Locked</p>
+                                    ) : (
+                                        <p className="text-xs text-[var(--theme-text-secondary)] italic">--</p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
 
                         {/* Progress Bar (Current Only) */}
                         {isCurrent && (
-                            <div className="w-full bg-[color-mix(in_srgb,var(--theme-overlay)_40%,transparent)] h-1.5 rounded-full overflow-hidden mt-2">
-                                <div
-                                    className="h-full bg-cyber-primary"
-                                    ref={(el) => { if (el) el.style.width = `${getProgress()}%`; }}
-                                />
+                            <div className="mt-3 pt-2.5 border-t border-[var(--theme-border)]/50">
+                                <div className="w-full bg-[var(--theme-border)] h-1.5 rounded-full overflow-hidden">
+                                    <div
+                                        className="h-full bg-[var(--theme-accent)] rounded-full transition-all duration-300"
+                                        style={{ width: `${getProgress()}%` }}
+                                    />
+                                </div>
+                                <p className="text-[11px] font-mono text-[var(--theme-accent)] text-right mt-1.5 font-medium">
+                                    {Math.round(getProgress())}% Elapsed
+                                </p>
                             </div>
                         )}
-                        {isCurrent && (
-                            <p className="text-[9px] text-cyber-primary text-right mt-1">{Math.round(getProgress())}% Elapsed</p>
-                        )}
-
                     </motion.div>
                 );
             })}

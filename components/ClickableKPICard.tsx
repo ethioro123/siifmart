@@ -20,6 +20,8 @@ interface ClickableKPICardProps {
   trendValue?: string;
 }
 
+import { dashboardPanelClass } from './dashboard/shared/DashboardLayout';
+
 export default function ClickableKPICard({
   title,
   value,
@@ -48,34 +50,28 @@ export default function ClickableKPICard({
     <div
       onClick={isClickable ? handleClick : undefined}
       className={`
-        bg-cyber-gray border border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] rounded-2xl p-6
-        flex items-center justify-between
-        transition-all group
-        ${isClickable ? 'cursor-pointer hover:border-cyber-primary/50 hover:bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)]' : 'hover:border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)]'}
+        ${dashboardPanelClass}
+        flex items-center justify-between transition-all duration-200
+        ${isClickable ? 'cursor-pointer hover:border-[var(--theme-accent)]/40 hover:bg-[var(--theme-bg-card-hover)]' : ''}
         ${bg || ''}
       `}
     >
-      <div className="flex-1">
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-[var(--theme-text-muted)] text-xs font-bold uppercase tracking-wider">{title}</p>
+      <div className="flex-1 min-w-0 pr-4">
+        <div className="flex items-center justify-between mb-1.5">
+          <p className="text-[var(--theme-text-secondary)] text-xs font-medium tracking-tight">{title}</p>
           {trend && trendValue && (
-            <div className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+            <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-medium ${
               trend === 'up' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)]'
             }`}>
               {trend === 'up' ? '↑' : '↓'} {trendValue}
             </div>
           )}
         </div>
-        <h3 className="text-2xl font-mono font-bold text-[var(--theme-text-primary)]">{value}</h3>
+        <h3 className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)]">{value}</h3>
         {sub && <p className="text-xs text-[var(--theme-text-secondary)] mt-1">{sub}</p>}
-        {isClickable && (
-          <p className="text-[10px] text-cyber-primary mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            Click to view details →
-          </p>
-        )}
       </div>
-      <div className={`p-4 rounded-xl ${bg || 'bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)]'} ${color} group-hover:scale-110 transition-transform`}>
-        <Icon size={24} />
+      <div className={`w-10 h-10 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] ${color || 'text-[var(--theme-text-secondary)]'} flex items-center justify-center shrink-0`}>
+        <Icon size={20} />
       </div>
     </div>
   );

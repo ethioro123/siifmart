@@ -24,6 +24,7 @@ interface FinancialSectionProps {
     currencySymbol: string;
     dateRange: string;
     inventoryValue: number;
+    embedded?: boolean;
 }
 
 export const FinancialSection = ({
@@ -38,8 +39,47 @@ export const FinancialSection = ({
     tooltipText,
     currencySymbol,
     dateRange,
-    inventoryValue
+    inventoryValue,
+    embedded = false
 }: FinancialSectionProps) => {
+    if (embedded) {
+        return (
+            <div className={`${dashboardPanelClass} p-4 sm:p-6`}>
+                <WidgetErrorBoundary title="Category Performance">
+                    <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-sm">
+                            <Layers className="text-[var(--chart-series-2)]" size={18} />
+                            Revenue by Product Category
+                        </h3>
+                        <span className="text-xs font-mono text-[var(--theme-text-secondary)]">Portfolio Distribution</span>
+                    </div>
+                    <div className="w-full h-[260px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={revenueByCategory} layout="vertical">
+                                <XAxis type="number" hide />
+                                <YAxis dataKey="name" type="category" width={110} tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                <Tooltip
+                                    cursor={{ fill: 'rgba(128,128,128,0.06)' }}
+                                    contentStyle={{
+                                        backgroundColor: 'var(--theme-bg-panel)',
+                                        border: '1px solid var(--theme-border)',
+                                        borderRadius: '12px',
+                                        padding: '10px 12px',
+                                        boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                        color: 'var(--theme-text-primary)'
+                                    }}
+                                    itemStyle={{ color: 'var(--theme-text-primary)' }}
+                                    labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
+                                    formatter={(val: any) => [`${currencySymbol} ${Number(val).toLocaleString()}`, 'Revenue']}
+                                />
+                                <Bar dataKey="value" fill="var(--chart-series-2)" barSize={14} radius={[0, 6, 6, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </WidgetErrorBoundary>
+            </div>
+        );
+    }
     return (
         <DashboardSection title="Financial Command Center" icon={DollarSign} className="col-span-1 md:col-span-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
