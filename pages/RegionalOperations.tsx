@@ -1,3 +1,6 @@
+import { dashboardPanelClass } from '../components/dashboard/shared/DashboardLayout';
+import { DashboardHeader, dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
+import { DASHBOARD_NAMES } from '../utils/dashboardPresentation';
 import { TerritoryOverview } from '../components/regional-ops/TerritoryOverview';
 import { isCountryOverviewRole, isTerritoryOverviewRole } from '../utils/territoryOverview';
 import { useSearchParams } from 'react-router-dom';
@@ -60,7 +63,8 @@ export default function RegionalOperations() {
   return isTerritoryOverviewRole(user?.role) && !detailedDesk
     ? <TerritoryOverview /> : <RegionalOperationsDetail />;
 }
-function RegionalOperationsDetail() {
+export function RegionalOperationsInline() { return <RegionalOperationsDetail embedded />; }
+function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
   const { user } = useStore();
   const [activeTab, setActiveTab] = useState<RegionalDeskTab>(() => getDefaultRegionalDeskTab(user?.role));
@@ -95,18 +99,23 @@ function RegionalOperationsDetail() {
     regionalListsUnavailable
   } = areaData;
 
+  const openDesk = (tab: RegionalDeskTab) => {
+    setActiveTab(tab);
+    const target = embedded ? `regional-desk-${tab}` : 'regional-desk-panel';
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(target)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  };
+
   const handleAuditLPIncidents = () => {
     if (overrideVelocityBreaches.length > 0) {
       setSelectedBreach(overrideVelocityBreaches[0]);
       setIsAuditModalOpen(true);
     }
-    setActiveTab('loss_prevention');
-    document.getElementById('regional-desk-panel')?.scrollIntoView({ behavior: 'smooth' });
+    openDesk('loss_prevention');
   };
 
   const handleOpenProcurement = () => {
-    setActiveTab('procurement');
-    document.getElementById('regional-desk-panel')?.scrollIntoView({ behavior: 'smooth' });
+    openDesk('procurement');
   };
 
   const handleAuditBreach = (breach: OverrideVelocityBreach) => {
@@ -114,14 +123,14 @@ function RegionalOperationsDetail() {
     setIsAuditModalOpen(true);
   };
 
-  if (areaData.isAreaManager) return <AreaOperations data={areaData} />;
+  if (areaData.isAreaManager) return <AreaOperations data={areaData} embedded={embedded} />;
   if (summaryUnavailable || regionalListsUnavailable) return <div role="status" className="p-6 text-[var(--theme-text-primary)]">Regional operating data is loading or unavailable. Refresh to try again if it does not appear.</div>;
 
   const regionName = currentRegion?.name || regionCode || 'Territory';
   const countryName = getCountryProfile(activeCountry).name.split(' (')[0];
 
   return (
-    <div className="space-y-6 w-full max-w-full p-2 sm:p-4 md:p-6 pb-24 animate-in fade-in duration-300">
+    <div className={dashboardWorkspaceClass}>
       {/* Executive Inspection Banner (for CEO / Country Operations Director auditing the region) */}
       <RegionalAuditLensBanner
         isAuditInspection={isAuditInspection}
@@ -131,42 +140,7 @@ function RegionalOperationsDetail() {
         navigate={navigate}
       />
 
-      {/* Regional Command Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-accent)]">
-              {regionCode}
-            </span>
-            <span className="text-xs font-semibold uppercase px-2 py-0.5 rounded-md bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)]">
-              {countryName}
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--theme-text-primary)] mt-1.5">
-            {regionName} Command
-          </h1>
-          <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-            Tactical store/warehouse health, intra-regional stock balance, autonomous procurement & LP audit
-          </p>
-        </div>
-
-        {/* Regional snapshot */}
-        <div className="flex flex-wrap items-center gap-2">
-          <ProductApprovalInboxButton />
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-xs">
-            <Activity className="w-4 h-4 text-[var(--theme-accent)]" aria-hidden="true" />
-            <span className="font-mono font-bold text-[var(--theme-text-primary)]">
-              {metrics.openRegistersCount} Tills Open
-            </span>
-          </div>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-xs">
-            <Building2 className="w-4 h-4 text-[var(--theme-accent)]" />
-            <span className="font-mono font-bold text-[var(--theme-text-primary)]">
-              {regionalSites.length} Facilities
-            </span>
-          </div>
-        </div>
-      </div>
+      {!embedded && <DashboardHeader title={DASHBOARD_NAMES.dashboard} description={`${regionName} · ${regionCode} · ${countryName}`} actions={<><ProductApprovalInboxButton /><span className="text-sm text-[var(--theme-text-secondary)]">{metrics.openRegistersCount} Tills Open · {regionalSites.length} Facilities</span></>} />}
 
       {/* Autonomous Purchase Order Alert Banner & Override Velocity Breach Warning Banner */}
       <RegionalOperationsAlertBanners
@@ -181,7 +155,7 @@ function RegionalOperationsDetail() {
       {/* Macro Regional Metrics Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {/* Today Sales */}
-        <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
+        <div className={`${dashboardPanelClass} `}>
           <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
             <span>Today Sales</span>
             <DollarSign className="w-4 h-4 text-[var(--theme-status-success)]" aria-hidden="true" />
@@ -195,7 +169,7 @@ function RegionalOperationsDetail() {
         </div>
 
         {/* Monthly Procurement Spend */}
-        <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
+        <div className={`${dashboardPanelClass} `}>
           <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
             <span>Monthly PO Spend</span>
             <Truck className="w-4 h-4 text-[var(--theme-accent)]" />
@@ -209,7 +183,7 @@ function RegionalOperationsDetail() {
         </div>
 
         {/* Workforce */}
-        <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
+        <div className={`${dashboardPanelClass} `}>
           <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
             <span>Regional Staff</span>
             <Users className="w-4 h-4 text-[var(--theme-accent)]" aria-hidden="true" />
@@ -223,7 +197,7 @@ function RegionalOperationsDetail() {
         </div>
 
         {/* Risk & LP Incidents */}
-        <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
+        <div className={`${dashboardPanelClass} `}>
           <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
             <span>Flagged Incidents</span>
             <ShieldAlert className="w-4 h-4 text-[var(--theme-status-warning)]" aria-hidden="true" />
@@ -245,9 +219,10 @@ function RegionalOperationsDetail() {
         pendingPicks={fulfillmentMetrics.pendingPicks}
         inProgressPacks={fulfillmentMetrics.inProgressPacks}
         activeStaffCount={summaryRows.reduce((sum, row) => sum + row.staff_count, 0)}
-        onSelectTab={(tab: RegionalDeskTab) => setActiveTab(tab)}
+        onSelectTab={openDesk}
       />
 
+      {!embedded && <>
       {/* 5 Desks Navigation Tabs */}
       <div role="group" aria-label="Regional operations desks" className="flex items-center gap-1.5 p-1 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] overflow-x-auto custom-scrollbar">
         <button
@@ -326,10 +301,11 @@ function RegionalOperationsDetail() {
         </button>
       </div>
 
+      </>}
       {/* Desk Content */}
       <div id="regional-desk-panel" className="pt-2">
-        {activeTab === 'facilities' && (
-          <div className="space-y-6">
+        {(embedded || activeTab === 'facilities') && (
+          <div id="regional-desk-facilities" className="space-y-6">
             <RegionalInventoryHealthDeck
               totalValue={inventoryMetrics.totalValue}
               lowStockCount={inventoryMetrics.lowStockCount}
@@ -337,8 +313,8 @@ function RegionalOperationsDetail() {
               optimalStockCount={inventoryMetrics.optimalStockCount}
               totalSKUs={inventoryMetrics.totalSKUs}
               currencySymbol={currencySymbol}
-              onOpenTransfers={() => setActiveTab('transfers')}
-              onOpenProcurement={() => setActiveTab('procurement')}
+              onOpenTransfers={() => openDesk('transfers')}
+              onOpenProcurement={() => openDesk('procurement')}
             />
             <RegionalVelocityDeck
               sitePerformance={sitePerformance}
@@ -352,16 +328,19 @@ function RegionalOperationsDetail() {
           </div>
         )}
 
-        {activeTab === 'transfers' && (
+        {(embedded || activeTab === 'transfers') && (
+          <section id="regional-desk-transfers">
           <RegionalTransferDesk
             regionCode={regionCode}
             regionalSites={regionalSites}
             regionalEmployees={regionalEmployees}
             currencySymbol={currencySymbol}
           />
+          </section>
         )}
 
-        {activeTab === 'procurement' && (
+        {(embedded || activeTab === 'procurement') && (
+          <section id="regional-desk-procurement">
           <RegionalProcurementDesk
             currentRegion={currentRegion}
             pendingAutonomousPOs={pendingAutonomousPOs}
@@ -374,18 +353,22 @@ function RegionalOperationsDetail() {
             autonomousLimit={metrics.autonomousLimit}
             currencySymbol={currencySymbol}
           />
+          </section>
         )}
 
-        {activeTab === 'workforce' && (
+        {(embedded || activeTab === 'workforce') && (
+          <section id="regional-desk-workforce">
           <RegionalWorkforceDesk
             regionCode={regionCode}
             regionalEmployees={regionalEmployees}
             regionalSites={regionalSites}
             pendingCandidates={pendingCandidateTalent}
           />
+          </section>
         )}
 
-        {activeTab === 'loss_prevention' && (
+        {(embedded || activeTab === 'loss_prevention') && (
+          <section id="regional-desk-loss_prevention">
           <RegionalLPIncidentDeck
             regionCode={regionCode}
             regionalSites={regionalSites}
@@ -395,6 +378,7 @@ function RegionalOperationsDetail() {
             overrideVelocityBreaches={overrideVelocityBreaches}
             onAuditBreach={handleAuditBreach}
           />
+          </section>
         )}
       </div>
 

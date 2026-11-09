@@ -103,8 +103,8 @@ describe('POSCommandHeader', () => {
       />
     );
 
-    expect(screen.getByText('Bishoftu Lakefront Supermarket')).toBeTruthy();
-    expect(screen.getByText('ET-STG-101')).toBeTruthy();
+    expect(screen.getByText(/Bishoftu Lakefront Supermarket/)).toBeTruthy();
+    expect(screen.getByText(/ET-STG-101/)).toBeTruthy();
     expect(screen.getByText('STF-001')).toBeTruthy();
     expect(screen.getByText('Counter 1')).toBeTruthy();
     expect(screen.getByTestId('cyber-clock')).toBeTruthy();

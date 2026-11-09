@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React from 'react';
 import { Box, ShoppingCart, Undo, Clock, Truck, AlertTriangle, PieChart as PieChartIcon } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
@@ -72,12 +73,12 @@ export const InventorySection = ({
                 </WidgetErrorBoundary>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[400px]">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-[400px]">
                 {/* Stock Health */}
-                <div className="lg:col-span-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 relative flex flex-col shadow-sm">
+                <div className={`${dashboardPanelClass} lg:col-span-1 relative flex flex-col bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
                     <WidgetErrorBoundary title="Stock Health">
                         <h3 className="font-bold text-[var(--theme-text-primary)] mb-2 flex items-center gap-2 text-sm">
-                            <PieChartIcon className="text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]" size={16} />
+                            <PieChartIcon className="text-[var(--chart-series-2)]" size={16} />
                             Stock Health
                         </h3>
                         <div className="flex-1 w-full min-h-0 relative">
@@ -86,7 +87,19 @@ export const InventorySection = ({
                                     <Pie data={stockStatusData} innerRadius={40} outerRadius={60} paddingAngle={5} dataKey="value">
                                         {stockStatusData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />)}
                                     </Pie>
-                                    <Tooltip contentStyle={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: '12px', fontSize: '12px' }} itemStyle={{ color: tooltipText }} />
+                                    <Tooltip
+                                        contentStyle={{
+                                            backgroundColor: 'var(--theme-bg-panel)',
+                                            border: '1px solid var(--theme-border)',
+                                            borderRadius: '12px',
+                                            padding: '10px 12px',
+                                            boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                            color: 'var(--theme-text-primary)',
+                                            fontSize: '12px'
+                                        }}
+                                        itemStyle={{ color: 'var(--theme-text-primary)' }}
+                                        labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
+                                    />
                                 </PieChart>
                             </ResponsiveContainer>
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -97,7 +110,7 @@ export const InventorySection = ({
                 </div>
 
                 {/* Critical Alerts */}
-                <div className="lg:col-span-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 relative flex flex-col justify-between group shadow-sm">
+                <div className={`${dashboardPanelClass} lg:col-span-1 relative flex flex-col justify-between group bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
                     <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-sm">
                         <AlertTriangle className="text-[var(--theme-status-danger-text)]" size={16} />
                         Critical Alerts

@@ -1,3 +1,4 @@
+import { isCorporateHqDirectorateRole } from '../utils/roleSegregation';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../contexts/CentralStore';
@@ -7,20 +8,20 @@ import { isCountryOverviewRole } from '../utils/territoryOverview';
 import { canSelectSite } from '../utils/siteSwitching';
 import { territoryOverviewService } from '../services/territory-overview.service';
 import { regionsService } from '../services/regions.service';
-export function useTerritoryOverview(mode?: 'country') {
+export function useTerritoryOverview(mode?: 'country', enabled = true) {
     const { user } = useStore();
     const { effectiveCountry, countrySites = [], sites: cachedSites, employees, settings } = useData();
     const country = effectiveCountry || settings.country || '';
     const [params] = useSearchParams();
-    const countryRole = isCountryOverviewRole(user?.role) || (mode === 'country' && user?.role === 'group_ceo');
-    const directory = useQuery({ queryKey: ['territory-directory', user?.id, country], queryFn: () => territoryOverviewService.sites(country), enabled: Boolean(user?.id && country), staleTime: 60_000 });
-    const regionQuery = useQuery({ queryKey: ['regions', 'overview', user?.id, country], queryFn: () => regionsService.getRegions(country), enabled: Boolean(user?.id && country), staleTime: 60_000 });
+    const countryRole = isCountryOverviewRole(user?.role) || (mode === 'country' && isCorporateHqDirectorateRole(user?.role || ''));
+    const directory = useQuery({ queryKey: ['territory-directory', user?.id, country], queryFn: () => territoryOverviewService.sites(country), enabled: Boolean(enabled && user?.id && country), staleTime: 60_000 });
+    const regionQuery = useQuery({ queryKey: ['regions', 'overview', user?.id, country], queryFn: () => regionsService.getRegions(country), enabled: Boolean(enabled && user?.id && country), staleTime: 60_000 });
     const homeDirectory = [...(directory.data || []), ...countrySites, ...cachedSites];
     const lockedRegion = getUserRegion(user, homeDirectory, employees);
     const requestedRegion = mode === 'country' ? null : countryRole ? params.get('regionCode') : lockedRegion;
     const regions = (regionQuery.data || []).filter(region => region.country === country && (countryRole || Boolean(lockedRegion)) && (!requestedRegion || region.code === requestedRegion));
     const queries = useQueries({ queries: regions.map(region => ({ queryKey: ['regional-operating-summary', user?.id, region.code, country],
-        queryFn: () => territoryOverviewService.summary(region.code, country), enabled: Boolean(user?.id && directory.isSuccess), staleTime: 60_000, retry: false })) });
+        queryFn: () => territoryOverviewService.summary(region.code, country), enabled: Boolean(enabled && user?.id && directory.isSuccess), staleTime: 60_000, retry: false })) });
     const available = countryRole || Boolean(lockedRegion);
     const allSites = (directory.data || []).filter(site => canSelectSite(user, site, homeDirectory, employees, country));
     const sites = allSites.filter(site => (!requestedRegion || site.region_code === requestedRegion) && (countryRole || site.region_code === lockedRegion));

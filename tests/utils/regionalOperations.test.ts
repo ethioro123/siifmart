@@ -8,21 +8,21 @@ describe('Regional Operations Architecture & RBAC', () => {
   describe('getRoleDashboardRoute - Sovereign Routing', () => {
     it('routes regional_operations_manager to /regional-ops by default', () => {
       const route = getRoleDashboardRoute('regional_operations_manager');
-      expect(route).toBe('/regional-ops');
+      expect(route).toBe('/dashboard');
     });
 
     it('routes the 5 regional functional leads to /regional-ops', () => {
       const regionalLeads: UserRole[] = ['regional_procurement_manager', 'regional_finance_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_security_manager'];
 
       regionalLeads.forEach(role => {
-        expect(getRoleDashboardRoute(role)).toBe('/regional-ops');
+        expect(getRoleDashboardRoute(role)).toBe('/dashboard');
       });
     });
 
     it('keeps the group CEO at HQ and country operations on the country overview', () => {
-      expect(getRoleDashboardRoute('group_ceo')).toBe('/admin');
-      expect(getRoleDashboardRoute('group_ceo')).toBe('/admin');
-      expect(getRoleDashboardRoute('country_operations_director')).toBe('/country-command');
+      expect(getRoleDashboardRoute('group_ceo')).toBe('/dashboard');
+      expect(getRoleDashboardRoute('group_ceo')).toBe('/dashboard');
+      expect(getRoleDashboardRoute('country_operations_director')).toBe('/dashboard');
     });
 
     it('routes floor staff to terminal interfaces (POS or WMS)', () => {

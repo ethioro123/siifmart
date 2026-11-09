@@ -1,3 +1,4 @@
+import { dashboard } from './dashboard';
 import { movementIntegrity } from './movementIntegrity';
 import {datePreferences} from './datePreferences';
 import {fefo} from './fefo';
@@ -68,6 +69,7 @@ export const warehouse: TranslationBlock = {
     ...messages,
     messages,
     ...core,
+    dashboard,
     core,
     ...count,
     count,

@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { Thermometer } from 'lucide-react';
 
@@ -17,7 +18,7 @@ export const ZoneOccupancyCard: React.FC<ZoneOccupancyCardProps> = ({
     return (
         <div className="flex flex-col gap-6">
             {/* Spatial Density Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 sm:p-6 shadow-xs flex-1">
+            <div className={`${dashboardPanelClass} flex-1`}>
                 <div className="flex items-center gap-3 mb-6">
                     <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent)]/10/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                         <Thermometer size={16} />
@@ -79,7 +80,7 @@ export const ZoneOccupancyCard: React.FC<ZoneOccupancyCardProps> = ({
             </div>
 
             {/* Velocity Ranking Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 sm:p-6 shadow-xs">
+            <div className={`${dashboardPanelClass} `}>
                 <div className="mb-4">
                     <h4 className="text-xs font-semibold text-[var(--theme-text-primary)]">Velocity Ranking</h4>
                     <p className="text-[11px] text-[var(--theme-text-secondary)]">Fastest moving SKUs</p>

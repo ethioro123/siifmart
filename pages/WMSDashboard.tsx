@@ -1,3 +1,4 @@
+import { dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
 import React from 'react';
 import {
   Box, Activity, Users2, LayoutGrid, Cpu
@@ -26,7 +27,7 @@ import { logger } from '../utils/logger';
 
 type ActivePanel = 'flow' | 'storage' | 'team' | 'all';
 
-export default function WMSDashboard() {
+export default function WMSDashboard({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
   const { user } = useStore();
   const { movements, addNotification, activeSite, sites, employees, settings, effectiveCountry } = useData();
@@ -211,11 +212,12 @@ export default function WMSDashboard() {
   };
 
   return (
-    <div className="space-y-6 md:space-y-8 bg-transparent relative transition-colors duration-200 w-full max-w-full overflow-hidden">
+    <div className={dashboardWorkspaceClass}>
       <div className="space-y-6">
 
         {/* ===== TOP BAR (Apple Minimalist Operations Header) ===== */}
         <WMSHeaderBar
+          embedded={embedded}
           countryProfile={countryProfile}
           activeCountry={activeCountry}
           refreshing={refreshing}
@@ -241,6 +243,7 @@ export default function WMSDashboard() {
           dateRange={dateRange}
         />
 
+        {!embedded && <>
         {/* ===== PANEL NAVIGATION TABS (Apple Segmented Control) ===== */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 pb-1 border-b border-[var(--theme-border)]">
           <div role="group" aria-label="Warehouse dashboard panels" className="inline-flex items-center p-1 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] shadow-2xs gap-1 overflow-x-auto no-scrollbar">
@@ -276,8 +279,9 @@ export default function WMSDashboard() {
 
         {/* ===== PANEL CONTENT ===== */}
 
+        </>}
         {/* 1. Fulfillment & Flow Panel */}
-        {activeTab === 'flow' && (
+        {(embedded || activeTab === 'flow') && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <DashboardFlowDynamics
@@ -315,7 +319,7 @@ export default function WMSDashboard() {
         )}
 
         {/* 2. Zones & Capacity Panel */}
-        {activeTab === 'storage' && (
+        {(embedded || activeTab === 'storage') && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-1">
@@ -340,7 +344,7 @@ export default function WMSDashboard() {
         )}
 
         {/* 3. Roster & Team Panel */}
-        {activeTab === 'team' && (
+        {(embedded || activeTab === 'team') && (
           <FacilityRosterSection
             canOnboard={canOnboard}
             onOpenOnboardModal={() => setIsOnboardModalOpen(true)}

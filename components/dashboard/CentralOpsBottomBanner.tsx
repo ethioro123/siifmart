@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from './shared/DashboardLayout';
 import React from 'react';
 import { Activity, Download } from 'lucide-react';
 import { DesktopDownloadButton } from './widgets/DesktopDownloadButton';
@@ -10,7 +11,7 @@ export const CentralOpsBottomBanner: React.FC<CentralOpsBottomBannerProps> = ({
     onGenerateReport
 }) => {
     return (
-        <div className="mt-12 p-5 sm:p-6 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className={`${dashboardPanelClass} mt-12 flex flex-col sm:flex-row items-center justify-between gap-4`}>
             <div className="flex items-center gap-3 w-full sm:w-auto">
                 <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 flex items-center justify-center shrink-0">
                     <Activity size={20} />

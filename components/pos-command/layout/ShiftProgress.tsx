@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { usePOSCommand } from '../POSCommandContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -17,7 +18,7 @@ export const ShiftProgress: React.FC = () => {
     // Inactive drawer zero-state for cashiers without an active shift
     if (!activeShift && !isCentralHQ) {
         return (
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 lg:p-8 shadow-xs isolate">
+            <div className={`${dashboardPanelClass} lg:p-8 isolate`}>
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                     <div className="space-y-2">
                         <div className="flex items-center gap-2">
@@ -59,7 +60,7 @@ export const ShiftProgress: React.FC = () => {
         : Math.min((shiftTxCount / dailyTxTarget) * 100, 100);
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 lg:p-8 shadow-xs isolate">
+        <div className={`${dashboardPanelClass} lg:p-8 isolate`}>
             <div>
                 {/* Header row */}
                 <div className="flex justify-between items-end mb-6">
@@ -117,7 +118,7 @@ export const ShiftProgress: React.FC = () => {
                             { label: t('pos.card'), display: `${CURRENCY_SYMBOL} ${getShiftSummary().card.toLocaleString()}`, icon: CreditCard, color: 'bg-[var(--theme-accent)]/10 text-[var(--theme-accent)]' },
                             { label: t('pos.mobileMoney'), display: `${CURRENCY_SYMBOL} ${getShiftSummary().mobile.toLocaleString()}`, icon: Smartphone, color: 'bg-[var(--theme-accent)]/10 text-[var(--theme-accent)]' },
                         ].map(({ label, display, icon: Icon, color }) => (
-                            <div key={label} className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl p-4 transition-colors hover:bg-[var(--theme-bg-card-hover)] flex items-center gap-3.5 shadow-2xs">
+                            <div key={label} className={`${dashboardPanelClass} transition-colors hover:bg-[var(--theme-bg-card-hover)] flex items-center gap-3.5`}>
                                 <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center shrink-0`}>
                                     <Icon size={18} />
                                 </div>
@@ -133,7 +134,7 @@ export const ShiftProgress: React.FC = () => {
                             { label: t('posCommand.speedAndPace'), display: t('posCommand.onSchedule'), icon: Zap, color: 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]' },
                             { label: t('posCommand.drawerProtocol'), display: t('posCommand.blindActive'), icon: Lock, color: 'bg-[var(--theme-accent)]/10 text-[var(--theme-accent)]' },
                         ].map(({ label, display, icon: Icon, color }) => (
-                            <div key={label} className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl p-4 transition-colors hover:bg-[var(--theme-bg-card-hover)] flex items-center gap-3.5 shadow-2xs">
+                            <div key={label} className={`${dashboardPanelClass} transition-colors hover:bg-[var(--theme-bg-card-hover)] flex items-center gap-3.5`}>
                                 <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center shrink-0`}>
                                     <Icon size={18} />
                                 </div>

@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -42,7 +43,7 @@ export const OperationalThroughputCard: React.FC<OperationalThroughputCardProps>
   };
 
   return (
-    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 sm:p-6 relative overflow-hidden shadow-xs">
+    <div className={`${dashboardPanelClass} relative overflow-hidden`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4 relative">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">

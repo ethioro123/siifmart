@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../../dashboard/shared/DashboardLayout';
 import React, { useState } from 'react';
 import { usePOSCommand } from '../POSCommandContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -86,7 +87,7 @@ export const DashboardKPIs: React.FC = () => {
             {/* Apple Pro 4-Card Unified Command Deck */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                 {/* Card 1: Shift Progress & Target */}
-                <div className="group relative bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 overflow-hidden transition-all duration-300 shadow-2xs hover:shadow-xs hover:border-[var(--theme-accent)]/40 flex flex-col justify-between">
+                <div className={`${dashboardPanelClass} group relative overflow-hidden transition-all duration-300 hover:border-[var(--theme-accent)]/40 flex flex-col justify-between`}>
                     <div>
                         <div className="flex justify-between items-start mb-3">
                             <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
@@ -140,7 +141,7 @@ export const DashboardKPIs: React.FC = () => {
                 </div>
 
                 {/* Card 2: Cash Drawer & Blind Protocol */}
-                <div className="group relative bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 overflow-hidden transition-all duration-300 shadow-2xs hover:shadow-xs hover:border-[var(--theme-accent)]/40 flex flex-col justify-between">
+                <div className={`${dashboardPanelClass} group relative overflow-hidden transition-all duration-300 hover:border-[var(--theme-accent)]/40 flex flex-col justify-between`}>
                     <div>
                         <div className="flex justify-between items-start mb-3">
                             <div className="w-9 h-9 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
@@ -182,7 +183,7 @@ export const DashboardKPIs: React.FC = () => {
                 </div>
 
                 {/* Card 3: Total Transactions / Volume */}
-                <div className="group relative bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 overflow-hidden transition-all duration-300 shadow-2xs hover:shadow-xs hover:border-[var(--theme-accent)]/40 flex flex-col justify-between">
+                <div className={`${dashboardPanelClass} group relative overflow-hidden transition-all duration-300 hover:border-[var(--theme-accent)]/40 flex flex-col justify-between`}>
                     <div>
                         <div className="flex justify-between items-start mb-3">
                             <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
@@ -203,7 +204,7 @@ export const DashboardKPIs: React.FC = () => {
                 </div>
 
                 {/* Card 4: Returns & Policy Compliance */}
-                <div className="group relative bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 overflow-hidden transition-all duration-300 shadow-2xs hover:shadow-xs hover:border-[var(--theme-accent)]/40 flex flex-col justify-between">
+                <div className={`${dashboardPanelClass} group relative overflow-hidden transition-all duration-300 hover:border-[var(--theme-accent)]/40 flex flex-col justify-between`}>
                     <div>
                         <div className="flex justify-between items-start mb-3">
                             <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${

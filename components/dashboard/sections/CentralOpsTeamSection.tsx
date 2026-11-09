@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React, { useState, useEffect } from 'react';
 import {
     Users, BarChart3, ShieldCheck, Headphones, ClipboardCheck,
@@ -63,7 +64,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
     return (
         <div className="space-y-8 animate-fadeIn">
             {/* Header & Command Charter */}
-            <div className="p-6 bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] rounded-2xl border border-[var(--theme-border)] shadow-sm relative overflow-hidden">
+            <div className={`${dashboardPanelClass} text-[var(--theme-text-primary)] relative overflow-hidden`}>
                 <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
                     <Users size={160} />
                 </div>
@@ -130,7 +131,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
             {/* The 4 Functional Pods Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* 1. Analytics & Telemetry Pod */}
-                <div className="p-5 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm flex flex-col justify-between">
+                <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
                     <div>
                         <div className="flex items-center justify-between mb-3">
                             <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)] flex items-center justify-center">
@@ -157,7 +158,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                 </div>
 
                 {/* 2. Loss Prevention & Security Pod */}
-                <div className="p-5 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm flex flex-col justify-between">
+                <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
                     <div>
                         <div className="flex items-center justify-between mb-3">
                             <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] flex items-center justify-center">
@@ -184,7 +185,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                 </div>
 
                 {/* 3. Customer Care & Advocacy Pod */}
-                <div className="p-5 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm flex flex-col justify-between">
+                <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
                     <div>
                         <div className="flex items-center justify-between mb-3">
                             <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] flex items-center justify-center">
@@ -211,7 +212,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                 </div>
 
                 {/* 4. Store Operations Auditor Pod */}
-                <div className="p-5 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm flex flex-col justify-between relative overflow-hidden">
+                <div className={`${dashboardPanelClass} flex flex-col justify-between relative overflow-hidden`}>
                     <div className="absolute top-0 right-0 w-1.5 h-full bg-[var(--theme-status-warning-bg)]" />
                     <div>
                         <div className="flex items-center justify-between mb-3">
@@ -240,7 +241,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
             </div>
 
             {/* Direct Reporting Lines Bar */}
-            <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-2xl border border-[var(--theme-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className={`${dashboardPanelClass} flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 flex items-center justify-center">
                         <Store size={16} />

@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { Activity, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 
@@ -11,7 +12,7 @@ export const DashboardStreamMonitor: React.FC<DashboardStreamMonitorProps> = ({
     handleViewAllLogs
 }) => {
     return (
-        <div className="lg:col-span-3 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 sm:p-6 shadow-xs">
+        <div className={`${dashboardPanelClass} lg:col-span-3`}>
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent)]/10/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">

@@ -1,3 +1,5 @@
+import { DashboardHeader } from './shared/DashboardLayout';
+import { DASHBOARD_NAMES } from '../../utils/dashboardPresentation';
 import React from 'react';
 import {
     Activity, LayoutDashboard, DollarSign, Box,
@@ -10,6 +12,7 @@ import DateRangeSelector from '../DateRangeSelector';
 import { CyberClock } from './widgets/CyberClock';
 
 interface CentralOperationsHeaderProps {
+    embedded?: boolean;
     activeCountry: Country;
     viewMode: CentralOpsViewMode;
     onViewModeChange: (mode: CentralOpsViewMode) => void;
@@ -23,6 +26,7 @@ interface CentralOperationsHeaderProps {
 }
 
 export const CentralOperationsHeader: React.FC<CentralOperationsHeaderProps> = ({
+    embedded = false,
     activeCountry,
     viewMode,
     onViewModeChange,
@@ -48,47 +52,10 @@ export const CentralOperationsHeader: React.FC<CentralOperationsHeaderProps> = (
         { id: 'all', label: 'All Modules', icon: Eye }
     ];
 
+    if (embedded) return <section className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-lg font-semibold">Performance and operations</h2><p className="mt-1 text-sm text-[var(--theme-text-secondary)]">{countryProfile.name} · {filteredSitesCount} facilities · selected-period analytics</p></div><div className="flex flex-wrap gap-3"><DateRangeSelector value={dateRange} onChange={onDateRangeChange}/><label className="sr-only" htmlFor="analytics-facility-type">Facility type</label><select id="analytics-facility-type" value={facilityScope} onChange={event=>onFacilityScopeChange(event.target.value as FacilityScope)} className="min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] px-3 text-sm"><option value="all">All facilities</option><option value="store">Stores</option><option value="warehouse">Warehouses</option></select></div></section>;
     return (
         <div className="space-y-4 mb-6">
-            {/* Top Operational Bar */}
-            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-                {/* Brand & National Identity */}
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="p-2.5 bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] rounded-xl border border-[var(--theme-accent)]/20">
-                        <Activity size={20} />
-                    </div>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--theme-text-primary)]">
-                                CENTRAL<span className="text-[var(--theme-text-secondary)]">OPS</span>
-                            </h1>
-                            <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-wider bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] border border-[var(--theme-border)]">
-                                {activeCountry} · {countryProfile.name.split(' (')[0]}
-                            </span>
-                        </div>
-                        <p className="text-xs text-[var(--theme-text-secondary)] font-medium flex items-center gap-2 mt-0.5">
-                            <Activity size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
-                            <span className="font-semibold tracking-wide text-[11px] text-[var(--theme-text-secondary)]">Operations overview</span>
-                            <span className="text-[var(--theme-border)]">•</span>
-                            <span className="text-[var(--theme-text-primary)] font-semibold">{filteredSitesCount} of {totalSitesCount} facilities in view</span>
-                        </p>
-                    </div>
-                </div>
-
-                {/* Right Action Controls */}
-                <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto justify-start xl:justify-end">
-                    <DateRangeSelector
-                        value={dateRange}
-                        onChange={onDateRangeChange}
-                        className="w-full sm:w-auto"
-                    />
-
-                    {/* Sovereign Clock & Calendar Suite */}
-                    <div className="hidden sm:block shrink-0">
-                        <CyberClock country={activeCountry} />
-                    </div>
-                </div>
-            </div>
+            <DashboardHeader title={DASHBOARD_NAMES.executive} description={`${countryProfile.name} · ${filteredSitesCount} of ${totalSitesCount} facilities in view`} actions={<><DateRangeSelector value={dateRange} onChange={onDateRangeChange} className="w-full sm:w-auto" /><div className="hidden sm:block"><CyberClock country={activeCountry} /></div></>} />
 
             {/* View Mode & Facility Scope Segmented Bar */}
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-2 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm">

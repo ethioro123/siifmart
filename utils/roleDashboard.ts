@@ -13,10 +13,10 @@ import type { UserRole } from '../types';
 
 export function getRoleDashboardRoute(role?: UserRole | string, siteType?: string): string {
     if (!role) return '/profile';
-    if (role === 'group_ceo') return '/group-command';
-    if (isCountryOverviewRole(role)) return '/country-command';
-    if (isTerritoryOverviewRole(role)) return '/regional-ops';
-    if (isSiteManagementRole(role)) return '/site-command';
+    if (role === 'group_ceo') return '/dashboard';
+    if (isCountryOverviewRole(role)) return '/dashboard';
+    if (isTerritoryOverviewRole(role)) return '/dashboard';
+    if (isSiteManagementRole(role)) return '/dashboard';
 
     // Site hydration can lag authentication; never assume a missing site means POS.
     if (native.isCleanMobileMode()) {
@@ -40,65 +40,65 @@ export function getRoleDashboardRoute(role?: UserRole | string, siteType?: strin
     // 1. Regional Command: Regional Operations and Department Managers command from /regional-ops on their Regional Hub
     if (role === 'regional_procurement_manager') {
         if (!siteType || siteType === 'Administration' || siteType === 'Administrative') {
-            return '/regional-ops';
+            return '/dashboard';
         }
         return '/procurement';
     }
 
     if (role === 'regional_finance_manager') {
         if (!siteType || siteType === 'Administration' || siteType === 'Administrative') {
-            return '/regional-ops';
+            return '/dashboard';
         }
         return '/finance';
     }
 
     if (role === 'regional_merchandising_manager') {
         if (!siteType || siteType === 'Administration' || siteType === 'Administrative') {
-            return '/regional-ops';
+            return '/dashboard';
         }
         return '/pricing';
     }
 
     if (role === 'regional_hr_manager') {
         if (!siteType || siteType === 'Administration' || siteType === 'Administrative') {
-            return '/regional-ops';
+            return '/dashboard';
         }
         return '/employees';
     }
 
     if (role === 'regional_security_manager') {
         if (!siteType || siteType === 'Administration' || siteType === 'Administrative') {
-            return '/regional-ops';
+            return '/dashboard';
         }
-        if (isStoreSite) return '/pos-dashboard';
+        if (isStoreSite) return '/dashboard';
         return '/settings';
     }
 
     if (role === 'regional_it_manager') {
         if (!siteType || siteType === 'Administration' || siteType === 'Administrative') {
-            return '/regional-ops';
+            return '/dashboard';
         }
         return '/settings';
     }
 
     if (role === 'regional_compliance_manager') {
         if (!siteType || siteType === 'Administration' || siteType === 'Administrative') {
-            return '/regional-ops';
+            return '/dashboard';
         }
-        if (isStoreSite) return '/pos-dashboard';
+        if (isStoreSite) return '/dashboard';
         return '/inventory';
     }
 
     if (role === 'regional_operations_manager' || role === 'area_operations_manager') {
-        return '/regional-ops';
+        return '/dashboard';
     }
 
     // 1.5. Corporate HQ Executive Deck
     const isHQExecutive = ['group_ceo', 'group_coo', 'group_clco', 'group_cae', 'country_managing_director', 'country_operations_director'].includes(role);
     if (isHQExecutive) {
         if (isWarehouseSite) return '/wms-ops';
-        if (isStoreSite) return '/pos-dashboard';
-        return '/admin';
+        if (isStoreSite) return '/dashboard';
+        return '/dashboard';
     }
 
     // 2. Level 2 - Specialized Directors & Department Heads
@@ -151,12 +151,12 @@ export function getRoleDashboardRoute(role?: UserRole | string, siteType?: strin
             return '/customers';
 
         case 'store_operations_auditor':
-            return isStoreSite ? '/pos-dashboard' : '/sales';
+            return isStoreSite ? '/dashboard' : '/sales';
 
         // 3. Level 6-10 - Warehouse & Logistics Roles (Direct sovereign role landing)
         case 'regional_supply_chain_manager':
         case 'regional_logistics_manager':
-            if (!siteType || siteType === 'Administration' || siteType === 'Administrative') return '/regional-ops';
+            if (!siteType || siteType === 'Administration' || siteType === 'Administrative') return '/dashboard';
             if (isStoreSite) return '/inventory';
             return `/wms-ops?tab=${getDefaultFulfillmentTab(role)}`;
 
@@ -210,7 +210,7 @@ export function getRoleDashboardRoute(role?: UserRole | string, siteType?: strin
         case 'pos_supervisor':
         case 'stock_control_supervisor':
         case 'receiving_supervisor':
-            return '/pos-dashboard';
+            return '/dashboard';
 
         case 'cashier':
         case 'sales_associate':
@@ -227,7 +227,7 @@ export function getRoleDashboardRoute(role?: UserRole | string, siteType?: strin
         const defaultTab = getDefaultFulfillmentTab(role);
         return `/wms-ops?tab=${defaultTab}`;
     }
-    if (isStoreSite) return '/pos-dashboard';
+    if (isStoreSite) return '/dashboard';
 
     // 6. Dynamic Permission-Gated Fallback (ensures user never loops to an inaccessible module)
     if (canAccessModule(role as UserRole, 'procurement')) return '/procurement';
@@ -237,13 +237,13 @@ export function getRoleDashboardRoute(role?: UserRole | string, siteType?: strin
         const defaultTab = getDefaultFulfillmentTab(role);
         return `/wms-ops?tab=${defaultTab}`;
     }
-    if (canAccessModule(role as UserRole, 'pos')) return '/pos-dashboard';
+    if (canAccessModule(role as UserRole, 'pos')) return '/dashboard';
     if (canAccessModule(role as UserRole, 'inventory')) return '/inventory';
     if (canAccessModule(role as UserRole, 'sales')) return '/sales';
     if (canAccessModule(role as UserRole, 'customers')) return '/customers';
     if (canAccessModule(role as UserRole, 'pricing')) return '/pricing';
     if (canAccessModule(role as UserRole, 'settings')) return '/settings';
-    if (canAccessModule(role as UserRole, 'admin')) return '/admin';
+    if (canAccessModule(role as UserRole, 'admin')) return '/dashboard';
 
     // 7. Universal safe harbor for any authenticated user
     return '/profile';

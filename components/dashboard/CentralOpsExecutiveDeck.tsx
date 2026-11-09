@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from './shared/DashboardLayout';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -72,7 +73,6 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                         sub={`Avg Basket: ${formatCompactNumber(metrics.avgBasket || 0, { currency: currencySymbol })}`}
                         icon={DollarSign}
                         swatch="silk"
-                        trend="+12.4%"
                     />
                 </WidgetErrorBoundary>
 
@@ -113,11 +113,11 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
             {/* 2. Primary Bento Grid: Revenue Velocity & Operational Command Digest */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Revenue Velocity Chart (8 cols) */}
-                <div className="lg:col-span-8 p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm relative overflow-hidden flex flex-col justify-between">
+                <div className={`${dashboardPanelClass} lg:col-span-8 relative overflow-hidden flex flex-col justify-between bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
                         <div>
                             <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-base">
-                                <Activity className="text-[var(--theme-accent)]" size={18} />
+                                <Activity className="text-[var(--chart-series-1)]" size={18} />
                                 Operational Velocity Trend
                             </h3>
                             <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
@@ -129,7 +129,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                 onClick={() => setChartMode('revenue')}
                                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                                     chartMode === 'revenue'
-                                        ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs'
+                                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs border border-[var(--theme-border)]'
                                         : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
                                 }`}
                             >
@@ -139,7 +139,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                 onClick={() => setChartMode('transactions')}
                                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                                     chartMode === 'transactions'
-                                        ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs'
+                                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs border border-[var(--theme-border)]'
                                         : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
                                 }`}
                             >
@@ -148,19 +148,19 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                         </div>
                     </div>
 
-                    <div className="h-[280px] w-full min-h-[280px] min-w-0 relative overflow-hidden">
-                        <ResponsiveContainer width="100%" height={280} minWidth={0} minHeight={280}>
+                    <div className="h-[240px] sm:h-[280px] w-full min-w-0 relative overflow-hidden">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                             <AreaChart data={revenueBySiteData}>
-                                <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} vertical={false} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                 <XAxis
                                     dataKey="name"
-                                    stroke={chartAxisColor}
+                                    stroke="var(--theme-text-secondary)"
                                     fontSize={11}
                                     tickLine={false}
                                     axisLine={false}
                                 />
                                 <YAxis
-                                    stroke={chartAxisColor}
+                                    stroke="var(--theme-text-secondary)"
                                     fontSize={11}
                                     tickLine={false}
                                     axisLine={false}
@@ -173,12 +173,15 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                 />
                                 <Tooltip
                                     contentStyle={{
-                                        backgroundColor: tooltipBg,
-                                        border: `1px solid ${tooltipBorder}`,
-                                        borderRadius: '14px',
-                                        boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
+                                        backgroundColor: 'var(--theme-bg-panel)',
+                                        border: '1px solid var(--theme-border)',
+                                        borderRadius: '12px',
+                                        padding: '10px 12px',
+                                        boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                        color: 'var(--theme-text-primary)'
                                     }}
-                                    itemStyle={{ color: tooltipText, fontSize: '12px', fontWeight: 'bold' }}
+                                    itemStyle={{ color: 'var(--theme-text-primary)', fontSize: '12px', fontWeight: 600 }}
+                                    labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
                                     formatter={(value: any) => [
                                         chartMode === 'revenue'
                                             ? `${currencySymbol} ${Number(value).toLocaleString()}`
@@ -189,10 +192,10 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                 <Area
                                     type="monotone"
                                     dataKey={chartMode === 'revenue' ? 'revenue' : 'transactions'}
-                                    stroke={accentColor}
-                                    strokeWidth={2.5}
-                                    fillOpacity={0.08}
-                                    fill={accentColor}
+                                    stroke="var(--chart-series-1)"
+                                    strokeWidth={2}
+                                    fillOpacity={0.12}
+                                    fill="var(--chart-series-1)"
                                 />
                             </AreaChart>
                         </ResponsiveContainer>
@@ -200,7 +203,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                 </div>
 
                 {/* Corporate Governance & Escalations Digest (4 cols) */}
-                <div className="lg:col-span-4 p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm flex flex-col justify-between">
+                <div className={`${dashboardPanelClass} lg:col-span-4 flex flex-col justify-between`}>
                     <div>
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-sm">
@@ -303,7 +306,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
             {/* 3. Secondary Grid: Top Facilities & Fast Moving SKUs */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Top Facilities Table/Cards (6 cols) */}
-                <div className="lg:col-span-6 p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm">
+                <div className={`${dashboardPanelClass} lg:col-span-6`}>
                     <div className="flex justify-between items-center mb-4">
                         <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-sm">
                             <Store className="text-[var(--theme-accent)]" size={16} />
@@ -343,7 +346,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                         </div>
                                         <div className="w-full bg-[var(--theme-border)] h-1.5 rounded-full overflow-hidden">
                                             <div
-                                                className="h-full bg-[var(--theme-accent)] rounded-full transition-all duration-500"
+                                                className="h-full bg-[var(--chart-series-1)] rounded-full transition-all duration-500"
                                                 style={{ width: `${percent}%` }}
                                             />
                                         </div>
@@ -355,7 +358,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                 </div>
 
                 {/* Fast Moving Inventory (6 cols) */}
-                <div className="lg:col-span-6 p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm">
+                <div className={`${dashboardPanelClass} lg:col-span-6`}>
                     <div className="flex justify-between items-center mb-4">
                         <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-sm">
                             <Package className="text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]" size={16} />

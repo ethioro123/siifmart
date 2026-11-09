@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../../shared/DashboardLayout';
 import React from 'react';
 import { GitMerge } from 'lucide-react';
 
@@ -26,7 +27,7 @@ export const MergeSkuModal: React.FC<MergeSkuModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-md bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-2xl space-y-4">
+            <div className={`${dashboardPanelClass} w-full max-w-md space-y-4`}>
                 <div className="flex items-center gap-2">
                     <GitMerge size={18} className="text-[var(--theme-accent)]" />
                     <h3 className="text-sm font-bold text-[var(--theme-text-primary)]">

@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { ArrowRight, Package, Cpu } from 'lucide-react';
 
@@ -18,7 +19,7 @@ export const NetworkLoadCard: React.FC<NetworkLoadCardProps> = ({
       : 'text-[var(--theme-status-danger-text)]';
 
   return (
-    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between h-full">
+    <div className={`${dashboardPanelClass} flex flex-col justify-between h-full`}>
       <div>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2.5">

@@ -30,6 +30,7 @@ function renderRoutes(path: string) {
         <Route path="/employees" element={<ProtectedRoute module="employees">Employees</ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute module="settings">Settings</ProtectedRoute>} />
         <Route path="/site-command" element={<ProtectedRoute module="site-command">Site Command</ProtectedRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute>Dashboard</ProtectedRoute>} />
         <Route path="/profile" element={<>Profile</>} />
     </Routes></MemoryRouter>);
 }
@@ -37,13 +38,13 @@ function renderRoutes(path: string) {
 describe('mobile protected route fallback', () => {
     it('opens fulfillment from a stale POS route while the warehouse site is loading', async () => {
         renderRoutes('/pos');
-        expect(await screen.findByText('Site Command')).toBeTruthy();
+        expect(await screen.findByText('Dashboard')).toBeTruthy();
         expect(screen.queryByText('POS terminal')).toBeNull();
     });
 
     it('redirects a blocked module to the permitted warehouse route without a POS/profile loop', async () => {
         renderRoutes('/finance');
-        expect(await screen.findByText('Site Command')).toBeTruthy();
+        expect(await screen.findByText('Dashboard')).toBeTruthy();
         expect(screen.queryByText('Profile')).toBeNull();
     });
 
@@ -79,7 +80,7 @@ describe('approval review route entry', () => {
     it('does not grant warehouse managers finance access through a review query', async () => {
         state.site={type:'Warehouse',name:'Warehouse'};
         renderRoutes('/finance?tab=expenses');
-        expect(await screen.findByText('Site Command')).toBeTruthy();
+        expect(await screen.findByText('Dashboard')).toBeTruthy();
         expect(screen.queryByText('Finance')).toBeNull();
     });
 });
@@ -98,7 +99,7 @@ describe('desktop approval review links with operational sites', () => {
     it('still denies product rules at a warehouse to regional supply chain', async () => {
         state.mobile=false; state.role='regional_supply_chain_manager'; state.site={type:'Warehouse',name:'Warehouse'};
         renderRoutes('/pricing?tab=rules');
-        expect(await screen.findByText('Territory overview')).toBeTruthy();
+        expect(await screen.findByText('Dashboard')).toBeTruthy();
         expect(screen.queryByText('Product review queue')).toBeNull();
     });
 });
@@ -131,7 +132,7 @@ it.each(['country_managing_director', 'country_finance_director', 'country_hr_di
 });
 it('denies a regional manager direct entry to Country Command', async () => {
     state.role = 'regional_operations_manager'; renderRoutes('/country-command');
-    expect(await screen.findByText('Territory overview')).toBeTruthy();
+    expect(await screen.findByText('Dashboard')).toBeTruthy();
     expect(screen.queryByText('Country Command')).toBeNull();
 });
 

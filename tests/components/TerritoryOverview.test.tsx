@@ -20,29 +20,29 @@ function open(inspection = false, country = false) {
     state.data.regionalSummaries = state.data.regions.map(region => ({ region, rows: state.data.rows }));
     render(<MemoryRouter initialEntries={[inspection ? '/regional-ops?siteId=ada-store' : '/regional-ops']}><TerritoryOverview mode={country ? 'country' : undefined} /><RouteProbe /></MemoryRouter>);
 }
-it('shows a country overview, approvals and multiple regions without selecting any site', () => {
+it('shows a Country Dashboard, approvals and multiple regions without selecting any site', () => {
     open();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('country overview');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Dashboard');
     expect(screen.getByRole('region', { name: 'Territory approvals' }).textContent).toContain('3');
     expect(screen.getByRole('link', { name: /Addis/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Adama.*active/ })).toBeTruthy();
     fireEvent.click(screen.getByText(/Inspect a facility \(/));
     fireEvent.click(screen.getByRole('link', { name: /Adama store/ }));
-    expect(screen.getByTestId('path').textContent).toBe('/regional-ops?siteId=ada-store');
+    expect(screen.getByTestId('path').textContent).toBe('/dashboard?inspectSite=ada-store');
 });
 it('marks facility detail read-only and provides a direct return to the whole country', () => {
     open(true);
     expect(screen.getByText(/Read-only facility detail/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('link', { name: /Return to country overview/ }));
+    fireEvent.click(screen.getByRole('link', { name: /Return to Dashboard/ }));
     expect(screen.getByTestId('path').textContent).toBe('/country-command');
 });
 
-it('opens Country Command with department management and regional comparison', () => {
+it('opens Country Dashboard with department management and regional comparison', () => {
     open(false, true);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Country Command');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Dashboard');
     expect(screen.getByRole('navigation', { name: 'Country departments' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /People & leadership/ }).getAttribute('href')).toBe('/employees');
     expect(screen.getByRole('region', { name: 'Regional performance' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('link', { name: 'Open Adama Regional Command' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Open Adama Regional Dashboard' }));
     expect(screen.getByTestId('path').textContent).toBe('/regional-ops?regionCode=ADA');
 });

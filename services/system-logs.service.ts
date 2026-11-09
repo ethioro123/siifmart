@@ -162,15 +162,16 @@ export const systemLogsService = {
         };
     },
 
-    async getAll(module?: string, limit: number = 25) {
+    async getAll(module?: string, limit: number = 25, countryCode?: string) {
         try {
             // RULE 10: 25-record shelf limit
             let query = supabase
                 .from('system_logs')
-                .select('*')
+                .select('id,created_at,user_name,action,details,module,ip_address,site_id,country_code,employee_id,device_id,gps_location')
                 .order('created_at', { ascending: false })
                 .limit(limit);
 
+            if (countryCode) query = query.eq('country_code', countryCode);
             if (module) {
                 query = query.eq('module', module);
             }

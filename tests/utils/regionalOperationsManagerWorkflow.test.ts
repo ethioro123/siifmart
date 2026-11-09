@@ -142,8 +142,8 @@ describe('Regional Operations Manager (SOP-MGT-020, Level 4, Rank 90) Full Opera
     describe('4. Approval Thresholds & Strategic Authority', () => {
         it('grants purchase order approval authority to regional_operations_manager', () => {
             const poLevels = APPROVAL_WORKFLOWS.purchase_order.levels;
-            const topTier = poLevels[poLevels.length - 1];
-            expect(topTier.roles).toContain('regional_operations_manager');
+            expect(poLevels[0].roles).toContain('regional_operations_manager');
+            expect(poLevels.slice(1).every(level => !level.roles.includes('regional_operations_manager'))).toBe(true);
         });
 
         it('grants hiring approval authority to regional_operations_manager', () => {

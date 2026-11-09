@@ -74,40 +74,12 @@ export default function Sidebar() {
   // Get available sections based on role AND site type
   const availableSections = getAvailableSections(user.role, activeSite?.type);
 
-  // CEO clicking "Central Operations": switch to the Administration site for effective country
-  const handleAdminClick = () => {
-    const targetCountry = effectiveCountry || 'ET';
-    const adminSite = findCountryAdminSite(sites, targetCountry) || sites.find(s => (s.country || 'ET') === targetCountry);
-    if (adminSite) {
-      setActiveSite(adminSite.id);
-    }
-    navigate('/admin');
-    toggleSidebar();
-  };
-
-  // Regional leadership clicking "Regional Command": return activeSite to the Regional Hub for their region
-  const handleRegionalCommandClick = () => {
-    if (isTerritoryOverviewRole(user.role)) { navigate('/regional-ops'); toggleSidebar(); return; }
-    if (targetRegionCode) {
-      const regionalHub = sites.find(s =>
-        (s.regionCode === targetRegionCode || (s as any).region_code === targetRegionCode) &&
-        (s.type === 'Administration' || s.type === 'Administrative')
-      );
-      if (regionalHub && activeSite?.id !== regionalHub.id) {
-        setActiveSite(regionalHub.id);
-      }
-    }
-    toggleSidebar();
-  };
-
-
   // --- ADVANCED NAVIGATION LOGIC ---
   // Map each nav item to its required permission section
   const getNavItems = (userRole: UserRole) => {
     const allItems = [
-      ...(isSiteManagementRole(userRole) ? [{ to: '/site-command', icon: LayoutDashboard, label: 'Site Command', section: 'dashboard', roles: [userRole] }] : []),
+      { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', section: 'dashboard', roles: Object.keys(ACTION_PERMISSIONS) },
       // WMS DASHBOARD - Overview (Managers Only)
-      { to: "/wms-dashboard", icon: LayoutDashboard, label: "WMS Dashboard", section: "warehouse", roles: ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_supply_chain_director', 'warehouse_manager', 'dispatcher', 'inventory_specialist', 'regional_operations_manager', 'regional_logistics_manager', 'inventory_manager', 'regional_supply_chain_manager', 'fleet_maintenance_supervisor'] },
 
       // NETWORK INVENTORY - Executive & Supply Chain Leadership
       { to: "/network-inventory", icon: Globe, label: "Network View", section: "inventory", roles: ['group_ceo', 'country_managing_director', 'country_supply_chain_director', 'country_operations_director', 'country_compliance_manager', 'regional_compliance_manager', 'auditor', 'regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_procurement_manager', 'regional_merchandising_manager', 'regional_logistics_manager', 'vendor_relations_manager', 'replenishment_planner', 'demand_planner'] },
@@ -126,32 +98,10 @@ export default function Sidebar() {
       // ROADMAP - CEO Only (Confidential Strategic Canvas)
       { to: "/roadmap", icon: Map, label: "Roadmap", section: "dashboard", roles: ['group_ceo'] },
 
-      ...((userRole === 'group_ceo' || isCountryOverviewRole(userRole)) ? [{ to: '/country-command', icon: Globe, label: 'Country Command', section: 'dashboard', roles: [userRole] }] : []),
-      ...(userRole === 'group_ceo' ? [{ to: '/group-command', icon: Globe, label: 'Group Command', section: 'dashboard', roles: [userRole] }] : []),
-      // CENTRAL HQ vs REGIONAL COMMAND - Dynamic Persona Navigation
-      ...(isRegionalStaff ? [
-        {
-          to: "/regional-ops",
-          icon: Activity,
-          label: `Regional Command (${regionDisplayName})`,
-          section: "dashboard",
-          roles: ['group_ceo', 'country_managing_director', 'country_operations_director', 'regional_operations_manager', 'area_operations_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager', 'store_operations_auditor', 'auditor', 'hr_generalist', 'talent_recruiter', 'payroll_specialist', 'training_coordinator', 'it_support', 'accountant', 'treasury_officer', 'tax_compliance_officer', 'credit_control_officer', 'buyer', 'demand_planner', 'replenishment_planner', 'merchandising_specialist', 'vendor_relations_manager', 'customs_import_specialist', 'inbound_qc_inspector', 'regional_supply_chain_manager', 'inventory_manager', 'merchandiser', 'data_analyst', 'cs_manager']
-        }
-      ] : [
-        {
-          to: "/admin",
-          icon: Activity,
-          label: "Central Operations",
-          section: "dashboard",
-          roles: ['group_ceo', 'country_managing_director', 'country_operations_director', 'store_operations_auditor']
-        }
-      ]),
-
       // POS
       { to: "/pos", icon: ShoppingCart, label: "POS Terminal", section: "pos", roles: ['group_ceo', 'store_manager', 'assistant_store_manager', 'shift_supervisor', 'cashier', 'sales_associate'] },
 
       // POS COMMAND CENTER - Store management & regional operations
-      { to: "/pos-dashboard", icon: Eye, label: "POS Command", section: "pos", roles: ['group_ceo', 'country_managing_director', 'country_operations_director', 'store_manager', 'assistant_store_manager', 'shift_supervisor', 'cashier', 'cs_manager', 'regional_operations_manager', 'area_operations_manager', 'regional_finance_manager', 'regional_security_manager', 'regional_compliance_manager', 'country_compliance_manager', 'auditor', 'store_operations_auditor'] },
 
       // SALES - Management & Auditing (Cashiers blocked from historical revenue)
       { to: "/sales", icon: FileText, label: "Sales History", section: "sales", roles: ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_finance_director', 'country_supply_chain_director', 'country_compliance_manager', 'regional_compliance_manager', 'auditor', 'store_manager', 'assistant_store_manager', 'shift_supervisor', 'cs_manager', 'regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_procurement_manager', 'regional_merchandising_manager', 'regional_finance_manager', 'regional_security_manager', 'accountant', 'treasury_officer', 'tax_compliance_officer', 'credit_control_officer', 'demand_planner', 'replenishment_planner', 'store_operations_auditor'] },
@@ -165,7 +115,7 @@ export default function Sidebar() {
       // CUSTOMERS
       { to: "/customers", icon: Users, label: "Customers", section: "customers", roles: ['group_ceo', 'country_managing_director', 'country_operations_director', 'store_manager', 'assistant_store_manager', 'shift_supervisor', 'cashier', 'sales_associate', 'cs_manager', 'regional_operations_manager', 'credit_control_officer'] },
 
-      // EMPLOYEES - Corporate HR & Operations Executive Suite only (Site managers onboard via POS Command & WMS Dashboard)
+      // EMPLOYEES - Corporate HR & Operations Executive Suite only (Site managers onboard via Store Operations & Warehouse Operations)
       { to: "/employees", icon: Briefcase, label: "Employees", section: "employees", roles: ['group_ceo', 'country_managing_director', 'country_hr_director', 'hr_generalist', 'country_operations_director', 'regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_procurement_manager', 'regional_merchandising_manager', 'regional_finance_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager', 'vendor_relations_manager', 'cs_manager', 'training_coordinator', 'payroll_specialist', 'talent_recruiter'] },
 
       // SETTINGS
@@ -178,6 +128,7 @@ export default function Sidebar() {
       const isSuperAdminOrCeo = userRole === 'group_ceo';
       const hasRole = item.roles.includes(userRole) || isExecutive;
 
+      if (item.to === '/dashboard') return hasRole;
       const siteType = activeSite?.type || '';
       const isStore = ['Store', 'Retail', 'POS'].includes(siteType);
       const isWarehouse = ['Warehouse', 'Distribution Center', 'WMS', 'Fulfillment Center'].includes(siteType);
@@ -208,7 +159,7 @@ export default function Sidebar() {
 
       if (isWarehouse) {
         // ═══ WAREHOUSE / FULFILLMENT SITE CONTEXT ═══
-        // Warehouse Manager view: WMS Dashboard, Fulfillment, Inventory, Procurement, Staff.
+        // Warehouse Manager view: Warehouse Operations, Fulfillment, Inventory, Procurement, Staff.
         // POS, Sales, Customers, Merchandising, Financials, and Settings are strictly hidden for floor workers.
         // Departmental specialists and regional officers retain access to their respective modules.
         const isMerchandisingSpecialist = item.section === 'pricing' && ['country_commercial_director', 'merchandising_specialist', 'regional_merchandising_manager', 'merchandiser', 'regional_procurement_manager', 'vendor_relations_manager', 'regional_compliance_manager', 'country_compliance_manager', 'regional_operations_manager', 'area_operations_manager'].includes(userRole);
@@ -229,13 +180,13 @@ export default function Sidebar() {
         if (item.to === '/roadmap') {
           isAllowedForSite = false;
         }
-        // Central Operations button is kept for CEO & national operational leadership to return to HQ
+        // Executive Analytics button is kept for CEO & national operational leadership to return to HQ
         if (item.to === '/admin' && !isSuperAdminOrCeo && !['country_managing_director', 'country_operations_director'].includes(userRole)) {
           isAllowedForSite = false;
         }
       } else if (isStore) {
         // ═══ STORE / POS SITE CONTEXT ═══
-        // Store Manager view: POS Terminal, POS Command, Sales, Customers, Staff.
+        // Store Manager view: POS Terminal, Store Operations, Sales, Customers, Staff.
         // POS sites strictly DO NOT have access to inventory for store staff (strictly for warehouse and distribution center).
         const isRegionalInventoryOrLogistics = ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_logistics_manager', 'regional_procurement_manager', 'vendor_relations_manager', 'regional_security_manager', 'regional_compliance_manager', 'country_compliance_manager', 'auditor', 'country_supply_chain_director', 'replenishment_planner'].includes(userRole);
 
@@ -257,7 +208,7 @@ export default function Sidebar() {
             isAllowedForSite = false;
           }
         }
-        // Central Operations button is kept for CEO & national operational leadership to return to HQ
+        // Executive Analytics button is kept for CEO & national operational leadership to return to HQ
         if (item.to === '/admin' && !isSuperAdminOrCeo && !['country_managing_director', 'country_operations_director'].includes(userRole)) {
           isAllowedForSite = false;
         }
@@ -265,7 +216,7 @@ export default function Sidebar() {
         // ═══ ADMINISTRATION / HQ / REGIONAL HUB SITE CONTEXT ═══
         // Executive leadership & central/regional administration deck.
         // HIDE physical floor operational tools: POS Terminal and WMS Fulfillment scanning (except for regional logistics lead inspecting WMS ops).
-        // Management overviews (WMS Dashboard, POS Command, Sales History, Network View, Procurement, Financials, HR) remain accessible.
+        // Management overviews (Warehouse Operations, Store Operations, Sales History, Network View, Procurement, Financials, HR) remain accessible.
         if (item.to === '/pos') {
           isAllowedForSite = false;
         }
@@ -336,32 +287,7 @@ export default function Sidebar() {
 
         <nav aria-label="Main navigation" className="flex-1 px-3 sm:px-4 space-y-1 overflow-y-auto custom-scrollbar py-4">
           <p className="px-4 text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-3">Menu</p>
-          {navItems.map(item => {
-            const Icon = item.icon;
-            // "Central Operations" for national multi-site leadership: switch to Admin site before navigating
-            if (item.to === '/admin' && (user.role === 'group_ceo' || isCountryOverviewRole(user.role))) {
-              return (
-                <button
-                  key={item.to}
-                  type="button"
-                  onClick={isCountryOverviewRole(user.role) ? () => { navigate('/country-command'); toggleSidebar(); } : handleAdminClick}
-                  className="w-full min-h-11 flex items-center gap-3 border-l-2 border-transparent px-4 py-3 rounded-xl transition-colors duration-200 group text-[var(--theme-text-secondary)] hover:bg-[var(--theme-bg-subtle)] hover:text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
-                >
-                  <Icon className="w-5 h-5" />
-                  <span className="font-medium tracking-wide">{isCountryOverviewRole(user.role) ? 'Country Command' : 'Central Operations'}</span>
-                </button>
-              );
-            }
-            return (
-              <SidebarItem
-                key={item.to}
-                to={item.to}
-                icon={item.icon}
-                label={item.label}
-                onClick={item.to === '/regional-ops' ? handleRegionalCommandClick : toggleSidebar}
-              />
-            );
-          })}
+          {navItems.map(item => <SidebarItem key={item.to} to={item.to} icon={item.icon} label={item.label} onClick={toggleSidebar} />)}
         </nav>
 
       </aside >

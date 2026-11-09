@@ -1,3 +1,4 @@
+import { dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
 import { needsCountryPoReview } from '../utils/poEscalation';
 import React, { useMemo, useState } from 'react';
 import { useData } from '../contexts/DataContext';
@@ -33,7 +34,7 @@ import { logger } from '../utils/logger';
 import { useQuery } from '@tanstack/react-query';
 import { systemLogsService } from '../services/system-logs.service';
 
-export default function CentralOperations() {
+export default function CentralOperations({ embedded = false }: { embedded?: boolean }) {
     const { sites, employees, allSales, allOrders, allProducts, systemLogs: contextLogs, storePoints, effectiveCountry, settings, regions } = useData();
     const { jobs, transfers } = useFulfillmentData();
     const { workerPoints } = useGamification();
@@ -48,15 +49,16 @@ export default function CentralOperations() {
     const currencySymbol = countryProfile.currencySymbol || 'ETB';
 
     // Interactive View Modes & Facility Scoping
+    const [telemetryOpen, setTelemetryOpen] = useState(false);
     const [viewMode, setViewMode] = useState<CentralOpsViewMode>('executive');
     const [facilityScope, setFacilityScope] = useState<FacilityScope>('all');
 
     // On-demand Telemetry fetching: only load heavy audit logs when the user actually views Telemetry
     const { data: fetchedLogs } = useQuery({
-        queryKey: ['systemLogs', 'centralOperations'],
-        queryFn: () => systemLogsService.getAll(),
+        queryKey: ['systemLogs', 'centralOperations', activeCountry],
+        queryFn: () => systemLogsService.getAll(undefined, 25, activeCountry),
         staleTime: 1000 * 60 * 10,
-        enabled: viewMode === 'telemetry' || viewMode === 'all',
+        enabled: telemetryOpen || viewMode === 'telemetry' || viewMode === 'all',
     });
     const systemLogs = fetchedLogs || contextLogs || [];
 
@@ -241,9 +243,10 @@ export default function CentralOperations() {
     }
 
     return (
-        <div className="min-h-screen p-4 sm:p-6 pb-24 animate-in fade-in duration-500 bg-transparent max-w-[1700px] mx-auto">
+        <div className={dashboardWorkspaceClass}>
             {/* Modern Executive Header */}
             <CentralOperationsHeader
+                embedded={embedded}
                 activeCountry={activeCountry}
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
@@ -260,13 +263,13 @@ export default function CentralOperations() {
             <SystemTicker />
 
             {/* Fiscal Year Deck (Condition: Year View & Financial/All Mode) */}
-            {(dateRange === 'This Year' || dateRange === 'Last Year') && (viewMode === 'financial' || viewMode === 'all') && (
+            {(dateRange === 'This Year' || dateRange === 'Last Year') && (embedded || viewMode === 'financial' || viewMode === 'all') && (
                 <div className="mb-6">
                     <FiscalYearDeck
                         year={dateRange === 'Last Year' ? new Date().getFullYear() - 1 : new Date().getFullYear()}
                         currentQuarter={dateRange === 'Last Year' ? 4 : Math.floor(new Date().getMonth() / 3) + 1}
                         metrics={{
-                            q1: { value: formatCompactNumber(filteredSales.filter(s => { const d = new Date(s.date); return d.getMonth() < 3; }).reduce((a, b) => a + b.total, 0), { currency: currencySymbol }), label: 'Revenue', trend: '+10%' },
+                            q1: { value: formatCompactNumber(filteredSales.filter(s => { const d = new Date(s.date); return d.getMonth() < 3; }).reduce((a, b) => a + b.total, 0), { currency: currencySymbol }), label: 'Revenue' },
                             q2: { value: formatCompactNumber(filteredSales.filter(s => { const d = new Date(s.date); return d.getMonth() >= 3 && d.getMonth() < 6; }).reduce((a, b) => a + b.total, 0), { currency: currencySymbol }), label: 'Revenue' },
                             q3: { value: formatCompactNumber(filteredSales.filter(s => { const d = new Date(s.date); return d.getMonth() >= 6 && d.getMonth() < 9; }).reduce((a, b) => a + b.total, 0), { currency: currencySymbol }), label: 'Revenue' },
                             q4: { value: formatCompactNumber(filteredSales.filter(s => { const d = new Date(s.date); return d.getMonth() >= 9; }).reduce((a, b) => a + b.total, 0), { currency: currencySymbol }), label: 'Revenue' }
@@ -276,7 +279,7 @@ export default function CentralOperations() {
             )}
 
             {/* --- DOMAIN ROUTING VIEWS --- */}
-            {viewMode === 'executive' && (
+            {(embedded || viewMode === 'executive') && (
                 <CentralOpsExecutiveDeck
                     metrics={metrics}
                     currencySymbol={currencySymbol}
@@ -297,7 +300,7 @@ export default function CentralOperations() {
                 />
             )}
 
-            {viewMode === 'financial' && (
+            {(embedded || viewMode === 'financial') && (
                 <FinancialSection
                     metrics={metrics}
                     revenueBySiteData={revenueBySiteData}
@@ -314,7 +317,7 @@ export default function CentralOperations() {
                 />
             )}
 
-            {viewMode === 'inventory' && (
+            {(embedded || viewMode === 'inventory') && (
                 <InventorySection
                     metrics={metrics}
                     activeAlerts={activeAlerts}
@@ -328,7 +331,7 @@ export default function CentralOperations() {
                 />
             )}
 
-            {viewMode === 'network' && (
+            {(embedded || viewMode === 'network') && (
                 <div className="space-y-8">
                     <NetworkSection
                         metrics={metrics}
@@ -344,7 +347,7 @@ export default function CentralOperations() {
                 </div>
             )}
 
-            {viewMode === 'team' && (
+            {(embedded || viewMode === 'team') && (
                 <CentralOpsTeamSection
                     employees={employees}
                     sites={scopedSites}
@@ -353,7 +356,7 @@ export default function CentralOperations() {
                 />
             )}
 
-            {viewMode === 'regional' && (
+            {(embedded || viewMode === 'regional') && (
                 <RegionalCommandSection
                     regions={regions}
                     sites={sites}
@@ -366,19 +369,22 @@ export default function CentralOperations() {
                 />
             )}
 
-            {viewMode === 'catalog' && (
+            {(embedded || viewMode === 'catalog') && (
                 <CatalogGovernanceSection
                     activeCountry={activeCountry}
                     currencySymbol={currencySymbol}
                 />
             )}
 
+            {embedded ? <details onToggle={event=>setTelemetryOpen(event.currentTarget.open)}><summary className="min-h-11 cursor-pointer py-3 text-lg font-semibold">Audit activity</summary>{telemetryOpen&&<TelemetrySection systemLogs={systemLogs} activeCountry={activeCountry}/>}</details> : <>
             {viewMode === 'telemetry' && (
                 <TelemetrySection
                     systemLogs={systemLogs}
                     activeCountry={activeCountry}
                 />
             )}
+
+            </>}
 
             {viewMode === 'all' && (
                 <div className="space-y-12">

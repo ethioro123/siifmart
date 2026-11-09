@@ -1,3 +1,5 @@
+import { DashboardHeader, dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
+import { DASHBOARD_NAMES } from '../utils/dashboardPresentation';
 import { Building2, CreditCard, Users, Truck } from 'lucide-react';
 import type { RegionalOperationsData } from '../hooks/useRegionalOperationsData';
 import { formatCompactNumber } from '../utils/formatting';
@@ -5,9 +7,10 @@ import { RegionalTransferDesk } from '../components/regional-ops/RegionalTransfe
 
 interface Props {
   data: RegionalOperationsData;
+  embedded?: boolean;
 }
 
-export default function AreaOperations({ data }: Props) {
+export default function AreaOperations({ data, embedded = false }: Props) {
   const { regionalSites, regionalEmployees, sitePerformance, metrics, currencySymbol } = data;
 
   if (data.areaMetricsUnavailable) {
@@ -16,13 +19,8 @@ export default function AreaOperations({ data }: Props) {
     </div>;
   }
 
-  return <main className="space-y-6 p-3 sm:p-6 pb-24 text-[var(--theme-text-primary)]">
-    <header>
-      <h1 className="text-2xl font-bold">Area operations</h1>
-      <p className="text-sm text-[var(--theme-text-secondary)]">
-        Assigned stores in {data.currentRegion?.name || data.regionCode}
-      </p>
-    </header>
+  return <main className={dashboardWorkspaceClass}>
+    {embedded ? <h2 className="text-lg font-semibold">Assigned store operations</h2> : <DashboardHeader title={DASHBOARD_NAMES.area} description={`Assigned stores in ${data.currentRegion?.name || data.regionCode}`} />}
 
     <section aria-label="Assigned store summary" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4">

@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React, { useState, useMemo } from 'react';
 import { X, ClipboardCheck, DollarSign, ShieldAlert, CheckCircle2, AlertTriangle, Building2, UserCheck } from 'lucide-react';
 import type { Site, Employee } from '../../../types';
@@ -113,7 +114,7 @@ export const StoreAuditModal: React.FC<StoreAuditModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[color-mix(in_srgb,var(--theme-overlay)_40%,transparent)] backdrop-blur-md p-4 overflow-y-auto">
-            <div className="relative w-full max-w-2xl bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-2xl p-6 overflow-hidden">
+            <div className={`${dashboardPanelClass} relative w-full max-w-2xl overflow-hidden`}>
                 {/* Header */}
                 <div className="flex items-center justify-between pb-4 border-b border-[var(--theme-border)]">
                     <div className="flex items-center gap-3">

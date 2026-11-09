@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React from 'react';
 import { Activity } from 'lucide-react';
 import { formatRelativeTime } from '../../../utils/formatting';
@@ -10,7 +11,7 @@ export const ActivityLogWidget = ({ logs }: ActivityLogWidgetProps) => {
     const displayLogs = logs?.slice(0, 5) || [];
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 h-full relative overflow-hidden flex flex-col shadow-sm">
+        <div className={`${dashboardPanelClass} h-full relative overflow-hidden flex flex-col`}>
             <div className="flex justify-between items-center mb-4 relative z-10">
                 <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-sm">
                     <Activity className="text-[var(--theme-accent)]" size={16} />

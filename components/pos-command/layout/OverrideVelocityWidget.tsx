@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../../dashboard/shared/DashboardLayout';
 import React, { useState, useEffect } from 'react';
 import { useData } from '../../../contexts/DataContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -31,7 +32,7 @@ export const OverrideVelocityWidget: React.FC = () => {
     if (!stats) return null;
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-6 lg:p-8 shadow-xs space-y-4 sm:space-y-6 isolate">
+        <div className={`${dashboardPanelClass} lg:p-8 space-y-4 sm:space-y-6 isolate`}>
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
                 <div className="flex items-center gap-3">

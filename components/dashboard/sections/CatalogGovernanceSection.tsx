@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -135,7 +136,7 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
     return (
         <div className="space-y-6">
             {/* Header & Sub-Navigation */}
-            <div className="p-5 sm:p-6 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className={`${dashboardPanelClass} flex flex-col md:flex-row justify-between items-start md:items-center gap-4`}>
                 <div>
                     <div className="flex items-center gap-2">
                         <div className="p-2 bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] rounded-xl border border-[var(--theme-accent)]/20">
@@ -245,7 +246,7 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
                             {filteredPending.map((item) => (
                                 <div
                                     key={item.id}
-                                    className="p-4 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
+                                    className={`${dashboardPanelClass} flex flex-col md:flex-row justify-between items-start md:items-center gap-4`}
                                 >
                                     <div className="flex items-start gap-3.5">
                                         <div className="p-2.5 bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] rounded-xl border border-[var(--theme-status-warning-border)] shrink-0 mt-0.5">
@@ -412,7 +413,7 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
                     ) : (
                         <div className="grid grid-cols-1 gap-3">
                             {mergeCandidates.map((c, idx) => (
-                                <div key={idx} className="p-4 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                <div key={idx} className={`${dashboardPanelClass} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4`}>
                                     <div>
                                         <h4 className="text-sm font-bold text-[var(--theme-text-primary)] capitalize">
                                             {c.normalized_name}

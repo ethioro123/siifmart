@@ -3,6 +3,8 @@ import { counterControl } from './counterControl';
 import { TranslationBlock } from './types';
 
 export const posCommand: TranslationBlock = {
+    operationsControls: { en: 'Store controls', am: 'የመደብር ቁጥጥሮች', or: 'To’annoo suuqii' },
+    loadingControls: { en: 'Loading store controls…', am: 'የመደብር ቁጥጥሮችን በመጫን ላይ…', or: 'To’annoo suuqii fe’aa jira…' },
     ...counterControl,
     ...posManagerReview,
     // Store-scoped catalog update notice and review
@@ -43,8 +45,8 @@ export const posCommand: TranslationBlock = {
     catalogNext: {"en": "Next", "am": "ቀጣይ", "or": "Itti Aanu"},
     catalogPage: {"en": "Page {page} of {total}", "am": "ገጽ {page} ከ{total}", "or": "Fuula {page} keessaa {total}"},
     // POS Command Center Header & Actions
-    title: { en: 'POS Command Center', am: 'የPOS ትዕዛዝ ማዕከል', or: 'Wiirtuu Ajajaa POS' },
-    dashboardHeader: { en: 'POS Command Center', am: 'የPOS ትዕዛዝ ማዕከል', or: 'Wiirtuu Ajajaa POS' },
+    title: { en: 'Store Operations', am: 'የመደብር ስራዎች', or: 'Hojii Suuqii' },
+    dashboardHeader: { en: 'Store Operations', am: 'የመደብር ስራዎች', or: 'Hojii Suuqii' },
     drawerInactive: { en: 'Drawer Inactive • No Active Shift', am: 'ሳጥን ዝግ ነው • ንቁ ፈረቃ የለም', or: 'Kaazan Cufamaadha • Shifiin Hin Banamin' },
     startShift: { en: 'Start Shift', am: 'ፈረቃ ጀምር', or: 'Shifii Jalqabi' },
     stockListLabel: { en: 'Stock List', am: 'የክምችት ዝርዝር', or: 'Tarree Meeshaalee' },

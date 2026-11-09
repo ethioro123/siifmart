@@ -35,8 +35,8 @@ describe('POS Command Center - East Hararghe (Harargee Bahaa) Localization', () 
     });
 
     it('faithfully applies East Hararghe (Harargee Bahaa) dialect terminology', () => {
-        // POS Command Center uses Wiirtuu Ajajaa
-        expect(getOr('title')).toContain('Ajajaa POS');
+        // Store Operations uses the localized workplace name
+        expect(getOr('title')).toBe('Hojii Suuqii');
 
         // Cash drawer uses Kaaza / Kaaza Qarshii
         expect(getOr('drawerInactive').toLowerCase()).toContain('kaaza');

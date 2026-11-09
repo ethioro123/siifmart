@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React from 'react';
 import { DollarSign, Award, TrendingUp, Package, Activity, Layers } from 'lucide-react';
 import {
@@ -80,43 +81,66 @@ export const FinancialSection = ({
                 </WidgetErrorBoundary>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[400px]">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-[400px]">
                 {/* Revenue Velocity Chart */}
-                <div className="lg:col-span-3 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-8 relative overflow-hidden group shadow-sm">
+                <div className="lg:col-span-3 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 relative overflow-hidden group shadow-xs">
                     <WidgetErrorBoundary title="Revenue Chart">
                         {revenueBySiteData.length === 0 && <EmptyState message="No revenue data available" />}
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2">
-                                <Activity className="text-[var(--theme-accent)]" size={20} />
+                                <Activity className="text-[var(--chart-series-1)]" size={20} />
                                 Revenue Velocity <span className="text-xs font-normal text-[var(--theme-text-muted)] ml-2">(Top 10 Sites)</span>
                             </h3>
                         </div>
                         <ResponsiveContainer width="100%" height={280}>
                             <AreaChart data={revenueBySiteData}>
-                                <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} vertical={false} />
-                                <XAxis dataKey="name" stroke={chartAxisColor} fontSize={11} tickLine={false} axisLine={false} />
-                                <YAxis stroke={chartAxisColor} fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} domain={[0, (dataMax: number) => Math.max(dataMax, 1000)]} tickFormatter={(val) => val === 0 ? '0' : `${val >= 1000 ? (val / 1000).toLocaleString() : val}k`} />
-                                <Tooltip contentStyle={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: '14px', boxShadow: '0 8px 24px rgba(0,0,0,0.2)' }} itemStyle={{ color: tooltipText, fontSize: '12px' }} />
-                                <Area type="monotone" dataKey="revenue" stroke={accentColor} strokeWidth={2.5} fillOpacity={0.08} fill={accentColor} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+                                <XAxis dataKey="name" stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false} />
+                                <YAxis stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} domain={[0, (dataMax: number) => Math.max(dataMax, 1000)]} tickFormatter={(val) => val === 0 ? '0' : `${val >= 1000 ? (val / 1000).toLocaleString() : val}k`} />
+                                <Tooltip
+                                    contentStyle={{
+                                        backgroundColor: 'var(--theme-bg-panel)',
+                                        border: '1px solid var(--theme-border)',
+                                        borderRadius: '12px',
+                                        padding: '10px 12px',
+                                        boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                        color: 'var(--theme-text-primary)'
+                                    }}
+                                    itemStyle={{ color: 'var(--theme-text-primary)', fontSize: '12px' }}
+                                    labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
+                                />
+                                <Area type="monotone" dataKey="revenue" stroke="var(--chart-series-1)" strokeWidth={2} fillOpacity={0.12} fill="var(--chart-series-1)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </WidgetErrorBoundary>
                 </div>
 
                 {/* Category Sales Bar Chart */}
-                <div className="lg:col-span-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 flex flex-col overflow-hidden relative shadow-sm">
+                <div className={`${dashboardPanelClass} lg:col-span-1 flex flex-col overflow-hidden relative bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
                     <WidgetErrorBoundary title="Category Performance">
                         <h3 className="font-bold text-[var(--theme-text-primary)] mb-4 flex items-center gap-2 text-sm">
-                            <Layers className="text-[var(--theme-accent)] text-[var(--theme-accent)]" size={18} />
+                            <Layers className="text-[var(--chart-series-2)]" size={18} />
                             Category Sales
                         </h3>
                         <div className="flex-1 w-full min-h-0">
                             <ResponsiveContainer width="100%" height={300}>
                                 <BarChart data={revenueByCategory} layout="vertical">
                                     <XAxis type="number" hide />
-                                    <YAxis dataKey="name" type="category" width={80} tick={{ fill: chartAxisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
-                                    <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: '12px' }} itemStyle={{ color: tooltipText }} />
-                                    <Bar dataKey="value" fill="var(--theme-chart-1)" barSize={12} radius={[0, 4, 4, 0]} />
+                                    <YAxis dataKey="name" type="category" width={80} tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                    <Tooltip
+                                        cursor={{ fill: 'rgba(128,128,128,0.06)' }}
+                                        contentStyle={{
+                                            backgroundColor: 'var(--theme-bg-panel)',
+                                            border: '1px solid var(--theme-border)',
+                                            borderRadius: '12px',
+                                            padding: '10px 12px',
+                                            boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                            color: 'var(--theme-text-primary)'
+                                        }}
+                                        itemStyle={{ color: 'var(--theme-text-primary)' }}
+                                        labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
+                                    />
+                                    <Bar dataKey="value" fill="var(--chart-series-2)" barSize={12} radius={[0, 4, 4, 0]} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>

@@ -1,3 +1,5 @@
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
+import { DASHBOARD_NAMES } from '../../utils/dashboardPresentation';
 import React from 'react';
 import { DollarSign, Package, TrendingUp, Building, Clock, Calendar } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, AreaChart, Area, CartesianGrid, XAxis, YAxis } from 'recharts';
@@ -36,7 +38,7 @@ export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
     ];
 
     const KpiCard = ({ title, value, sub, icon: Icon, className = '' }: any) => (
-        <div className={`rounded-2xl p-4 sm:p-5 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs group ${className}`}>
+        <div className={`${dashboardPanelClass} group ${className}`}>
             <div className="flex justify-between items-start mb-2 sm:mb-3">
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] flex items-center justify-center text-[var(--theme-text-secondary)] group-hover:text-[var(--theme-text-primary)] transition-colors">
                     <Icon size={16} className="sm:w-[18px] sm:h-[18px]" strokeWidth={2} />
@@ -95,13 +97,13 @@ export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
     return (
         <div className="space-y-6 animate-in fade-in">
             {/* Date Analysis Filter */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs relative z-10">
+            <div className={`${dashboardPanelClass} flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10`}>
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] flex items-center justify-center text-[var(--theme-accent)]">
                         <Calendar size={18} strokeWidth={2} />
                     </div>
                     <div>
-                        <h3 className="text-[var(--theme-text-primary)] font-semibold text-sm">Temporal Analysis</h3>
+                        <h3 className="text-[var(--theme-text-primary)] font-semibold text-sm">{DASHBOARD_NAMES.procurement}</h3>
                         <p className="text-[var(--theme-text-secondary)] text-xs font-mono">{getDateRangeLabels()}</p>
                     </div>
                 </div>
@@ -157,7 +159,7 @@ export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
 
             {/* Charts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                <div className="rounded-2xl sm:rounded-3xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs p-4 sm:p-6">
+                <div className={`${dashboardPanelClass} sm:rounded-3xl`}>
                     <h3 className="font-semibold text-[var(--theme-text-secondary)] mb-4 sm:mb-6 text-xs uppercase tracking-wider">Spend by Category</h3>
                     <div className="h-[260px] sm:h-[300px] w-full min-w-0 touch-pan-y">
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240} initialDimension={{ width: 320, height: 260 }}>
@@ -188,7 +190,7 @@ export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
                     </div>
                 </div>
 
-                <div className="rounded-2xl sm:rounded-3xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs p-4 sm:p-6">
+                <div className={`${dashboardPanelClass} sm:rounded-3xl`}>
                     <h3 className="font-semibold text-[var(--theme-text-secondary)] mb-4 sm:mb-6 text-xs uppercase tracking-wider">Monthly Spend Trend</h3>
                     <div className="h-[260px] sm:h-[300px] w-full min-w-0 touch-pan-y">
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240} initialDimension={{ width: 320, height: 260 }}>

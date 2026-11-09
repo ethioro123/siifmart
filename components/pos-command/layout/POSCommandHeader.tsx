@@ -1,3 +1,5 @@
+import { dashboardPanelClass } from '../../dashboard/shared/DashboardLayout';
+import { DashboardHeader } from '../../dashboard/shared/DashboardLayout';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -14,12 +16,14 @@ import { CommandProductUpdatesNotice } from '../CommandProductUpdatesNotice';
 import type { Country } from '../../../utils/localization';
 
 export interface POSCommandHeaderProps {
+  showIdentity?: boolean;
   canOnboard: boolean;
   onOpenSafeLedger: () => void;
   onOpenOnboardTalent: () => void;
 }
 
 export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
+  showIdentity = true,
   canOnboard,
   onOpenSafeLedger,
   onOpenOnboardTalent
@@ -69,9 +73,10 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
   const currentShift = activeShift;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      {showIdentity ? <DashboardHeader title={t('posCommand.title')} description={`${activeSite?.name || t('posCommand.loadingLocation')}${activeSite?.code ? ` · ${activeSite.code}` : ''}`} /> : <p className="text-sm text-[var(--theme-text-secondary)]">{activeSite?.name} · {activeSite?.code}</p>}
       {/* ===== TIER 1: STATION IDENTITY & SECURITY HEADER ===== */}
-      <header className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl sm:rounded-3xl p-3 sm:p-4 lg:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+      <header className={`${dashboardPanelClass} sm:rounded-3xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4`}>
         {/* Left: Back Button + Store Identity & Shift Status */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
@@ -88,18 +93,6 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
           </button>
 
           <div className="h-6 w-px bg-[var(--theme-border)] hidden sm:block" />
-
-          {/* Store Name & Store Code */}
-          <div className="flex items-center gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-[var(--theme-text-primary)] tracking-tight leading-none">
-              {activeSite?.name || t('posCommand.loadingLocation')}
-            </h2>
-            {activeSite?.code && (
-              <span className="px-2 py-0.5 rounded-lg bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs font-mono font-semibold text-[var(--theme-text-secondary)]">
-                {activeSite.code}
-              </span>
-            )}
-          </div>
 
           {/* Counter & Shift Status Pill */}
           {currentShift ? (

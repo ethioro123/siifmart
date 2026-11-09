@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../../dashboard/shared/DashboardLayout';
 import React, { useState } from 'react';
 import { useData } from '../../../contexts/DataContext';
 import { useStore } from '../../../contexts/CentralStore';
@@ -63,7 +64,7 @@ export const ShiftReconciliationTable: React.FC = () => {
     };
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-6 lg:p-8 shadow-xs space-y-4 sm:space-y-6 isolate">
+        <div className={`${dashboardPanelClass} lg:p-8 space-y-4 sm:space-y-6 isolate`}>
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
                 <div className="flex items-center gap-3">
@@ -129,7 +130,7 @@ export const ShiftReconciliationTable: React.FC = () => {
                     filteredShifts.map((shift: ShiftRecord) => {
                         const hasVariance = Math.abs(shift.variance || 0) > 0.01;
                         return (
-                            <div key={shift.id} className="p-4 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl space-y-3 shadow-2xs">
+                            <div key={shift.id} className={`${dashboardPanelClass} space-y-3`}>
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
                                         <div className="flex items-center gap-2">

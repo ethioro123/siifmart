@@ -35,7 +35,7 @@ export function CountryRegionComparison({ data, currency }: { data: ReturnType<t
                     const sum = (key: 'today_sales_total' | 'staff_count' | 'pending_receives' | 'low_stock_count') => rows.reduce((total, row) => total + row[key], 0);
                     return <tr key={region.code} className="border-t border-[var(--theme-border)]"><th scope="row" className="px-3 py-3 font-medium"><span className="block">{region.name}</span><span className="text-xs font-normal text-[var(--theme-text-secondary)]">{region.code} · {region.status}</span></th>
                         {[sum('today_sales_total'), sum('staff_count'), sum('pending_receives'), sum('low_stock_count')].map((value, index) => <td key={index} className="px-3 py-3 tabular-nums">{value.toLocaleString()}</td>)}
-                        <td className="px-3 py-2"><Link className={linkStyle} to={`/regional-ops?regionCode=${encodeURIComponent(region.code)}`} aria-label={`Open ${region.name} Regional Command`}><Building2 size={16} aria-hidden="true" />Open<ArrowRight size={16} aria-hidden="true" /></Link></td>
+                        <td className="px-3 py-2"><Link className={linkStyle} to={`/regional-ops?regionCode=${encodeURIComponent(region.code)}`} aria-label={`Open ${region.name} Regional Dashboard`}><Building2 size={16} aria-hidden="true" />Open<ArrowRight size={16} aria-hidden="true" /></Link></td>
                     </tr>;
                 })}</tbody>
             </table>

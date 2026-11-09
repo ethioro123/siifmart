@@ -43,11 +43,11 @@ describe('Configured PO escalation', () => {
 });
 
 it('provides exactly four management entry levels while frontline task screens remain available', () => {
- expect(getRoleDashboardRoute('group_ceo')).toBe('/group-command');
- expect(getRoleDashboardRoute('country_managing_director')).toBe('/country-command');
- expect(getRoleDashboardRoute('regional_operations_manager')).toBe('/regional-ops');
- expect(getRoleDashboardRoute('store_manager','Store')).toBe('/site-command');
- expect(getRoleDashboardRoute('warehouse_manager','Warehouse')).toBe('/site-command');
+ expect(getRoleDashboardRoute('group_ceo')).toBe('/dashboard');
+ expect(getRoleDashboardRoute('country_managing_director')).toBe('/dashboard');
+ expect(getRoleDashboardRoute('regional_operations_manager')).toBe('/dashboard');
+ expect(getRoleDashboardRoute('store_manager','Store')).toBe('/dashboard');
+ expect(getRoleDashboardRoute('warehouse_manager','Warehouse')).toBe('/dashboard');
  expect(getRoleDashboardRoute('cashier','Store')).toBe('/pos');
  expect(getRoleDashboardRoute('picker','Warehouse')).toBe('/wms-ops?tab=PICK');
  expect(canAccessModule('cashier','site-command')).toBe(false);

@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React from 'react';
 import { Activity, ShieldCheck, Zap, Wifi, Database } from 'lucide-react';
 import { DashboardSection } from '../widgets/DashboardSection';
@@ -16,30 +17,29 @@ export const TelemetrySection: React.FC<TelemetrySectionProps> = ({ systemLogs, 
         <DashboardSection title="System Telemetry & Audit Hub" icon={Activity} className="col-span-1 md:col-span-4">
             {/* Quick Infrastructure Status Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex items-center gap-3 shadow-sm">
+                <div className={`${dashboardPanelClass} flex items-center gap-3`}>
                     <div className="p-2.5 rounded-xl bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                         <Zap size={18} />
                     </div>
                     <div>
                         <p className="text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Edge Status</p>
-                        <p className="text-sm font-bold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] flex items-center gap-1.5 font-mono">
-                            <span className="w-2 h-2 rounded-full bg-[var(--theme-status-success-bg)] animate-pulse" />
-                            OPTIMAL (100%)
+                        <p className="text-sm font-bold text-[var(--theme-text-primary)] font-mono">
+                            Not measured
                         </p>
                     </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex items-center gap-3 shadow-sm">
+                <div className={`${dashboardPanelClass} flex items-center gap-3`}>
                     <div className="p-2.5 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)]">
                         <Wifi size={18} />
                     </div>
                     <div>
                         <p className="text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Network Latency</p>
-                        <p className="text-sm font-bold text-[var(--theme-text-primary)] font-mono">12ms • Local EAT</p>
+                        <p className="text-sm font-bold text-[var(--theme-text-primary)] font-mono">Not measured</p>
                     </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex items-center gap-3 shadow-sm">
+                <div className={`${dashboardPanelClass} flex items-center gap-3`}>
                     <div className="p-2.5 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                         <ShieldCheck size={18} />
                     </div>
@@ -49,13 +49,13 @@ export const TelemetrySection: React.FC<TelemetrySectionProps> = ({ systemLogs, 
                     </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex items-center gap-3 shadow-sm">
+                <div className={`${dashboardPanelClass} flex items-center gap-3`}>
                     <div className="p-2.5 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]">
                         <Database size={18} />
                     </div>
                     <div>
                         <p className="text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Active Domain</p>
-                        <p className="text-sm font-bold text-[var(--theme-text-primary)] font-mono">{activeCountry === 'KE' ? 'Kenya Tenant (KE)' : 'Ethiopia HQ (ET)'}</p>
+                        <p className="text-sm font-bold text-[var(--theme-text-primary)] font-mono">{activeCountry}</p>
                     </div>
                 </div>
             </div>

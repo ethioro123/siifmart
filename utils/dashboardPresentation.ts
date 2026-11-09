@@ -1,0 +1,1 @@
+export const DASHBOARD_NAMES = { dashboard: 'Dashboard', executive: 'Executive Analytics', store: 'Store Operations', warehouse: 'Warehouse Operations', area: 'Area Operations', procurement: 'Procurement Overview', performance: 'Team Performance' } as const;

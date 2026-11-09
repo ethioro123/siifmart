@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { Trophy, Crown, User, Medal, Award } from 'lucide-react';
 
@@ -12,7 +13,7 @@ export const DashboardLeaderboard: React.FC<DashboardLeaderboardProps> = ({
     activeSite
 }) => {
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] p-5 sm:p-6 md:p-8 rounded-2xl shadow-xs relative overflow-hidden mt-6">
+        <div className={`${dashboardPanelClass} md:p-8 relative overflow-hidden mt-6`}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">

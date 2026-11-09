@@ -1,3 +1,4 @@
+import { dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
 import { PosManagerReview } from '../components/pos-command/review/PosManagerReview';
 import { CounterReviewPanel } from '../components/pos-command/layout/CounterReviewPanel';
 import React, { useState } from 'react';
@@ -31,7 +32,8 @@ import StoreBonusDisplay from '../components/StoreBonusDisplay';
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
 
-const POSCommandContent: React.FC = () => {
+interface StoreControlsProps { embedded?: boolean }
+const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) => {
   const { t } = useLanguage();
   const { user } = useStore();
   const { storePoints, activeSite } = useData();
@@ -86,10 +88,11 @@ const POSCommandContent: React.FC = () => {
 
   return (
     <div className="min-h-full w-full relative bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] transition-colors duration-300">
-      <div className="relative z-10 max-w-[1600px] mx-auto p-3.5 sm:p-4 lg:p-6 space-y-4 sm:space-y-6">
+      <div className={dashboardWorkspaceClass}>
 
         {/* ===== TWO-TIER REORGANIZED HEADER & COMMAND TOOLBAR ===== */}
         <POSCommandHeader
+          showIdentity={!embedded}
           canOnboard={canOnboard}
           onOpenSafeLedger={() => setIsSafeLedgerOpen(true)}
           onOpenOnboardTalent={() => setIsOnboardModalOpen(true)}
@@ -101,6 +104,7 @@ const POSCommandContent: React.FC = () => {
         {/* ===== MASTER COMMAND DECK (Unified Main Cards) ===== */}
         <DashboardKPIs />
 
+        {!embedded && <>
         {/* ===== PANEL NAVIGATION TABS (Apple Segmented Control) ===== */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 pb-1 border-b border-[var(--theme-border)]">
           <div role="group" aria-label="POS command panels" className="flex w-full sm:w-auto items-center p-1 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] shadow-2xs gap-1 overflow-x-auto max-w-full no-scrollbar touch-manipulation">
@@ -127,20 +131,17 @@ const POSCommandContent: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-[var(--theme-text-secondary)] font-mono">
-            <span className="w-2 h-2 rounded-full bg-[var(--theme-accent)]" aria-hidden="true" />
-            <h1 className="text-sm font-semibold text-[var(--theme-text-primary)]">{t('posCommand.title')}</h1>
-            {activeSite?.code && <span>• [{activeSite.code}]</span>}
-          </div>
+
         </div>
 
+        </>}
         <PosManagerReview />
         {/* ===== PANEL CONTENT ===== */}
 
         {/* 1. Register & Sales Panel */}
-        {(activeTab === 'overview' || activeTab === 'all') && (
+        {(embedded || activeTab === 'overview' || activeTab === 'all') && (
           <div className="space-y-6">
-            {activeTab === 'all' && (
+            {(embedded || activeTab === 'all') && (
               <div className="flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
                 <ReceiptText size={14} aria-hidden="true" className="text-[var(--theme-accent)]" />
                 <span>{t('posCommand.tabOverviewHeader')}</span>
@@ -152,9 +153,9 @@ const POSCommandContent: React.FC = () => {
         )}
 
         {/* 2. Cash & Audit Control Panel */}
-        {(activeTab === 'audit' || activeTab === 'all') && (
+        {(embedded || activeTab === 'audit' || activeTab === 'all') && (
           <div className="space-y-6">
-            {activeTab === 'all' && (
+            {(embedded || activeTab === 'all') && (
               <div className="flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
                 <ShieldCheck size={14} aria-hidden="true" className="text-[var(--theme-accent)]" />
                 <span>{t('posCommand.tabAuditHeader')}</span>
@@ -167,9 +168,9 @@ const POSCommandContent: React.FC = () => {
         )}
 
         {/* 3. Staff & Floor Roster Panel */}
-        {(activeTab === 'roster' || activeTab === 'all') && (
+        {(embedded || activeTab === 'roster' || activeTab === 'all') && (
           <div className="space-y-6">
-            {activeTab === 'all' && (
+            {(embedded || activeTab === 'all') && (
               <div className="flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
                 <Users2 size={14} aria-hidden="true" className="text-[var(--theme-accent)]" />
                 <span>{t('posCommand.tabRosterHeader')}</span>
@@ -214,11 +215,11 @@ const POSCommandContent: React.FC = () => {
   );
 };
 
-export const POSCommand: React.FC = () => {
+export const POSCommand: React.FC<StoreControlsProps> = ({ embedded = false }) => {
   return (
     <Protected permission="VIEW_POS_DASHBOARD">
       <POSCommandProvider>
-        <POSCommandContent />
+        <POSCommandContent embedded={embedded} />
       </POSCommandProvider>
     </Protected>
   );

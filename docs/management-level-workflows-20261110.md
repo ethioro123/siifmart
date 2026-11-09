@@ -1,5 +1,6 @@
 # Global, country, regional and site management workflows
 
+> Dashboard navigation was subsequently consolidated into one page while retaining original content. See [unified Dashboard implementation](unified-dashboard-20261110.md). Earlier route descriptions below are historical.
 Implemented 10 November 2026, following the country-access audit.
 
 ## Group Command

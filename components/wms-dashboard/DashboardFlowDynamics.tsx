@@ -1,10 +1,11 @@
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 interface DashboardFlowDynamicsProps {
     data: any[];
-    inboundColor: string;
-    outboundColor: string;
+    inboundColor?: string;
+    outboundColor?: string;
     t: (key: string) => string;
 }
 
@@ -14,14 +15,14 @@ export const DashboardFlowDynamics: React.FC<DashboardFlowDynamicsProps> = ({
     outboundColor,
     t
 }) => {
-    const resolvedInbound = inboundColor || 'var(--theme-accent)';
-    const resolvedOutbound = outboundColor || 'var(--theme-status-warning)';
+    const resolvedInbound = inboundColor || 'var(--chart-series-1)';
+    const resolvedOutbound = outboundColor || 'var(--chart-series-2)';
 
     return (
-        <div className="lg:col-span-2 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs relative overflow-hidden">
-            <div className="flex items-center justify-between mb-6 relative">
+        <div className={`${dashboardPanelClass} lg:col-span-2 relative overflow-hidden bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6 relative">
                 <div>
-                    <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
+                    <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
                         Flow Dynamics
                     </h3>
                     <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Daily item movement velocity</p>
@@ -32,16 +33,16 @@ export const DashboardFlowDynamics: React.FC<DashboardFlowDynamicsProps> = ({
                         <span className="text-[11px] font-medium text-[var(--theme-text-secondary)]">Inbound</span>
                     </div>
                     <div className="flex items-center gap-1.5 px-2.5 py-1">
-                        <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: resolvedOutbound }} />
+                        <div className="w-2.5 h-2.5 rounded-xs" style={{ backgroundColor: resolvedOutbound }} />
                         <span className="text-[11px] font-medium text-[var(--theme-text-secondary)]">Outbound</span>
                     </div>
                 </div>
             </div>
             
-            <div className="h-[340px] w-full relative touch-pan-y">
-                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0} initialDimension={{ width: 320, height: 340 }}>
+            <div className="h-[240px] sm:h-[300px] w-full relative touch-pan-y">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0} initialDimension={{ width: 320, height: 300 }}>
                     <BarChart data={data} barGap={10}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-border)" opacity={0.5} vertical={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                         <XAxis
                             dataKey="name"
                             stroke="var(--theme-text-secondary)"
@@ -64,16 +65,16 @@ export const DashboardFlowDynamics: React.FC<DashboardFlowDynamicsProps> = ({
                             content={({ active, payload }) => {
                                 if (active && payload && payload.length) {
                                     return (
-                                        <div className="p-3 rounded-xl shadow-lg border bg-[var(--theme-bg-card)] border-[var(--theme-border)]">
+                                        <div className="p-3 rounded-xl shadow-md border bg-[var(--theme-bg-panel)] border-[var(--theme-border)]">
                                             <p className="text-[11px] font-semibold text-[var(--theme-text-secondary)] mb-2">{payload[0].payload.date}</p>
                                             <div className="space-y-1.5">
                                                 {payload.map((entry: any, i: number) => (
                                                     <div key={i} className="flex items-center justify-between gap-6">
                                                         <div className="flex items-center gap-2">
-                                                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.name === 'Inbound' ? resolvedInbound : resolvedOutbound }} />
+                                                            <div className={`w-2 h-2 ${entry.name === 'Inbound' ? 'rounded-full' : 'rounded-xs'}`} style={{ backgroundColor: entry.name === 'Inbound' ? resolvedInbound : resolvedOutbound }} />
                                                             <span className="text-xs font-medium text-[var(--theme-text-secondary)]">{entry.name}</span>
                                                         </div>
-                                                        <span className="text-xs font-semibold font-mono text-[var(--theme-text-primary)]">{entry.value}</span>
+                                                        <span className="text-xs font-semibold tabular-nums text-[var(--theme-text-primary)]">{entry.value}</span>
                                                     </div>
                                                 ))}
                                             </div>
@@ -83,8 +84,8 @@ export const DashboardFlowDynamics: React.FC<DashboardFlowDynamicsProps> = ({
                                 return null;
                             }}
                         />
-                        <Bar name="Inbound" dataKey="inbound" fill={resolvedInbound} radius={[6, 6, 0, 0]} />
-                        <Bar name="Outbound" dataKey="outbound" fill={resolvedOutbound} radius={[6, 6, 0, 0]} />
+                        <Bar name="Inbound" dataKey="inbound" fill={resolvedInbound} radius={[4, 4, 0, 0]} maxBarSize={40} />
+                        <Bar name="Outbound" dataKey="outbound" fill={resolvedOutbound} radius={[4, 4, 0, 0]} maxBarSize={40} />
                     </BarChart>
                 </ResponsiveContainer>
             </div>

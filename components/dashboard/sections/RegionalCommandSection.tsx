@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -146,7 +147,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
         <div className="space-y-6">
             {/* Top KPI Deck */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm">
+                <div className={`${dashboardPanelClass} `}>
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
                             Active Regions
@@ -163,7 +164,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
                     </p>
                 </div>
 
-                <div className="p-4 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm">
+                <div className={`${dashboardPanelClass} `}>
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
                             Regional PO Spend
@@ -180,7 +181,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
                     </p>
                 </div>
 
-                <div className="p-4 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm">
+                <div className={`${dashboardPanelClass} `}>
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
                             Autonomy Index
@@ -197,7 +198,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
                     </p>
                 </div>
 
-                <div className="p-4 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm">
+                <div className={`${dashboardPanelClass} `}>
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
                             Cross-Region Velocity
@@ -237,7 +238,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
                     return (
                         <div
                             key={region.code}
-                            className="p-5 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm hover:border-[var(--theme-accent)]/40 transition-colors flex flex-col justify-between"
+                            className={`${dashboardPanelClass} hover:border-[var(--theme-accent)]/40 transition-colors flex flex-col justify-between`}
                         >
                             {/* Region Header */}
                             <div>

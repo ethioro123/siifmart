@@ -35,7 +35,7 @@ it('lets a country director select another region site using the full country di
     fireEvent.click(screen.getByTitle('Show all facilities across all regions'));
     expect(screen.queryByText('Kenya store')).toBeNull();
     fireEvent.click(screen.getByText('Adama store'));
-    expect(screen.getByTestId('route').textContent).toBe('/regional-ops?siteId=ada-store');
+    expect(screen.getByTestId('route').textContent).toBe('/dashboard?inspectSite=ada-store');
     expect(setSite).not.toHaveBeenCalled();
 });
 it('keeps regional managers locked to their region in the top-bar picker', () => {
@@ -52,7 +52,7 @@ it('allows another accessible region even when the current site list is region-f
     fireEvent.click(screen.getByRole('button', { name: 'Regional jurisdiction lens switcher' }));
     fireEvent.click(screen.getByText('Adama'));
     expect(setRegion).not.toHaveBeenCalled();
-    expect(screen.getByTestId('route').textContent).toBe('/regional-ops?regionCode=ADA');
+    expect(screen.getByTestId('route').textContent).toBe('/dashboard?inspectRegion=ADA');
     expect(setSite).not.toHaveBeenCalled();
 });
 

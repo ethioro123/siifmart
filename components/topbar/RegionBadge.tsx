@@ -25,7 +25,7 @@ export function RegionBadge() {
 
     const location = useLocation();
     const [params] = useSearchParams();
-    const activeRegionCode = isCountryOverviewRole(user?.role) && ['/regional-ops', '/country-command'].includes(location.pathname) ? (location.pathname === '/country-command' ? null : params.get('regionCode')) : selectedRegionCode;
+    const activeRegionCode = isCountryOverviewRole(user?.role) && ['/regional-ops', '/country-command', '/dashboard'].includes(location.pathname) ? ((location.pathname === '/country-command' || (location.pathname === '/dashboard' && params.get('view') !== 'regional')) ? null : params.get('regionCode')) : selectedRegionCode;
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
@@ -64,13 +64,13 @@ export function RegionBadge() {
     }
 
     const regionSubtitle = activeRegionCode
-        ? (canSwitchRegion ? 'Territory Lens' : 'Regional Command')
+        ? (canSwitchRegion ? 'Territory Lens' : 'Assigned region')
         : 'National HQ';
 
     const handleSelectRegion = (code: string | null) => {
         if (!setActiveRegionCode || !canSwitchRegion) return;
         if (isTerritoryOverviewRole(user?.role)) {
-            navigate(code ? `/regional-ops?regionCode=${encodeURIComponent(code)}` : (isCountryOverviewRole(user?.role) ? '/country-command' : '/regional-ops'));
+            navigate(code ? `/dashboard?inspectRegion=${encodeURIComponent(code)}` : '/dashboard');
             setIsOpen(false); return;
         }
         setActiveRegionCode(code);

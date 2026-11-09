@@ -1,10 +1,31 @@
 /* Shared chart colors are semantic theme aliases, not per-chart palettes. */
 :root {
-  --theme-chart-1: var(--theme-accent);
-  --theme-chart-2: var(--theme-status-success);
-  --theme-chart-3: var(--theme-status-warning);
-  --theme-chart-4: color-mix(in srgb, var(--theme-accent) 58%, var(--theme-status-danger) 42%);
+  /* Shared series palette (Light target) */
+  --chart-series-1: #245DC1;
+  --chart-series-2: #0F766E;
+  --chart-series-3: #7C3AED;
+  --chart-series-4: #A04A00;
+  --chart-comparison: #666666;
+  --chart-target: #595959;
+  --chart-grid: #E5E4DF;
+
+  --theme-chart-1: var(--chart-series-1);
+  --theme-chart-2: var(--chart-series-2);
+  --theme-chart-3: var(--chart-series-3);
+  --theme-chart-4: var(--chart-series-4);
   --theme-chart-5: var(--theme-status-info);
   --theme-chart-6: var(--theme-status-danger);
   --theme-chart-7: var(--theme-text-muted);
+}
+
+[data-theme="dark"],
+.dark {
+  /* Shared series palette (Dark target) */
+  --chart-series-1: #9ABEFF;
+  --chart-series-2: #5EEAD4;
+  --chart-series-3: #C4B5FD;
+  --chart-series-4: #FDBA74;
+  --chart-comparison: #A3A3A3;
+  --chart-target: #B8B8B8;
+  --chart-grid: #383838;
 }

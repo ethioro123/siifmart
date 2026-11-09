@@ -1,3 +1,4 @@
+import { LegacyDashboardRedirect } from './components/dashboard/LegacyDashboardRedirect';
 import React, { Suspense, lazy } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useStore } from './contexts/CentralStore';
@@ -10,14 +11,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { ModuleErrorBoundary } from './components/shared';
 
 // Lazy-loaded Pages
+const Dashboard = lazy(() => import('./pages/Dashboard'));
 const POSTerminal = lazy(() => import('./pages/POSTerminal'));
-const POSCommand = lazy(() => import('./pages/POSCommand'));
-const CentralOperations = lazy(() => import('./pages/CentralOperations'));
-const SiteCommand = lazy(() => import('./pages/SiteCommand'));
-const GroupCommand = lazy(() => import('./pages/GroupCommand'));
-const CountryCommand = lazy(() => import('./pages/CountryCommand'));
-const RegionalOperations = lazy(() => import('./pages/RegionalOperations'));
-const WMSDashboard = lazy(() => import('./pages/WMSDashboard'));
 const Inventory = lazy(() => import('./pages/Inventory'));
 const NetworkView = lazy(() => import('./pages/NetworkView'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
@@ -219,33 +214,17 @@ export default function App() {
                 <Navigate to={getRoleDashboardRoute(user?.role, activeSite?.type)} replace />
               </ProtectedRoute>
             } />
-            {/* Dashboard removed - merged into Admin */}
+            <Route path="/dashboard" element={<ProtectedRoute><ModuleErrorBoundary moduleName="Dashboard"><Dashboard /></ModuleErrorBoundary></ProtectedRoute>} />
 
             {/* Admin Dashboard - CEO Only */}
-            <Route path="/admin" element={
-              <ProtectedRoute module="admin">
-                <ModuleErrorBoundary moduleName="Central Operations">
-                  <CentralOperations />
-                </ModuleErrorBoundary>
-              </ProtectedRoute>
-            } />
+            <Route path="/admin" element={<LegacyDashboardRedirect />} />
 
-            <Route path="/site-command" element={<ProtectedRoute module="site-command"><ModuleErrorBoundary moduleName="Site Command"><SiteCommand /></ModuleErrorBoundary></ProtectedRoute>} />
-            <Route path="/group-command" element={<ProtectedRoute module="group-command"><ModuleErrorBoundary moduleName="Group Command"><GroupCommand /></ModuleErrorBoundary></ProtectedRoute>} />
-            <Route path="/country-command" element={
-              <ProtectedRoute module="country-command">
-                <ModuleErrorBoundary moduleName="Country Command"><CountryCommand /></ModuleErrorBoundary>
-              </ProtectedRoute>
-            } />
+            <Route path="/site-command" element={<LegacyDashboardRedirect />} />
+            <Route path="/group-command" element={<LegacyDashboardRedirect />} />
+            <Route path="/country-command" element={<LegacyDashboardRedirect />} />
 
             {/* Regional Operations Command - Regional Operations Manager & Regional Department Managers */}
-            <Route path="/regional-ops" element={
-              <ProtectedRoute module="regional-ops">
-                <ModuleErrorBoundary moduleName="Regional Operations">
-                  <RegionalOperations />
-                </ModuleErrorBoundary>
-              </ProtectedRoute>
-            } />
+            <Route path="/regional-ops" element={<LegacyDashboardRedirect />} />
 
             {/* POS - Cashiers, Store Managers, Shift Leads (Till checkout locked to authorized checkout roles) */}
             <Route path="/pos" element={
@@ -257,14 +236,8 @@ export default function App() {
             } />
             <Route path="/pos/terminal" element={<Navigate to="/pos" replace />} />
 
-            {/* POS Command Center - Store staff only, NOT group_ceo */}
-            <Route path="/pos-dashboard" element={
-              <ProtectedRoute module="pos">
-                <ModuleErrorBoundary moduleName="POS Command">
-                  <POSCommand />
-                </ModuleErrorBoundary>
-              </ProtectedRoute>
-            } />
+            {/* Store Operations Center - Store staff only, NOT group_ceo */}
+            <Route path="/pos-dashboard" element={<LegacyDashboardRedirect />} />
 
             {/* Sales History - Managers, Admins, Auditors */}
             <Route path="/sales" element={
@@ -302,14 +275,8 @@ export default function App() {
               </ProtectedRoute>
             } />
 
-            {/* WMS Dashboard */}
-            <Route path="/wms-dashboard" element={
-              <ProtectedRoute module="warehouse">
-                <ModuleErrorBoundary moduleName="WMS Dashboard">
-                  <WMSDashboard />
-                </ModuleErrorBoundary>
-              </ProtectedRoute>
-            } />
+            {/* Warehouse Operations */}
+            <Route path="/wms-dashboard" element={<LegacyDashboardRedirect />} />
 
             {/* Procurement - WMS, Managers, Admins */}
             <Route path="/procurement" element={

@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { UserPlus } from 'lucide-react';
 import SiteRoster from '../SiteRoster';
@@ -22,7 +23,7 @@ export const FacilityRosterSection: React.FC<FacilityRosterSectionProps> = ({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 sm:p-6 shadow-xs">
+        <div className={`${dashboardPanelClass} `}>
           <SiteRoster layout="grid" limit={8} />
 
           {canOnboard && (
@@ -39,7 +40,7 @@ export const FacilityRosterSection: React.FC<FacilityRosterSectionProps> = ({
           )}
         </div>
 
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 sm:p-6 shadow-xs">
+        <div className={`${dashboardPanelClass} `}>
           <RosterManager />
         </div>
       </div>

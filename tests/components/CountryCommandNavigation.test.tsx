@@ -11,27 +11,16 @@ vi.mock('../../utils/native', () => ({ native: { isCleanMobileMode: () => state.
 vi.mock('../../hooks/useSidebarDismiss', () => ({ useSidebarDismiss: vi.fn() }));
 vi.mock('../../components/Logo', () => ({ default: () => <span>SIIFMART</span> }));
 afterEach(() => { cleanup(); setSite.mockReset(); });
-describe('Command navigation by leadership level', () => {
-    it.each(['country_managing_director', 'country_finance_director', 'country_hr_director'])('shows %s Country Command on desktop and mobile at any assigned facility', role => {
+describe('One Dashboard navigation entry', () => {
+    it.each(['group_ceo','country_managing_director','country_finance_director','country_hr_director','regional_operations_manager','store_manager','warehouse_manager'])('shows exactly one Dashboard for %s on desktop and mobile', role => {
         state.role = role;
         for (const mobile of [false, true]) for (const type of ['Administration', 'Store', 'Warehouse']) {
             state.mobile = mobile; state.type = type;
             render(<MemoryRouter><Sidebar /></MemoryRouter>);
-            expect(screen.getByRole('link', { name: 'Country Command' }).getAttribute('href')).toBe('/country-command');
-            expect(screen.queryByRole('button', { name: 'Central Operations' })).toBeNull();
+            expect(screen.getAllByRole('link', { name: 'Dashboard' })).toHaveLength(1);
+            expect(screen.getByRole('link', { name: 'Dashboard' }).getAttribute('href')).toBe('/dashboard');
+            expect(screen.queryByRole('link', { name: /Global Dashboard|Country Dashboard|Regional Dashboard|Site Dashboard|Warehouse Operations|Store Operations/ })).toBeNull();
             expect(setSite).not.toHaveBeenCalled(); cleanup();
         }
-    });
-    it('keeps CEO headquarters and selected-country workspaces available on mobile', () => {
-        state.role = 'group_ceo'; state.mobile = true; state.type = 'Administration';
-        render(<MemoryRouter><Sidebar /></MemoryRouter>);
-        expect(screen.getByRole('button', { name: 'Central Operations' })).toBeTruthy();
-        expect(screen.getByRole('link', { name: 'Country Command' })).toBeTruthy();
-    });
-    it('keeps Regional Command for regional managers without exposing Country Command', () => {
-        state.role = 'regional_operations_manager'; state.mobile = false; state.type = 'Administration';
-        render(<MemoryRouter><Sidebar /></MemoryRouter>);
-        expect(screen.queryByRole('link', { name: 'Country Command' })).toBeNull();
-        expect(screen.getByRole('link', { name: /Regional Command/ })).toBeTruthy();
     });
 });

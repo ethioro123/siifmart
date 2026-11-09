@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React from 'react';
 import { Map as MapIcon, Users, ShoppingBag, Truck, Package } from 'lucide-react';
 import { GlassKPICard } from '../widgets/GlassKPICard';
@@ -24,7 +25,7 @@ export const NetworkSection = ({
         <DashboardSection title="Network & Resource Management" icon={MapIcon} className="col-span-1 md:col-span-4">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                 {/* Site Matrix */}
-                <div className="lg:col-span-2 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 overflow-hidden flex flex-col relative h-[400px] shadow-sm">
+                <div className={`${dashboardPanelClass} lg:col-span-2 overflow-hidden flex flex-col relative h-[400px]`}>
                     <WidgetErrorBoundary title="Network Performance">
                         <h3 className="font-bold text-[var(--theme-text-primary)] mb-6 flex items-center gap-2">
                             <MapIcon className="text-[var(--theme-accent)]" size={20} />

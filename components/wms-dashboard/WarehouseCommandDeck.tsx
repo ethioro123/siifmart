@@ -1,3 +1,4 @@
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Truck, ClipboardList, Clock, CheckCircle, ArrowRight } from 'lucide-react';
@@ -99,7 +100,7 @@ export const WarehouseCommandDeck: React.FC<WarehouseCommandDeckProps> = ({
             key={idx}
             type="button"
             onClick={() => navigate(card.route)}
-            className="group relative w-full text-left bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 overflow-hidden transition-colors shadow-2xs hover:shadow-xs hover:border-[var(--theme-accent)]/40 flex flex-col justify-between cursor-pointer active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+            className={`${dashboardPanelClass} group relative w-full text-left overflow-hidden transition-colors hover:border-[var(--theme-accent)]/40 flex flex-col justify-between cursor-pointer active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]`}
           >
             <div>
               <div className="flex justify-between items-start mb-3">
