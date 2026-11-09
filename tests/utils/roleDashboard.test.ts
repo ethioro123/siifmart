@@ -9,47 +9,47 @@ describe('getRoleDashboardRoute Sovereign Navigation', () => {
   it('routes country commercial leadership to the territory overview', () => {
     // When active site is Administration HQ
     const adminSiteRoute = getRoleDashboardRoute('country_commercial_director', 'Administration');
-    expect(adminSiteRoute).toBe('/regional-ops');
+    expect(adminSiteRoute).toBe('/country-command');
 
     // When active site is unassigned or null
     const unassignedRoute = getRoleDashboardRoute('country_commercial_director', undefined);
-    expect(unassignedRoute).toBe('/regional-ops');
+    expect(unassignedRoute).toBe('/country-command');
 
     // Guaranteed to never route to /admin
     expect(adminSiteRoute).not.toBe('/admin');
   });
 
   it('defaults country directors to their overview and keeps specialist workspaces available', () => {
-    expect(getRoleDashboardRoute('country_finance_director', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_finance_director', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_hr_director', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_hr_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_finance_director', 'Administration')).toBe('/country-command');
+    expect(getRoleDashboardRoute('country_finance_director', 'Administration')).toBe('/country-command');
+    expect(getRoleDashboardRoute('country_hr_director', 'Administration')).toBe('/country-command');
+    expect(getRoleDashboardRoute('country_hr_director', 'Administration')).toBe('/country-command');
     expect(getRoleDashboardRoute('hr_generalist', 'Administration')).toBe('/employees');
     expect(getRoleDashboardRoute('merchandising_specialist', 'Administration')).toBe('/pricing');
     expect(getRoleDashboardRoute('merchandiser', 'Administration')).toBe('/pricing');
-    expect(getRoleDashboardRoute('country_technology_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_technology_director', 'Administration')).toBe('/country-command');
     expect(getRoleDashboardRoute('it_support', 'Administration')).toBe('/settings');
     expect(getRoleDashboardRoute('regional_security_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_supply_chain_director', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_supply_chain_director', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_commercial_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_supply_chain_director', 'Administration')).toBe('/country-command');
+    expect(getRoleDashboardRoute('country_supply_chain_director', 'Administration')).toBe('/country-command');
+    expect(getRoleDashboardRoute('country_commercial_director', 'Administration')).toBe('/country-command');
     expect(getRoleDashboardRoute('buyer', 'Administration')).toBe('/procurement');
-    expect(getRoleDashboardRoute('country_compliance_manager', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_compliance_manager', 'Administration')).toBe('/country-command');
     expect(getRoleDashboardRoute('auditor', 'Administration')).toBe('/finance');
   });
 
   it('routes Executive Leadership to Central Operations (/admin) unless scoped to a physical site', () => {
     expect(getRoleDashboardRoute('group_ceo', 'Administration')).toBe('/admin');
     expect(getRoleDashboardRoute('group_ceo', 'Administration')).toBe('/admin');
-    expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/country-command');
+    expect(getRoleDashboardRoute('country_managing_director', 'Administration')).toBe('/country-command');
+    expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/country-command');
     expect(getRoleDashboardRoute('regional_operations_manager', 'Administration')).toBe('/regional-ops');
-    expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_operations_director', 'Administration')).toBe('/country-command');
 
     // Executive scoped to a Warehouse moves to WMS ops
     expect(getRoleDashboardRoute('group_ceo', 'Warehouse')).toBe('/wms-ops');
-    expect(getRoleDashboardRoute('country_operations_director', 'Distribution Center')).toBe('/regional-ops');
+    expect(getRoleDashboardRoute('country_operations_director', 'Distribution Center')).toBe('/country-command');
 
     // Executive scoped to a Store moves to POS command
     expect(getRoleDashboardRoute('group_ceo', 'Store')).toBe('/pos-dashboard');
@@ -160,7 +160,7 @@ it.each(territoryLeaders)('%s defaults to territory oversight regardless of devi
     for (const mobile of [false, true]) {
         vi.spyOn(native, 'isCleanMobileMode').mockReturnValue(mobile);
         for (const siteType of [undefined, 'Administration', 'Warehouse', 'Store']) {
-            expect(getRoleDashboardRoute(role, siteType)).toBe('/regional-ops');
+            expect(getRoleDashboardRoute(role, siteType)).toBe(role.startsWith('country_') ? '/country-command' : '/regional-ops');
         }
     }
 });

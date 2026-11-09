@@ -25,7 +25,10 @@ function renderRoutes(path: string) {
         <Route path="/finance" element={<ProtectedRoute module="finance">Finance</ProtectedRoute>} />
         <Route path="/pos" element={<ProtectedRoute module="pos">POS terminal</ProtectedRoute>} />
         <Route path="/wms-ops" element={<ProtectedRoute module="warehouse">Warehouse operations</ProtectedRoute>} />
+        <Route path="/country-command" element={<ProtectedRoute module="country-command">Country Command</ProtectedRoute>} />
         <Route path="/regional-ops" element={<ProtectedRoute module="regional-ops">Territory overview</ProtectedRoute>} />
+        <Route path="/employees" element={<ProtectedRoute module="employees">Employees</ProtectedRoute>} />
+        <Route path="/settings" element={<ProtectedRoute module="settings">Settings</ProtectedRoute>} />
         <Route path="/profile" element={<>Profile</>} />
     </Routes></MemoryRouter>);
 }
@@ -103,4 +106,30 @@ it.each(['country_operations_director','country_finance_director','country_hr_di
     state.role = role; state.mobile = true; state.site = undefined;
     renderRoutes('/regional-ops');
     expect(await screen.findByText('Territory overview')).toBeTruthy();
+});
+
+
+describe('Country MD territory management access', () => {
+    it.each(['/finance', '/employees', '/settings', '/pricing', '/procurement'])('allows normal mobile navigation to %s without a site', async path => {
+        state.role = 'country_managing_director';
+        renderRoutes(path);
+        expect(screen.queryByText('Territory overview')).toBeNull();
+        expect(screen.queryByText('Profile')).toBeNull();
+        expect(screen.getByText(({ '/finance': 'Finance', '/employees': 'Employees', '/settings': 'Settings', '/pricing': 'Product review queue', '/procurement': 'Purchase order queue' } as Record<string, string>)[path])).toBeTruthy();
+    });
+    it.each([['Warehouse', '/pos', 'POS terminal'], ['Store', '/wms-ops', 'Warehouse operations']])('retains oversight at a stale %s facility', async (type, path, label) => {
+        state.role = 'country_managing_director'; state.mobile = false; state.site = { type, name: type };
+        renderRoutes(path);
+        expect(await screen.findByText(label)).toBeTruthy();
+    });
+});
+
+it.each(['country_managing_director', 'country_finance_director', 'country_hr_director'])('opens %s Country Command on mobile', async role => {
+    state.role = role; renderRoutes('/country-command');
+    expect(await screen.findByText('Country Command')).toBeTruthy();
+});
+it('denies a regional manager direct entry to Country Command', async () => {
+    state.role = 'regional_operations_manager'; renderRoutes('/country-command');
+    expect(await screen.findByText('Territory overview')).toBeTruthy();
+    expect(screen.queryByText('Country Command')).toBeNull();
 });

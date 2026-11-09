@@ -17,10 +17,10 @@ vi.mock('../../services/regions.service', () => ({ regionsService: { getRegions:
 const clients: QueryClient[] = [];
 afterEach(() => { cleanup(); clients.splice(0).forEach(client => client.clear()); });
 beforeEach(() => { summary.mockReset(); summary.mockImplementation(async (region: string) => [{ site_id: region === 'ADD' ? 'add' : 'ada', today_sales_total: region === 'ADD' ? 10 : 20 }]); });
-function open(path = '/regional-ops') {
+function open(path = '/regional-ops', mode?: 'country') {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); clients.push(client);
     const wrapper = ({ children }: { children: React.ReactNode }) => <MemoryRouter initialEntries={[path]}><QueryClientProvider client={client}>{children}</QueryClientProvider></MemoryRouter>;
-    return renderHook(() => useTerritoryOverview(), { wrapper });
+    return renderHook(() => useTerritoryOverview(mode), { wrapper });
 }
 it('loads all country regions despite the currently selected facility and regional lens', async () => {
     state.user = { id: 'director', role: 'country_finance_director', siteId: 'hq' } as User;
@@ -49,4 +49,13 @@ it('does not present partial country totals as complete when one regional summar
     const { result } = open();
     await waitFor(() => expect(result.current.error).toBe(true));
     expect(result.current.complete).toBe(false);
+});
+
+it('Country Command always includes every own-country region despite stale URL and active-site lenses', async () => {
+    state.user = { id: 'director', role: 'country_managing_director', siteId: 'hq' } as User;
+    const { result } = open('/country-command?regionCode=ADD&siteId=ada', 'country');
+    await waitFor(() => expect(result.current.complete).toBe(true));
+    expect(result.current.regions.map(region => region.code)).toEqual(['ADD', 'ADA']);
+    expect(result.current.requestedSite).toBeNull();
+    expect(result.current.regionalSummaries).toHaveLength(2);
 });

@@ -21,7 +21,7 @@ export const FULL_ACCESS_PERMISSIONS: Permission[] = [
 ];
 
 export const ADMIN_ACCESS_PERMISSIONS: Permission[] = FULL_ACCESS_PERMISSIONS.filter(
-    permission => permission !== 'procurement.receive' && permission !== 'procurement.approve_po'
+    permission => permission !== 'procurement.receive'
 );
 
 export const HEAD_OF_FINANCE_PERMISSIONS: Permission[] = [

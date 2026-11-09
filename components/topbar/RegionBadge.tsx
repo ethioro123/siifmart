@@ -25,7 +25,7 @@ export function RegionBadge() {
 
     const location = useLocation();
     const [params] = useSearchParams();
-    const activeRegionCode = isCountryOverviewRole(user?.role) && location.pathname === '/regional-ops' ? params.get('regionCode') : selectedRegionCode;
+    const activeRegionCode = isCountryOverviewRole(user?.role) && ['/regional-ops', '/country-command'].includes(location.pathname) ? (location.pathname === '/country-command' ? null : params.get('regionCode')) : selectedRegionCode;
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
@@ -70,7 +70,7 @@ export function RegionBadge() {
     const handleSelectRegion = (code: string | null) => {
         if (!setActiveRegionCode || !canSwitchRegion) return;
         if (isTerritoryOverviewRole(user?.role)) {
-            navigate(code ? `/regional-ops?regionCode=${encodeURIComponent(code)}` : '/regional-ops');
+            navigate(code ? `/regional-ops?regionCode=${encodeURIComponent(code)}` : (isCountryOverviewRole(user?.role) ? '/country-command' : '/regional-ops'));
             setIsOpen(false); return;
         }
         setActiveRegionCode(code);

@@ -124,6 +124,7 @@ export default function Sidebar() {
       // ROADMAP - CEO Only (Confidential Strategic Canvas)
       { to: "/roadmap", icon: Map, label: "Roadmap", section: "dashboard", roles: ['group_ceo'] },
 
+      ...((userRole === 'group_ceo' || isCountryOverviewRole(userRole)) ? [{ to: '/country-command', icon: Globe, label: 'Country Command', section: 'dashboard', roles: [userRole] }] : []),
       // CENTRAL HQ vs REGIONAL COMMAND - Dynamic Persona Navigation
       ...(isRegionalStaff ? [
         {
@@ -179,8 +180,11 @@ export default function Sidebar() {
       const isWarehouse = ['Warehouse', 'Distribution Center', 'WMS', 'Fulfillment Center'].includes(siteType);
       const isHQ = !isStore && !isWarehouse;
 
+      if (isCountryOverviewRole(userRole)) return hasRole && !['/admin', '/roadmap'].includes(item.to);
+
       if (native.isCleanMobileMode()) {
         if (!hasRole) return false;
+        if (userRole === 'group_ceo' && ['/admin', '/country-command'].includes(item.to)) return true;
         const canAccessProc = (item.section === 'procurement' || item.to === '/procurement') && canAccessModule(userRole, 'procurement');
         const canAccessRequests = item.section === 'requests' || item.to === '/purchase-requests';
         if (isStore) {
@@ -336,11 +340,11 @@ export default function Sidebar() {
                 <button
                   key={item.to}
                   type="button"
-                  onClick={isCountryOverviewRole(user.role) ? () => { navigate('/regional-ops'); toggleSidebar(); } : handleAdminClick}
+                  onClick={isCountryOverviewRole(user.role) ? () => { navigate('/country-command'); toggleSidebar(); } : handleAdminClick}
                   className="w-full min-h-11 flex items-center gap-3 border-l-2 border-transparent px-4 py-3 rounded-xl transition-colors duration-200 group text-[var(--theme-text-secondary)] hover:bg-[var(--theme-bg-subtle)] hover:text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                 >
                   <Icon className="w-5 h-5" />
-                  <span className="font-medium tracking-wide">{isCountryOverviewRole(user.role) ? 'Country overview' : 'Central Operations'}</span>
+                  <span className="font-medium tracking-wide">{isCountryOverviewRole(user.role) ? 'Country Command' : 'Central Operations'}</span>
                 </button>
               );
             }

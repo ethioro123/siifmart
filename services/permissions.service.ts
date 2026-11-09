@@ -5,6 +5,7 @@
 
 import type { UserRole } from './auth.service';
 import { ACTION_PERMISSIONS } from './permissions.matrix';
+import { COUNTRY_PO_LIMIT_DEFAULT, REGIONAL_PO_LIMIT_DEFAULT } from '../utils/poApprovalPolicy';
 import { checkDynamicRolePermission } from './zeroTrustPolicies.service';
 
 // ============================================================================
@@ -124,9 +125,9 @@ export const APPROVAL_WORKFLOWS: Record<string, ApprovalWorkflow> = {
     purchase_order: {
         name: 'Purchase Order Approval',
         levels: [
-            { roles: ['country_commercial_director', 'regional_procurement_manager'], threshold: 10000 },
-            { roles: ['country_commercial_director', 'country_finance_director', 'regional_finance_manager'], threshold: 50000 },
-            { roles: ['country_commercial_director', 'country_finance_director', 'regional_operations_manager', 'country_operations_director', 'country_managing_director', 'group_ceo'], threshold: Infinity }
+            { roles: ['regional_procurement_manager', 'regional_operations_manager', 'country_commercial_director', 'country_operations_director', 'country_managing_director', 'group_cfo', 'group_ceo'], threshold: REGIONAL_PO_LIMIT_DEFAULT },
+            { roles: ['country_commercial_director', 'country_operations_director', 'country_managing_director', 'group_cfo', 'group_ceo'], threshold: COUNTRY_PO_LIMIT_DEFAULT },
+            { roles: ['group_cfo', 'group_ceo'], threshold: Infinity }
         ]
     },
     expense: {
@@ -212,7 +213,7 @@ export function getRequiredApprovers(workflowName: string, amount?: number): Use
     if (!workflow) return [];
     if (amount === undefined) return workflow.levels[0].roles;
     for (const level of workflow.levels) {
-        if (amount < (level.threshold || Infinity)) return level.roles;
+        if (workflowName === 'purchase_order' ? amount <= (level.threshold ?? Infinity) : amount < (level.threshold || Infinity)) return level.roles;
     }
     return workflow.levels[workflow.levels.length - 1].roles;
 }
@@ -225,7 +226,13 @@ export function canApprove(
 ): boolean {
     const norm = ((userRole as string) || '').toLowerCase().trim().replace(/[\s-]/g, '_');
     if (workflowName === 'purchase_order') {
-        if (norm === 'country_commercial_director' || norm === 'group_ceo') return true;
+        // Role/amount eligibility only. Per-order finance, identity and scope checks
+        // remain in getPoApprovalPolicy and the authenticated approval RPC.
+        if (amount !== undefined && (!Number.isFinite(amount) || amount < 0)) return false;
+        if (norm === 'group_ceo') return true;
+        if (['country_commercial_director', 'country_managing_director'].includes(norm)) {
+            return amount !== undefined && amount <= COUNTRY_PO_LIMIT_DEFAULT;
+        }
         return norm === 'regional_procurement_manager' && amount !== undefined &&
             customThreshold !== undefined && Number.isFinite(customThreshold) &&
             amount <= customThreshold;

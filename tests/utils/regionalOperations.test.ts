@@ -22,7 +22,7 @@ describe('Regional Operations Architecture & RBAC', () => {
     it('keeps the group CEO at HQ and country operations on the country overview', () => {
       expect(getRoleDashboardRoute('group_ceo')).toBe('/admin');
       expect(getRoleDashboardRoute('group_ceo')).toBe('/admin');
-      expect(getRoleDashboardRoute('country_operations_director')).toBe('/regional-ops');
+      expect(getRoleDashboardRoute('country_operations_director')).toBe('/country-command');
     });
 
     it('routes floor staff to terminal interfaces (POS or WMS)', () => {

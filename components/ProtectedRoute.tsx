@@ -1,4 +1,4 @@
-import { isTerritoryOverviewRole } from '../utils/territoryOverview';
+import { isCountryOverviewRole, isTerritoryOverviewRole } from '../utils/territoryOverview';
 import { isApprovalReviewRoute } from '../utils/approvalReviewRoute';
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
@@ -60,8 +60,8 @@ export function ProtectedRoute({
       : isPosMobile
         ? ['pos', 'sales', 'customers', 'profile', 'location', ...(canAccessProcurement ? ['procurement'] : [])]
         : ['profile', 'location', ...(canAccessProcurement ? ['procurement'] : [])];
-    if (isTerritoryOverviewRole(normalizedRole)) allowedMobileModules.push('regional-ops', 'approvals');
-    if (module && !allowedMobileModules.includes(module) && !isAuthorizedReview) {
+    if (isTerritoryOverviewRole(normalizedRole)) allowedMobileModules.push('regional-ops', 'country-command', 'approvals');
+    if (!isCountryOverviewRole(normalizedRole) && module && !allowedMobileModules.includes(module) && !isAuthorizedReview) {
       const fallback = redirectTo || mobileRoute;
       const fallbackPath = fallback.split('?')[0];
       return <Navigate to={fallbackPath === location.pathname ? '/profile' : fallback} replace />;
@@ -87,7 +87,7 @@ export function ProtectedRoute({
         if (!isSpecialistForModule('finance')) blockedInWms.push('finance');
         blockedInWms.push('admin', 'settings');
       }
-      if (module && blockedInWms.includes(module)) {
+      if (!isCountryOverviewRole(normalizedRole) && module && blockedInWms.includes(module)) {
         logger.warn('ProtectedRoute', `Blocked module "${module}" while active site is WMS (${activeSite.name})`);
         const fallback = redirectTo || getRoleDashboardRoute(user.role, activeSite?.type);
         const fallbackPath = fallback.split('?')[0];
@@ -104,7 +104,7 @@ export function ProtectedRoute({
         if (!isSpecialistForModule('finance')) blockedInStore.push('finance');
         blockedInStore.push('admin', 'settings');
       }
-      if (module && blockedInStore.includes(module) && !isAuthorizedReview) {
+      if (!isCountryOverviewRole(normalizedRole) && module && blockedInStore.includes(module) && !isAuthorizedReview) {
         logger.warn('ProtectedRoute', `Blocked module "${module}" while active site is POS Store (${activeSite.name})`);
         const fallback = redirectTo || getRoleDashboardRoute(user.role, activeSite?.type);
         const fallbackPath = fallback.split('?')[0];

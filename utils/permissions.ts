@@ -4,6 +4,7 @@
  * Maintains backward compatibility with legacy code
  */
 
+import { isCountryOverviewRole } from './territoryOverview';
 import { UserRole } from '../types';
 import { authService } from '../services/auth.service';
 import type { Permission } from '../services/permissions.service';
@@ -258,6 +259,7 @@ export function hasAllPermissions(userRole: UserRole | undefined, permissions: (
 export function canAccessModule(userRole: UserRole | undefined, module: string): boolean {
     if (!userRole) return false;
     const norm = userRole as string;
+    if (module === 'country-command') return norm === 'group_ceo' || isCountryOverviewRole(norm);
     // Level 1 Global CEO and Level 2 Country Managing Director have complete module access
     if (norm === 'group_ceo' || norm === 'country_managing_director') return true;
 

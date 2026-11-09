@@ -8,8 +8,7 @@ import { isCorporateHqDirectorateRole, isSharedHqRegionalRole } from './roleSegr
 export function canSwitchCountry(user: { role?: string; title?: string } | null | undefined): boolean {
     if (!user) return false;
     const role = (user.role || '').toLowerCase();
-    const title = (user.title || '').toLowerCase();
-    return role === 'group_ceo' || title.includes('chief executive officer') || title.includes('group ceo');
+    return role === 'group_ceo';
 }
 
 /**

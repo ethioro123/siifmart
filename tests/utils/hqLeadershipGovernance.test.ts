@@ -34,8 +34,8 @@ describe('HQ Leadership Governance & Code Harmonization Suite', () => {
             expect(getDefaultFulfillmentTab('country_managing_director')).toBe('DOCKS');
         });
 
-        it('keeps final PO sign-off with procurement while authorizing other executive workflows', () => {
-            expect(canApprove('country_managing_director', 'purchase_order', 1500000)).toBe(false);
+        it('authorizes country-tier PO sign-off and other executive workflows', () => {
+            expect(canApprove('country_managing_director', 'purchase_order', 1500000)).toBe(true);
             expect(canApprove('country_managing_director', 'expense', 500000)).toBe(true);
             expect(canApprove('country_managing_director', 'employee_hire')).toBe(true);
             expect(canApprove('country_managing_director', 'inventory_adjustment', 5000)).toBe(true);
