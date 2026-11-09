@@ -1,4 +1,4 @@
-import { dashboardPanelClass } from '../../dashboard/shared/DashboardLayout';
+import { posCommandSurfaceClass } from '../presentation';
 import React, { useState, useEffect } from 'react';
 import { useData } from '../../../contexts/DataContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -32,7 +32,7 @@ export const OverrideVelocityWidget: React.FC = () => {
     if (!stats) return null;
 
     return (
-        <div className={`${dashboardPanelClass} lg:p-8 space-y-4 sm:space-y-6 isolate`}>
+        <div className={`${posCommandSurfaceClass} lg:p-8 space-y-4 sm:space-y-6 isolate`}>
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
                 <div className="flex items-center gap-3">
@@ -84,7 +84,7 @@ export const OverrideVelocityWidget: React.FC = () => {
 
             {/* Metrics Breakdown */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl flex items-center gap-3 shadow-2xs">
+                <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] flex items-center justify-center shrink-0">
                         <Trash2 size={15} />
                     </div>
@@ -94,7 +94,7 @@ export const OverrideVelocityWidget: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="p-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl flex items-center gap-3 shadow-2xs">
+                <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] flex items-center justify-center shrink-0">
                         <RefreshCcw size={15} />
                     </div>
@@ -104,7 +104,7 @@ export const OverrideVelocityWidget: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="p-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl flex items-center gap-3 shadow-2xs">
+                <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                         <KeyRound size={15} />
                     </div>
@@ -114,7 +114,7 @@ export const OverrideVelocityWidget: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="p-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl flex items-center gap-3 shadow-2xs">
+                <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                         <Tag size={15} />
                     </div>
@@ -130,7 +130,7 @@ export const OverrideVelocityWidget: React.FC = () => {
                 <span className="text-[10px] text-[var(--theme-text-muted)] uppercase font-bold tracking-wider block px-1">
                     {t('posCommand.recentOverrides')}
                 </span>
-                <div className="divide-y divide-[var(--theme-border)] border border-[var(--theme-border)] rounded-2xl overflow-hidden bg-[var(--theme-bg-subtle)] isolate">
+                <div className="divide-y divide-[var(--theme-border)] rounded-2xl overflow-hidden bg-[var(--theme-bg-subtle)] isolate">
                     {recentOverrides.length === 0 ? (
                         <div className="p-4 text-center text-xs text-[var(--theme-text-muted)] font-sans">
                             {t('posCommand.noOverridesLogged')}

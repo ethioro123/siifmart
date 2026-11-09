@@ -17,9 +17,9 @@ export const RecentTransactions: React.FC = () => {
     const canAccessSalesHistory = hasPermission(user?.role, 'ACCESS_SALES');
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs isolate">
+        <div className="bg-[var(--theme-bg-panel)] rounded-3xl overflow-hidden isolate">
             {/* Header */}
-            <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-subtle)]">
+            <div className="px-4 sm:px-5 py-3 sm:py-3.5 flex justify-between items-center bg-[var(--theme-bg-subtle)]">
                 <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                         <Receipt className="w-3.5 h-3.5" />

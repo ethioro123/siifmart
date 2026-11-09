@@ -1,4 +1,4 @@
-import { dashboardPanelClass } from '../../dashboard/shared/DashboardLayout';
+import { posCommandSurfaceClass } from '../presentation';
 import { DashboardHeader } from '../../dashboard/shared/DashboardLayout';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -76,7 +76,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
     <div className="space-y-4">
       {showIdentity ? <DashboardHeader title={t('posCommand.title')} description={`${activeSite?.name || t('posCommand.loadingLocation')}${activeSite?.code ? ` · ${activeSite.code}` : ''}`} /> : <p className="text-sm text-[var(--theme-text-secondary)]">{activeSite?.name} · {activeSite?.code}</p>}
       {/* ===== TIER 1: STATION IDENTITY & SECURITY HEADER ===== */}
-      <header className={`${dashboardPanelClass} sm:rounded-3xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4`}>
+      <header className={`${posCommandSurfaceClass} sm:rounded-3xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4`}>
         {/* Left: Back Button + Store Identity & Shift Status */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
@@ -97,7 +97,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
           {/* Counter & Shift Status Pill */}
           {currentShift ? (
             <span
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-xs font-semibold text-[var(--theme-status-success-text)] shadow-2xs max-w-full truncate"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[var(--theme-status-success-bg)] text-xs font-semibold text-[var(--theme-status-success-text)] max-w-full truncate"
               title={`Cashier: ${currentShift.cashierName || user?.name || 'Staff'} • Float: ${(currentShift.openingFloat || 0).toLocaleString()}`}
             >
               <span className="w-2 h-2 rounded-full bg-[var(--theme-status-success)] animate-pulse shrink-0" />
@@ -113,7 +113,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
               </span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-muted)] shadow-2xs">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[var(--theme-bg-subtle)] text-xs font-semibold text-[var(--theme-text-muted)]">
               <span className="w-2 h-2 rounded-full bg-[var(--theme-text-muted)]" />
               <span>{t('posCommand.drawerInactive')}</span>
             </span>

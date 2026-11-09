@@ -1,4 +1,5 @@
 import { dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
+import { posCommandSurfaceClass } from '../components/pos-command/presentation';
 import { PosManagerReview } from '../components/pos-command/review/PosManagerReview';
 import { CounterReviewPanel } from '../components/pos-command/layout/CounterReviewPanel';
 import React, { useState } from 'react';
@@ -69,11 +70,11 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
   if (isLocked) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center p-4 relative bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] transition-colors duration-300">
-        <div className="max-w-[400px] w-full bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl p-10 relative z-10 shadow-lg flex flex-col items-center">
+        <div className="max-w-[400px] w-full bg-[var(--theme-bg-panel)] rounded-3xl p-8 sm:p-10 relative z-10 shadow-[var(--shadow-modal)] flex flex-col items-center">
           {/* Logo */}
           <div className="relative mb-6 select-none flex flex-col items-center gap-4">
             <Logo variant="stacked" size={28} />
-            <div className="w-12 h-12 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-primary)]">
+            <div className="w-12 h-12 rounded-2xl bg-[var(--theme-bg-subtle)] flex items-center justify-center text-[var(--theme-text-primary)]">
               <Lock size={22} />
             </div>
           </div>
@@ -179,10 +180,10 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
 
             {/* Shift Roster & Schedules Grid */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
-              <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-6 relative overflow-hidden shadow-xs isolate">
+              <div className="${posCommandSurfaceClass} relative overflow-hidden isolate">
                 <SiteRoster layout="list" limit={6} highlightUser={user?.id} />
               </div>
-              <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-6 relative overflow-hidden shadow-xs isolate">
+              <div className="${posCommandSurfaceClass} relative overflow-hidden isolate">
                 <RosterManager />
               </div>
             </div>

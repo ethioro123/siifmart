@@ -1,4 +1,4 @@
-import { dashboardPanelClass } from '../../dashboard/shared/DashboardLayout';
+import { posCommandSurfaceClass } from '../presentation';
 import React, { useState } from 'react';
 import { usePOSCommand } from '../POSCommandContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -87,7 +87,7 @@ export const DashboardKPIs: React.FC = () => {
             {/* Apple Pro 4-Card Unified Command Deck */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                 {/* Card 1: Shift Progress & Target */}
-                <div className={`${dashboardPanelClass} group relative overflow-hidden transition-all duration-300 hover:border-[var(--theme-accent)]/40 flex flex-col justify-between`}>
+                <div className={`${posCommandSurfaceClass} group relative overflow-hidden flex flex-col justify-between`}>
                     <div>
                         <div className="flex justify-between items-start mb-3">
                             <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
@@ -97,7 +97,7 @@ export const DashboardKPIs: React.FC = () => {
                                 {progressPercent === null ? '—' : `${progressPercent.toFixed(1)}%`}
                             </span>
                         </div>
-                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] mb-1">
+                        <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {isCentralHQ ? t('posCommand.shiftTarget') || 'Shift Target' : t('posCommand.ordersAndTarget')}
                         </h3>
                         <div className="flex items-baseline gap-1.5">
@@ -141,7 +141,7 @@ export const DashboardKPIs: React.FC = () => {
                 </div>
 
                 {/* Card 2: Cash Drawer & Blind Protocol */}
-                <div className={`${dashboardPanelClass} group relative overflow-hidden transition-all duration-300 hover:border-[var(--theme-accent)]/40 flex flex-col justify-between`}>
+                <div className={`${posCommandSurfaceClass} group relative overflow-hidden flex flex-col justify-between`}>
                     <div>
                         <div className="flex justify-between items-start mb-3">
                             <div className="w-9 h-9 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
@@ -165,7 +165,7 @@ export const DashboardKPIs: React.FC = () => {
                                 </span>
                             </div>
                         </div>
-                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] mb-1">
+                        <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {t('pos.cashInDrawer') || 'Cash Drawer'}
                         </h3>
                         <p className="text-2xl font-bold font-mono tracking-tight text-[var(--theme-text-primary)]">
@@ -183,14 +183,14 @@ export const DashboardKPIs: React.FC = () => {
                 </div>
 
                 {/* Card 3: Total Transactions / Volume */}
-                <div className={`${dashboardPanelClass} group relative overflow-hidden transition-all duration-300 hover:border-[var(--theme-accent)]/40 flex flex-col justify-between`}>
+                <div className={`${posCommandSurfaceClass} group relative overflow-hidden flex flex-col justify-between`}>
                     <div>
                         <div className="flex justify-between items-start mb-3">
                             <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                                 <Activity size={16} />
                             </div>
                         </div>
-                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] mb-1">
+                        <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {t('pos.transactions') || 'Completed Orders'}
                         </h3>
                         <p className="text-2xl font-bold font-mono tracking-tight text-[var(--theme-text-primary)]">
@@ -204,7 +204,7 @@ export const DashboardKPIs: React.FC = () => {
                 </div>
 
                 {/* Card 4: Returns & Policy Compliance */}
-                <div className={`${dashboardPanelClass} group relative overflow-hidden transition-all duration-300 hover:border-[var(--theme-accent)]/40 flex flex-col justify-between`}>
+                <div className={`${posCommandSurfaceClass} group relative overflow-hidden flex flex-col justify-between`}>
                     <div>
                         <div className="flex justify-between items-start mb-3">
                             <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
@@ -215,7 +215,7 @@ export const DashboardKPIs: React.FC = () => {
                                 <RefreshCw size={16} />
                             </div>
                         </div>
-                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] mb-1">
+                        <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {t('pos.returns') || 'Refunded Orders'}
                         </h3>
                         <p className="text-2xl font-bold font-mono tracking-tight text-[var(--theme-text-primary)]">

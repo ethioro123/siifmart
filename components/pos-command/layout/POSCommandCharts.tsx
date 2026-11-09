@@ -3,6 +3,7 @@ import { usePOSCommand } from '../POSCommandContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useStore } from '../../../contexts/CentralStore';
 import { TrendingUp, PieChart as PieChartIcon, ShieldCheck } from 'lucide-react';
+import { posCommandSurfaceClass } from '../presentation';
 import {
     BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
     PieChart, Pie, Cell
@@ -22,7 +23,7 @@ export const POSCommandCharts: React.FC = () => {
         setIsMounted(true);
     }, []);
 
-    const cardClass = "bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs isolate";
+    const cardClass = `${posCommandSurfaceClass} isolate`;
 
     if (!isMounted) {
         return (
@@ -65,7 +66,7 @@ export const POSCommandCharts: React.FC = () => {
                                 content={({ active, payload }) => {
                                     if (active && payload && payload.length) {
                                         return (
-                                            <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] p-3 rounded-xl shadow-md text-[var(--theme-text-primary)] text-xs">
+                                            <div className="bg-[var(--theme-bg-panel)] p-3 rounded-2xl shadow-md text-[var(--theme-text-primary)] text-xs">
                                                 <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1">{payload[0].payload.hour}</p>
                                                 <p className="font-semibold">{payload[0].value} Transactions</p>
                                             </div>
@@ -113,7 +114,7 @@ export const POSCommandCharts: React.FC = () => {
                                         content={({ active, payload }) => {
                                             if (active && payload && payload.length) {
                                                 return (
-                                                    <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] p-3 rounded-xl shadow-md text-[var(--theme-text-primary)] text-xs">
+                                                    <div className="bg-[var(--theme-bg-panel)] p-3 rounded-2xl shadow-md text-[var(--theme-text-primary)] text-xs">
                                                         <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1">{payload[0].name}</p>
                                                         <p className="font-semibold">{payload[0].value}%</p>
                                                     </div>
@@ -142,7 +143,7 @@ export const POSCommandCharts: React.FC = () => {
                     </div>
                 ) : (
                     <div className="h-[240px] w-full flex flex-col items-center justify-center p-6 text-center space-y-3">
-                        <div className="w-14 h-14 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-primary)]">
+                        <div className="w-14 h-14 rounded-2xl bg-[var(--theme-bg-subtle)] flex items-center justify-center text-[var(--theme-text-primary)]">
                             <ShieldCheck size={28} className="text-[var(--theme-status-success)]" />
                         </div>
                         <div className="space-y-1">
