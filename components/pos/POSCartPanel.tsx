@@ -126,7 +126,7 @@ export const POSCartPanel: React.FC = () => {
                             return (
                                 <div
                                     key={item.id}
-                                    className={`px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-[14px] border ${stalePrice ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]' : 'bg-[var(--theme-bg-subtle)]/70 hover:bg-[var(--theme-bg-card)]'} flex items-center gap-2 sm:gap-2.5 min-h-[44px] animate-in fade-in duration-200 motion-reduce:animate-none transition-colors`}
+                                    className={`px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-2xl ${stalePrice ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]' : 'bg-[var(--theme-bg-subtle)]/70 hover:bg-[var(--theme-bg-card)]'} flex items-center gap-2 sm:gap-2.5 min-h-[44px] animate-in fade-in duration-200 motion-reduce:animate-none transition-colors`}
                                 >
                                     <div className="flex-1 min-w-0 pr-1">
                                         <h4 className="text-[var(--theme-text-primary)] text-sm font-semibold leading-snug whitespace-normal break-words" title={item.name}>
