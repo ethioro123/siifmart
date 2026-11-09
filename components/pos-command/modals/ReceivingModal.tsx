@@ -37,7 +37,7 @@ export const ReceivingModal: React.FC = () => {
     }, [receivingSummary]);
 
     return (
-        <Modal isOpen={isReceivingModalOpen} onClose={handleCloseReceivingModal} title={t('posCommand.receivingModalTitle')} size="xl" mobileFullScreen={true}>
+        <Modal isOpen={isReceivingModalOpen} onClose={handleCloseReceivingModal} title={t('posCommand.receivingModalTitle')} size="xl" mobileFullScreen={true} surfaceStyle="soft">
             <div className="space-y-4 p-1 bg-transparent">
                 {/* Tabs */}
                 {!receivingSummary && !selectedTransferForReceiving && (

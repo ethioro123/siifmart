@@ -29,7 +29,7 @@ function Workspace({site,country,actor,role,close}:{site:string;country:string;a
   else if(['shift','drop'].includes(value.summary.source))setCash(true);
   else if(['sale','return'].includes(value.summary.source)){navigate('/sales');close();}
  };
- return <Modal isOpen title={t('posCommand.managerReview')} onClose={()=>{if(!api.note.isPending&&!cashBusy)close();}} size="xl" mobileFullScreen closeOnEscape={!api.note.isPending&&!cashBusy} closeOnClickOutside={!api.note.isPending&&!cashBusy}>
+ return <Modal isOpen title={t('posCommand.managerReview')} onClose={()=>{if(!api.note.isPending&&!cashBusy)close();}} size="xl" mobileFullScreen surfaceStyle="soft" closeOnEscape={!api.note.isPending&&!cashBusy} closeOnClickOutside={!api.note.isPending&&!cashBusy}>
  <div className="space-y-4 text-[var(--theme-text-primary)]">
   <p className="text-sm text-[var(--theme-text-secondary)]">{t('posCommand.reviewIntro')}</p>
   {cash?<><button className={control} disabled={cashBusy} onClick={()=>setCash(false)}>{t('posCommand.reviewBack')}</button><CounterReviewPanel onBusyChange={setCashBusy}/></>:selected?<>

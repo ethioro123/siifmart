@@ -23,6 +23,7 @@ interface LabelPrintModalProps {
     onClose: () => void;
     labels: LabelData[];
     onPrint: () => void;
+  surfaceStyle?: 'default' | 'soft';
 }
 
 // Standardized label dimensions across SIIFMART (2"x1", 3"x2", 4"x3")
@@ -32,7 +33,7 @@ const LABEL_SIZES = {
     large: { width: 101.6, height: 76.2, barcodeHeight: 45, fontSize: 11, label: '4" × 3" (101.6 × 76.2 mm)' },
 };
 
-export default function LabelPrintModal({ isOpen, onClose, labels, onPrint }: LabelPrintModalProps) {
+export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surfaceStyle }: LabelPrintModalProps) {
     const { products, activeSite, effectiveCountry, settings, allProducts, addNotification } = useData();
     const { t } = useLanguage();
     const printJob = useLabelPrintJob((type, message) => addNotification(type === 'alert' ? 'alert' : 'info', message));
@@ -127,7 +128,7 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint }: La
         <>
             {/* Modal Overlay */}
             <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_40%,transparent)] backdrop-blur-md z-[9999] flex items-center justify-center p-4">
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
+                <div className={`bg-[var(--theme-bg-panel)] ${surfaceStyle === 'soft' ? 'border-0 shadow-[var(--shadow-modal)]' : 'border border-[var(--theme-border)] shadow-2xl'} rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col`}>
                     {/* Header */}
                     <div className="p-5 border-b border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-card)]">
                         <div>

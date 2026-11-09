@@ -17,6 +17,7 @@ interface ModalProps {
   closeOnClickOutside?: boolean;
   closeOnEscape?: boolean;
   mobileFullScreen?: boolean;
+  surfaceStyle?: 'default' | 'soft';
 }
 
 export default function Modal({
@@ -30,7 +31,8 @@ export default function Modal({
   variant = 'center',
   closeOnClickOutside = true,
   mobileFullScreen = false,
-  closeOnEscape = true
+  closeOnEscape = true,
+  surfaceStyle = 'default'
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -127,7 +129,7 @@ export default function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`relative w-full overflow-hidden ${isSide ? 'h-full max-w-md rounded-l-3xl rounded-r-none animate-in slide-in-from-right duration-300' : `${sizeClasses[size]} ${mobileFullScreen ? 'h-[100dvh] sm:h-auto rounded-none sm:rounded-3xl' : 'rounded-3xl'} animate-in fade-in zoom-in duration-200`} bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-[var(--shadow-modal)] transform transition-all flex flex-col my-auto print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-none print:rounded-none print:bg-[var(--theme-bg-card)]`}
+        className={`relative w-full overflow-hidden ${isSide ? 'h-full max-w-md rounded-l-3xl rounded-r-none animate-in slide-in-from-right duration-300' : `${sizeClasses[size]} ${mobileFullScreen ? 'h-[100dvh] sm:h-auto rounded-none sm:rounded-3xl' : 'rounded-3xl'} animate-in fade-in zoom-in duration-200`} bg-[var(--theme-bg-panel)] ${surfaceStyle === 'soft' ? 'border-0 shadow-[var(--shadow-modal)]' : 'border border-[var(--theme-border)] shadow-[var(--shadow-modal)]'} transform transition-all flex flex-col my-auto print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-none print:rounded-none print:bg-[var(--theme-bg-card)]`}
       >
 
         {/* Header */}

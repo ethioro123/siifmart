@@ -151,7 +151,7 @@ export const ReceivingHistory: React.FC = () => {
                                 isHistory: true
                             });
                         }}
-                        className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-3 flex items-center justify-between cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-all shadow-xs active:scale-[0.99]"
+                        className="bg-[var(--theme-bg-subtle)] rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-colors"
                     >
                         <div>
                             <p className="font-mono font-bold text-[var(--theme-text-primary)] text-xs">{formatJobId({ ...item, type: 'TRANSFER' } as any)}</p>

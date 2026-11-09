@@ -217,10 +217,10 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
                     daySchedules.map((schedule) => (
                         <div
                             key={schedule.id}
-                            className="group p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex items-center justify-between hover:border-[var(--theme-border-focus)]/30 transition-all shadow-xs"
+                            className="group p-4 rounded-2xl bg-[var(--theme-bg-subtle)] flex items-center justify-between hover:bg-[var(--theme-bg-card-hover)] transition-colors"
                         >
                             <div className="flex items-center gap-3.5 min-w-0">
-                                <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center shrink-0">
+                                <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-card)] flex items-center justify-center shrink-0">
                                     <User size={18} className="text-[var(--theme-text-secondary)]" />
                                 </div>
                                 <div className="min-w-0">
@@ -261,7 +261,7 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
                         </div>
                     ))
                 ) : (
-                    <div className="py-12 text-center bg-[var(--theme-bg-subtle)] rounded-2xl border border-dashed border-[var(--theme-border)] p-6">
+                    <div className="py-12 text-center bg-[var(--theme-bg-subtle)] rounded-2xl p-6">
                         <Calendar size={32} className="mx-auto text-[var(--theme-text-secondary)] opacity-40 mb-2" />
                         <p className="text-xs font-semibold text-[var(--theme-text-primary)]">{t('posCommand.noTasks')}</p>
                         <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1">No staff shifts scheduled for {activeSite.name} on this date.</p>
@@ -315,7 +315,7 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
                                 }}
                                 required
                                 title="Select Staff Member"
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:outline-none transition-all"
+                                className="w-full min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:outline-none transition-all"
                             >
                                 <option value="">Select Appointed Staff Member...</option>
                                 {siteEmployees.map(emp => (
@@ -334,7 +334,7 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
                                     onChange={(e) => setFormState({ ...formState, startTime: e.target.value })}
                                     required
                                     title="Shift Start Time"
-                                    className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs font-mono text-[var(--theme-text-primary)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:outline-none transition-all"
+                                    className="w-full min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs font-mono text-[var(--theme-text-primary)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:outline-none transition-all"
                                 />
                             </div>
                             <div>
@@ -345,7 +345,7 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
                                     onChange={(e) => setFormState({ ...formState, endTime: e.target.value })}
                                     required
                                     title="Shift End Time"
-                                    className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs font-mono text-[var(--theme-text-primary)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:outline-none transition-all"
+                                    className="w-full min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs font-mono text-[var(--theme-text-primary)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:outline-none transition-all"
                                 />
                             </div>
                         </div>
@@ -359,7 +359,7 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
                                 value={formState.role}
                                 onChange={(e) => setFormState({ ...formState, role: e.target.value })}
                                 title="Assigned Role"
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:outline-none transition-all"
+                                className="w-full min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:outline-none transition-all"
                             />
                         </div>
 
@@ -389,7 +389,7 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
                             type="button"
                             onClick={() => setIsModalOpen(false)}
                             disabled={isSubmitting}
-                            className="flex-1 h-10 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-50 border border-[var(--theme-border)] rounded-xl text-xs font-semibold text-[var(--theme-text-secondary)] transition-all cursor-pointer"
+                            className="flex-1 min-h-11 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-50 border border-[var(--theme-border)] rounded-xl text-xs font-semibold text-[var(--theme-text-secondary)] transition-all cursor-pointer"
                         >
                             Cancel
                         </button>

@@ -98,10 +98,10 @@ export default function SiteRoster({
                         <div
                             key={emp.id}
                             className={`
-                                relative overflow-hidden group transition-all rounded-2xl border
+                                relative overflow-hidden group transition-colors rounded-2xl
                                 ${isHighlighted
-                                    ? 'bg-[var(--theme-bg-card)] border-[var(--theme-border-focus)] dark:border-[var(--theme-border-focus)] ring-2 ring-[var(--theme-accent)]/20 shadow-sm'
-                                    : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] shadow-xs hover:border-[var(--theme-border-focus)]/30'}
+                                    ? 'bg-[var(--theme-accent-muted)] ring-2 ring-[var(--theme-accent)]/40'
+                                    : 'bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)]'}
                                 ${layout === 'grid' ? 'p-4 sm:p-5' : 'p-3.5 flex items-center gap-3.5'}
                             `}
                         >
@@ -110,7 +110,7 @@ export default function SiteRoster({
                                 <>
                                     <div className="flex items-start justify-between mb-4">
                                         <div className="relative">
-                                            <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center overflow-hidden">
+                                            <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-subtle)] flex items-center justify-center overflow-hidden">
                                                 {emp.avatar ? (
                                                     <img src={emp.avatar} alt={emp.name} className="w-full h-full object-cover" />
                                                 ) : (
@@ -148,11 +148,11 @@ export default function SiteRoster({
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-2 mb-4">
-                                        <div className="p-2.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-center">
+                                        <div className="p-3 rounded-xl bg-[var(--theme-bg-subtle)] text-center">
                                             <p className="text-[10px] text-[var(--theme-text-secondary)]">Accuracy</p>
                                             <span className="text-xs font-semibold font-mono text-[var(--theme-text-primary)]">{(emp as any).performanceScore || 100}%</span>
                                         </div>
-                                        <div className="p-2.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-center">
+                                        <div className="p-3 rounded-xl bg-[var(--theme-bg-subtle)] text-center">
                                             <p className="text-[10px] text-[var(--theme-text-secondary)]">Weekly</p>
                                             <span className="text-xs font-semibold font-mono text-[var(--theme-text-primary)]">{emp.weeklyPoints.toLocaleString()} PTS</span>
                                         </div>
@@ -186,7 +186,7 @@ export default function SiteRoster({
                             {layout === 'list' && (
                                 <>
                                     <div className="relative shrink-0">
-                                        <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center overflow-hidden">
+                                        <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-subtle)] flex items-center justify-center overflow-hidden">
                                             {emp.avatar ? (
                                                 <img src={emp.avatar} alt={emp.name} className="w-full h-full object-cover" />
                                             ) : (

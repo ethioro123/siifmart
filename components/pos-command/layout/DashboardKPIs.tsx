@@ -84,7 +84,7 @@ export const DashboardKPIs: React.FC = () => {
                 </div>
             )}
 
-            {/* Apple Pro 4-Card Unified Command Deck */}
+            {/* POS operating metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                 {/* Card 1: Shift Progress & Target */}
                 <div className={`${posCommandSurfaceClass} group relative overflow-hidden flex flex-col justify-between`}>

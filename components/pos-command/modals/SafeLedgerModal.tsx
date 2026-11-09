@@ -90,6 +90,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
             title={t('posCommand.safeLedgerTitle')}
             size="lg"
             mobileFullScreen={true}
+            surfaceStyle="soft"
         >
             <div className="space-y-4">
                 {/* Header Action & Site Indicator */}
@@ -246,7 +247,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
 
                 {/* Transfer Modal Inner */}
                 {isTransferModalOpen && (
-                    <div className="p-4 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl space-y-4 animate-in fade-in shadow-xs">
+                    <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-2xl space-y-4 animate-in fade-in">
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--theme-text-primary)]">
                             <Truck size={16} className="text-[var(--theme-primary)]" />
                             <span>{t('posCommand.armoredCarrierHandshake')}</span>

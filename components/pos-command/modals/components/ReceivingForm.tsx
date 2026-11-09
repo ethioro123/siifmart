@@ -148,7 +148,7 @@ export const ReceivingForm: React.FC = () => {
             </div>
 
             {/* Items Table Grid */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden isolate">
+            <div className="bg-[var(--theme-bg-subtle)] rounded-2xl overflow-hidden isolate">
                 <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
                     <table className="w-full text-left">
                         <thead className="bg-[var(--theme-bg-subtle)] sticky top-0 z-10 border-b border-[var(--theme-border)]">

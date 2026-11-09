@@ -19,6 +19,7 @@ export const POSCommandModals: React.FC = () => {
                 isOpen={isPrintHubOpen}
                 onClose={() => setIsPrintHubOpen(false)}
                 labels={[]}
+                surfaceStyle="soft"
                 onPrint={() => setIsPrintHubOpen(false)}
             />
         </>

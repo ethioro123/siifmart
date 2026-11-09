@@ -100,6 +100,7 @@ export const StartShiftModal: React.FC = () => {
             title={t('posCommand.startShiftModalTitle')}
             size="md"
             mobileFullScreen={true}
+            surfaceStyle="soft"
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Cashier & Sovereign Identity Card */}

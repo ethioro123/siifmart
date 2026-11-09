@@ -18,20 +18,20 @@ export function LeaderboardWidget({ workers, currentUserId }: LeaderboardWidgetP
     );
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-xs overflow-hidden flex flex-col justify-between">
-            <div className="p-4 border-b border-[var(--theme-border)] flex items-center justify-between">
+        <div className="bg-[var(--theme-bg-panel)] rounded-3xl overflow-hidden flex flex-col justify-between">
+            <div className="p-4 flex items-center justify-between">
                 <h4 className="text-xs font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
                     <Crown className="text-[var(--theme-status-warning-text)]" size={15} />
                     <span>Top Performers</span>
                 </h4>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)] px-2 py-0.5 rounded-full border border-[var(--theme-border)]">
+                <span className="text-xs font-medium text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)] px-3 py-1 rounded-full">
                     This Week
                 </span>
             </div>
 
             {sortedWorkers.length === 0 ? (
                 <div className="p-8 text-center">
-                    <div className="w-11 h-11 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center mx-auto mb-3 text-[var(--theme-text-secondary)]">
+                    <div className="w-11 h-11 rounded-2xl bg-[var(--theme-bg-subtle)] flex items-center justify-center mx-auto mb-3 text-[var(--theme-text-secondary)]">
                         <Award size={20} className="text-[var(--theme-status-warning-text)]" />
                     </div>
                     <p className="text-xs font-semibold text-[var(--theme-text-primary)]">No Activity Yet This Week</p>
@@ -63,14 +63,14 @@ export function LeaderboardWidget({ workers, currentUserId }: LeaderboardWidgetP
                                             ? 'bg-[var(--theme-bg-card-hover)] bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-[var(--theme-text-muted)]'
                                             : rank === 3
                                             ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)]'
-                                            : 'bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)]'
+                                            : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)]'
                                     }`}
                                 >
                                     {rank}
                                 </div>
 
                                 {/* Avatar */}
-                                <div className="w-8 h-8 rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] shrink-0 font-semibold text-xs overflow-hidden">
+                                <div className="w-8 h-8 rounded-full bg-[var(--theme-bg-subtle)] flex items-center justify-center text-[var(--theme-text-secondary)] shrink-0 font-semibold text-xs overflow-hidden">
                                     {worker.employeeAvatar ? (
                                         <img src={worker.employeeAvatar} alt="" className="w-full h-full object-cover" />
                                     ) : (
@@ -89,12 +89,12 @@ export function LeaderboardWidget({ workers, currentUserId }: LeaderboardWidgetP
                                     >
                                         <span className="truncate">{worker.employeeName}</span>
                                         {isCurrentUser && (
-                                            <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded-full bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:bg-[var(--theme-accent)]/15 dark:text-[var(--theme-accent)]">
+                                            <span className="text-xs font-semibold px-1.5 py-0.2 rounded-full bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:bg-[var(--theme-accent)]/15 dark:text-[var(--theme-accent)]">
                                                 You
                                             </span>
                                         )}
                                     </p>
-                                    <p className="text-[10px] text-[var(--theme-text-secondary)]">
+                                    <p className="text-xs text-[var(--theme-text-secondary)]">
                                         Lv.{worker.level || 1} {worker.levelTitle || 'Rookie'}
                                     </p>
                                 </div>
@@ -104,7 +104,7 @@ export function LeaderboardWidget({ workers, currentUserId }: LeaderboardWidgetP
                                     <p className="text-xs font-mono font-bold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]">
                                         {(worker.weeklyPoints || worker.totalPoints || 0).toLocaleString()}
                                     </p>
-                                    <p className="text-[9px] font-semibold text-[var(--theme-text-secondary)] uppercase">
+                                    <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase">
                                         pts
                                     </p>
                                 </div>

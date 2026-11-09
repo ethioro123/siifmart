@@ -134,11 +134,11 @@ export function StoreBonusWidget({
             <div>
                 <p className="text-xs font-semibold text-[var(--theme-text-primary)] flex items-center gap-1.5">
                     <span>{effectiveStore.siteName}</span>
-                    <span className={`px-1.5 py-0.2 rounded text-[9px] font-semibold bg-gradient-to-r ${getTierColor(bonusInfo.tier.tierColor)} text-[var(--theme-text-primary)]`}>
+                    <span className={`px-1.5 py-0.2 rounded text-xs font-semibold bg-gradient-to-r ${getTierColor(bonusInfo.tier.tierColor)} text-[var(--theme-text-primary)]`}>
                         {bonusInfo.tier.tierName}
                     </span>
                 </p>
-                <p className="text-[10px] text-[var(--theme-text-secondary)] font-medium">
+                <p className="text-xs text-[var(--theme-text-secondary)] font-medium">
                     {effectiveStore.monthlyPoints.toLocaleString()} {t('posCommand.ptsThisMonth')}
                 </p>
             </div>
@@ -147,7 +147,7 @@ export function StoreBonusWidget({
                     <p className="text-xs text-[var(--theme-accent)] dark:text-[var(--theme-accent)] font-black font-mono">
                         {formatCompactNumber(userShare.amount, { currency: CURRENCY_SYMBOL, maxFractionDigits: 0 })}
                     </p>
-                    <p className="text-[10px] text-[var(--theme-text-secondary)]">{t('posCommand.yourShare')} ({userShare.percentage}%)</p>
+                    <p className="text-xs text-[var(--theme-text-secondary)]">{t('posCommand.yourShare')} ({userShare.percentage}%)</p>
                 </div>
             )}
         </div>
@@ -245,8 +245,8 @@ export default function StoreBonusDisplay({
 
     if (!effectiveStore) {
         return (
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-8 text-center shadow-xs">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center mx-auto mb-3 text-[var(--theme-text-secondary)]">
+            <div className="bg-[var(--theme-bg-panel)] rounded-3xl p-8 text-center">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--theme-bg-subtle)] flex items-center justify-center mx-auto mb-3 text-[var(--theme-text-secondary)]">
                     <Store size={22} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
                 </div>
                 <h4 className="text-sm font-semibold text-[var(--theme-text-primary)]">Branch Performance &amp; Team Bonus</h4>
@@ -258,7 +258,7 @@ export default function StoreBonusDisplay({
     }
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs relative overflow-hidden space-y-6">
+        <div className="bg-[var(--theme-bg-panel)] rounded-3xl p-6 shadow-sm relative overflow-hidden space-y-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
@@ -270,7 +270,7 @@ export default function StoreBonusDisplay({
                             <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
                                 Store Team Bonus &amp; Performance
                             </h3>
-                            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                            <span className="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                 {bonusInfo.tier.tierName} Tier
                             </span>
                         </div>
@@ -287,7 +287,7 @@ export default function StoreBonusDisplay({
                 </div>
 
                 <div className="text-left sm:text-right bg-[var(--theme-bg-subtle)] sm:bg-transparent p-3 sm:p-0 rounded-xl sm:rounded-none border sm:border-0 border-[var(--theme-border)]">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Store Bonus Pool</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Store Bonus Pool</p>
                     <p className="text-2xl font-black font-mono text-[var(--theme-accent)] dark:text-[var(--theme-accent)]">
                         {formatCompactNumber(bonusInfo.bonus, { currency: CURRENCY_SYMBOL, maxFractionDigits: 0 })}
                     </p>
@@ -297,9 +297,9 @@ export default function StoreBonusDisplay({
             {/* Main Stats Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 {/* Store Points */}
-                <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl p-4">
+                <div className="bg-[var(--theme-bg-subtle)] rounded-2xl p-4">
                     <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Team Points</span>
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Team Points</span>
                         <Trophy size={14} className="text-[var(--theme-status-warning-text)]" />
                     </div>
                     <p className="text-2xl font-black font-mono text-[var(--theme-text-primary)]">
@@ -312,9 +312,9 @@ export default function StoreBonusDisplay({
                 </div>
 
                 {/* Personal Score */}
-                <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl p-4">
+                <div className="bg-[var(--theme-bg-subtle)] rounded-2xl p-4">
                     <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Your Score</span>
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Your Score</span>
                         <Zap size={14} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
                     </div>
                     <p className="text-2xl font-black font-mono text-[var(--theme-text-primary)]">
@@ -326,9 +326,9 @@ export default function StoreBonusDisplay({
                 </div>
 
                 {/* Rank */}
-                <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl p-4">
+                <div className="bg-[var(--theme-bg-subtle)] rounded-2xl p-4">
                     <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Branch Rank</span>
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Branch Rank</span>
                         <Crown size={14} className="text-[var(--theme-status-warning-text)]" />
                     </div>
                     <div className="flex items-baseline gap-1.5">
@@ -398,11 +398,11 @@ export default function StoreBonusDisplay({
                         <p className="text-xl font-black font-mono text-[var(--theme-accent)] dark:text-[var(--theme-accent)]">
                             {formatCompactNumber(userShare.amount, { currency: CURRENCY_SYMBOL, maxFractionDigits: 0 })}
                         </p>
-                        <p className="text-[10px] text-[var(--theme-text-secondary)] font-medium">Est. Personal Payout</p>
+                        <p className="text-xs text-[var(--theme-text-secondary)] font-medium">Est. Personal Payout</p>
                     </div>
                 </div>
             ) : (
-                <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl p-3.5 flex items-center gap-3 text-xs text-[var(--theme-text-secondary)]">
+                <div className="bg-[var(--theme-bg-subtle)] rounded-2xl p-4 flex items-center gap-3 text-xs text-[var(--theme-text-secondary)]">
                     <Sparkles size={16} className="text-[var(--theme-status-warning-text)] shrink-0" />
                     <span>
                         Team points accrue automatically on completed checkout sales, revenue milestones, and priority catalog items.
@@ -470,12 +470,12 @@ export function StoreLeaderboard({
                                 <p className="font-semibold text-[var(--theme-text-primary)] text-xs truncate flex items-center gap-1.5">
                                     <span>{store.siteName}</span>
                                     {isCurrentStore && (
-                                        <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded-full bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:bg-[var(--theme-accent)]/15 dark:text-[var(--theme-accent)]">
+                                        <span className="text-xs font-semibold px-1.5 py-0.2 rounded-full bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:bg-[var(--theme-accent)]/15 dark:text-[var(--theme-accent)]">
                                             {t('posCommand.you')}
                                         </span>
                                     )}
                                 </p>
-                                <p className="text-[10px] text-[var(--theme-text-secondary)]">
+                                <p className="text-xs text-[var(--theme-text-secondary)]">
                                     {store.monthlyPoints.toLocaleString()} pts • {bonus.tier.tierName}
                                 </p>
                             </div>

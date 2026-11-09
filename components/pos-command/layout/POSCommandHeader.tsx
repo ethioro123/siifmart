@@ -84,7 +84,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
             title={t('common.back') || 'Back'}
             aria-label={t('common.back') || 'Back'}
             onClick={handleBack}
-            className="min-h-11 px-3.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-2xl transition-colors border border-[var(--theme-border)] shadow-2xs flex items-center gap-2 text-xs font-semibold group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+            className="min-h-11 px-3.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-2xl transition-colors flex items-center gap-2 text-xs font-semibold group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
           >
             <div className="w-5 h-5 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0 transition-transform group-hover:-translate-x-0.5">
               <ArrowLeft size={13} />
@@ -130,7 +130,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
           <button
             type="button"
             onClick={handleLockScreen}
-            className="flex-1 sm:flex-initial justify-center min-h-11 px-3.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-2xl border border-[var(--theme-border)] shadow-2xs transition-colors flex items-center gap-2 text-xs font-semibold group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+            className="flex-1 sm:flex-initial justify-center min-h-11 px-3.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-2xl transition-colors flex items-center gap-2 text-xs font-semibold group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
             title="Lock Terminal Screen"
           >
             <div className="w-5 h-5 rounded-md bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] flex items-center justify-center shrink-0">

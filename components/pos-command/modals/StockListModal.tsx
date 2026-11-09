@@ -99,7 +99,7 @@ export const StockListModal: React.FC = () => {
     const hasActiveFilters = activeFilter !== 'ALL' || selectedCategory !== 'ALL_CATEGORIES' || Boolean(stockSearch);
 
     return (
-        <Modal isOpen={isStockListOpen} onClose={() => setIsStockListOpen(false)} title={`${t('posCommand.stockLookupHeader')} — ${activeSite?.name || t('posCommand.currentLocation')}`} size="3xl" mobileFullScreen={true}>
+        <Modal isOpen={isStockListOpen} onClose={() => setIsStockListOpen(false)} title={`${t('posCommand.stockLookupHeader')} — ${activeSite?.name || t('posCommand.currentLocation')}`} size="3xl" mobileFullScreen={true} surfaceStyle="soft">
             <div className="space-y-4">
                 {/* Primary Search & Control Toolbar */}
                 <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -205,7 +205,7 @@ export const StockListModal: React.FC = () => {
                         const stockLabel = stock <= 0 ? t('posCommand.filterOutOfStock') : stock < minimum ? t('posCommand.filterLowStock') : '';
                         const isPendingApproval = ((product.approvalStatus || (product as any).approval_status) || 'approved').toLowerCase() === 'pending';
                         return (
-                            <div key={product.id} className="p-3.5 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl space-y-2 shadow-2xs">
+                            <div key={product.id} className="p-4 bg-[var(--theme-bg-subtle)] rounded-2xl space-y-2">
                                 <div className="flex items-start justify-between gap-2">
                                     <button
                                         type="button"

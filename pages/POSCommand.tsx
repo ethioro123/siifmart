@@ -66,7 +66,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
     setPinError('');
   };
 
-  // Lock Screen — Apple Minimalist Style
+  // Lock screen for the active POS session
   if (isLocked) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center p-4 relative bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] transition-colors duration-300">
@@ -102,13 +102,13 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
         {/* ===== NEW RECRUIT CREDENTIAL HANDOVER ALERT ===== */}
         <NewHireHandoverBanner />
 
-        {/* ===== MASTER COMMAND DECK (Unified Main Cards) ===== */}
+        {/* POS operating metrics */}
         <DashboardKPIs />
 
         {!embedded && <>
-        {/* ===== PANEL NAVIGATION TABS (Apple Segmented Control) ===== */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 pb-1 border-b border-[var(--theme-border)]">
-          <div role="group" aria-label="POS command panels" className="flex w-full sm:w-auto items-center p-1 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] shadow-2xs gap-1 overflow-x-auto max-w-full no-scrollbar touch-manipulation">
+        {/* Dashboard section navigation */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 pb-1">
+          <div role="group" aria-label="POS command panels" className="flex w-full sm:w-auto items-center p-1 rounded-2xl bg-[var(--theme-bg-subtle)] gap-1 overflow-x-auto max-w-full no-scrollbar touch-manipulation">
             {[
               { id: 'overview', label: t('posCommand.tabOverview'), icon: ReceiptText },
               { id: 'audit', label: t('posCommand.tabAudit'), icon: ShieldCheck },
@@ -122,7 +122,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
                 aria-pressed={activeTab === tab.id}
                 className={`min-h-11 px-3 sm:px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors flex flex-1 sm:flex-initial justify-center items-center gap-2 whitespace-nowrap touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
                   activeTab === tab.id
-                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-2xs border border-[var(--theme-border)]'
+                    ? 'bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)]'
                     : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
                 }`}
               >
@@ -180,10 +180,10 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
 
             {/* Shift Roster & Schedules Grid */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
-              <div className="${posCommandSurfaceClass} relative overflow-hidden isolate">
+              <div className={`${posCommandSurfaceClass} relative overflow-hidden isolate`}>
                 <SiteRoster layout="list" limit={6} highlightUser={user?.id} />
               </div>
-              <div className="${posCommandSurfaceClass} relative overflow-hidden isolate">
+              <div className={`${posCommandSurfaceClass} relative overflow-hidden isolate`}>
                 <RosterManager />
               </div>
             </div>
