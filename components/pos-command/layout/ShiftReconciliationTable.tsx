@@ -1,4 +1,4 @@
-import { posCommandSurfaceClass } from '../presentation';
+import { posCommandInsetClass, posCommandSurfaceClass } from '../presentation';
 import React, { useState } from 'react';
 import { useData } from '../../../contexts/DataContext';
 import { useStore } from '../../../contexts/CentralStore';
@@ -64,18 +64,18 @@ export const ShiftReconciliationTable: React.FC = () => {
     };
 
     return (
-        <div className={`${posCommandSurfaceClass} lg:p-8 space-y-4 sm:space-y-6 isolate`}>
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                        <ShieldCheck size={20} />
+        <div className={`${posCommandSurfaceClass} space-y-3 isolate`}>
+            {/* Compact Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-2.5">
+                <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                        <ShieldCheck size={16} />
                     </div>
                     <div>
-                        <h3 className="text-base font-bold text-[var(--theme-text-primary)] uppercase tracking-tight">
+                        <h3 className="text-xs sm:text-sm font-bold text-[var(--theme-text-primary)] uppercase tracking-tight">
                             {t('posCommand.reconciliationTableTitle')}
                         </h3>
-                        <p className="text-xs text-[var(--theme-text-secondary)]">
+                        <p className="text-[11px] text-[var(--theme-text-secondary)]">
                             {t('posCommand.reconciliationTableSubtitle')}
                         </p>
                     </div>
@@ -130,7 +130,7 @@ export const ShiftReconciliationTable: React.FC = () => {
                     filteredShifts.map((shift: ShiftRecord) => {
                         const hasVariance = Math.abs(shift.variance || 0) > 0.01;
                         return (
-                            <div key={shift.id} className={`${posCommandSurfaceClass} space-y-3`}>
+                            <div key={shift.id} className={`${posCommandInsetClass} space-y-3 p-4`}>
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
                                         <div className="flex items-center gap-2">

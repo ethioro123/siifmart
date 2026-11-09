@@ -1,3 +1,6 @@
-/** Shared quiet surfaces for the POS operations workspace. */
-export const posCommandSurfaceClass = 'rounded-3xl border border-[var(--theme-border)] bg-[var(--theme-bg-panel)] p-4 sm:p-6';
-export const posCommandInsetClass = 'rounded-2xl bg-[var(--theme-bg-subtle)]';
+import { dashboardPanelBaseClass, dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
+
+/** POS workspace panels follow the shared compact dashboard surface contract. */
+export const posCommandSurfaceClass = dashboardPanelClass;
+export const posCommandSurfaceBaseClass = dashboardPanelBaseClass;
+export const posCommandInsetClass = 'rounded-xl bg-[var(--theme-bg-subtle)]';

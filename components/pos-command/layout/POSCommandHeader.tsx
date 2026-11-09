@@ -1,5 +1,4 @@
-import { posCommandSurfaceClass } from '../presentation';
-import { DashboardHeader } from '../../dashboard/shared/DashboardLayout';
+import { posCommandSurfaceBaseClass } from '../presentation';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -73,31 +72,46 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
   const currentShift = activeShift;
 
   return (
-    <div className="space-y-4">
-      {showIdentity ? <DashboardHeader title={t('posCommand.title')} description={`${activeSite?.name || t('posCommand.loadingLocation')}${activeSite?.code ? ` · ${activeSite.code}` : ''}`} /> : <p className="text-sm text-[var(--theme-text-secondary)]">{activeSite?.name} · {activeSite?.code}</p>}
+    <div className="space-y-2">
       {/* ===== TIER 1: STATION IDENTITY & SECURITY HEADER ===== */}
-      <header className={`${posCommandSurfaceClass} sm:rounded-3xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4`}>
+      <header className={`${posCommandSurfaceBaseClass} p-2 sm:p-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-2.5`}>
         {/* Left: Back Button + Store Identity & Shift Status */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             title={t('common.back') || 'Back'}
             aria-label={t('common.back') || 'Back'}
             onClick={handleBack}
-            className="min-h-11 px-3.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-2xl transition-colors flex items-center gap-2 text-xs font-semibold group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+            className="min-h-9 px-2.5 sm:px-3 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-xl transition-colors flex items-center gap-1.5 text-xs font-semibold group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
           >
             <div className="w-5 h-5 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0 transition-transform group-hover:-translate-x-0.5">
-              <ArrowLeft size={13} />
+              <ArrowLeft size={12} />
             </div>
             <span>{t('common.back') || 'Back'}</span>
           </button>
 
-          <div className="h-6 w-px bg-[var(--theme-border)] hidden sm:block" />
+          <div className="h-5 w-px bg-[var(--theme-border)] hidden sm:block" />
+
+          {showIdentity ? (
+            <div className="min-w-0" data-dashboard-header>
+              <h1 className="text-xs sm:text-sm font-semibold tracking-tight text-[var(--theme-text-primary)] leading-tight">
+                {t('posCommand.title')}
+              </h1>
+              <p className="text-[11px] text-[var(--theme-text-secondary)] leading-tight truncate">
+                {activeSite?.name || t('posCommand.loadingLocation')}
+                {activeSite?.code ? ` · ${activeSite.code}` : ''}
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs font-medium text-[var(--theme-text-secondary)]">
+              {activeSite?.name} · {activeSite?.code}
+            </p>
+          )}
 
           {/* Counter & Shift Status Pill */}
           {currentShift ? (
             <span
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[var(--theme-status-success-bg)] text-xs font-semibold text-[var(--theme-status-success-text)] max-w-full truncate"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[var(--theme-status-success-bg)] text-xs font-semibold text-[var(--theme-status-success-text)] max-w-full truncate"
               title={`Cashier: ${currentShift.cashierName || user?.name || 'Staff'} • Float: ${(currentShift.openingFloat || 0).toLocaleString()}`}
             >
               <span className="w-2 h-2 rounded-full bg-[var(--theme-status-success)] animate-pulse shrink-0" />
@@ -113,7 +127,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
               </span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[var(--theme-bg-subtle)] text-xs font-semibold text-[var(--theme-text-muted)]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[var(--theme-bg-subtle)] text-xs font-semibold text-[var(--theme-text-muted)]">
               <span className="w-2 h-2 rounded-full bg-[var(--theme-text-muted)]" />
               <span>{t('posCommand.drawerInactive')}</span>
             </span>
@@ -121,7 +135,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
         </div>
 
         {/* Right: Sovereign Live Clock & Terminal Security Lifecycle */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           <div className="hidden lg:flex items-center">
             <CyberClock country={activeCountry} compact />
           </div>
@@ -130,11 +144,11 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
           <button
             type="button"
             onClick={handleLockScreen}
-            className="flex-1 sm:flex-initial justify-center min-h-11 px-3.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-2xl transition-colors flex items-center gap-2 text-xs font-semibold group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+            className="flex-1 sm:flex-initial justify-center min-h-9 px-2.5 sm:px-3 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-xl transition-colors flex items-center gap-1.5 text-xs font-semibold group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
             title="Lock Terminal Screen"
           >
             <div className="w-5 h-5 rounded-md bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] flex items-center justify-center shrink-0">
-              <Lock size={13} />
+              <Lock size={12} />
             </div>
             <span>{t('posCommand.lockScreen')}</span>
           </button>
@@ -144,11 +158,11 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
             <button
               type="button"
               onClick={handleEndShift}
-              className="flex-1 sm:flex-initial justify-center min-h-11 px-4 bg-[var(--theme-status-danger-bg)] hover:opacity-90 text-[var(--theme-status-danger-text)] text-xs font-semibold rounded-2xl border border-[var(--theme-status-danger-border)] transition-colors flex items-center gap-2 shadow-2xs touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
+              className="flex-1 sm:flex-initial justify-center min-h-9 px-3 bg-[var(--theme-status-danger-bg)] hover:opacity-90 text-[var(--theme-status-danger-text)] text-xs font-semibold rounded-xl border border-[var(--theme-status-danger-border)] transition-colors flex items-center gap-1.5 shadow-2xs touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
               title="End Shift and Reconcile Cash Drawer"
             >
               <div className="w-5 h-5 rounded-md bg-[color-mix(in_srgb,var(--theme-status-danger)_20%,transparent)] text-[var(--theme-status-danger-text)] flex items-center justify-center shrink-0">
-                <Power size={13} />
+                <Power size={12} />
               </div>
               <span>{t('posCommand.endShift') || 'End Shift'}</span>
             </button>
@@ -156,11 +170,11 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
             <button
               type="button"
               onClick={() => setIsStartShiftModalOpen(true)}
-              className="flex-1 sm:flex-initial justify-center min-h-11 px-4 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] text-xs font-semibold rounded-2xl shadow-xs transition-colors flex items-center gap-2 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+              className="flex-1 sm:flex-initial justify-center min-h-9 px-3 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
               title="Input opening float and start daily cashier shift"
             >
               <div className="w-5 h-5 rounded-md bg-[color-mix(in_srgb,var(--theme-primary-text)_20%,transparent)] text-[var(--theme-primary-text)] flex items-center justify-center shrink-0">
-                <Play size={12} className="fill-current" />
+                <Play size={11} className="fill-current" />
               </div>
               <span>{t('posCommand.startShift')}</span>
             </button>
@@ -169,19 +183,19 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
       </header>
 
       {/* ===== TIER 2: COMMAND TOOLBAR & ANALYTICS SCOPE ===== */}
-      <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl sm:rounded-2xl p-2.5 sm:p-3 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
+      <div className={`${posCommandSurfaceBaseClass} p-2 sm:p-2.5 flex flex-col xl:flex-row xl:items-center justify-between gap-2`}>
         {/* Left: Operations & Tools */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar max-w-full pb-0.5 sm:pb-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-w-full pb-0.5 sm:pb-0">
           {/* Segmented Store Inventory Group */}
-          <div className="flex items-center bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] p-1 shadow-2xs gap-0.5 overflow-x-auto no-scrollbar touch-manipulation shrink-0">
+          <div className="flex items-center bg-[var(--theme-bg-subtle)]/70 rounded-xl p-0.5 gap-0.5 overflow-x-auto no-scrollbar touch-manipulation shrink-0">
             <button
               type="button"
               onClick={() => setIsStockListOpen(true)}
-              className="min-h-11 px-2.5 sm:px-3 hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 sm:gap-2 group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+              className="min-h-8 px-2.5 hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
               title="Stock Catalog & Pricing"
             >
-              <div className="w-5 h-5 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                <Box size={13} />
+              <div className="w-4 h-4 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                <Box size={12} />
               </div>
               <span>{t('posCommand.stockList')}</span>
             </button>
@@ -189,11 +203,11 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
             <button
               type="button"
               onClick={() => setIsReceivingModalOpen(true)}
-              className="min-h-11 px-2.5 sm:px-3 hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 sm:gap-2 group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+              className="min-h-8 px-2.5 hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
               title="Receive Stock"
             >
-              <div className="w-5 h-5 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                <PackageCheck size={13} />
+              <div className="w-4 h-4 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                <PackageCheck size={12} />
               </div>
               <span>{t('posCommand.receiveLabel')}</span>
             </button>
@@ -201,11 +215,11 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
             <button
               type="button"
               onClick={onOpenSafeLedger}
-              className="min-h-11 px-2.5 sm:px-3 hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 sm:gap-2 group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+              className="min-h-8 px-2.5 hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
               title="Drop Safe Ledger & Armored Pickups"
             >
-              <div className="w-5 h-5 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                <Vault size={13} />
+              <div className="w-4 h-4 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                <Vault size={12} />
               </div>
               <span>{t('posCommand.safeLedgerLabel')}</span>
             </button>
@@ -218,25 +232,25 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
               onClick={() => setIsPrintMenuOpen(prev => !prev)}
               aria-expanded={isPrintMenuOpen}
               aria-controls="pos-command-print-menu"
-              className="min-h-11 px-3 sm:px-3.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-xl border border-[var(--theme-border)] shadow-2xs transition-colors flex items-center gap-2 group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+              className="min-h-9 px-2.5 sm:px-3 bg-[var(--theme-bg-subtle)]/70 hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5 group touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
               title="Unified Print Center (Receipts, Barcodes & Shelf Tags)"
             >
-              <div className="w-5 h-5 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                <Printer size={13} />
+              <div className="w-4 h-4 rounded-md bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                <Printer size={12} />
               </div>
               <span>{t('posCommand.printAction')}</span>
               <ChevronDown size={12} className={`text-[var(--theme-text-muted)] transition-transform duration-150 ${isPrintMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isPrintMenuOpen && (
-              <div id="pos-command-print-menu" role="group" aria-label="Print options" className="absolute left-0 top-full mt-2 w-64 p-1.5 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div id="pos-command-print-menu" role="group" aria-label="Print options" className="absolute left-0 top-full mt-1.5 w-60 p-1.5 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
                 <button
                   type="button"
                   onClick={() => {
                     setIsPrintMenuOpen(false);
                     handleReprint();
                   }}
-                  className="w-full min-h-11 px-3 py-2 text-left rounded-xl hover:bg-[var(--theme-bg-subtle)] transition-colors flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                  className="w-full min-h-10 px-3 py-1.5 text-left rounded-xl hover:bg-[var(--theme-bg-subtle)] transition-colors flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                   title="Reprint last customer transaction receipt"
                 >
                   <div className="w-6 h-6 rounded-lg bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
@@ -254,7 +268,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
                     setIsPrintMenuOpen(false);
                     setIsPrintHubOpen(true);
                   }}
-                  className="w-full min-h-11 px-3 py-2 text-left rounded-xl hover:bg-[var(--theme-bg-subtle)] transition-colors flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                  className="w-full min-h-10 px-3 py-1.5 text-left rounded-xl hover:bg-[var(--theme-bg-subtle)] transition-colors flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                   title="Generate barcode labels and shelf price tags"
                 >
                   <div className="w-6 h-6 rounded-lg bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
@@ -274,11 +288,11 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
             <button
               type="button"
               onClick={onOpenOnboardTalent}
-              className="min-h-11 px-3.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-2 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+              className="min-h-9 px-3 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
               title="Onboard store cashiers, sales staff & stock clerks"
             >
-              <div className="w-5 h-5 rounded-md bg-[color-mix(in_srgb,var(--theme-primary-text)_20%,transparent)] text-[var(--theme-primary-text)] flex items-center justify-center shrink-0">
-                <UserPlus size={13} />
+              <div className="w-4 h-4 rounded-md bg-[color-mix(in_srgb,var(--theme-primary-text)_20%,transparent)] text-[var(--theme-primary-text)] flex items-center justify-center shrink-0">
+                <UserPlus size={12} />
               </div>
               <span>{t('posCommand.onboardTalent')}</span>
             </button>
@@ -286,7 +300,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
         </div>
 
         {/* Right: Product Updates Notice & Analytical Time Window Selector */}
-        <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto justify-between xl:justify-end">
+        <div className="flex flex-wrap items-center gap-1.5 w-full xl:w-auto justify-between xl:justify-end">
           <CommandProductUpdatesNotice />
           <DateRangeSelector value={dateRange} onChange={setDateRange} align="right" />
         </div>

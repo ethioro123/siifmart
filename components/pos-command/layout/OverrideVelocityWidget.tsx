@@ -32,49 +32,49 @@ export const OverrideVelocityWidget: React.FC = () => {
     if (!stats) return null;
 
     return (
-        <div className={`${posCommandSurfaceClass} lg:p-8 space-y-4 sm:space-y-6 isolate`}>
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
-                <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+        <div className={`${posCommandSurfaceClass} space-y-3 isolate`}>
+            {/* Compact Header */}
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
                         stats.isExcessive
                             ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]'
                             : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
                     }`}>
-                        {stats.isExcessive ? <ShieldAlert size={20} /> : <ShieldCheck size={20} />}
+                        {stats.isExcessive ? <ShieldAlert size={16} /> : <ShieldCheck size={16} />}
                     </div>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h3 className="text-base font-bold text-[var(--theme-text-primary)] uppercase tracking-tight">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                            <h3 className="text-xs sm:text-sm font-bold text-[var(--theme-text-primary)] uppercase tracking-tight">
                                 {t('posCommand.overrideVelocityTitle')}
                             </h3>
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-tight ${
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-tight ${
                                 stats.isExcessive
                                     ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
                                     : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
                             }`}>
                                 {stats.isExcessive ? (
                                     <>
-                                        <AlertTriangle className="w-3 h-3 text-[var(--theme-status-danger-text)] shrink-0" />
+                                        <AlertTriangle className="w-2.5 h-2.5 text-[var(--theme-status-danger-text)] shrink-0" />
                                         <span>{t('posCommand.highShrinkageAlert')}</span>
                                     </>
                                 ) : (
                                     <>
-                                        <CheckCircle2 className="w-3 h-3 text-[var(--theme-status-success-text)] shrink-0" />
+                                        <CheckCircle2 className="w-2.5 h-2.5 text-[var(--theme-status-success-text)] shrink-0" />
                                         <span>{t('posCommand.controlledVelocity')}</span>
                                     </>
                                 )}
                             </span>
                         </div>
-                        <p className="text-xs text-[var(--theme-text-secondary)]">
+                        <p className="text-[11px] text-[var(--theme-text-secondary)] truncate">
                             {t('posCommand.complianceThreshold')}
                         </p>
                     </div>
                 </div>
 
-                <div className="text-right">
-                    <span className="text-[10px] text-[var(--theme-text-muted)] uppercase font-bold tracking-wider block">{t('posCommand.todayOverrideVelocity')}</span>
-                    <p className={`text-2xl font-mono font-bold tracking-tight ${
+                <div className="text-right shrink-0">
+                    <span className="text-[9px] text-[var(--theme-text-muted)] uppercase font-bold tracking-wider block">{t('posCommand.todayOverrideVelocity')}</span>
+                    <p className={`text-lg font-mono font-bold tracking-tight tabular-nums ${
                         stats.isExcessive ? 'text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-text-primary)]'
                     }`}>
                         {stats.overrideVelocityRate.toFixed(1)}%
@@ -82,67 +82,67 @@ export const OverrideVelocityWidget: React.FC = () => {
                 </div>
             </div>
 
-            {/* Metrics Breakdown */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] flex items-center justify-center shrink-0">
-                        <Trash2 size={15} />
+            {/* Compact 2x2 / 4-Col Metrics Breakdown */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-2.5">
+                <div className="p-2.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] rounded-xl flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] flex items-center justify-center shrink-0">
+                        <Trash2 size={13} />
                     </div>
                     <div className="min-w-0">
                         <span className="text-[10px] text-[var(--theme-text-muted)] uppercase font-semibold block truncate">{t('posCommand.voidsAndClears')}</span>
-                        <p className="text-lg font-mono font-bold text-[var(--theme-text-primary)] leading-tight">{stats.voidCount}</p>
+                        <p className="text-sm sm:text-base font-mono font-bold text-[var(--theme-text-primary)] leading-tight tabular-nums">{stats.voidCount}</p>
                     </div>
                 </div>
 
-                <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] flex items-center justify-center shrink-0">
-                        <RefreshCcw size={15} />
+                <div className="p-2.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] rounded-xl flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] flex items-center justify-center shrink-0">
+                        <RefreshCcw size={13} />
                     </div>
                     <div className="min-w-0">
                         <span className="text-[10px] text-[var(--theme-text-muted)] uppercase font-semibold block truncate">{t('posCommand.refundsAndReturns')}</span>
-                        <p className="text-lg font-mono font-bold text-[var(--theme-text-primary)] leading-tight">{stats.refundCount}</p>
+                        <p className="text-sm sm:text-base font-mono font-bold text-[var(--theme-text-primary)] leading-tight tabular-nums">{stats.refundCount}</p>
                     </div>
                 </div>
 
-                <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                        <KeyRound size={15} />
+                <div className="p-2.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] rounded-xl flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                        <KeyRound size={13} />
                     </div>
                     <div className="min-w-0">
                         <span className="text-[10px] text-[var(--theme-text-muted)] uppercase font-semibold block truncate">{t('posCommand.drawerKicks')}</span>
-                        <p className="text-lg font-mono font-bold text-[var(--theme-text-primary)] leading-tight">{stats.drawerKickCount}</p>
+                        <p className="text-sm sm:text-base font-mono font-bold text-[var(--theme-text-primary)] leading-tight tabular-nums">{stats.drawerKickCount}</p>
                     </div>
                 </div>
 
-                <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                        <Tag size={15} />
+                <div className="p-2.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] rounded-xl flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                        <Tag size={13} />
                     </div>
                     <div className="min-w-0">
                         <span className="text-[10px] text-[var(--theme-text-muted)] uppercase font-semibold block truncate">{t('posCommand.priceChanges')}</span>
-                        <p className="text-lg font-mono font-bold text-[var(--theme-text-primary)] leading-tight">{stats.priceOverrideCount}</p>
+                        <p className="text-sm sm:text-base font-mono font-bold text-[var(--theme-text-primary)] leading-tight tabular-nums">{stats.priceOverrideCount}</p>
                     </div>
                 </div>
             </div>
 
-            {/* Recent Overrides Audit Strip */}
-            <div className="space-y-2">
+            {/* Compact Recent Overrides Audit Strip */}
+            <div className="space-y-1.5">
                 <span className="text-[10px] text-[var(--theme-text-muted)] uppercase font-bold tracking-wider block px-1">
                     {t('posCommand.recentOverrides')}
                 </span>
-                <div className="divide-y divide-[var(--theme-border)] rounded-2xl overflow-hidden bg-[var(--theme-bg-subtle)] isolate">
+                <div className="divide-y divide-[var(--theme-border)] rounded-xl border border-[var(--theme-border-subtle)] overflow-hidden bg-[var(--theme-bg-subtle)] isolate">
                     {recentOverrides.length === 0 ? (
-                        <div className="p-4 text-center text-xs text-[var(--theme-text-muted)] font-sans">
+                        <div className="p-3 text-center text-xs text-[var(--theme-text-muted)] font-sans">
                             {t('posCommand.noOverridesLogged')}
                         </div>
                     ) : (
                         recentOverrides.map((ov) => (
-                            <div key={ov.id} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono hover:bg-[var(--theme-bg-card-hover)] transition-colors">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="px-2 py-0.5 rounded-lg bg-[var(--theme-bg-card)] text-[10px] font-bold uppercase text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
+                            <div key={ov.id} className="p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs font-mono hover:bg-[var(--theme-bg-card-hover)] transition-colors">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="px-1.5 py-0.5 rounded-md bg-[var(--theme-bg-card)] text-[10px] font-bold uppercase text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
                                         {ov.override_type.replace(/_/g, ' ')}
                                     </span>
-                                    <span className="font-sans font-semibold text-[var(--theme-text-primary)]">
+                                    <span className="font-sans font-semibold text-xs text-[var(--theme-text-primary)]">
                                         {t('posCommand.cashierPrefix')} {ov.cashier_name}
                                     </span>
                                     <span className="text-[var(--theme-border)] hidden sm:inline">|</span>
@@ -150,7 +150,7 @@ export const OverrideVelocityWidget: React.FC = () => {
                                         {t('posCommand.reasonPrefix')} {OVERRIDE_REASON_LABELS[ov.reason_code] || ov.reason_code}
                                     </span>
                                 </div>
-                                <div className="flex items-center justify-between sm:justify-end gap-3 text-right pt-1 sm:pt-0 border-t sm:border-t-0 border-[var(--theme-border-subtle)]">
+                                <div className="flex items-center justify-between sm:justify-end gap-2 text-right pt-1 sm:pt-0 border-t sm:border-t-0 border-[var(--theme-border-subtle)]">
                                     <span className="text-[var(--theme-text-primary)] font-sans font-semibold text-[11px]">
                                         {t('posCommand.authPrefix')} {ov.supervisor_name} ({ov.supervisor_role})
                                     </span>

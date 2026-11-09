@@ -105,10 +105,9 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
         {/* POS operating metrics */}
         <DashboardKPIs />
 
-        {!embedded && <>
-        {/* Dashboard section navigation */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 pb-1">
-          <div role="group" aria-label="POS command panels" className="flex w-full sm:w-auto items-center p-1 rounded-2xl bg-[var(--theme-bg-subtle)] gap-1 overflow-x-auto max-w-full no-scrollbar touch-manipulation">
+        {/* Compact section switcher + Manager Review inline */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div role="group" aria-label="POS command panels" className="flex w-full sm:w-auto items-center p-1 rounded-xl bg-[var(--theme-bg-subtle)] gap-1 overflow-x-auto max-w-full no-scrollbar touch-manipulation">
             {[
               { id: 'overview', label: t('posCommand.tabOverview'), icon: ReceiptText },
               { id: 'audit', label: t('posCommand.tabAudit'), icon: ShieldCheck },
@@ -120,77 +119,81 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
                 type="button"
                 onClick={() => setActiveTab(tab.id as 'overview' | 'audit' | 'roster' | 'all')}
                 aria-pressed={activeTab === tab.id}
-                className={`min-h-11 px-3 sm:px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors flex flex-1 sm:flex-initial justify-center items-center gap-2 whitespace-nowrap touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
+                className={`min-h-8 px-3 py-1 rounded-lg text-xs font-semibold transition-colors flex flex-1 sm:flex-initial justify-center items-center gap-1.5 whitespace-nowrap touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
                   activeTab === tab.id
-                    ? 'bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)]'
+                    ? 'bg-[var(--theme-bg-panel)] text-[var(--theme-text-primary)] shadow-2xs'
                     : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
                 }`}
               >
-                <tab.icon size={13} aria-hidden="true" className={activeTab === tab.id ? 'text-[var(--theme-accent)]' : ''} />
+                <tab.icon size={12} aria-hidden="true" className={activeTab === tab.id ? 'text-[var(--theme-accent)]' : ''} />
                 <span>{tab.label}</span>
               </button>
             ))}
           </div>
-
-
+          <PosManagerReview />
         </div>
 
-        </>}
-        <PosManagerReview />
         {/* ===== PANEL CONTENT ===== */}
 
         {/* 1. Register & Sales Panel */}
-        {(embedded || activeTab === 'overview' || activeTab === 'all') && (
-          <div className="space-y-6">
-            {(embedded || activeTab === 'all') && (
-              <div className="flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
-                <ReceiptText size={14} aria-hidden="true" className="text-[var(--theme-accent)]" />
+        {(activeTab === 'overview' || activeTab === 'all') && (
+          <div className="space-y-2.5">
+            {activeTab === 'all' && (
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+                <ReceiptText size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
                 <span>{t('posCommand.tabOverviewHeader')}</span>
               </div>
             )}
-            <POSCommandCharts />
-            <RecentTransactions />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+              <div className="lg:col-span-5 xl:col-span-4">
+                <POSCommandCharts />
+              </div>
+              <div className="lg:col-span-7 xl:col-span-8">
+                <RecentTransactions />
+              </div>
+            </div>
           </div>
         )}
 
         {/* 2. Cash & Audit Control Panel */}
-        {(embedded || activeTab === 'audit' || activeTab === 'all') && (
-          <div className="space-y-6">
-            {(embedded || activeTab === 'all') && (
-              <div className="flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
-                <ShieldCheck size={14} aria-hidden="true" className="text-[var(--theme-accent)]" />
+        {(activeTab === 'audit' || activeTab === 'all') && (
+          <div className="space-y-2.5">
+            {activeTab === 'all' && (
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+                <ShieldCheck size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
                 <span>{t('posCommand.tabAuditHeader')}</span>
               </div>
             )}
-            <CounterReviewPanel />
-            <ShiftReconciliationTable />
-            <OverrideVelocityWidget />
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
+              <div className="xl:col-span-7">
+                <ShiftReconciliationTable />
+              </div>
+              <div className="xl:col-span-5 space-y-3">
+                <CounterReviewPanel />
+                <OverrideVelocityWidget />
+              </div>
+            </div>
           </div>
         )}
 
         {/* 3. Staff & Floor Roster Panel */}
-        {(embedded || activeTab === 'roster' || activeTab === 'all') && (
-          <div className="space-y-6">
-            {(embedded || activeTab === 'all') && (
-              <div className="flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
-                <Users2 size={14} aria-hidden="true" className="text-[var(--theme-accent)]" />
+        {(activeTab === 'roster' || activeTab === 'all') && (
+          <div className="space-y-2.5">
+            {activeTab === 'all' && (
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+                <Users2 size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
                 <span>{t('posCommand.tabRosterHeader')}</span>
               </div>
             )}
 
-            {/* Shift Roster & Schedules Grid */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
-              <div className={`${posCommandSurfaceClass} relative overflow-hidden isolate`}>
-                <SiteRoster layout="list" limit={6} highlightUser={user?.id} />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+              <div className={`${posCommandSurfaceClass} lg:col-span-6 relative overflow-hidden isolate`}>
+                <SiteRoster layout="list" limit={5} highlightUser={user?.id} />
               </div>
-              <div className={`${posCommandSurfaceClass} relative overflow-hidden isolate`}>
+              <div className={`${posCommandSurfaceClass} lg:col-span-6 relative overflow-hidden isolate`}>
                 <RosterManager />
               </div>
-            </div>
-
-            {/* Performance & Bonus Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
+              <div className="lg:col-span-8">
                 <StoreBonusDisplay
                   storePoints={storePoints.find(sp => sp.siteId === activeSite?.id)}
                   siteName={activeSite?.name}
@@ -200,7 +203,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
                   leaderboard={siteWorkerPoints}
                 />
               </div>
-              <div className="lg:col-span-1">
+              <div className="lg:col-span-4">
                 <LeaderboardWidget workers={siteWorkerPoints} currentUserId={user?.id} />
               </div>
             </div>

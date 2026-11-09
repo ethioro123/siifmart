@@ -1,4 +1,3 @@
-import { posCommandSurfaceClass } from '../presentation';
 import React, { useState } from 'react';
 import { usePOSCommand } from '../POSCommandContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -9,6 +8,7 @@ import {
     Target, Lock, Play
 } from 'lucide-react';
 import { CURRENCY_SYMBOL } from '../../../constants';
+import { posCommandSurfaceClass } from '../presentation';
 
 export const DashboardKPIs: React.FC = () => {
     const { t } = useLanguage();
@@ -55,20 +55,22 @@ export const DashboardKPIs: React.FC = () => {
         ? Math.min((metricValue / metricTarget) * 100, 100)
         : null;
 
+    const kpiCardClass = `${posCommandSurfaceClass} min-h-44 flex flex-col justify-between`;
+
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 sm:space-y-5">
             {/* Drawer Inactive Zero-State Banner for Cashiers */}
             {!activeShift && !isCentralHQ && (
                 <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-status-warning-border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
                     <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-2xl bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] flex items-center justify-center shrink-0">
                             <Lock size={16} />
                         </div>
                         <div>
                             <h4 className="text-xs font-semibold text-[var(--theme-text-primary)]">
                                 {t('posCommand.drawerClosedBannerTitle')}
                             </h4>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
+                            <p className="text-sm text-[var(--theme-text-secondary)] mt-0.5">
                                 {t('posCommand.drawerClosedBannerDesc')}
                             </p>
                         </div>
@@ -76,32 +78,32 @@ export const DashboardKPIs: React.FC = () => {
                     <button
                         type="button"
                         onClick={() => setIsStartShiftModalOpen(true)}
-                        className="w-full sm:w-auto min-h-11 justify-center px-4 py-2 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] text-xs font-semibold rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shrink-0 shadow-2xs touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="w-full sm:w-auto min-h-11 justify-center px-4 py-2 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] text-sm font-semibold rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shrink-0 shadow-2xs touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
-                        <Play size={13} className="fill-current" />
+                        <Play size={14} className="fill-current" />
                         <span>{t('posCommand.startDailyShift')}</span>
                     </button>
                 </div>
             )}
 
-            {/* POS operating metrics */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {/* Operating metrics */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
                 {/* Card 1: Shift Progress & Target */}
-                <div className={`${posCommandSurfaceClass} group relative overflow-hidden flex flex-col justify-between`}>
+                <div className={kpiCardClass}>
                     <div>
-                        <div className="flex justify-between items-start mb-3">
-                            <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                        <div className="flex justify-between items-center mb-3">
+                            <div className="w-9 h-9 rounded-2xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                                 <Target size={16} />
                             </div>
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20">
                                 {progressPercent === null ? '—' : `${progressPercent.toFixed(1)}%`}
                             </span>
                         </div>
                         <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {isCentralHQ ? t('posCommand.shiftTarget') || 'Shift Target' : t('posCommand.ordersAndTarget')}
                         </h3>
-                        <div className="flex items-baseline gap-1.5">
-                            <span className="text-2xl font-bold font-mono tracking-tight text-[var(--theme-text-primary)]">
+                        <div className="flex flex-wrap items-baseline gap-1">
+                            <span className="text-2xl font-bold font-mono tracking-tight tabular-nums text-[var(--theme-text-primary)]">
                                 {isCentralHQ
                                     ? `${CURRENCY_SYMBOL} ${totalRevenue.toLocaleString()}`
                                     : shiftTxCount}
@@ -115,8 +117,8 @@ export const DashboardKPIs: React.FC = () => {
                             </span>
                         </div>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-[var(--theme-border)]">
-                        <div className="relative h-1.5 bg-[var(--theme-bg-subtle)] rounded-full overflow-hidden mb-2">
+                    <div className="mt-2 pt-2 border-t border-[var(--theme-border)]">
+                        <div className="relative h-1 bg-[var(--theme-bg-subtle)] rounded-full overflow-hidden mb-1.5">
                             <div
                                 role="progressbar"
                                 aria-label={isCentralHQ ? 'Revenue target progress' : 'Shift transaction target progress'}
@@ -124,30 +126,32 @@ export const DashboardKPIs: React.FC = () => {
                                 aria-valuemax={100}
                                 aria-valuenow={progressPercent ?? undefined}
                                 aria-valuetext={progressPercent === null ? 'No target defined for this period' : `${progressPercent.toFixed(1)} percent`}
-                                className="h-full bg-[var(--theme-accent)] rounded-full transition-all duration-500 ease-out"
+                                className="h-full bg-[var(--chart-series-1)] rounded-full transition-all duration-500 ease-out"
                                 style={{ width: `${progressPercent ?? 0}%` }}
                             />
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-secondary)]">
-                            <span className="flex items-center gap-1">
-                                <span className={`w-1.5 h-1.5 rounded-full ${activeShift ? 'bg-[var(--theme-status-success)]' : 'bg-[var(--theme-text-muted)]'}`} />
-                                {progressPercent === null
-                                    ? rangeStr === 'All Time' ? t('posCommand.noAllTimeTarget') : t('posCommand.noPeriodTarget')
-                                    : activeShift ? t('posCommand.shiftOpen') : t('posCommand.noActiveShift')}
+                        <div className="flex items-center justify-between text-[10px] text-[var(--theme-text-secondary)] gap-1">
+                            <span className="flex items-center gap-1 truncate">
+                                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${activeShift ? 'bg-[var(--theme-status-success)]' : 'bg-[var(--theme-text-muted)]'}`} />
+                                <span className="truncate">
+                                    {progressPercent === null
+                                        ? rangeStr === 'All Time' ? t('posCommand.noAllTimeTarget') : t('posCommand.noPeriodTarget')
+                                        : activeShift ? t('posCommand.shiftOpen') : t('posCommand.noActiveShift')}
+                                </span>
                             </span>
-                            <span className="font-mono text-[10px]">{dateRange}</span>
+                            <span className="font-mono text-[10px] shrink-0">{dateRange}</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Card 2: Cash Drawer & Blind Protocol */}
-                <div className={`${posCommandSurfaceClass} group relative overflow-hidden flex flex-col justify-between`}>
+                <div className={kpiCardClass}>
                     <div>
-                        <div className="flex justify-between items-start mb-3">
-                            <div className="w-9 h-9 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
+                        <div className="flex justify-between items-center mb-3">
+                            <div className="w-9 h-9 rounded-2xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
                                 <ShieldCheck size={16} />
                             </div>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1">
                                 {isCentralHQ && (
                                     <button
                                         type="button"
@@ -155,12 +159,12 @@ export const DashboardKPIs: React.FC = () => {
                                         title={isRevealed ? "Hide Cash Total" : "Reveal Cash Total"}
                                         aria-label={isRevealed ? 'Hide cash total' : 'Reveal cash total'}
                                         aria-pressed={isRevealed}
-                                        className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-lg text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)]"
+                                        className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)]"
                                     >
-                                        {isRevealed ? <EyeOff size={13} /> : <Eye size={13} />}
+                                        {isRevealed ? <EyeOff size={12} /> : <Eye size={12} />}
                                     </button>
                                 )}
-                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                                     {isCentralHQ && isRevealed && cashSummaryAvailable ? t('posCommand.visibleToHQ') : t('posCommand.blindView')}
                                 </span>
                             </div>
@@ -168,13 +172,13 @@ export const DashboardKPIs: React.FC = () => {
                         <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {t('pos.cashInDrawer') || 'Cash Drawer'}
                         </h3>
-                        <p className="text-2xl font-bold font-mono tracking-tight text-[var(--theme-text-primary)]">
+                        <p className="text-2xl font-bold font-mono tracking-tight tabular-nums text-[var(--theme-text-primary)]">
                             {isCentralHQ && isRevealed && cashSummaryAvailable
                                 ? `${CURRENCY_SYMBOL} ${cashInDrawer.toLocaleString()}`
                                 : t('posCommand.protectedBlind')}
                         </p>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-[var(--theme-border)] flex items-center justify-between text-[11px] text-[var(--theme-text-secondary)]">
+                    <div className="mt-2 pt-2 border-t border-[var(--theme-border)] flex items-center justify-between text-[10px] text-[var(--theme-text-secondary)]">
                         <span>{t('posCommand.cashVisibility')}</span>
                         <span className="font-medium text-[var(--theme-text-primary)]">
                             {isCentralHQ && isRevealed && cashSummaryAvailable ? t('posCommand.revealed') : t('posCommand.hidden')}
@@ -183,31 +187,31 @@ export const DashboardKPIs: React.FC = () => {
                 </div>
 
                 {/* Card 3: Total Transactions / Volume */}
-                <div className={`${posCommandSurfaceClass} group relative overflow-hidden flex flex-col justify-between`}>
+                <div className={kpiCardClass}>
                     <div>
-                        <div className="flex justify-between items-start mb-3">
-                            <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                        <div className="flex justify-between items-center mb-3">
+                            <div className="w-9 h-9 rounded-2xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                                 <Activity size={16} />
                             </div>
                         </div>
                         <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {t('pos.transactions') || 'Completed Orders'}
                         </h3>
-                        <p className="text-2xl font-bold font-mono tracking-tight text-[var(--theme-text-primary)]">
+                        <p className="text-2xl font-bold font-mono tracking-tight tabular-nums text-[var(--theme-text-primary)]">
                             {txCount.toLocaleString()}
                         </p>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-[var(--theme-border)] flex items-center justify-between text-[11px] text-[var(--theme-text-secondary)]">
+                    <div className="mt-2 pt-2 border-t border-[var(--theme-border)] flex items-center justify-between text-[10px] text-[var(--theme-text-secondary)]">
                         <span>{dateRange}</span>
                         <span className="font-mono">{shiftTxCount} {t('posCommand.inShift')}</span>
                     </div>
                 </div>
 
                 {/* Card 4: Returns & Policy Compliance */}
-                <div className={`${posCommandSurfaceClass} group relative overflow-hidden flex flex-col justify-between`}>
+                <div className={kpiCardClass}>
                     <div>
-                        <div className="flex justify-between items-start mb-3">
-                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        <div className="flex justify-between items-center mb-3">
+                            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${
                                 returnCount > 0
                                     ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)]'
                                     : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]'
@@ -218,11 +222,11 @@ export const DashboardKPIs: React.FC = () => {
                         <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {t('pos.returns') || 'Refunded Orders'}
                         </h3>
-                        <p className="text-2xl font-bold font-mono tracking-tight text-[var(--theme-text-primary)]">
+                        <p className="text-2xl font-bold font-mono tracking-tight tabular-nums text-[var(--theme-text-primary)]">
                             {returnCount}
                         </p>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-[var(--theme-border)] flex items-center justify-between text-[11px] text-[var(--theme-text-secondary)]">
+                    <div className="mt-2 pt-2 border-t border-[var(--theme-border)] flex items-center justify-between text-[10px] text-[var(--theme-text-secondary)]">
                         <span>{dateRange}</span>
                         <span>{t('posCommand.refundedOrPartial')}</span>
                     </div>

@@ -11,11 +11,11 @@ import { usePOSCommand } from '../POSCommandContext';
 import { CounterReviewPanel } from '../layout/CounterReviewPanel';
 import { usePosManagerReview } from '../../../hooks/usePosManagerReview';
 import { posReviewRoles,posReviewSources,type PosReviewRow,type PosReviewSource,type PosReviewDetail } from '../../../types/pos-manager-review';
-const control='min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] px-3 py-2 text-sm text-[var(--theme-text-primary)] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]';
+const control='min-h-9 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] px-3 py-1.5 text-xs font-semibold text-[var(--theme-text-primary)] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]';
 export function PosManagerReview(){
  const {user}=useStore();const {activeSite,effectiveCountry}=useData();const {t}=useLanguage();const [open,setOpen]=useState(false);
  if(!user||!activeSite?.id||!effectiveCountry||!posReviewRoles.includes(user.role))return null;
- return <><button type="button" className={`${control} flex items-center gap-2`} onClick={()=>setOpen(true)}><ClipboardCheck size={18}/>{t('posCommand.managerReview')}</button>
+ return <><button type="button" className={`${control} inline-flex items-center gap-1.5`} onClick={()=>setOpen(true)}><ClipboardCheck size={14} className="text-[var(--theme-accent)]"/>{t('posCommand.managerReview')}</button>
  {open&&<Workspace key={`${user.id}:${activeSite.id}:${effectiveCountry}`} site={activeSite.id} country={effectiveCountry} actor={user.id} role={user.role} close={()=>setOpen(false)}/>}</>;
 }
 function Workspace({site,country,actor,role,close}:{site:string;country:string;actor:string;role:UserRole;close:()=>void}){
@@ -32,7 +32,7 @@ function Workspace({site,country,actor,role,close}:{site:string;country:string;a
  return <Modal isOpen title={t('posCommand.managerReview')} onClose={()=>{if(!api.note.isPending&&!cashBusy)close();}} size="xl" mobileFullScreen surfaceStyle="soft" closeOnEscape={!api.note.isPending&&!cashBusy} closeOnClickOutside={!api.note.isPending&&!cashBusy}>
  <div className="space-y-4 text-[var(--theme-text-primary)]">
   <p className="text-sm text-[var(--theme-text-secondary)]">{t('posCommand.reviewIntro')}</p>
-  {cash?<><button className={control} disabled={cashBusy} onClick={()=>setCash(false)}>{t('posCommand.reviewBack')}</button><CounterReviewPanel onBusyChange={setCashBusy}/></>:selected?<>
+  {cash?<><button className={control} disabled={cashBusy} onClick={()=>setCash(false)}>{t('posCommand.reviewBack')}</button><CounterReviewPanel onBusyChange={setCashBusy} surface={false}/></>:selected?<>
    <div className="flex gap-2"><button className={control} disabled={api.note.isPending} onClick={()=>choose()}>{t('posCommand.reviewBack')}</button><button className={control} disabled={api.note.isPending||api.detail.isFetching} onClick={()=>void api.detail.refetch()}>{t('posCommand.reviewRefresh')}</button></div>
    {api.detail.isFetching?<p role="status">{t('posCommand.reviewLoading')}</p>:api.detail.isError?<p role="alert">{t('posCommand.reviewUnavailable')}</p>:api.detail.data&&<Evidence key={`${selected.source}:${selected.id}:${notesPage}`} value={{...api.detail.data,can_controls:api.detail.data.can_controls&&(!['sale','return'].includes(api.detail.data.summary.source)||hasPermission(role,'sales.view'))}} api={api} site={site} country={country} page={notesPage} openControls={openControls}/>}
    <nav aria-label={t('posCommand.reviewNotesHistory')} className="flex gap-3"><button className={control} disabled={api.note.isPending||api.detail.isFetching||notesPage===0} onClick={()=>setNotesPage(p=>p-1)}>{t('posCommand.reviewPrevious')}</button><span>{notesPage+1}</span><button className={control} disabled={api.note.isPending||api.detail.isFetching||api.detail.isError||api.detail.data?.notes.length!==25} onClick={()=>setNotesPage(p=>p+1)}>{t('posCommand.reviewNext')}</button></nav>

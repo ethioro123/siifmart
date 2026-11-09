@@ -162,39 +162,39 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
     if (!activeSite) return null;
 
     return (
-        <div className={`space-y-6 ${className}`}>
+        <div className={`space-y-3 ${className}`}>
             {/* Header with Date Navigation */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 dark:bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                        <Calendar size={20} />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                        <Calendar size={16} />
                     </div>
                     <div>
-                        <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
+                        <h3 className="text-xs sm:text-sm font-semibold text-[var(--theme-text-primary)]">
                             {t('posCommand.rosterManager')}
                         </h3>
-                        <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+                        <p className="text-[11px] text-[var(--theme-text-secondary)]">
                             {t('posCommand.shiftAssignment')} • {siteEmployees.length} Staff at {activeSite.name}
                         </p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-[var(--theme-bg-subtle)] p-1 rounded-xl border border-[var(--theme-border)] shadow-xs self-start sm:self-auto">
+                <div className="flex items-center gap-1 bg-[var(--theme-bg-subtle)] p-0.5 rounded-xl border border-[var(--theme-border)] shadow-2xs self-start sm:self-auto">
                     <button
                         type="button"
                         onClick={() => changeDate(-1)}
                         title="Previous Day"
                         aria-label="Previous Day"
-                        className="p-1.5 hover:bg-[var(--theme-bg-card)] rounded-lg transition-colors text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] cursor-pointer"
+                        className="p-1 hover:bg-[var(--theme-bg-card)] rounded-lg transition-colors text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] cursor-pointer"
                     >
-                        <ChevronLeft size={16} />
+                        <ChevronLeft size={14} />
                     </button>
 
-                    <div className="flex flex-col items-center min-w-[110px] px-2">
-                        <span className="text-xs font-semibold text-[var(--theme-text-primary)]">
+                    <div className="flex flex-col items-center min-w-[96px] px-1.5">
+                        <span className="text-[11px] font-semibold text-[var(--theme-text-primary)] leading-tight">
                             {new Date(selectedDate).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })}
                         </span>
-                        <span className="text-[10px] text-[var(--theme-accent)] dark:text-[var(--theme-accent)] font-mono font-medium">
+                        <span className="text-[9px] text-[var(--theme-accent)] font-mono font-medium leading-tight">
                             {selectedDate}
                         </span>
                     </div>
@@ -204,71 +204,71 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
                         onClick={() => changeDate(1)}
                         title="Next Day"
                         aria-label="Next Day"
-                        className="p-1.5 hover:bg-[var(--theme-bg-card)] rounded-lg transition-colors text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] cursor-pointer"
+                        className="p-1 hover:bg-[var(--theme-bg-card)] rounded-lg transition-colors text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] cursor-pointer"
                     >
-                        <ChevronRight size={16} />
+                        <ChevronRight size={14} />
                     </button>
                 </div>
             </div>
 
             {/* Roster Grid/List */}
-            <div className="space-y-3">
+            <div className="space-y-2 max-h-[240px] overflow-y-auto pr-1">
                 {daySchedules.length > 0 ? (
                     daySchedules.map((schedule) => (
                         <div
                             key={schedule.id}
-                            className="group p-4 rounded-2xl bg-[var(--theme-bg-subtle)] flex items-center justify-between hover:bg-[var(--theme-bg-card-hover)] transition-colors"
+                            className="group p-2.5 rounded-xl bg-[var(--theme-bg-subtle)] flex items-center justify-between hover:bg-[var(--theme-bg-card-hover)] transition-colors"
                         >
-                            <div className="flex items-center gap-3.5 min-w-0">
-                                <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-card)] flex items-center justify-center shrink-0">
-                                    <User size={18} className="text-[var(--theme-text-secondary)]" />
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-8 h-8 rounded-lg bg-[var(--theme-bg-card)] flex items-center justify-center shrink-0">
+                                    <User size={15} className="text-[var(--theme-text-secondary)]" />
                                 </div>
                                 <div className="min-w-0">
                                     <h4 className="text-xs font-semibold text-[var(--theme-text-primary)] truncate">{schedule.employeeName}</h4>
-                                    <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                        <span className="text-[11px] text-[var(--theme-text-secondary)] flex items-center gap-1">
-                                            <Briefcase size={12} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
+                                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                                        <span className="text-[10px] text-[var(--theme-text-secondary)] flex items-center gap-1">
+                                            <Briefcase size={11} className="text-[var(--theme-accent)]" />
                                             {schedule.role}
                                         </span>
-                                        <span className="text-[11px] text-[var(--theme-text-secondary)] font-mono flex items-center gap-1">
-                                            <Clock size={12} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
+                                        <span className="text-[10px] text-[var(--theme-text-secondary)] font-mono flex items-center gap-1">
+                                            <Clock size={11} className="text-[var(--theme-accent)]" />
                                             {schedule.startTime} - {schedule.endTime}
                                         </span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="flex items-center gap-1 shrink-0">
                                 <button
                                     type="button"
                                     onClick={() => handleOpenModal(schedule)}
                                     title="Edit Shift"
                                     aria-label="Edit Shift"
-                                    className="p-2 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-all cursor-pointer"
+                                    className="p-1.5 rounded-lg bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-all cursor-pointer"
                                 >
-                                    <Edit2 size={13} />
+                                    <Edit2 size={12} />
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => handleDelete(schedule)}
                                     title="Delete Shift"
                                     aria-label="Delete Shift"
-                                    className="p-2 rounded-xl bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] bg-[var(--theme-status-danger-bg)] transition-all cursor-pointer"
+                                    className="p-1.5 rounded-lg bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] transition-all cursor-pointer"
                                 >
-                                    <Trash2 size={13} />
+                                    <Trash2 size={12} />
                                 </button>
                             </div>
                         </div>
                     ))
                 ) : (
-                    <div className="py-12 text-center bg-[var(--theme-bg-subtle)] rounded-2xl p-6">
-                        <Calendar size={32} className="mx-auto text-[var(--theme-text-secondary)] opacity-40 mb-2" />
+                    <div className="py-5 text-center bg-[var(--theme-bg-subtle)] rounded-xl p-4">
+                        <Calendar size={22} className="mx-auto text-[var(--theme-text-secondary)] opacity-40 mb-1.5" />
                         <p className="text-xs font-semibold text-[var(--theme-text-primary)]">{t('posCommand.noTasks')}</p>
-                        <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1">No staff shifts scheduled for {activeSite.name} on this date.</p>
+                        <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">No staff shifts scheduled for {activeSite.name} on this date.</p>
                         <button
                             type="button"
                             onClick={() => handleOpenModal()}
-                            className="mt-4 px-4 py-2 bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)] hover:opacity-90 active:scale-95 text-[var(--theme-text-primary)] rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer"
+                            className="mt-2.5 px-3 py-1.5 bg-[var(--theme-accent)] hover:opacity-90 active:scale-95 text-[var(--theme-text-primary)] rounded-lg text-xs font-semibold transition-all shadow-2xs cursor-pointer"
                         >
                             {t('common.add')} Shift
                         </button>
@@ -280,9 +280,9 @@ export default function RosterManager({ className = "" }: RosterManagerProps) {
                     <button
                         type="button"
                         onClick={() => handleOpenModal()}
-                        className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-dashed border-[var(--theme-border)] text-xs font-medium text-[var(--theme-text-secondary)] hover:text-[var(--theme-accent)] dark:hover:text-[var(--theme-accent)] hover:border-[var(--theme-border-focus)]/40 dark:hover:border-[var(--theme-border-focus)]/40 transition-all cursor-pointer"
+                        className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-dashed border-[var(--theme-border)] text-xs font-medium text-[var(--theme-text-secondary)] hover:text-[var(--theme-accent)] hover:border-[var(--theme-border-focus)]/40 transition-all cursor-pointer"
                     >
-                        <Plus size={15} />
+                        <Plus size={13} />
                         <span>Schedule Shift for {activeSite.name}</span>
                     </button>
                 )}
