@@ -1,6 +1,6 @@
 # 06 · Tables, lists and analytics
 
-[Handbook](../SIIFMART_DESIGN_STANDARD.md) · Edition 29 October 2026
+[Handbook](../SIIFMART_DESIGN_STANDARD.md) · Dashboard visualization revision, 10 November 2026
 
 ## Optimize comparison, not decoration
 
@@ -51,6 +51,73 @@ A metric needs a name, unit, scope and time basis. A trend needs a comparison pe
 Use a small set of decision-relevant metrics. A screen does not become more useful because it has twelve equal-weight KPI tiles. Put exceptions and actions close to the figures they explain. Missing data, delayed synchronization and empty periods must not become convincing zeros.
 
 Chart selection should reflect the question: bars compare categories, lines show ordered change, and tables provide precise lookup. Avoid 3D charts, decorative gradients, arbitrary dual axes and unlabeled miniature sparklines used as financial evidence. Do not create a pie chart when many small categories cannot be compared.
+
+## Futuristic dashboard visual system
+
+Dashboards should feel modern, precise and quietly futuristic through crisp plotting, deliberate color, softly shaped panels and responsive inspection. Retain chapter 18's neutral workspace. This chart-specific specification works alongside chapters 15 and 16; it defines the target without claiming a runtime rollout.
+
+Use distinct solid panels for independent analytical questions. Start with 24-pixel corners and 24-pixel desktop padding, reducing padding to 16 on narrow screens. Use tonal elevation and one quiet depth cue. Keep plots clear: no neon frames, glowing traces, decorative gradients, 3D extrusion, animated wallpaper or ornamental gauges.
+
+### Chart anatomy and geometry
+
+Read each panel in this order: title, period/scope and freshness, headline value or factual finding, plot, legend and access to underlying values. Place compact period/comparison controls beside the title, wrapping below on narrow screens. Retain existing authorized scope without new country selectors.
+
+- Use 16–18-pixel panel titles, 28–36-pixel headline values and 12–14-pixel axis/legend labels. Preserve tabular numerals and translated labels; do not shrink text to fit.
+- Start primary desktop plots at 280–320 pixels high and mobile plots at least 240. Increase height for category labels; fit plot width to its container.
+- Use 2-pixel primary lines, 1.5–2-pixel secondary lines and a 1-pixel inspection guide. Active points use a 4–5-pixel radius; avoid overlapping inactive markers on dense lines.
+- Prefer a few quiet horizontal grids, with no redundant outer plot box. Essential baselines and targets remain distinguishable from decoration.
+- Use straight or monotone interpolation without invented overshoot. Use steps for discrete price/state changes. Missing observations break lines; zero represents measured zero.
+- Bars start at zero, with consistent widths and optional 4–6-pixel rounding at the value end. Never distort lengths with a minimum visual value. Disclose nonzero line-chart baselines and preserve fair comparison scales.
+- Follow domain precision rules. Merchandising values and forecasts remain whole numbers. Never combine different currencies in a total or series.
+
+### Shared series palette
+
+Implement these proposed chart tokens centrally with paired themes, never page-specific hex values. These are design targets until implemented and rendered. Verify essential marks at 3:1 against the plot surface and normal text at 4.5:1; labels, shapes and line styles must also distinguish series.
+
+| Role / proposed token | Light target | Dark target | Additional encoding |
+| --- | --- | --- | --- |
+| Series 1 / `--chart-series-1` | `#245DC1` | `#9ABEFF` | Solid line; circle marker |
+| Series 2 / `--chart-series-2` | `#0F766E` | `#5EEAD4` | Short dash; square marker |
+| Series 3 / `--chart-series-3` | `#7C3AED` | `#C4B5FD` | Long dash; diamond marker |
+| Series 4 / `--chart-series-4` | `#A04A00` | `#FDBA74` | Dot dash; triangle marker |
+| Previous period / `--chart-comparison` | `#666666` | `#A3A3A3` | Dashed line and period label |
+| Target / `--chart-target` | `#595959` | `#B8B8B8` | Thin dashed rule and target label |
+| Decorative grid / `--chart-grid` | `#E5E4DF` | `#383838` | Nonessential guide only |
+
+Use chapter 15 tokens for panel, text, focus and status. Series colors do not imply success or failure. Label signed deltas and comparison periods; increased waste cannot appear as an unexplained positive result. Keep series assignments stable across filtering and adjacent views. Start with at most four simultaneous categorical series; offer selection or small multiples for larger comparisons.
+
+### Graph pattern library
+
+| Question | Preferred graph | Required evidence |
+| --- | --- | --- |
+| How is revenue or throughput changing? | Crisp line; optional flat area for one series | Currency/unit, period, bucket size, comparison period and missing-data gaps |
+| Which sites or categories contribute most? | Ranked horizontal bars | Zero baseline, readable names, exact values; label Top N and disclose remainder |
+| How do actual results compare with target? | Bullet chart or actual line plus target | Actual, target, unit, window and labeled target rule |
+| When does load concentrate? | Time-by-day heatmap | Timezone, bucket size, labeled color scale, missing-data state and inspectable cells |
+| How does work move through stages? | Aligned stage bars or compact stage flow | Distinguish queue counts from a tracked cohort; conversion needs a common cohort |
+| How is a total composed? | Stacked bar; donut only for a few clear parts | Total and labeled components; prefer bars for close-value comparisons |
+| What is the short trend beside a KPI? | Compact sparkline | Adjacent period and textual change; access to detailed values |
+| How uncertain is a forecast? | Dashed forecast and flat uncertainty band | Actual/forecast boundary, source time, horizon and interval meaning; no invented confidence bounds |
+
+Area fills and uncertainty bands use a flat tint at an initial 8–14% opacity beneath a fully contrasted line. Fills never carry essential evidence alone. Prefer lines or small multiples when overlap obscures values. Sequential heatmaps use one hue with ordered lightness; diverging scales require a meaningful labeled midpoint. Avoid unrelated metrics on dual axes.
+
+### Interaction and motion
+
+Hover, keyboard focus and touch selection must expose the same date/category, series, exact value and unit. Tooltips use solid theme surfaces, fit the viewport and avoid covering selected evidence. Touch can pin and dismiss inspection. A synchronized guide may link charts only when timezones and buckets match.
+
+Legend toggles are labeled keyboard controls with pressed state. Preserve one visible series or explicitly explain an empty selection. Use shape/outline alongside color for selection and focus. Zoom or brushed ranges need a labeled Reset action and equivalent date inputs; dragging is never the only route. Drill-through preserves authorized scope, period and filters with a clear return path.
+
+Use 120 ms hover feedback and 200 ms local transitions. Optional entry can fade once over 200 ms with values immediately available; avoid delayed line-drawing and rolling counters. Reduced motion removes entry and positional animation. Realtime refresh preserves keyboard focus, inspection and scroll; avoid continuously rescaling axes or reordering ranks under the user. Show freshness from observed timestamps.
+
+### Dashboard layout and acceptance
+
+Start with compact identity and period controls, a small relevant KPI group, then one primary trend and nearby exceptions/actions. Supporting comparisons follow. A wide layout may use 12 columns: an 8-column trend and 4-column exception panel, followed by two 6-column comparisons. Stack in reading order on narrow screens without hiding essential values or shrinking text. These proportions are starting patterns, not mandatory empty slots.
+
+Give one question visual priority. Avoid equal-weight chart walls and ornamental KPI rows. Country, regional, POS Command and WMS dashboards share this language while retaining their authority boundaries and workflow measures. Terminal checkout and scanner tasks keep their primary actions prominent.
+
+Before claiming compliance, show rendered trend/comparison, ranked-bar and heatmap or target examples in Light and Dark. Verify mobile stacking, long translated labels, keyboard/touch inspection, reduced motion, loading, empty, failed and stale states. Sample data must be clearly identified and never presented as live evidence.
+
+Shared chart primitives own theme mapping, tooltip/focus behavior, legend controls and accessible values. Reuse the installed stack when suitable; this specification does not require a dependency migration. Bound queries to the displayed scope and period, disclose aggregation/downsampling and defer detail. Measure representative rendering and interaction before claiming constrained-device performance.
 
 ## Accessible visualization
 

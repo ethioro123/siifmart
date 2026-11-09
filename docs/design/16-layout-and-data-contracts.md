@@ -61,6 +61,8 @@ Pagination is 44-high, with 8 between navigation controls and 16 between control
 
 ## Dashboard and analytics anatomy
 
+Use the [futuristic dashboard visual system in chapter 06](06-data-and-analytics.md#futuristic-dashboard-visual-system) for chart geometry, series colors, interactions and responsive compositions. Its primary-plot starting height is 280–320 pixels on desktop and at least 240 on mobile; allow more space for readable labels.
+
 A metric uses 14 / 20 label, 28 / 36 value and 13 / 20 context. Units, time basis and scope remain adjacent. A metric group has a 16-pixel gap and stacks rather than compressing values. No fixed number of metric tiles is mandatory. A comparison table or exception list can replace an irrelevant chart.
 
 Charts have a labeled title and unit, a readable plot region and an accessible data alternative. Start charts at 240 pixels high, increasing height when labels demand it. Do not silently omit labels to fit an arbitrary chart box. Tooltip data must have an equivalent focus or text route. Loading, unavailable and no-data are separate states.

@@ -1,12 +1,14 @@
 # SIIFMART Design Standard
 
-**Edition:** 30 October 2026, Revision E · **Status:** authoritative internal design specification · **Audience:** product, design, engineering and QA.
+**Edition:** 10 November 2026, Revision F · **Status:** authoritative internal design specification · **Audience:** product, design, engineering and QA.
 
 SIIFMART should feel composed, precise and immediate. People should recognize the next action, understand the business consequence, and trust the result. Our design quality comes from the relationships between information, controls and feedback, supported by disciplined visual craft. Every module must work convincingly in daily use, including a country director's large desktop, a store supervisor's phone and a warehouse worker's scanner.
 
 This is SIIFMART's own platform-neutral web standard: modern elegance through simplicity, precision and readable operational information. It draws selectively on Apple, Material and Fluent guidance for our React, Tailwind and browser-based product. It is not an Apple specification, a native-framework implementation, or a claim that our existing screens already conform. Numerical design targets below are SIIFMART decisions unless an external standard is explicitly identified. Native Apple points and web CSS pixels are different units; CSS approximations do not reproduce native Liquid Glass.
 
 ## What changed in this edition
+
+Revision F defines the futuristic dashboard and graph system in [chapter 06](design/06-data-and-analytics.md): chart geometry, paired series palettes, graph selection, inspection, motion and responsive composition. It complements the neutral workspace in chapter 18. These are design requirements; dashboard implementation and rendered acceptance remain separate work.
 
 Revision E adds the required design inventory for physical and digital outputs, barcode/label contracts and receipt/document/printing requirements in chapters 20–22. It extends the existing screen standard; it does not certify or deploy existing output templates.
 
