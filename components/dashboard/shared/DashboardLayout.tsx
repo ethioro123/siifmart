@@ -1,6 +1,6 @@
 import React from 'react';
 export const dashboardWorkspaceClass = 'mx-auto w-full min-w-0 max-w-[1600px] space-y-6 pb-8 text-[var(--theme-text-primary)]';
-export const dashboardPanelClass = 'rounded-3xl bg-[var(--theme-bg-subtle)] p-5 sm:p-6';
+export const dashboardPanelClass = 'rounded-3xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs p-4 sm:p-6';
 export const dashboardControlClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--theme-border)] px-4 py-2 text-sm font-medium text-[var(--theme-text-primary)] transition-colors hover:bg-[var(--theme-bg-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] disabled:opacity-50';
 export function DashboardLayout({ children, className = '' }: { children: React.ReactNode; className?: string }) {
     return <main className={`${dashboardWorkspaceClass} ${className}`} data-dashboard-workspace>{children}</main>;

@@ -35,7 +35,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
             {filteredProducts.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
                     <Box size={64} className="text-[var(--theme-text-muted)] mb-4 opacity-50" />
-                    <h3 className="text-xl font-bold text-[var(--theme-text-primary)] mb-2">{t('pos.noProductsAvailable')}</h3>
+                    <h3 className="text-base sm:text-lg font-semibold text-[var(--theme-text-primary)] mb-2">{t('pos.noProductsAvailable')}</h3>
                     <p className="text-[var(--theme-text-secondary)] max-w-md">
                         {t('pos.productsWillAppear')}
                         <br />
@@ -65,12 +65,12 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                 }}
                                 disabled={product.stock <= 0}
                                 aria-label={`${product.name}, ${product.stock <= 0 ? t('common.outOfStock') : `${CURRENCY_SYMBOL} ${formatPriceValue(product.isOnSale && product.salePrice ? product.salePrice : product.price)}`}. Add to cart`}
-                                className={`text-left rounded-[20px] p-3 sm:p-3.5 transition-all duration-200 group relative overflow-hidden flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] select-none ${
+                                className={`text-left rounded-[20px] p-3 sm:p-4 transition-colors duration-200 group relative overflow-hidden flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] select-none ${
                                     product.stock <= 0
-                                        ? 'bg-[var(--theme-bg-subtle)]/70 border border-[var(--theme-border-subtle)] opacity-70 cursor-not-allowed'
+                                        ? 'bg-[var(--theme-bg-subtle)] opacity-70 cursor-not-allowed'
                                         : inCartItem
-                                            ? 'bg-[var(--theme-bg-card)] border border-[var(--theme-accent)] ring-1 ring-[var(--theme-accent)]/25 shadow-xs'
-                                            : 'bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-border)] shadow-2xs hover:shadow-xs'
+                                            ? 'bg-[var(--theme-accent-muted)] ring-2 ring-[var(--theme-accent)]/40'
+                                            : 'bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)]'
                                 }`}
                             >
                                 <div className="aspect-[4/3] rounded-[14px] bg-[var(--theme-bg-panel)] mb-3 overflow-hidden relative flex items-center justify-center">
@@ -150,7 +150,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                     {(() => {
                                         const badge = formatPackBadge(product);
                                         return badge ? (
-                                            <span className="inline-block mb-2 px-2.5 py-0.5 rounded-full bg-[var(--theme-bg-panel)] text-[var(--theme-text-secondary)] text-[11px] leading-4 font-semibold tracking-wide border border-[var(--theme-border-subtle)] max-w-fit shadow-2xs">
+                                            <span className="inline-block mb-2 px-2.5 py-0.5 rounded-full bg-[var(--theme-bg-panel)] text-[var(--theme-text-secondary)] text-xs leading-5 font-medium tracking-wide max-w-fit">
                                                 {badge}
                                             </span>
                                         ) : null;

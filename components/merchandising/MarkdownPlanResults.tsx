@@ -36,9 +36,29 @@ export function MarkdownPlanResults({plan,currency,selectedStage,onSelectStage,c
         <details className="rounded-xl border border-[var(--theme-border)] p-3">
             <summary className="min-h-[44px] content-center cursor-pointer text-sm font-medium">View estimated stock trend</summary>
             <p className="text-xs text-[var(--theme-text-secondary)] mb-2">Closing stock in units. Exact values are available in the stage table.</p>
-            <div className="h-52" aria-label="Estimated closing stock chart"><ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 208 }}><AreaChart data={plan.stages}>
-                <CartesianGrid vertical={false} stroke="var(--theme-border)"/><XAxis dataKey="week" stroke="var(--theme-text-secondary)" fontSize={12}/><YAxis allowDecimals={false} stroke="var(--theme-text-secondary)" fontSize={12}/><Tooltip/><Area type="linear" dataKey="stock" name="Closing stock (units)" stroke="var(--theme-accent)" fill="var(--theme-bg-subtle)" isAnimationActive={false}/>
-            </AreaChart></ResponsiveContainer></div>
+            <div className="h-52 sm:h-60" aria-label="Estimated closing stock chart">
+                <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 208 }}>
+                    <AreaChart data={plan.stages}>
+                        <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="3 3"/>
+                        <XAxis dataKey="week" stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false}/>
+                        <YAxis allowDecimals={false} stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false}/>
+                        <Tooltip
+                            contentStyle={{
+                                backgroundColor: 'var(--theme-bg-panel)',
+                                border: '1px solid var(--theme-border)',
+                                borderRadius: '12px',
+                                padding: '10px 12px',
+                                boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                fontSize: '12px',
+                                color: 'var(--theme-text-primary)'
+                            }}
+                            itemStyle={{ color: 'var(--theme-text-primary)' }}
+                            labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
+                        />
+                        <Area type="monotone" dataKey="stock" name="Closing stock (units)" stroke="var(--chart-series-1)" strokeWidth={2} fill="var(--chart-series-1)" fillOpacity={0.12} isAnimationActive={false}/>
+                    </AreaChart>
+                </ResponsiveContainer>
+            </div>
         </details>
     </section>;
 }

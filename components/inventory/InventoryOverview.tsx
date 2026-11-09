@@ -24,10 +24,12 @@ interface InventoryOverviewProps {
 }
 
 const CHART_COLORS = [
-    'var(--theme-chart-1)',
-    'var(--theme-chart-2)',
-    'var(--theme-chart-3)',
-    'var(--theme-chart-6)'
+    'var(--chart-series-1)',
+    'var(--chart-series-2)',
+    'var(--chart-series-3)',
+    'var(--chart-series-4)',
+    'var(--chart-comparison)',
+    'var(--chart-target)'
 ];
 
 interface MetricCardProps {
@@ -120,47 +122,49 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
             {/* Charts Row */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
                 {/* Value by Category */}
-                <div className="lg:col-span-2 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-6 shadow-xs">
+                <div className="lg:col-span-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs">
                     <div className="flex items-center gap-2 mb-5">
-                        <BarChart3 size={16} className="text-[var(--theme-accent)]" />
-                        <h3 className="text-xs font-bold text-[var(--theme-text-primary)] uppercase tracking-wider">
+                        <BarChart3 size={16} className="text-[var(--chart-series-1)]" />
+                        <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
                             Inventory Valuation by Category
                         </h3>
                     </div>
                     {categoryData.length > 0 ? (
-                        <div className="h-[280px] w-full min-w-0">
-                            <ResponsiveContainer width="100%" height={280} minWidth={0} minHeight={280}>
+                        <div className="h-[240px] sm:h-[280px] w-full min-w-0">
+                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                                 <BarChart data={categoryData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-border)" opacity={0.6} vertical={false} />
+                                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                     <XAxis
                                         dataKey="name"
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11, fontWeight: 600 }}
+                                        tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11, fontWeight: 500 }}
                                     />
                                     <YAxis
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11, fontWeight: 600 }}
+                                        tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11, fontWeight: 500 }}
                                     />
                                     <Tooltip
                                         contentStyle={{
                                             backgroundColor: 'var(--theme-bg-panel)',
                                             border: '1px solid var(--theme-border)',
                                             borderRadius: '12px',
+                                            padding: '10px 12px',
+                                            boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
                                             fontSize: '12px',
-                                            fontWeight: 600,
-                                            color: 'var(--theme-text-primary)',
-                                            boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
+                                            color: 'var(--theme-text-primary)'
                                         }}
+                                        itemStyle={{ color: 'var(--theme-text-primary)' }}
+                                        labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
                                         cursor={{ fill: 'rgba(128,128,128,0.05)' }}
                                     />
-                                    <Bar dataKey="value" fill="var(--theme-accent)" radius={[6, 6, 0, 0]} barSize={32} />
+                                    <Bar dataKey="value" fill="var(--chart-series-1)" radius={[4, 4, 0, 0]} maxBarSize={48} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
                     ) : (
-                        <div className="h-[280px] flex flex-col items-center justify-center text-center p-6 border border-dashed border-[var(--theme-border)] rounded-2xl bg-[var(--theme-bg-subtle)]">
+                        <div className="h-[240px] sm:h-[280px] flex flex-col items-center justify-center text-center p-6 border border-dashed border-[var(--theme-border)] rounded-2xl bg-[var(--theme-bg-subtle)]">
                             <BarChart3 size={36} className="text-[var(--theme-text-muted)] mb-2" />
                             <p className="text-xs font-semibold text-[var(--theme-text-primary)]">No Category Valuation</p>
                             <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Stock is currently empty for this facility</p>
@@ -169,11 +173,11 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                 </div>
 
                 {/* ABC Analysis */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
                     <div>
                         <div className="flex items-center gap-2 mb-4">
-                            <PieIcon size={16} className="text-[var(--theme-accent)]" />
-                            <h3 className="text-xs font-bold text-[var(--theme-text-primary)] uppercase tracking-wider">
+                            <PieIcon size={16} className="text-[var(--chart-series-2)]" />
+                            <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
                                 ABC Classification (Pareto)
                             </h3>
                         </div>
@@ -193,7 +197,7 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                                             {abcData.map((entry, index) => {
                                                 const segmentColor = entry.color || colors[index % colors.length];
                                                 return (
-                                                    <Cell key={`cell-${index}`} fill={segmentColor} stroke="none" />
+                                                    <Cell key={`cell-${index}`} fill={segmentColor} stroke="var(--theme-bg-panel)" strokeWidth={2} />
                                                 );
                                             })}
                                         </Pie>
@@ -202,11 +206,13 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                                                 backgroundColor: 'var(--theme-bg-panel)',
                                                 border: '1px solid var(--theme-border)',
                                                 borderRadius: '12px',
+                                                padding: '10px 12px',
+                                                boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
                                                 fontSize: '12px',
-                                                fontWeight: 600,
-                                                color: 'var(--theme-text-primary)',
-                                                boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
+                                                color: 'var(--theme-text-primary)'
                                             }}
+                                            itemStyle={{ color: 'var(--theme-text-primary)' }}
+                                            labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
                                         />
                                     </PieChart>
                                 </ResponsiveContainer>

@@ -72,7 +72,7 @@ export const PaymentModal: React.FC = () => {
         >
             <div className="space-y-5 animate-in fade-in zoom-in-95 duration-300">
                 {/* Total Amount Card */}
-                <div className="text-center p-5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl relative overflow-hidden">
+                <div className="text-center p-5 bg-[var(--theme-bg-subtle)] rounded-2xl relative overflow-hidden">
                     <p className="text-[var(--theme-text-secondary)] text-xs font-bold uppercase tracking-widest mb-1">{t('pos.totalAmountDue')}</p>
                     <p className="text-4xl sm:text-5xl font-black text-[var(--theme-text-primary)] font-mono tabular-nums tracking-tight">{CURRENCY_SYMBOL} {total.toLocaleString()}</p>
                 </div>

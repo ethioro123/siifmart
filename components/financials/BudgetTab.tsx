@@ -95,11 +95,11 @@ export const BudgetTab: React.FC = () => {
     return (
         <div className="space-y-4">
             {/* Top Row: Budget Variance Chart + Department Payroll */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 shadow-xs">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs">
                     <div className="flex justify-between items-center mb-5">
                         <div>
-                            <h3 className="font-semibold text-sm text-[var(--theme-text-primary)]">
+                            <h3 className="font-semibold text-base text-[var(--theme-text-primary)]">
                                 Budget Variance Analysis (YTD Cashflow)
                             </h3>
                             <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
@@ -108,32 +108,36 @@ export const BudgetTab: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="h-[280px]">
+                    <div className="h-[240px] sm:h-[280px]">
                         <ResponsiveContainer width="100%" height="100%" minHeight={0} initialDimension={{ width: 320, height: 280 }}>
                             <ComposedChart data={cashflowData}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-border)" opacity={0.5} vertical={false} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                 <XAxis dataKey="name" stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} />
                                 <YAxis stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} />
                                 <Tooltip
                                     contentStyle={{
-                                        backgroundColor: 'var(--theme-bg-card)',
+                                        backgroundColor: 'var(--theme-bg-panel)',
                                         border: '1px solid var(--theme-border)',
                                         borderRadius: '12px',
+                                        padding: '10px 12px',
+                                        boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
                                         fontSize: '12px',
                                         color: 'var(--theme-text-primary)'
                                     }}
+                                    itemStyle={{ color: 'var(--theme-text-primary)' }}
+                                    labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
                                 />
                                 <Legend
                                     wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }}
                                 />
-                                <Bar dataKey="income" fill="var(--theme-chart-1)" radius={[4, 4, 0, 0]} barSize={20} name="Revenue" />
-                                <Line type="monotone" dataKey="expense" stroke="var(--theme-chart-3)" strokeWidth={2} dot={{ r: 3 }} name="Actual Spend" />
+                                <Bar dataKey="income" fill="var(--chart-series-1)" radius={[4, 4, 0, 0]} barSize={20} name="Revenue" />
+                                <Line type="monotone" dataKey="expense" stroke="var(--chart-series-2)" strokeWidth={2} dot={{ r: 3, fill: 'var(--chart-series-2)' }} activeDot={{ r: 5 }} name="Actual Spend" />
                             </ComposedChart>
                         </ResponsiveContainer>
                     </div>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
                     <div>
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="font-semibold text-sm text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -278,9 +282,9 @@ export const BudgetTab: React.FC = () => {
             </div>
 
             {/* Bottom Row: Cash Forecasting & AP Aging */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 shadow-xs">
-                    <h3 className="font-semibold text-sm text-[var(--theme-text-primary)] mb-1">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs">
+                    <h3 className="font-semibold text-base text-[var(--theme-text-primary)] mb-1">
                         Quarterly Cash Flow Forecast (AI Projected)
                     </h3>
                     <p className="text-xs text-[var(--theme-text-secondary)] mb-5">
@@ -289,25 +293,29 @@ export const BudgetTab: React.FC = () => {
                     <div className="h-[240px]">
                         <ResponsiveContainer width="100%" height="100%" minHeight={0} initialDimension={{ width: 320, height: 240 }}>
                             <AreaChart data={forecastData}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-border)" opacity={0.5} vertical={false} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                 <XAxis dataKey="name" stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} />
                                 <YAxis stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} />
                                 <Tooltip
                                     contentStyle={{
-                                        backgroundColor: 'var(--theme-bg-card)',
+                                        backgroundColor: 'var(--theme-bg-panel)',
                                         border: '1px solid var(--theme-border)',
                                         borderRadius: '12px',
+                                        padding: '10px 12px',
+                                        boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
                                         fontSize: '12px',
                                         color: 'var(--theme-text-primary)'
                                     }}
+                                    itemStyle={{ color: 'var(--theme-text-primary)' }}
+                                    labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
                                 />
-                                <Area type="monotone" dataKey="projectedRevenue" stroke="var(--theme-chart-4)" fillOpacity={0.12} fill="var(--theme-chart-4)" name="Projected Cash" />
+                                <Area type="monotone" dataKey="projectedRevenue" stroke="var(--chart-series-3)" strokeDasharray="4 4" strokeWidth={2} fillOpacity={0.12} fill="var(--chart-series-3)" name="Projected Cash" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
                     <div>
                         <h3 className="font-semibold text-sm text-[var(--theme-text-primary)] mb-1">
                             Accounts Payable Aging

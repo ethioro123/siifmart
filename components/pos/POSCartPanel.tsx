@@ -70,11 +70,11 @@ export const POSCartPanel: React.FC = () => {
             {/* Cart Panel: Desktop Side Panel / Mobile Full-Screen Sheet */}
             <div className={`
                 fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col transition-transform duration-300 ease-out motion-reduce:transition-none
-                lg:static lg:w-[420px] xl:w-[440px] lg:bg-[var(--theme-bg-card)] lg:border lg:border-[var(--theme-border-subtle)] lg:rounded-[28px] lg:shadow-xs lg:h-full lg:z-auto lg:transform-none overflow-hidden isolate
+                lg:static lg:w-[420px] xl:w-[440px] lg:bg-[var(--theme-bg-card)] lg:rounded-[28px] lg:h-full lg:z-auto lg:transform-none overflow-hidden isolate
                 ${showCart ? 'translate-y-0' : 'translate-y-full lg:translate-y-0'}
             `}>
                 {/* Header */}
-                <div className="py-3 px-5 sm:px-6 border-b border-[var(--theme-border-subtle)] bg-[var(--theme-bg-card)] flex items-center justify-between shrink-0">
+                <div className="py-3 px-5 sm:px-6 bg-[var(--theme-bg-card)] flex items-center justify-between shrink-0">
                     <button
                         type="button"
                         onClick={() => {
@@ -126,24 +126,24 @@ export const POSCartPanel: React.FC = () => {
                             return (
                                 <div
                                     key={item.id}
-                                    className={`px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-[14px] border ${stalePrice ? 'bg-[var(--theme-status-warning-bg)] border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)]' : 'bg-[var(--theme-bg-subtle)]/70 hover:bg-[var(--theme-bg-card)] border-[var(--theme-border-subtle)]/80 hover:border-[var(--theme-border)]'} flex items-center gap-2 sm:gap-2.5 min-h-[40px] sm:min-h-[44px] animate-in fade-in duration-200 motion-reduce:animate-none transition-all shadow-2xs`}
+                                    className={`px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-[14px] border ${stalePrice ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]' : 'bg-[var(--theme-bg-subtle)]/70 hover:bg-[var(--theme-bg-card)]'} flex items-center gap-2 sm:gap-2.5 min-h-[44px] animate-in fade-in duration-200 motion-reduce:animate-none transition-colors`}
                                 >
                                     <div className="flex-1 min-w-0 pr-1">
-                                        <h4 className="text-[var(--theme-text-primary)] text-[11px] sm:text-xs font-semibold leading-snug whitespace-normal break-words" title={item.name}>
+                                        <h4 className="text-[var(--theme-text-primary)] text-sm font-semibold leading-snug whitespace-normal break-words" title={item.name}>
                                             {item.name}
                                         </h4>
-                                        <p className="text-[var(--theme-text-secondary)] font-mono font-medium text-[10px] sm:text-[11px] leading-tight mt-0.5 whitespace-normal break-words">
+                                        <p className="text-[var(--theme-text-secondary)] font-mono font-medium text-xs leading-snug mt-1 whitespace-normal break-words">
                                             {CURRENCY_SYMBOL} {formatPriceValue(item.price)}{unit.code !== 'UNIT' ? `/${unit.shortLabel}` : ''}
                                         </p>
                                         {stalePrice && (
                                             <div role="status" className="mt-1 px-2 py-1 rounded-[8px] bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)] flex items-center justify-between gap-1.5">
-                                                <span className="text-[10px] font-semibold leading-tight whitespace-normal break-words">
+                                                <span className="text-xs font-semibold leading-snug whitespace-normal break-words">
                                                     {t('pos.catalogPriceChangedTo', { price: `${CURRENCY_SYMBOL} ${formatPriceValue(stalePrice.currentPrice)}` })}
                                                 </span>
                                                 <button
                                                     type="button"
                                                     onClick={() => updateCartItemPrice(item.id, stalePrice.currentPrice)}
-                                                    className="px-2 py-0.5 rounded-[6px] bg-[var(--theme-bg-card)] border border-[var(--theme-status-warning-border)] text-[10px] font-bold hover:bg-[var(--theme-bg-card-hover)] shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)] transition-colors"
+                                                    className="min-h-11 px-3 rounded-xl bg-[var(--theme-bg-card)] text-xs font-semibold hover:bg-[var(--theme-bg-card-hover)] shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)] transition-colors"
                                                 >
                                                     {t('pos.useCurrentPrice')}
                                                 </button>
@@ -177,12 +177,12 @@ export const POSCartPanel: React.FC = () => {
                                                         updateQuantity(item.id, -1);
                                                         native.haptic();
                                                     }}
-                                                    className="w-6 h-6 sm:w-6.5 sm:h-6.5 rounded-[6px] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)]"
+                                                    className="w-9 h-9 rounded-[6px] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)]"
                                                     aria-label={`Decrease ${item.name} quantity`}
                                                 >
                                                     <Minus size={12} />
                                                 </button>
-                                                <span className="text-[var(--theme-text-primary)] font-bold text-[11px] sm:text-xs w-5 sm:w-6 text-center tabular-nums font-mono select-none">
+                                                <span className="text-[var(--theme-text-primary)] font-bold text-[11px] sm:text-xs min-w-9 text-center tabular-nums font-mono select-none">
                                                     {item.quantity}
                                                 </span>
                                                 <button
@@ -191,7 +191,7 @@ export const POSCartPanel: React.FC = () => {
                                                         updateQuantity(item.id, 1);
                                                         native.haptic();
                                                     }}
-                                                    className="w-6 h-6 sm:w-6.5 sm:h-6.5 rounded-[6px] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)]"
+                                                    className="w-9 h-9 rounded-[6px] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)]"
                                                     aria-label={`Increase ${item.name} quantity`}
                                                 >
                                                     <Plus size={12} />
@@ -199,7 +199,7 @@ export const POSCartPanel: React.FC = () => {
                                             </div>
                                         )}
 
-                                        <div className="min-w-[3.25rem] sm:min-w-[3.75rem] text-right font-bold text-[11px] sm:text-xs text-[var(--theme-text-primary)] font-mono tabular-nums whitespace-nowrap">
+                                        <div className="min-w-[3.25rem] sm:min-w-[3.75rem] text-right font-bold text-sm text-[var(--theme-text-primary)] font-mono tabular-nums whitespace-nowrap">
                                             {CURRENCY_SYMBOL} {formatPriceValue(item.price * item.quantity)}
                                         </div>
 
@@ -209,7 +209,7 @@ export const POSCartPanel: React.FC = () => {
                                                 removeFromCart(item.id);
                                                 native.haptic();
                                             }}
-                                            className="w-6 h-6 sm:w-6.5 sm:h-6.5 flex items-center justify-center text-[var(--theme-text-muted)] hover:text-[var(--theme-status-danger)] hover:bg-[var(--theme-status-danger-bg)] rounded-[6px] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-status-danger)]"
+                                            className="w-9 h-9 flex items-center justify-center text-[var(--theme-text-muted)] hover:text-[var(--theme-status-danger)] hover:bg-[var(--theme-status-danger-bg)] rounded-[6px] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-status-danger)]"
                                             aria-label={`Remove ${item.name} from cart`}
                                         >
                                             <Trash2 size={13} />

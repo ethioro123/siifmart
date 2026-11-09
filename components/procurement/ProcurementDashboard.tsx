@@ -28,13 +28,14 @@ interface ProcurementDashboardProps {
 export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
     metrics, dateRange, setDateRange, suppliers, currencySymbol = 'ETB'
 }) => {
-    const accentColor = 'var(--theme-accent)';
+    const accentColor = 'var(--chart-series-1)';
     const COLORS = [
-        accentColor,
-        'var(--theme-status-success)',
-        'var(--theme-status-warning)',
-        'var(--theme-status-danger)',
-        'var(--theme-status-info)'
+        'var(--chart-series-1)',
+        'var(--chart-series-2)',
+        'var(--chart-series-3)',
+        'var(--chart-series-4)',
+        'var(--chart-comparison)',
+        'var(--chart-target)'
     ];
 
     const KpiCard = ({ title, value, sub, icon: Icon, className = '' }: any) => (
@@ -159,20 +160,28 @@ export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
 
             {/* Charts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                <div className={`${dashboardPanelClass} sm:rounded-3xl`}>
-                    <h3 className="font-semibold text-[var(--theme-text-secondary)] mb-4 sm:mb-6 text-xs uppercase tracking-wider">Spend by Category</h3>
-                    <div className="h-[260px] sm:h-[300px] w-full min-w-0 touch-pan-y">
+                <div className={`${dashboardPanelClass} bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
+                    <h3 className="font-semibold text-[var(--theme-text-primary)] mb-4 sm:mb-6 text-sm">Spend by Category</h3>
+                    <div className="h-[240px] sm:h-[280px] w-full min-w-0 touch-pan-y">
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240} initialDimension={{ width: 320, height: 260 }}>
                             <PieChart>
                                 <Pie data={metrics.categoryData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={4} dataKey="value">
                                     {metrics.categoryData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} stroke="none" />
+                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} stroke="var(--theme-bg-panel)" strokeWidth={2} />
                                     ))}
                                 </Pie>
                                 <Tooltip
-                                    contentStyle={{ backgroundColor: 'var(--theme-bg-panel)', border: '1px solid var(--theme-border)', borderRadius: '14px', color: 'var(--theme-text-primary)' }}
+                                    contentStyle={{
+                                        backgroundColor: 'var(--theme-bg-panel)',
+                                        border: '1px solid var(--theme-border)',
+                                        borderRadius: '12px',
+                                        padding: '10px 12px',
+                                        boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                        color: 'var(--theme-text-primary)',
+                                        fontSize: '12px'
+                                    }}
                                     itemStyle={{ color: 'var(--theme-text-primary)', fontWeight: 600 }}
-                                    labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600 }}
+                                    labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
                                 />
                             </PieChart>
                         </ResponsiveContainer>
@@ -181,7 +190,7 @@ export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
                         {metrics.categoryData.map((entry, index) => (
                             <div key={index} className="flex items-center gap-1.5 sm:gap-2 text-xs text-[var(--theme-text-secondary)]">
                                 <div
-                                    className="w-2 h-2 rounded-full shrink-0"
+                                    className={`w-2 h-2 ${index % 2 === 0 ? 'rounded-full' : 'rounded-xs'} shrink-0`}
                                     ref={(el) => { if (el) el.style.backgroundColor = COLORS[index % COLORS.length]; }}
                                 />
                                 <span className="text-[11px] sm:text-xs break-words leading-tight">{entry.name}</span>
@@ -190,20 +199,28 @@ export const ProcurementDashboard: React.FC<ProcurementDashboardProps> = ({
                     </div>
                 </div>
 
-                <div className={`${dashboardPanelClass} sm:rounded-3xl`}>
-                    <h3 className="font-semibold text-[var(--theme-text-secondary)] mb-4 sm:mb-6 text-xs uppercase tracking-wider">Monthly Spend Trend</h3>
-                    <div className="h-[260px] sm:h-[300px] w-full min-w-0 touch-pan-y">
+                <div className={`${dashboardPanelClass} bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
+                    <h3 className="font-semibold text-[var(--theme-text-primary)] mb-4 sm:mb-6 text-sm">Monthly Spend Trend</h3>
+                    <div className="h-[240px] sm:h-[280px] w-full min-w-0 touch-pan-y">
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240} initialDimension={{ width: 320, height: 260 }}>
                             <AreaChart data={metrics.trendData}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-border)" opacity={0.4} vertical={false} />
-                                <XAxis dataKey="name" stroke="var(--theme-text-secondary)" fontSize={12} tickLine={false} axisLine={false} />
-                                <YAxis stroke="var(--theme-text-secondary)" fontSize={12} tickLine={false} axisLine={false} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+                                <XAxis dataKey="name" stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false} />
+                                <YAxis stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false} />
                                 <Tooltip
-                                    contentStyle={{ backgroundColor: 'var(--theme-bg-panel)', border: '1px solid var(--theme-border)', borderRadius: '14px', color: 'var(--theme-text-primary)' }}
+                                    contentStyle={{
+                                        backgroundColor: 'var(--theme-bg-panel)',
+                                        border: '1px solid var(--theme-border)',
+                                        borderRadius: '12px',
+                                        padding: '10px 12px',
+                                        boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                        color: 'var(--theme-text-primary)',
+                                        fontSize: '12px'
+                                    }}
                                     itemStyle={{ color: 'var(--theme-text-primary)', fontWeight: 600 }}
-                                    labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600 }}
+                                    labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
                                 />
-                                <Area type="monotone" dataKey="spend" stroke={accentColor} fillOpacity={0.12} fill={accentColor} strokeWidth={2} />
+                                <Area type="monotone" dataKey="spend" stroke="var(--chart-series-1)" fillOpacity={0.12} fill="var(--chart-series-1)" strokeWidth={2} />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>

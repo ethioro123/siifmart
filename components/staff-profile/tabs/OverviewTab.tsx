@@ -299,39 +299,41 @@ export default function OverviewTab({ employee, employeeTasks, sites, isOwnProfi
             </div>
 
             {/* Weekly Activity (Real Hours from Roster) */}
-            <div className="bg-[var(--theme-bg-card)] p-6 sm:p-7 rounded-2xl border border-[var(--theme-border)] shadow-xs">
+            <div className="bg-[var(--theme-bg-panel)] p-4 sm:p-6 rounded-3xl border border-[var(--theme-border)] shadow-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                     <div>
                         <h4 className="text-base font-bold text-[var(--theme-text-primary)] flex items-center gap-2.5">
-                            <div className="p-2 bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-accent)]">
+                            <div className="p-2 bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--chart-series-1)]">
                                 <TrendingUp size={16} />
                             </div>
                             <span>Weekly Shift & Attendance Schedule</span>
                         </h4>
                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Planned roster shift hours for this week</p>
                     </div>
-                    <span className="text-xs font-mono font-bold px-3 py-1.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-accent)] self-start sm:self-auto tabular-nums">
+                    <span className="text-xs font-mono font-bold px-3 py-1.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] self-start sm:self-auto tabular-nums">
                         {totalScheduledHours} hrs planned
                     </span>
                 </div>
-                <div className="h-64 w-full min-h-[256px] min-w-0 relative overflow-hidden" role="img" aria-label="Bar chart showing weekly work hours">
-                    <ResponsiveContainer width="100%" height={256} minWidth={0} minHeight={256}>
+                <div className="h-[240px] sm:h-[260px] w-full min-w-0 relative overflow-hidden" role="img" aria-label="Bar chart showing weekly work hours">
+                    <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                         <BarChart data={weeklyActivity}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-border)" vertical={false} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                             <XAxis dataKey="day" stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false} />
                             <Tooltip
                                 contentStyle={{
                                     backgroundColor: 'var(--theme-bg-panel)',
                                     border: '1px solid var(--theme-border)',
                                     borderRadius: '12px',
+                                    padding: '10px 12px',
                                     color: 'var(--theme-text-primary)',
                                     fontSize: '12px',
-                                    boxShadow: 'var(--shadow-modal)'
+                                    boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))'
                                 }}
-                                itemStyle={{ color: 'var(--theme-accent)' }}
-                                cursor={{ fill: 'var(--theme-bg-subtle)' }}
+                                itemStyle={{ color: 'var(--theme-text-primary)' }}
+                                labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
+                                cursor={{ fill: 'rgba(128,128,128,0.05)' }}
                             />
-                            <Bar dataKey="hours" fill="var(--theme-accent)" radius={[8, 8, 0, 0]} barSize={36} />
+                            <Bar dataKey="hours" fill="var(--chart-series-1)" radius={[4, 4, 0, 0]} maxBarSize={40} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>

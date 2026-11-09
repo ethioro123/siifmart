@@ -27,9 +27,12 @@ import { formatCompactNumber } from '../../utils/formatting';
 import { PnLWaterfallCard } from './PnLWaterfallCard';
 
 const CHART_COLORS = [
-    'var(--theme-chart-1)', 'var(--theme-chart-2)', 'var(--theme-chart-3)',
-    'var(--theme-chart-6)', 'var(--theme-chart-4)', 'var(--theme-chart-5)',
-    'var(--theme-chart-7)'
+    'var(--chart-series-1)',
+    'var(--chart-series-2)',
+    'var(--chart-series-3)',
+    'var(--chart-series-4)',
+    'var(--chart-comparison)',
+    'var(--chart-target)'
 ];
 
 export const OverviewTab: React.FC = () => {
@@ -176,10 +179,10 @@ export const OverviewTab: React.FC = () => {
             {/* Charts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Cashflow Trajectory Chart */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 lg:col-span-2 isolate overflow-hidden shadow-xs">
+                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 lg:col-span-2 isolate overflow-hidden shadow-xs">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                         <div>
-                            <h4 className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight">
+                            <h4 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">
                                 Cashflow Trajectory
                             </h4>
                             <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5 font-normal">
@@ -225,10 +228,10 @@ export const OverviewTab: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="h-[280px] w-full min-w-0 relative">
-                        <ResponsiveContainer width="100%" height={280} minWidth={0} minHeight={280}>
+                    <div className="h-[240px] sm:h-[280px] w-full min-w-0 relative">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                             <AreaChart data={cashflowData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-border)" opacity={0.4} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                 <XAxis
                                     dataKey="name"
                                     stroke="var(--theme-text-secondary)"
@@ -245,12 +248,12 @@ export const OverviewTab: React.FC = () => {
                                     content={({ active, payload, label }) => {
                                         if (active && payload && payload.length) {
                                             return (
-                                                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl p-3 shadow-lg text-xs space-y-1.5 backdrop-blur-md">
+                                                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-xl p-3 shadow-md text-xs space-y-1.5">
                                                     <p className="font-semibold text-[var(--theme-text-primary)]">{label}</p>
                                                     {payload.map((entry: any, index: number) => (
                                                         <div key={`item-${index}`} className="flex items-center justify-between gap-4">
                                                             <span className="text-[var(--theme-text-secondary)] flex items-center gap-1.5">
-                                                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
+                                                                <span className={`w-2 h-2 ${index === 0 ? 'rounded-full' : 'rounded-xs'}`} style={{ backgroundColor: entry.color }} />
                                                                 {entry.name}:
                                                             </span>
                                                             <span className="font-mono font-semibold text-[var(--theme-text-primary)] tabular-nums">
@@ -268,9 +271,9 @@ export const OverviewTab: React.FC = () => {
                                     <Area
                                         type="monotone"
                                         dataKey="revenue"
-                                        stroke="var(--theme-chart-1)"
-                                        fill="var(--theme-chart-1)"
-                                        fillOpacity={0.08}
+                                        stroke="var(--chart-series-1)"
+                                        fill="var(--chart-series-1)"
+                                        fillOpacity={0.12}
                                         name="Gross Revenue"
                                         strokeWidth={2}
                                     />
@@ -279,9 +282,9 @@ export const OverviewTab: React.FC = () => {
                                     <Area
                                         type="monotone"
                                         dataKey="expenses"
-                                        stroke="var(--theme-chart-6)"
-                                        fill="var(--theme-chart-6)"
-                                        fillOpacity={0.08}
+                                        stroke="var(--chart-series-2)"
+                                        fill="var(--chart-series-2)"
+                                        fillOpacity={0.12}
                                         name="Disbursements"
                                         strokeWidth={2}
                                     />
@@ -293,20 +296,20 @@ export const OverviewTab: React.FC = () => {
                     {/* Chart Legend */}
                     <div className="flex items-center justify-end gap-5 mt-3 pt-3 border-t border-[var(--theme-border)] text-xs text-[var(--theme-text-secondary)]">
                         <div className="flex items-center gap-2">
-                            <span className="w-2.5 h-2.5 rounded-full bg-[var(--theme-accent)]" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[var(--chart-series-1)]" />
                             <span>Gross Revenue</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <span className="w-2.5 h-2.5 rounded-full bg-[var(--theme-status-danger-bg)]" />
+                            <span className="w-2.5 h-2.5 rounded-xs bg-[var(--chart-series-2)]" />
                             <span>Operational Outlays</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Expense Allocation Breakdown Donut */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 flex flex-col justify-between isolate overflow-hidden shadow-xs">
+                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 flex flex-col justify-between isolate overflow-hidden shadow-xs">
                     <div>
-                        <h4 className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight">
+                        <h4 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">
                             Expense Allocation
                         </h4>
                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5 font-normal">
@@ -332,7 +335,7 @@ export const OverviewTab: React.FC = () => {
                                                 <Cell
                                                     key={`donut-cell-${index}`}
                                                     fill={CHART_COLORS[index % CHART_COLORS.length]}
-                                                    stroke="var(--theme-bg-card)"
+                                                    stroke="var(--theme-bg-panel)"
                                                     strokeWidth={2}
                                                 />
                                             ))}
@@ -342,7 +345,7 @@ export const OverviewTab: React.FC = () => {
                                                 if (active && payload && payload.length) {
                                                     const item = payload[0];
                                                     return (
-                                                        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl p-2.5 shadow-lg text-xs backdrop-blur-md">
+                                                        <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-xl p-2.5 shadow-md text-xs">
                                                             <p className="font-semibold text-[var(--theme-text-primary)]">{item.name}</p>
                                                             <p className="font-mono text-[var(--theme-text-secondary)] mt-0.5">{item.value}% allocation</p>
                                                         </div>
