@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { SaleRecord, Site } from '../../../types';
 import { formatDateTime } from '../../../utils/formatting';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface SalesTableProps {
     sales: SaleRecord[];
@@ -20,6 +21,7 @@ export const SalesTable: React.FC<SalesTableProps> = ({
     loading,
     onOpenSaleDetail
 }) => {
+    const { t } = useLanguage();
     return (
         <table className="w-full text-left">
             <thead>
@@ -70,7 +72,7 @@ export const SalesTable: React.FC<SalesTableProps> = ({
                         </td>
                         <td className="py-3.5 px-4">
                             <span className="text-sm text-[var(--theme-text-primary)] font-medium">
-                                {sites.find(s => s.id === sale.siteId)?.name || 'Primary Store'}
+                                {sites.find(s => s.id === sale.siteId)?.name || t('pos.salesHistoryUnknownStore')}
                             </span>
                         </td>
                         <td className="py-3.5 px-4">

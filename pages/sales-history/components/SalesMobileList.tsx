@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { SaleRecord, Site } from '../../../types';
 import { formatDateTime } from '../../../utils/formatting';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface SalesMobileListProps {
     sales: SaleRecord[];
@@ -21,6 +22,7 @@ export const SalesMobileList: React.FC<SalesMobileListProps> = ({
     loading,
     onOpenSaleDetail
 }) => {
+    const { t } = useLanguage();
     if (!loading && sales.length === 0) {
         return (
             <div className="py-12 px-4 text-center bg-[var(--theme-bg-card)]">
@@ -40,7 +42,7 @@ export const SalesMobileList: React.FC<SalesMobileListProps> = ({
     return (
         <div className="divide-y divide-[var(--theme-border)] bg-[var(--theme-bg-card)]">
             {sales.map((sale) => {
-                const storeName = sites.find(s => s.id === sale.siteId)?.name || 'Primary Store';
+                const storeName = sites.find(s => s.id === sale.siteId)?.name || t('pos.salesHistoryUnknownStore');
                 const formattedDate = formatDateTime(sale.date, { showTime: true });
                 const receiptNum = sale.receiptNumber || `S${sale.id.substring(0, 8).replace(/-/g, '').toUpperCase()}`;
                 const itemsCount = sale.itemCount ?? sale.items?.length ?? 0;

@@ -12,6 +12,7 @@ export const pos: TranslationBlock = {
     salesHistoryPaymentMethod: { en: 'Payment method: {method}', am: 'የክፍያ ዘዴ፦ {method}', or: 'Mala kaffaltii: {method}' },
     salesHistoryStockMovements: { en: 'Stock movements', am: 'የክምችት እንቅስቃሴዎች', or: 'Sochiiwwan kuusaa' },
     salesHistoryNoStockMovements: { en: 'No linked stock movements are available for this sale.', am: 'ከዚህ ሽያጭ ጋር የተያያዙ የክምችት እንቅስቃሴዎች አይገኙም።', or: 'Sochiin kuusaa gurgurtaa kanaan walqabatu hin jiru.' },
+    salesHistoryUnknownStore: { en: 'Unknown store', am: 'ያልታወቀ መደብር', or: 'Suuqii hin beekamne' },
     ...manualPayments,
     ...barcodeResolution,
     printPreparing: { en: 'Preparing print…', am: 'ህትመት በማዘጋጀት ላይ…', or: 'Maxxansa qopheessaa jira…' },

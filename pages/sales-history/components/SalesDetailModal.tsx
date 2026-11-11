@@ -275,7 +275,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                             Cashier: <span className="text-[var(--theme-text-primary)] font-medium">{selectedSale.cashierName || 'Frontline Staff'}</span>
                                         </p>
                                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5 font-mono">
-                                            Site: {sites.find(s => s.id === selectedSale.siteId)?.name || selectedSale.siteId}
+                                            Site: {sites.find(s => s.id === selectedSale.siteId)?.name || t('pos.salesHistoryUnknownStore')}
                                         </p>
                                     </div>
                                 </div>
