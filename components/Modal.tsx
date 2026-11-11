@@ -121,7 +121,6 @@ export default function Modal({
       {/* Modal Content */}
       <div
         style={{
-          backgroundColor: 'var(--theme-bg-panel)',
           maxHeight: isSide ? '100%' : 'calc(100dvh - var(--app-top-inset, 0px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem)'
         }}
         ref={dialogRef}
@@ -129,7 +128,7 @@ export default function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`relative w-full overflow-hidden ${isSide ? 'h-full max-w-md rounded-l-3xl rounded-r-none animate-in slide-in-from-right duration-300' : `${sizeClasses[size]} ${mobileFullScreen ? 'h-[100dvh] sm:h-auto rounded-none sm:rounded-3xl' : 'rounded-3xl'} animate-in fade-in zoom-in duration-200`} bg-[var(--theme-bg-panel)] ${surfaceStyle === 'soft' ? 'border-0 shadow-[var(--shadow-modal)]' : 'border border-[var(--theme-border)] shadow-[var(--shadow-modal)]'} transform transition-all flex flex-col my-auto print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-none print:rounded-none print:bg-[var(--theme-bg-card)]`}
+        className={`ui-dialog ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} relative w-full overflow-hidden ${isSide ? 'h-full max-w-md rounded-l-3xl rounded-r-none animate-in slide-in-from-right duration-300' : `${sizeClasses[size]} ${mobileFullScreen ? 'h-[100dvh] sm:h-auto rounded-none sm:rounded-3xl' : ''} animate-in fade-in zoom-in duration-200`} transform transition-all flex flex-col my-auto print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-none print:rounded-none print:bg-[var(--theme-bg-card)]`}
       >
 
         {/* Header */}
@@ -140,7 +139,7 @@ export default function Modal({
           <button
             onClick={onClose}
             aria-label="Close"
-            className={`min-h-11 min-w-11 flex items-center justify-center shrink-0 p-2 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-border)] transition-colors cursor-pointer`}
+            className="ui-action ui-action--ghost min-w-11 shrink-0 cursor-pointer p-2"
           >
             <X size={18} />
           </button>
@@ -154,7 +153,6 @@ export default function Modal({
         {/* Footer */}
         {footer && (
           <div
-            style={{ backgroundColor: 'var(--theme-bg-panel)' }}
             className={`${mobileFullScreen ? 'px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4' : 'px-6 py-4'} border-t border-[var(--theme-border-subtle)] bg-[var(--theme-bg-panel)] shrink-0`}
           >
             {footer}

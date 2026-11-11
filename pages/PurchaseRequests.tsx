@@ -181,10 +181,10 @@ export default function PurchaseRequests() {
       </div>
     </header>
 
-    <div role="group" aria-label="Request type" className="inline-flex max-w-full gap-1 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-1">
+    <div role="group" aria-label="Request type" className="ui-segmented inline-flex">
       {(['stock', 'suggestions'] as const).map(tab => <button key={tab} type="button" aria-pressed={view === tab}
         onClick={() => { setView(tab); setSearch(''); setStatusFilter('All'); }}
-        className={`flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${view === tab ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}>
+        className="ui-segment cursor-pointer">
         {tab === 'stock' ? <Package size={16} /> : <Lightbulb size={16} />}{tab === 'stock' ? 'Stock requests' : 'Product suggestions'}
       </button>)}
     </div>

@@ -40,7 +40,7 @@ export default function MigrationPanel() {
         <div className="min-h-screen bg-[var(--theme-bg-app)] p-6">
             <div className="max-w-4xl mx-auto space-y-6">
                 {/* Header */}
-                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
+                <div className="ui-panel p-6">
                     <div className="flex items-center gap-3 mb-2">
                         <Database className="text-[var(--theme-accent)]" size={32} />
                         <h1 className="text-2xl font-bold text-[var(--theme-text-primary)]">Friendly ID Migration</h1>
@@ -63,7 +63,7 @@ export default function MigrationPanel() {
                 </div>
 
                 {/* Action Button */}
-                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
+                <div className="ui-panel p-6">
                     <button
                         onClick={handleRunMigration}
                         disabled={isRunning}
@@ -92,7 +92,7 @@ export default function MigrationPanel() {
                 {results && (
                     <div className="space-y-4">
                         {/* Summary */}
-                        <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
+                        <div className="ui-panel p-6">
                             <h2 className="text-lg font-bold text-[var(--theme-text-primary)] mb-4 flex items-center gap-2">
                                 <CheckCircle className="text-[var(--theme-status-success-text)]" size={20} />
                                 Migration Complete
@@ -110,7 +110,7 @@ export default function MigrationPanel() {
                         </div>
 
                         {/* Detailed Results */}
-                        <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
+                        <div className="ui-panel p-6">
                             <h3 className="text-sm font-bold text-[var(--theme-text-primary)] mb-4 uppercase">Details by Table</h3>
                             <div className="space-y-3">
                                 {results.map((result, idx) => (
@@ -141,7 +141,7 @@ export default function MigrationPanel() {
                 )}
 
                 {/* Instructions */}
-                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
+                <div className="ui-panel p-6">
                     <h3 className="text-sm font-bold text-[var(--theme-text-primary)] mb-3 uppercase">What This Does</h3>
                     <div className="space-y-2 text-sm text-[var(--theme-text-secondary)]">
                         <p className="flex items-center gap-2"><CheckCircle size={16} aria-hidden="true" /> Updates Purchase Orders: UUID → <span className="font-mono text-[var(--theme-accent)]">PO00123</span></p>

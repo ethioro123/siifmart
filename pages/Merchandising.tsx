@@ -144,19 +144,15 @@ export default function Pricing() {
             />
 
             {/* Segmented Control Tabs */}
-            <div role="group" aria-label="Merchandising sections" className="flex w-full max-w-full flex-nowrap overflow-x-auto no-scrollbar p-1 rounded-2xl sm:rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] gap-1 touch-manipulation">
-               <button type="button" aria-pressed={activeTab === 'reviews'} onClick={() => setActiveTab('reviews')} className={`min-h-11 shrink-0 flex items-center gap-2 px-3.5 sm:px-4 rounded-xl sm:rounded-full text-xs font-semibold whitespace-nowrap transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${activeTab === 'reviews' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-border)]' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-transparent'}`}>
+            <div role="group" aria-label="Merchandising sections" className="ui-segmented w-full no-scrollbar touch-manipulation">
+               <button type="button" aria-pressed={activeTab === 'reviews'} onClick={() => setActiveTab('reviews')} className="ui-segment cursor-pointer touch-manipulation">
                   <ClipboardCheck size={14} /> Proposals
                </button>
                <button
                   type="button"
                   aria-pressed={activeTab === 'pricing'}
                   onClick={() => setActiveTab('pricing')}
-                  className={`min-h-11 shrink-0 flex items-center gap-2 px-3.5 sm:px-4 rounded-xl sm:rounded-full text-xs font-semibold whitespace-nowrap transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                     activeTab === 'pricing'
-                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-border)]'
-                        : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] font-medium border border-transparent'
-                  }`}
+                  className="ui-segment cursor-pointer touch-manipulation"
                >
                   <DollarSign size={14} />
                   <span>Price Manager</span>
@@ -165,11 +161,7 @@ export default function Pricing() {
                   type="button"
                   aria-pressed={activeTab === 'forecast'}
                   onClick={() => setActiveTab('forecast')}
-                  className={`min-h-11 shrink-0 flex items-center gap-2 px-3.5 sm:px-4 rounded-xl sm:rounded-full text-xs font-semibold whitespace-nowrap transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                     activeTab === 'forecast'
-                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-border)]'
-                        : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] font-medium border border-transparent'
-                  }`}
+                  className="ui-segment cursor-pointer touch-manipulation"
                >
                   <LineChartIcon size={14} />
                   <span>Demand Forecast</span>
@@ -178,11 +170,7 @@ export default function Pricing() {
                   type="button"
                   aria-pressed={activeTab === 'markdown'}
                   onClick={() => setActiveTab('markdown')}
-                  className={`min-h-11 shrink-0 flex items-center gap-2 px-3.5 sm:px-4 rounded-xl sm:rounded-full text-xs font-semibold whitespace-nowrap transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                     activeTab === 'markdown'
-                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-border)]'
-                        : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] font-medium border border-transparent'
-                  }`}
+                  className="ui-segment cursor-pointer touch-manipulation"
                >
                   <TrendingDown size={14} />
                   <span>Markdown Optimizer</span>
@@ -191,11 +179,7 @@ export default function Pricing() {
                   type="button"
                   aria-pressed={activeTab === 'rules'}
                   onClick={() => setActiveTab('rules')}
-                  className={`min-h-11 shrink-0 flex items-center gap-2 px-3.5 sm:px-4 rounded-xl sm:rounded-full text-xs font-semibold whitespace-nowrap transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                     activeTab === 'rules'
-                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-border)]'
-                        : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] font-medium border border-transparent'
-                  }`}
+                  className="ui-segment cursor-pointer touch-manipulation"
                >
                   <BrainCircuit size={14} />
                   <span>Smart Rules</span>
@@ -204,11 +188,7 @@ export default function Pricing() {
                   type="button"
                   aria-pressed={activeTab === 'planogram'}
                   onClick={() => setActiveTab('planogram')}
-                  className={`min-h-11 shrink-0 flex items-center gap-2 px-3.5 sm:px-4 rounded-xl sm:rounded-full text-xs font-semibold whitespace-nowrap transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                     activeTab === 'planogram'
-                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-border)]'
-                        : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] font-medium border border-transparent'
-                  }`}
+                  className="ui-segment cursor-pointer touch-manipulation"
                >
                   <Layers size={14} />
                   <span>Planogram</span>
@@ -217,11 +197,7 @@ export default function Pricing() {
                   type="button"
                   aria-pressed={activeTab === 'promos'}
                   onClick={() => setActiveTab('promos')}
-                  className={`min-h-11 shrink-0 flex items-center gap-2 px-3.5 sm:px-4 rounded-xl sm:rounded-full text-xs font-semibold whitespace-nowrap transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                     activeTab === 'promos'
-                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-border)]'
-                        : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] font-medium border border-transparent'
-                  }`}
+                  className="ui-segment cursor-pointer touch-manipulation"
                >
                   <Percent size={14} />
                   <span>Campaigns</span>
@@ -230,11 +206,7 @@ export default function Pricing() {
                   type="button"
                   aria-pressed={activeTab === 'shelf-tags'}
                   onClick={() => setActiveTab('shelf-tags')}
-                  className={`min-h-11 shrink-0 flex items-center gap-2 px-3.5 sm:px-4 rounded-xl sm:rounded-full text-xs font-semibold whitespace-nowrap transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                     activeTab === 'shelf-tags'
-                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-border)]'
-                        : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] font-medium border border-transparent'
-                  }`}
+                  className="ui-segment cursor-pointer touch-manipulation"
                >
                   <Tag size={14} />
                   <span>Shelf Tags & Parity</span>

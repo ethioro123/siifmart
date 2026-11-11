@@ -128,7 +128,7 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
         <>
             {/* Modal Overlay */}
             <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_40%,transparent)] backdrop-blur-md z-[9999] flex items-center justify-center p-4">
-                <div className={`bg-[var(--theme-bg-panel)] ${surfaceStyle === 'soft' ? 'border-0 shadow-[var(--shadow-modal)]' : 'border border-[var(--theme-border)] shadow-2xl'} rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col`}>
+                <div className={`ui-dialog ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col`}>
                     {/* Header */}
                     <div className="p-5 border-b border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-card)]">
                         <div>

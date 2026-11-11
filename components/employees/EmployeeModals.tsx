@@ -68,7 +68,7 @@ export default function EmployeeModals({
          {/* Image Processing Overlay */}
          {isProcessingImage && (
             <div className="fixed inset-0 bg-[var(--theme-overlay)] z-[10001] flex items-center justify-center p-4">
-               <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-8 max-w-sm text-center shadow-[var(--shadow-modal)]">
+               <div className="ui-dialog p-8 max-w-sm text-center">
                   <div className="animate-spin rounded-full h-12 w-12 border-4 border-[var(--theme-accent)] border-t-transparent mx-auto mb-4"></div>
                   <p className="text-[var(--theme-text-primary)] font-bold mb-2">Processing Image</p>
                   <p className="text-[var(--theme-text-secondary)] text-sm">{processingStatus || 'Please wait...'}</p>

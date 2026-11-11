@@ -306,7 +306,7 @@ export default function Procurement() {
             />
 
             {/* Navigation Tabs */}
-            <div role="group" aria-label="Procurement sections" className="flex items-center overflow-x-auto no-scrollbar gap-1 p-1 rounded-2xl sm:rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] w-full sm:w-fit touch-manipulation">
+            <div role="group" aria-label="Procurement sections" className="ui-segmented no-scrollbar w-full sm:w-fit touch-manipulation">
                 {(isRegionalStaff
                     ? (['overview', 'orders', 'suppliers', 'vendor_relations', 'inbound_qc'] as const)
                     : (['overview', 'orders', 'suppliers', 'vendor_relations', 'customs_import', 'inbound_qc'] as const)
@@ -318,11 +318,7 @@ export default function Procurement() {
                             type="button"
                             onClick={() => setActiveTab(tab)}
                             aria-pressed={isActive}
-                            className={`min-h-11 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] active:scale-[0.98] ${
-                                isActive
-                                    ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-accent)]'
-                                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] font-medium border border-transparent'
-                            }`}
+                            className="ui-segment cursor-pointer touch-manipulation"
                         >
                             {tab === 'vendor_relations' ? 'Vendor Relations' :
                              tab === 'customs_import' ? 'Customs & Port' :

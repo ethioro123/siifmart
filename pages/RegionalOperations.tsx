@@ -240,17 +240,13 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
 
       {!embedded && <>
       {/* 5 Desks Navigation Tabs */}
-      <div role="group" aria-label="Regional operations desks" className="flex items-center gap-1.5 p-1 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] overflow-x-auto custom-scrollbar">
+      <div role="group" aria-label="Regional operations desks" className="ui-segmented custom-scrollbar">
         <button
           type="button"
           aria-pressed={activeTab === 'facilities'}
           aria-controls="regional-desk-panel"
           onClick={() => setActiveTab('facilities')}
-          className={`min-h-11 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-            activeTab === 'facilities'
-              ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-              : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-          }`}
+          className="ui-segment cursor-pointer"
         >
           <Store className="w-4 h-4" />
           <span>Facility Grid ({siteCounts.total})</span>
@@ -261,11 +257,7 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
           aria-pressed={activeTab === 'transfers'}
           aria-controls="regional-desk-panel"
           onClick={() => setActiveTab('transfers')}
-          className={`min-h-11 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-            activeTab === 'transfers'
-              ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-              : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-          }`}
+          className="ui-segment cursor-pointer"
         >
           <ArrowRightLeft className="w-4 h-4" />
           <span>Stock Dispatcher</span>
@@ -276,11 +268,7 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
           aria-pressed={activeTab === 'procurement'}
           aria-controls="regional-desk-panel"
           onClick={() => setActiveTab('procurement')}
-          className={`min-h-11 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-            activeTab === 'procurement'
-              ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-              : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-          }`}
+          className="ui-segment cursor-pointer"
         >
           <Truck className="w-4 h-4" />
           <span>Autonomous POs ({metrics.pendingAutonomousPOCount})</span>
@@ -291,11 +279,7 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
           aria-pressed={activeTab === 'workforce'}
           aria-controls="regional-desk-panel"
           onClick={() => setActiveTab('workforce')}
-          className={`min-h-11 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-            activeTab === 'workforce'
-              ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-              : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-          }`}
+          className="ui-segment cursor-pointer"
         >
           <Users className="w-4 h-4" />
           <span>Workforce Allocation ({metrics.pendingCandidateCount})</span>
@@ -306,11 +290,7 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
           aria-pressed={activeTab === 'loss_prevention'}
           aria-controls="regional-desk-panel"
           onClick={() => setActiveTab('loss_prevention')}
-          className={`min-h-11 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-            activeTab === 'loss_prevention'
-              ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-              : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-          }`}
+          className="ui-segment cursor-pointer"
         >
           <ShieldAlert className="w-4 h-4" />
           <span>Loss Prevention ({metrics.varianceShiftCount})</span>

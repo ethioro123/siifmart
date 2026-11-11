@@ -36,7 +36,7 @@ export default function Pagination({
     const endItem = Math.min(curr * itemsPerPage, totalItems);
 
     return (
-        <div className={`flex flex-col sm:flex-row justify-between items-center gap-3 p-3 sm:p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-[var(--shadow-sm)] select-none ${className}`}>
+        <div className={`ui-card flex flex-col sm:flex-row justify-between items-center gap-3 p-3 sm:p-4 select-none ${className}`}>
 
             {/* Left: Stats Display */}
             <div className="text-xs text-[var(--theme-text-secondary)] font-medium flex items-center gap-1.5">
@@ -72,7 +72,7 @@ export default function Pagination({
                     type="button"
                     onClick={() => onPageChange(Math.max(1, curr - 1))}
                     disabled={curr <= 1 || isLoading}
-                    className="h-8 px-2.5 sm:px-3 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] disabled:opacity-30 disabled:pointer-events-none transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1 text-xs font-medium touch-manipulation"
+                    className="ui-action ui-action--secondary px-3 cursor-pointer touch-manipulation"
                     title={t('common.previousPage') || 'Previous Page'}
                     aria-label="Previous Page"
                 >
@@ -98,7 +98,8 @@ export default function Pagination({
                                     key={1}
                                     type="button"
                                     onClick={() => onPageChange(1)}
-                                    className="w-8 h-8 rounded-xl text-xs font-mono tabular-nums transition-all bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] font-medium active:scale-[0.98] cursor-pointer touch-manipulation"
+                                    aria-label="Page 1"
+                                    className="ui-action ui-action--secondary min-w-11 px-2 tabular-nums cursor-pointer touch-manipulation"
                                 >
                                     1
                                 </button>
@@ -115,11 +116,9 @@ export default function Pagination({
                                     key={i}
                                     type="button"
                                     onClick={() => onPageChange(i)}
-                                    className={`w-8 h-8 rounded-xl text-xs font-mono tabular-nums transition-all active:scale-[0.98] cursor-pointer touch-manipulation ${
-                                        isActive
-                                            ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] font-semibold shadow-xs'
-                                            : 'bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] font-medium'
-                                    }`}
+                                    aria-label={`Page ${i}`}
+                                    aria-current={isActive ? 'page' : undefined}
+                                    className={`ui-action ${isActive ? 'ui-action--primary' : 'ui-action--secondary'} min-w-11 px-2 tabular-nums cursor-pointer touch-manipulation`}
                                 >
                                     {i}
                                 </button>
@@ -135,7 +134,8 @@ export default function Pagination({
                                     key={total}
                                     type="button"
                                     onClick={() => onPageChange(total)}
-                                    className="w-8 h-8 rounded-xl text-xs font-mono tabular-nums transition-all bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] font-medium active:scale-[0.98] cursor-pointer touch-manipulation"
+                                    aria-label={`Page ${total}`}
+                                    className="ui-action ui-action--secondary min-w-11 px-2 tabular-nums cursor-pointer touch-manipulation"
                                 >
                                     {total}
                                 </button>
@@ -150,7 +150,7 @@ export default function Pagination({
                     type="button"
                     onClick={() => onPageChange(Math.min(total, curr + 1))}
                     disabled={curr >= total || isLoading}
-                    className="h-8 px-2.5 sm:px-3 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] disabled:opacity-30 disabled:pointer-events-none transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1 text-xs font-medium touch-manipulation"
+                    className="ui-action ui-action--secondary px-3 cursor-pointer touch-manipulation"
                     title={t('common.nextPage') || 'Next Page'}
                     aria-label="Next Page"
                 >
