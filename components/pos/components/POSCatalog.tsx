@@ -65,11 +65,12 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                 }}
                                 disabled={product.stock <= 0}
                                 aria-label={`${product.name}, ${product.stock <= 0 ? t('common.outOfStock') : `${CURRENCY_SYMBOL} ${formatPriceValue(product.isOnSale && product.salePrice ? product.salePrice : product.price)}`}. Add to cart`}
-                                className={`text-left rounded-[20px] p-3 sm:p-4 transition-colors duration-200 group relative overflow-hidden flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] select-none ${
+                                aria-pressed={Boolean(inCartItem)}
+                                className={`pos-terminal-product text-left rounded-[20px] p-3 sm:p-4 transition-colors duration-200 group relative overflow-hidden flex flex-col h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)] select-none ${
                                     product.stock <= 0
-                                        ? 'bg-[var(--theme-bg-subtle)] opacity-70 cursor-not-allowed'
+                                        ? 'bg-[var(--theme-bg-disabled)] cursor-not-allowed'
                                         : inCartItem
-                                            ? 'bg-[var(--theme-accent-muted)] ring-2 ring-[var(--theme-accent)]/40'
+                                            ? 'bg-[var(--theme-pill-bg)]'
                                             : 'bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)]'
                                 }`}
                             >
@@ -111,7 +112,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                         }
 
                                         return (
-                                            <div className={`absolute top-1.5 right-1.5 min-h-6 px-2 rounded-full text-xs leading-4 font-semibold shadow-xs flex items-center gap-1 ${colorClasses}`}>
+                                            <div className={`absolute top-1.5 right-1.5 min-h-6 px-2 rounded-full text-xs leading-4 font-semibold flex items-center gap-1 ${colorClasses}`}>
                                                 {isOutOfStock ? (
                                                     <span>{t('common.outOfStock')}</span>
                                                 ) : (
@@ -127,7 +128,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                         if (priceTime !== null) {
                                             if (priceTime > cutoff) {
                                                 return (
-                                                    <span className="absolute top-1.5 left-1.5 bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] text-[var(--theme-status-info-text)] min-h-6 px-2 rounded-full text-xs leading-4 font-semibold uppercase shadow-xs flex items-center gap-1 z-10">
+                                                    <span className="absolute top-1.5 left-1.5 bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] text-[var(--theme-status-info-text)] min-h-6 px-2 rounded-full text-xs leading-4 font-semibold flex items-center gap-1 z-10">
                                                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-info)]" aria-hidden="true" />
                                                         {t('pos.changed')}
                                                     </span>
@@ -136,7 +137,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                         }
                                         if (product.isOnSale) {
                                             return (
-                                                <div className="absolute top-1.5 left-1.5 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] min-h-6 px-2 rounded-full text-xs leading-4 font-semibold uppercase shadow-xs flex items-center">
+                                                <div className="absolute top-1.5 left-1.5 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] min-h-6 px-2 rounded-full text-xs leading-4 font-semibold flex items-center">
                                                     {t('pos.sale')}
                                                 </div>
                                             );
@@ -160,17 +161,17 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                             <div className="flex items-baseline gap-1 flex-wrap">
                                                 {product.isOnSale && product.salePrice ? (
                                                     <>
-                                                        <p className="text-[var(--theme-status-danger-text)] font-bold text-sm sm:text-base font-mono tabular-nums tracking-tight whitespace-nowrap">{CURRENCY_SYMBOL} {formatPriceValue(product.salePrice)}{product.unit && getSellUnit(product.unit).code !== 'UNIT' ? <span className="text-xs text-[var(--theme-status-danger-text)] font-bold ml-0.5">/{getSellUnit(product.unit).shortLabel}</span> : null}</p>
-                                                        <p className="text-[var(--theme-text-secondary)] text-xs line-through font-mono tabular-nums font-semibold">{CURRENCY_SYMBOL} {formatPriceValue(product.price)}</p>
+                                                        <p className="text-[var(--theme-status-danger-text)] font-semibold text-sm sm:text-base tabular-nums tracking-tight whitespace-nowrap">{CURRENCY_SYMBOL} {formatPriceValue(product.salePrice)}{product.unit && getSellUnit(product.unit).code !== 'UNIT' ? <span className="text-xs text-[var(--theme-status-danger-text)] font-bold ml-0.5">/{getSellUnit(product.unit).shortLabel}</span> : null}</p>
+                                                        <p className="text-[var(--theme-text-secondary)] text-xs line-through tabular-nums font-semibold">{CURRENCY_SYMBOL} {formatPriceValue(product.price)}</p>
                                                     </>
                                                 ) : (
-                                                    <p className="text-[var(--theme-text-primary)] font-bold text-sm sm:text-base font-mono tabular-nums tracking-tight whitespace-nowrap">{CURRENCY_SYMBOL} {formatPriceValue(product.price)}{product.unit && getSellUnit(product.unit).code !== 'UNIT' ? <span className="text-xs text-[var(--theme-text-secondary)] font-bold ml-0.5">/{getSellUnit(product.unit).shortLabel}</span> : null}</p>
+                                                    <p className="text-[var(--theme-text-primary)] font-semibold text-sm sm:text-base tabular-nums tracking-tight whitespace-nowrap">{CURRENCY_SYMBOL} {formatPriceValue(product.price)}{product.unit && getSellUnit(product.unit).code !== 'UNIT' ? <span className="text-xs text-[var(--theme-text-secondary)] font-bold ml-0.5">/{getSellUnit(product.unit).shortLabel}</span> : null}</p>
                                                 )}
                                             </div>
                                         </div>
-                                        <div className={`w-8.5 h-8.5 rounded-full flex items-center justify-center transition-all duration-200 shrink-0 shadow-2xs ${inCartItem ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] ring-2 ring-[var(--theme-primary)]/20' : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border-subtle)] group-hover:bg-[var(--theme-primary)] group-hover:text-[var(--theme-primary-text)] group-hover:border-transparent'}`}>
+                                        <div className={`w-8.5 h-8.5 rounded-full flex items-center justify-center transition-colors duration-200 shrink-0 ${inCartItem ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border-subtle)] group-hover:bg-[var(--theme-bg-card-hover)]'}`}>
                                             {inCartItem ? (
-                                                <span className="text-xs font-bold font-mono">{inCartItem.quantity}</span>
+                                                <span className="text-xs font-bold tabular-nums">{inCartItem.quantity}</span>
                                             ) : (
                                                 <Plus size={15} />
                                             )}
@@ -185,7 +186,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                     {/* Pagination Controls */}
                     {totalPages > 1 && (
                         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 pb-28 lg:pb-8 border-t border-[var(--theme-border)] mt-6 px-1">
-                                    <span role="status" className="text-xs text-[var(--theme-text-secondary)] font-medium">
+                            <span role="status" className="text-sm text-[var(--theme-text-secondary)] font-medium">
                                 {t('common.showing')} <span className="font-bold text-[var(--theme-text-primary)]">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span> -{' '}
                                 <span className="font-bold text-[var(--theme-text-primary)]">
                                     {Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)}
@@ -202,7 +203,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                         setCurrentPage(1);
                                         native.haptic();
                                     }}
-                                    className="hidden sm:flex min-w-11 min-h-11 rounded-xl items-center justify-center border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit transition-colors font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                    className="pos-terminal-control hidden sm:flex min-w-11 min-h-11 rounded-xl items-center justify-center border border-[var(--theme-border-strong)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] transition-colors font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                 >
                                     <ChevronsLeft size={16} />
                                 </button>
@@ -215,7 +216,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                         setCurrentPage(prev => Math.max(prev - 1, 1));
                                         native.haptic();
                                     }}
-                                    className="min-w-11 min-h-11 rounded-xl flex items-center justify-center border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit transition-colors font-bold text-base touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                    className="pos-terminal-control min-w-11 min-h-11 rounded-xl flex items-center justify-center border border-[var(--theme-border-strong)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] transition-colors font-bold text-base touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                 >
                                     <ChevronLeft size={16} />
                                 </button>
@@ -245,8 +246,8 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                                 className={`min-w-11 min-h-11 rounded-xl items-center justify-center font-bold text-xs sm:text-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] touch-manipulation ${
                                                     isAdjacentOrCurrent ? 'flex' : 'hidden sm:flex'
                                                 } ${currentPage === p
-                                                    ? 'bg-[var(--theme-primary)] border-transparent text-[var(--theme-primary-text)] shadow-xs'
-                                                    : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
+                                                    ? 'bg-[var(--theme-pill-bg)] border-[var(--theme-border-strong)] border-b-2 border-b-[var(--theme-primary)] text-[var(--theme-pill-text)]'
+                                                    : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border-strong)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
                                                 }`}
                                             >
                                                 {p}
@@ -264,7 +265,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                         setCurrentPage(prev => Math.min(prev + 1, totalPages));
                                         native.haptic();
                                     }}
-                                    className="min-w-11 min-h-11 rounded-xl flex items-center justify-center border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit transition-colors font-bold text-base touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                    className="pos-terminal-control min-w-11 min-h-11 rounded-xl flex items-center justify-center border border-[var(--theme-border-strong)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] transition-colors font-bold text-base touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                 >
                                     <ChevronRight size={16} />
                                 </button>
@@ -277,7 +278,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                         setCurrentPage(totalPages);
                                         native.haptic();
                                     }}
-                                    className="hidden sm:flex min-w-11 min-h-11 rounded-xl items-center justify-center border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit transition-colors font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                    className="pos-terminal-control hidden sm:flex min-w-11 min-h-11 rounded-xl items-center justify-center border border-[var(--theme-border-strong)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] transition-colors font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                 >
                                     <ChevronsRight size={16} />
                                 </button>

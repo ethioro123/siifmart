@@ -1,0 +1,12 @@
+.pos-terminal-control:disabled {
+  background: var(--theme-bg-disabled);
+  color: var(--theme-text-disabled);
+  border-color: var(--theme-border-strong);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.pos-terminal-product:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}

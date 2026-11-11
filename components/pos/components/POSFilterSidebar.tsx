@@ -78,17 +78,17 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
         <div className="fixed inset-0 z-50 overflow-hidden flex justify-end" role="dialog" aria-modal="true" aria-label={t('pos.filtersAndSort')}>
             {/* Backdrop */}
             <div
-                className="absolute inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] transition-opacity duration-200 animate-in fade-in"
+                className="absolute inset-0 bg-[var(--theme-overlay)] transition-opacity duration-200 animate-in fade-in"
                 onClick={onClose}
                 aria-hidden="true"
             />
 
             {/* Sidebar Container */}
-            <div className="relative w-full max-w-md bg-[var(--theme-bg-panel)] h-full shadow-xl flex flex-col z-10 border-l border-[var(--theme-border)] transform transition-transform duration-200 animate-in slide-in-from-right">
+            <div className="relative w-full max-w-md bg-[var(--theme-bg-panel)] h-full flex flex-col z-10 border-l border-[var(--theme-border)] transform transition-transform duration-200 animate-in slide-in-from-right">
                 {/* Header */}
                 <div className="p-4 border-b border-[var(--theme-border-subtle)] flex items-center justify-between bg-[var(--theme-bg-card)]">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                             <SlidersHorizontal size={17} />
                         </div>
                         <div>
@@ -97,7 +97,7 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                                     {t('pos.filtersAndSort')}
                                 </h2>
                                 {activeFiltersCount > 0 && (
-                                    <span className="bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-[11px] font-bold px-2 py-0.5 rounded-full">
+                                    <span className="bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-sm font-semibold px-2 py-0.5 rounded-full">
                                         {activeFiltersCount}
                                     </span>
                                 )}
@@ -121,7 +121,7 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                     {/* 1. Department Selection */}
                     <div className="space-y-2.5">
                         <div className="flex items-center justify-between">
-                            <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+                            <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--theme-text-secondary)]">
                                 <Layers size={13} className="text-[var(--theme-accent)]" />
                                 {t('pos.department')}
                             </span>
@@ -129,7 +129,7 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setSelectedDepartment('All')}
-                                    className="text-xs font-semibold text-[var(--theme-primary)] hover:underline cursor-pointer"
+                                    className="min-h-11 px-2 text-sm font-semibold text-[var(--theme-text-primary)] hover:underline cursor-pointer"
                                 >
                                     {t('pos.resetToAll')}
                                 </button>
@@ -142,10 +142,11 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                                     <button
                                         type="button"
                                         key={dept.id}
+                                        aria-pressed={isSelected}
                                         onClick={() => setSelectedDepartment(dept.id)}
-                                        className={`min-h-11 px-3 py-2.5 rounded-xl border text-xs font-semibold text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                                        className={`min-h-11 px-3 py-2.5 rounded-xl border text-sm font-semibold text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                                             isSelected
-                                                ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] border-transparent shadow-xs font-bold'
+                                                ? 'bg-[var(--theme-pill-bg)] text-[var(--theme-pill-text)] border-[var(--theme-border-strong)] font-bold'
                                                 : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
                                         }`}
                                     >
@@ -161,7 +162,7 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                     {categories.length > 1 && (
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+                                <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--theme-text-secondary)]">
                                     <Folder size={13} className="text-[var(--theme-status-info-text)]" />
                                     {t('pos.categories')}
                                 </span>
@@ -169,24 +170,25 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                                     <button
                                         type="button"
                                         onClick={() => setSelectedCategory('All')}
-                                        className="text-xs font-semibold text-[var(--theme-primary)] hover:underline cursor-pointer"
+                                        className="min-h-11 px-2 text-sm font-semibold text-[var(--theme-text-primary)] hover:underline cursor-pointer"
                                     >
                                         {t('pos.resetToAll')}
                                     </button>
                                 )}
                             </div>
-                            <div className="flex flex-wrap gap-1.5 max-h-[140px] overflow-y-auto p-2 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)]">
+                            <div className="flex flex-wrap gap-1.5 max-h-[140px] overflow-y-auto p-2 bg-[var(--theme-bg-subtle)] rounded-xl">
                                 {categories.map(cat => {
                                     const isSelected = selectedCategory === cat;
                                     return (
                                         <button
                                             type="button"
                                             key={cat}
+                                            aria-pressed={isSelected}
                                             onClick={() => setSelectedCategory(cat)}
-                                            className={`min-h-11 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center ${
+                                            className={`min-h-11 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer flex items-center justify-center ${
                                                 isSelected
-                                                    ? 'bg-[var(--theme-pill-bg)] text-[var(--theme-pill-text)] border border-[var(--theme-border-focus)] shadow-xs font-bold'
-                                                    : 'bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
+                                                    ? 'bg-[var(--theme-pill-bg)] text-[var(--theme-pill-text)] border border-[var(--theme-border-strong)] font-bold'
+                                                    : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
                                             }`}
                                         >
                                             {cat === 'All' ? t('common.all') : cat}
@@ -199,21 +201,22 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
 
                     {/* 2. Stock Availability */}
                     <div className="space-y-2.5">
-                        <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+                        <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--theme-text-secondary)]">
                             <Package size={13} className="text-[var(--theme-status-info-text)]" />
                             {t('pos.stockAvailability')}
                         </span>
-                        <div className="grid grid-cols-3 gap-2 bg-[var(--theme-bg-subtle)] p-1 rounded-xl border border-[var(--theme-border)]">
+                        <div className="grid grid-cols-3 gap-2 bg-[var(--theme-bg-subtle)] p-1 rounded-xl">
                             {stockOptions.map(opt => {
                                 const isSelected = stockStatusFilter === opt.id;
                                 return (
                                     <button
                                         type="button"
                                         key={opt.id}
+                                        aria-pressed={isSelected}
                                         onClick={() => setStockStatusFilter(opt.id as any)}
-                                        className={`min-h-11 py-2 px-2 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer flex items-center justify-center ${
+                                        className={`min-h-11 py-2 px-2 rounded-lg text-sm font-semibold text-center transition-all cursor-pointer flex items-center justify-center ${
                                             isSelected
-                                                ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs border border-[var(--theme-border)] font-bold'
+                                                ? 'bg-[var(--theme-pill-bg)] text-[var(--theme-pill-text)] border-b-2 border-b-[var(--theme-primary)]'
                                                 : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
                                         }`}
                                     >
@@ -226,7 +229,7 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
 
                     {/* 3. Sort Options */}
                     <div className="space-y-2.5">
-                        <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+                        <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--theme-text-secondary)]">
                             <SlidersHorizontal size={13} className="text-[var(--theme-status-info-text)]" />
                             {t('pos.sortProductsBy')}
                         </span>
@@ -237,10 +240,11 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                                     <button
                                         type="button"
                                         key={opt.id}
+                                        aria-pressed={isSelected}
                                         onClick={() => setSortBy(opt.id)}
-                                        className={`min-h-11 px-3 py-2 rounded-xl border text-xs font-bold text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                                        className={`min-h-11 px-3 py-2 rounded-xl border text-sm font-semibold text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                                             isSelected
-                                                ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] border-transparent shadow-xs'
+                                                ? 'bg-[var(--theme-pill-bg)] text-[var(--theme-pill-text)] border-[var(--theme-border-strong)]'
                                                 : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
                                         }`}
                                     >
@@ -258,17 +262,17 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                             type="button"
                             onClick={() => setOnSaleOnly(!onSaleOnly)}
                             aria-pressed={onSaleOnly}
-                            className="w-full min-h-11 flex items-center justify-between p-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-colors"
+                            className="w-full min-h-11 flex items-center justify-between p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-colors"
                         >
-                            <span className="inline-flex items-center gap-2.5 text-xs font-medium text-[var(--theme-text-primary)] tracking-tight">
-                                <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] flex items-center justify-center shrink-0">
+                            <span className="inline-flex items-center gap-2.5 text-sm font-medium text-[var(--theme-text-primary)]">
+                                <span className="w-8 h-8 rounded-lg bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                                     <Tag className="w-4 h-4" />
-                                </div>
+                                </span>
                                 <span className="font-semibold">{t('pos.onlyPromotionalItems')}</span>
                             </span>
-                            <div className={`w-9 h-5 rounded-full p-0.5 transition-colors ${onSaleOnly ? 'bg-[var(--theme-status-danger-bg)]' : 'bg-[var(--theme-border)]'}`}>
-                                <div className={`w-4 h-4 rounded-full bg-[var(--theme-bg-card)] transition-transform ${onSaleOnly ? 'translate-x-4' : 'translate-x-0'}`} />
-                            </div>
+                            <span className={`w-9 h-5 rounded-full p-0.5 transition-colors ${onSaleOnly ? 'bg-[var(--theme-primary)]' : 'bg-[var(--theme-border)]'}`}>
+                                <span className={`block w-4 h-4 rounded-full bg-[var(--theme-bg-card)] transition-transform ${onSaleOnly ? 'translate-x-4' : 'translate-x-0'}`} />
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -278,7 +282,7 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                     <button
                         type="button"
                         onClick={resetAllFilters}
-                        className="flex-1 min-h-11 py-3 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-semibold text-xs rounded-2xl transition-all border border-[var(--theme-border)] flex items-center justify-center gap-2 active:scale-95 cursor-pointer tracking-tight shadow-xs touch-manipulation"
+                        className="flex-1 min-h-11 py-3 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer touch-manipulation"
                     >
                         <RotateCcw size={14} />
                         <span>{t('pos.resetAll')}</span>
@@ -286,7 +290,7 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 min-h-11 py-3 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:opacity-90 font-semibold text-xs rounded-2xl transition-all shadow-xs active:scale-95 cursor-pointer tracking-tight flex items-center justify-center touch-manipulation"
+                        className="flex-1 min-h-11 py-3 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:bg-[var(--theme-primary-hover)] font-semibold text-sm rounded-xl transition-colors cursor-pointer flex items-center justify-center touch-manipulation"
                     >
                         {t('pos.applyFilters')}
                     </button>

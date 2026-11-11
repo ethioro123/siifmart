@@ -64,9 +64,9 @@ export const POSProductGrid: React.FC = () => {
     }, [searchTerm, selectedCategory, selectedDepartment, minPriceFilter, maxPriceFilter, selectedBrands, selectedVelocities, stockStatusFilter, onSaleOnly, competitorMatchedOnly, sortBy]);
 
     return (
-        <div className="flex-1 flex flex-col bg-[var(--theme-bg-card)] rounded-[22px] lg:rounded-[28px] min-w-0 overflow-hidden pb-24 lg:pb-0 transition-colors duration-200 relative">
+        <div className="ui-panel flex-1 flex flex-col min-w-0 overflow-hidden pb-24 lg:pb-0 relative">
             <POSOfflineBanner />
-            <div className="sticky top-0 z-30 px-3 py-2.5 sm:px-5 sm:py-4 bg-[var(--theme-bg-card)] space-y-2 sm:space-y-3 shrink-0">
+            <div className="sticky top-0 z-30 px-3 py-2.5 sm:px-5 sm:py-4 bg-[var(--theme-bg-panel)] space-y-2 sm:space-y-3 shrink-0">
                 {/* Header elements search barcode warnings and trophy sync badges */}
                 <POSHeader
                     setIsFilterPanelOpen={setIsFilterPanelOpen}
