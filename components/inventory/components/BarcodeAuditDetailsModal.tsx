@@ -43,7 +43,7 @@ export const BarcodeAuditDetailsModal: React.FC<BarcodeAuditDetailsModalProps> =
                                 });
                             }
                         }}
-                        className={`w-24 h-24 rounded-2xl bg-[var(--theme-bg-hover)] border border-[var(--theme-border)] overflow-hidden shrink-0 relative group/img shadow-xs ${record.image_url ? 'cursor-zoom-in' : ''}`}
+                        className={`w-24 h-24 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] overflow-hidden shrink-0 relative group/img shadow-2xs ${record.image_url ? 'cursor-zoom-in' : ''}`}
                         title={record.image_url ? 'Click to view full photo' : ''}
                     >
                         {record.image_url ? (
@@ -57,10 +57,10 @@ export const BarcodeAuditDetailsModal: React.FC<BarcodeAuditDetailsModalProps> =
                     <div>
                         <h3 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">{record.product?.name || 'Catalog Product'}</h3>
                         <div className="flex gap-2 mt-2 flex-wrap">
-                            <span className="px-2.5 py-1 rounded-xl bg-[var(--theme-bg-hover)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] text-[12px] font-mono tabular-nums">
+                            <span className="px-2.5 py-1 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] text-[12px] font-mono tabular-nums">
                                 {record.product?.sku || 'NO SKU'}
                             </span>
-                            <span className="px-2.5 py-1 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 text-[12px] font-mono tabular-nums font-semibold flex items-center gap-1">
+                            <span className="px-2.5 py-1 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)] text-[12px] font-mono tabular-nums font-semibold flex items-center gap-1">
                                 <Barcode size={13} /> {record.barcode}
                             </span>
                         </div>
@@ -75,8 +75,8 @@ export const BarcodeAuditDetailsModal: React.FC<BarcodeAuditDetailsModalProps> =
                     </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--theme-bg-hover)]/40 border border-[var(--theme-border)] text-[13px] space-y-2">
-                    <h4 className="font-semibold text-[var(--theme-text-secondary)] uppercase text-[11px] tracking-wider mb-1">Audit Summary</h4>
+                <div className="p-4 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[13px] space-y-2">
+                    <h4 className="font-medium text-[var(--theme-text-secondary)] text-xs mb-1">Audit summary</h4>
                     <p className="text-[var(--theme-text-primary)] leading-relaxed">
                         Barcode <b className="font-mono tabular-nums text-[var(--theme-text-primary)]">{record.barcode}</b> was registered by <b className="font-semibold">{employeeName}</b> and mapped to <b className="font-semibold">"{record.product?.name || 'Product'}"</b>.
                     </p>
@@ -89,7 +89,7 @@ export const BarcodeAuditDetailsModal: React.FC<BarcodeAuditDetailsModalProps> =
                     <button
                         type="button"
                         onClick={onClose}
-                        className="min-h-11 sm:h-9 px-4 rounded-xl text-[13px] font-semibold bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] shadow-xs transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center touch-manipulation"
+                        className="min-h-11 sm:h-9 px-4 rounded-xl text-[13px] font-semibold bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] shadow-2xs transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center touch-manipulation"
                     >
                         Close
                     </button>
@@ -100,7 +100,7 @@ export const BarcodeAuditDetailsModal: React.FC<BarcodeAuditDetailsModalProps> =
                                 onDelete(record);
                                 onClose();
                             }}
-                            className="min-h-11 sm:h-9 px-4 rounded-xl bg-[var(--theme-status-danger-bg)]/10 hover:bg-[var(--theme-status-danger-bg)]/15 text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]/20 shadow-xs transition-all text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] touch-manipulation"
+                            className="min-h-11 sm:h-9 px-4 rounded-xl bg-[var(--theme-status-danger-bg)] hover:bg-[var(--theme-status-danger-bg)]/80 text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] shadow-2xs transition-all text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] touch-manipulation"
                         >
                             <Trash2 size={13} />
                             <span>Remove Mapping</span>

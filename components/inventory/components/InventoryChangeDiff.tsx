@@ -29,8 +29,8 @@ export const renderChangeDiff = (change: PendingInventoryChange, allProducts: Pr
 
         if (newValue !== undefined && newValue !== oldValue) {
             diffs.push(
-                <div key={prop as string} className="flex items-center gap-1.5 text-[11px] bg-[var(--theme-bg-hover)] rounded-md px-2 py-0.5 border border-[var(--theme-border)]">
-                    <span className="text-[var(--theme-text-secondary)] uppercase font-semibold text-[11px]">{prop as string}:</span>
+                <div key={prop as string} className="flex items-center gap-1.5 text-[11px] bg-[var(--theme-bg-subtle)] rounded-md px-2 py-0.5 border border-[var(--theme-border)]">
+                    <span className="text-[var(--theme-text-secondary)] font-medium text-[11px]">{prop as string}:</span>
                     <span className="text-[var(--theme-status-danger-text)] line-through truncate max-w-[70px]">{String(oldValue || 'None')}</span>
                     <ArrowRight size={11} className="text-[var(--theme-accent)] shrink-0" />
                     <span className="text-[var(--theme-status-success-text)] font-semibold truncate max-w-[90px]">{String(newValue)}</span>
@@ -114,21 +114,21 @@ export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestF
                             </span>
                         </div>
                         <div className="grid grid-cols-2 gap-3 text-xs">
-                            <div className="p-3 rounded-xl bg-[var(--theme-bg-hover)] border border-[var(--theme-border)]">
-                                <p className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">Current Price & Margin</p>
+                            <div className="p-3 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">
+                                <p className="text-xs text-[var(--theme-text-secondary)] font-medium">Current price & margin</p>
                                 <p className="text-sm font-semibold text-[var(--theme-text-primary)] mt-0.5 font-mono tabular-nums">
                                     {origSelling !== undefined ? origSelling.toLocaleString() : 'N/A'}
                                 </p>
-                                <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1">
+                                <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
                                     Margin: <span className="font-semibold text-[var(--theme-text-primary)] tabular-nums">{origMargin !== null ? `${origMargin.toFixed(1)}%` : 'N/A'}</span>
                                 </p>
                             </div>
-                            <div className="p-3 rounded-xl bg-[var(--theme-bg-hover)] border border-[var(--theme-border)]">
-                                <p className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">Proposed Price & Margin</p>
+                            <div className="p-3 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">
+                                <p className="text-xs text-[var(--theme-text-secondary)] font-medium">Proposed price & margin</p>
                                 <p className="text-sm font-semibold text-[var(--theme-accent)] mt-0.5 font-mono tabular-nums">
                                     {proposedSelling !== undefined ? proposedSelling.toLocaleString() : 'N/A'}
                                 </p>
-                                <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1">
+                                <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
                                     Margin: <span className={`font-semibold tabular-nums ${isBelowFloor ? 'text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-status-success-text)]'}`}>
                                         {proposedMargin !== null ? `${proposedMargin.toFixed(1)}%` : 'N/A'}
                                     </span>
@@ -138,19 +138,19 @@ export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestF
                     </div>
                 )}
 
-                <h5 className="text-[12px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider border-b border-[var(--theme-border)] pb-2">Changed Fields</h5>
+                <h5 className="text-xs font-semibold text-[var(--theme-text-secondary)] border-b border-[var(--theme-border)] pb-2">Changed fields</h5>
                 <div className="grid grid-cols-1 gap-2">
                     {renderChangeDiff(requestForDetails, allProducts)}
                 </div>
                 <div className="mt-6">
-                    <h5 className="text-[12px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider border-b border-[var(--theme-border)] pb-2 mb-3">Comparison</h5>
+                    <h5 className="text-xs font-semibold text-[var(--theme-text-secondary)] border-b border-[var(--theme-border)] pb-2 mb-3">Comparison</h5>
                     <div className="grid grid-cols-2 gap-3 text-xs font-mono tabular-nums">
                         <div className="p-3.5 rounded-xl bg-[var(--theme-status-danger-bg)]/5 border border-[var(--theme-status-danger-border)]/15">
-                            <h6 className="text-[var(--theme-status-danger-text)] font-semibold mb-2 uppercase text-[11px] tracking-wider">Original</h6>
+                            <h6 className="text-[var(--theme-status-danger-text)] font-semibold mb-2 text-xs">Original</h6>
                             <pre className="whitespace-pre-wrap text-[var(--theme-text-secondary)] text-[11px] overflow-x-auto">{JSON.stringify(original, null, 2)}</pre>
                         </div>
                         <div className="p-3.5 rounded-xl bg-[var(--theme-status-success-bg)]/5 border border-[var(--theme-status-success-border)]/15">
-                            <h6 className="text-[var(--theme-status-success-text)] font-semibold mb-2 uppercase text-[11px] tracking-wider">Proposed</h6>
+                            <h6 className="text-[var(--theme-status-success-text)] font-semibold mb-2 text-xs">Proposed</h6>
                             <pre className="whitespace-pre-wrap text-[var(--theme-text-secondary)] text-[11px] overflow-x-auto">{JSON.stringify({ ...original, ...requestForDetails.proposedChanges }, null, 2)}</pre>
                         </div>
                     </div>
@@ -162,13 +162,13 @@ export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestF
     if (requestForDetails.changeType === 'stock_adjustment') {
         const currentStock = allProducts.find(p => p.id === requestForDetails.productId)?.stock || 0;
         return (
-            <div className="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-xs text-center space-y-4">
+            <div className="p-6 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-2xs text-center space-y-4">
                 <div className="w-12 h-12 rounded-xl bg-[var(--theme-status-warning-bg)]/10 border border-[var(--theme-status-warning-border)]/20 flex items-center justify-center text-[var(--theme-status-warning-text)] mx-auto">
                     <RefreshCw size={22} />
                 </div>
                 <div>
-                    <h3 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">Stock Adjustment Request</h3>
-                    <p className="text-[12px] text-[var(--theme-text-secondary)] mt-0.5">Physical ledger discrepancy resolution</p>
+                    <h3 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">Stock adjustment request</h3>
+                    <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Physical ledger discrepancy resolution</p>
                 </div>
                 <div className="flex items-center justify-center gap-4 text-xl font-mono tabular-nums py-2">
                     <span className="text-[var(--theme-text-secondary)] text-sm">Current: <span className="font-semibold text-[var(--theme-text-primary)]">{currentStock}</span></span>
@@ -178,8 +178,8 @@ export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestF
                     </span>
                 </div>
                 <div>
-                    <p className="text-[11px] uppercase text-[var(--theme-text-secondary)] font-semibold tracking-wider mb-2">Reason Provided</p>
-                    <div className="p-3.5 rounded-xl bg-[var(--theme-bg-hover)] border border-[var(--theme-border)] inline-block min-w-[280px]">
+                    <p className="text-xs text-[var(--theme-text-secondary)] font-medium mb-2">Reason provided</p>
+                    <div className="p-3.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] inline-block min-w-[280px]">
                         <span className="text-[var(--theme-text-primary)] text-[13px] font-medium block leading-normal">{requestForDetails.adjustmentReason}</span>
                     </div>
                 </div>

@@ -46,9 +46,9 @@ const MetricCard = ({ title, value, sub, icon: Icon, color = 'emerald' }: Metric
     const isSky = color === 'sky';
 
     return (
-        <div className="ui-card p-4 sm:p-5 shadow-xs transition-colors group">
+        <div className="ui-card p-4 sm:p-5 shadow-2xs hover:border-[var(--theme-border-strong)] transition-colors group">
             <div className="flex justify-between items-start mb-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${
                     isRed
                         ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]'
                         : isAmber
@@ -57,13 +57,13 @@ const MetricCard = ({ title, value, sub, icon: Icon, color = 'emerald' }: Metric
                                 ? 'bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border-[var(--theme-status-info-border)]'
                                 : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
                 }`}>
-                    <Icon size={18} />
+                    <Icon size={16} />
                 </div>
             </div>
             <div>
-                <p className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">{title}</p>
-                <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-mono tabular-nums text-[var(--theme-text-primary)] mt-0.5 tracking-tight">{value}</h3>
-                <p className="text-[11px] text-[var(--theme-text-muted)] font-medium mt-0.5">{sub}</p>
+                <p className="text-xs text-[var(--theme-text-secondary)] font-medium">{title}</p>
+                <h3 className="text-xl sm:text-2xl font-semibold font-mono tabular-nums text-[var(--theme-text-primary)] mt-1 tracking-tight">{value}</h3>
+                <p className="text-[11px] text-[var(--theme-text-muted)] font-normal mt-0.5">{sub}</p>
             </div>
         </div>
     );
@@ -90,30 +90,30 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
             {/* KPI Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <MetricCard
-                    title="Potential Revenue"
+                    title="Potential revenue"
                     value={formatCompactNumber(totalInventoryValueRetail, { currency: activeCurrency })}
-                    sub="Retail On-Hand Valuation"
+                    sub="Retail on-hand valuation"
                     icon={TrendingUp}
                     color="emerald"
                 />
                 <MetricCard
-                    title="Stock Turn Rate"
+                    title="Stock turn rate"
                     value={displayTurnRate}
-                    sub="Annualized Velocity"
+                    sub="Annualized velocity"
                     icon={RefreshCw}
                     color="sky"
                 />
                 <MetricCard
-                    title="Low Stock SKUs"
+                    title="Low stock SKUs"
                     value={lowStockCount}
-                    sub="Below Minimum Threshold"
+                    sub="Below minimum threshold"
                     icon={AlertTriangle}
                     color="amber"
                 />
                 <MetricCard
-                    title="Dead Stock Value"
+                    title="Dead stock value"
                     value={formatCompactNumber(deadStockValue, { currency: activeCurrency })}
-                    sub="> 90 Days Slow Moving"
+                    sub="> 90 days slow moving"
                     icon={XCircle}
                     color={deadStockValue > 0 ? "red" : "emerald"}
                 />
@@ -122,15 +122,15 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
             {/* Charts Row */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
                 {/* Value by Category */}
-                <div className="lg:col-span-2 ui-panel p-4 sm:p-6 shadow-xs">
+                <div className="lg:col-span-2 ui-panel p-4 sm:p-6 shadow-2xs">
                     <div className="flex items-center gap-2 mb-5">
                         <BarChart3 size={16} className="text-[var(--chart-series-1)]" />
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
-                            Inventory Valuation by Category
+                            Category inventory valuation
                         </h3>
                     </div>
                     {categoryData.length > 0 ? (
-                        <div className="h-[240px] sm:h-[280px] w-full min-w-0">
+                        <div className="h-[220px] sm:h-[260px] w-full min-w-0">
                             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                                 <BarChart data={categoryData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
@@ -164,21 +164,21 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                             </ResponsiveContainer>
                         </div>
                     ) : (
-                        <div className="h-[240px] sm:h-[280px] flex flex-col items-center justify-center text-center p-6 border border-dashed border-[var(--theme-border)] rounded-2xl bg-[var(--theme-bg-subtle)]">
-                            <BarChart3 size={36} className="text-[var(--theme-text-muted)] mb-2" />
-                            <p className="text-xs font-semibold text-[var(--theme-text-primary)]">No Category Valuation</p>
+                        <div className="h-[220px] sm:h-[260px] flex flex-col items-center justify-center text-center p-6 border border-dashed border-[var(--theme-border)] rounded-2xl bg-[var(--theme-bg-subtle)]">
+                            <BarChart3 size={32} className="text-[var(--theme-text-muted)] mb-2" />
+                            <p className="text-xs font-semibold text-[var(--theme-text-primary)]">No category valuation</p>
                             <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Stock is currently empty for this facility</p>
                         </div>
                     )}
                 </div>
 
                 {/* ABC Analysis */}
-                <div className="ui-panel p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+                <div className="ui-panel p-4 sm:p-6 shadow-2xs flex flex-col justify-between">
                     <div>
                         <div className="flex items-center gap-2 mb-4">
                             <PieIcon size={16} className="text-[var(--chart-series-2)]" />
                             <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
-                                ABC Classification (Pareto)
+                                ABC inventory classification
                             </h3>
                         </div>
                         {hasInventory ? (

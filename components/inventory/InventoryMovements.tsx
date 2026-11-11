@@ -135,7 +135,7 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                         </select>
                     ) : (
                         !isHQView && (
-                            <div className="min-h-11 sm:h-10 px-3.5 bg-[var(--theme-bg-hover)] border border-[var(--theme-border)] rounded-xl text-[13px] text-[var(--theme-text-secondary)] font-medium flex items-center shadow-xs">
+                            <div className="min-h-11 sm:h-10 px-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-[13px] text-[var(--theme-text-secondary)] font-medium flex items-center shadow-2xs">
                                 {activeSite?.name || 'Current Site'}
                             </div>
                         )
@@ -202,7 +202,7 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-mono tabular-nums px-2.5 py-1 rounded-full bg-[var(--theme-bg-hover)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
+                        <span className="text-[11px] font-mono tabular-nums px-2.5 py-1 rounded-full bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
                             {formatCompactNumber(totalMovementsCount)} total records
                         </span>
                     </div>
@@ -238,12 +238,12 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                                     </span>
                                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
                                         move.type === 'IN'
-                                            ? 'text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]/20 bg-[var(--theme-status-success-bg)]/10'
+                                            ? 'text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] bg-[var(--theme-status-success-bg)]'
                                             : move.type === 'OUT'
-                                            ? 'text-[var(--theme-accent)] border-[var(--theme-border-focus)]/20 bg-[var(--theme-accent)]/10'
+                                            ? 'text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)]'
                                             : move.type === 'TRANSFER'
-                                            ? 'text-[var(--theme-chart-4)] border-[var(--theme-chart-4)]/20 bg-[var(--theme-chart-4)]/10'
-                                            : 'text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]/20 bg-[var(--theme-status-warning-bg)]/10'
+                                            ? 'text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)] bg-[var(--theme-status-info-bg)]'
+                                            : 'text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] bg-[var(--theme-status-warning-bg)]'
                                     }`}>
                                         {move.type}
                                     </span>
@@ -282,15 +282,15 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                         </div>
                     )}
                     <table className="w-full text-left">
-                        <thead className="bg-[var(--theme-bg-hover)]/40 border-b border-[var(--theme-border)]">
+                        <thead className="bg-[var(--theme-thead-bg)] text-[var(--theme-thead-text)] border-b border-[var(--theme-border)]">
                             <tr>
-                                <th className="px-4 py-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Ref ID</th>
-                                <th className="px-4 py-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Time</th>
-                                <th className="px-4 py-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Type</th>
-                                <th className="px-4 py-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Product</th>
-                                <th className="px-4 py-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider text-right">Qty</th>
-                                <th className="px-4 py-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">User</th>
-                                <th className="px-4 py-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Reason</th>
+                                <th className="px-4 py-3 text-xs font-semibold text-[var(--theme-thead-text)] tracking-tight">Ref ID</th>
+                                <th className="px-4 py-3 text-xs font-semibold text-[var(--theme-thead-text)] tracking-tight">Time</th>
+                                <th className="px-4 py-3 text-xs font-semibold text-[var(--theme-thead-text)] tracking-tight">Type</th>
+                                <th className="px-4 py-3 text-xs font-semibold text-[var(--theme-thead-text)] tracking-tight">Product</th>
+                                <th className="px-4 py-3 text-xs font-semibold text-[var(--theme-thead-text)] tracking-tight text-right">Qty</th>
+                                <th className="px-4 py-3 text-xs font-semibold text-[var(--theme-thead-text)] tracking-tight">User</th>
+                                <th className="px-4 py-3 text-xs font-semibold text-[var(--theme-thead-text)] tracking-tight">Reason</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-[var(--theme-border)]">
@@ -310,30 +310,30 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                                 const unitLabel = (!perUnitLabel && unitDef) ? unitDef.shortLabel : 'units';
 
                                 return (
-                                    <tr key={move.id} className="hover:bg-[var(--theme-bg-hover)]/40 transition-colors">
-                                        <td className="px-4 py-3 text-[12px] font-mono tabular-nums text-[var(--theme-text-secondary)]">
+                                    <tr key={move.id} className="hover:bg-[var(--theme-table-row-hover)] transition-colors">
+                                        <td className="px-4 py-3 text-xs font-mono tabular-nums text-[var(--theme-text-secondary)]">
                                             {move.id?.slice(0, 8).toUpperCase()}
                                         </td>
-                                        <td className="px-4 py-3 text-[12px] tabular-nums text-[var(--theme-text-secondary)] whitespace-nowrap">
+                                        <td className="px-4 py-3 text-xs tabular-nums text-[var(--theme-text-secondary)] whitespace-nowrap">
                                             {formatDateTime(move.date, { showTime: true })}
                                         </td>
                                         <td className="px-4 py-3">
                                             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
                                                 move.type === 'IN'
-                                                    ? 'text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]/20 bg-[var(--theme-status-success-bg)]/10'
+                                                    ? 'text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)] bg-[var(--theme-status-success-bg)]'
                                                     : move.type === 'OUT'
-                                                    ? 'text-[var(--theme-accent)] dark:text-[var(--theme-accent)] border-[var(--theme-border-focus)]/20 bg-[var(--theme-accent)]/10'
+                                                    ? 'text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)]'
                                                     : move.type === 'TRANSFER'
-                                                    ? 'text-[var(--theme-chart-4)] border-[var(--theme-chart-4)]/20 bg-[var(--theme-chart-4)]/10'
-                                                    : 'text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]/20 bg-[var(--theme-status-warning-bg)]/10'
+                                                    ? 'text-[var(--theme-status-info-text)] border-[var(--theme-status-info-border)] bg-[var(--theme-status-info-bg)]'
+                                                    : 'text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)] bg-[var(--theme-status-warning-bg)]'
                                             }`}>
                                                 {move.type}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 text-[13px] font-medium text-[var(--theme-text-primary)]">
+                                        <td className="px-4 py-3 text-xs font-medium text-[var(--theme-text-primary)]">
                                             {move.productName}
                                         </td>
-                                        <td className={`px-4 py-3 text-[13px] font-mono tabular-nums text-right font-semibold ${
+                                        <td className={`px-4 py-3 text-xs font-mono tabular-nums text-right font-semibold ${
                                             move.type === 'IN' ? 'text-[var(--theme-status-success-text)]' : move.type === 'OUT' ? 'text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-text-primary)]'
                                         }`}>
                                             {prefix}{displayQty.toLocaleString()}
@@ -343,10 +343,10 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                                                 <span className="text-[11px] font-medium ml-1 text-[var(--theme-text-secondary)] uppercase">{unitLabel}</span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3 text-[12px] text-[var(--theme-text-secondary)] whitespace-nowrap">
+                                        <td className="px-4 py-3 text-xs text-[var(--theme-text-secondary)] whitespace-nowrap">
                                             {move.performedBy || 'System'}
                                         </td>
-                                        <td className="px-4 py-3 text-[12px] text-[var(--theme-text-secondary)] max-w-[220px] truncate" title={formatMovementReason(move.reason, { orders })}>
+                                        <td className="px-4 py-3 text-xs text-[var(--theme-text-secondary)] max-w-[220px] truncate" title={formatMovementReason(move.reason, { orders })}>
                                             {formatMovementReason(move.reason, { orders }) || <span className="text-[var(--theme-text-secondary)]/50">—</span>}
                                         </td>
                                     </tr>
@@ -356,11 +356,11 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                                 <tr>
                                     <td colSpan={7} className="px-4 py-16 text-center">
                                         <div className="flex flex-col items-center justify-center">
-                                            <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-hover)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] mb-3">
+                                            <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] mb-3">
                                                 <ArrowLeftRight size={20} />
                                             </div>
-                                            <p className="text-[13px] font-semibold text-[var(--theme-text-primary)]">No stock movements found</p>
-                                            <p className="text-[12px] text-[var(--theme-text-secondary)] mt-1 max-w-sm">
+                                            <p className="text-xs font-semibold text-[var(--theme-text-primary)]">No stock movements found</p>
+                                            <p className="text-xs text-[var(--theme-text-secondary)] mt-1 max-w-sm">
                                                 No transactions match the selected filters. Adjust your search or clear filters to view ledger records.
                                             </p>
                                         </div>
@@ -372,8 +372,8 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                 </div>
 
                 {/* Pagination Controls */}
-                <div className="flex flex-col sm:flex-row gap-3 justify-between items-center px-4 py-3.5 sm:px-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-hover)]/30">
-                    <div className="text-[12px] font-medium text-[var(--theme-text-secondary)]">
+                <div className="flex flex-col sm:flex-row gap-3 justify-between items-center px-4 py-3.5 sm:px-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)]">
+                    <div className="text-xs font-normal text-[var(--theme-text-secondary)]">
                         Showing <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{localMovements.length}</span> of <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{formatCompactNumber(totalMovementsCount)}</span> records
                     </div>
                     <div className="flex items-center gap-2">
@@ -381,18 +381,18 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                             type="button"
                             onClick={() => setCurrentMovementsPage(prev => Math.max(1, prev - 1))}
                             disabled={currentMovementsPage === 1 || movementsLoading}
-                            className="min-h-11 sm:h-8 px-3.5 sm:px-3 rounded-xl sm:rounded-lg text-[12px] font-semibold bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-hover)] disabled:opacity-40 disabled:cursor-not-allowed text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] shadow-xs active:scale-[0.98] cursor-pointer touch-manipulation"
+                            className="min-h-11 sm:h-8 px-3.5 sm:px-3 rounded-xl sm:rounded-lg text-xs font-medium bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-40 disabled:cursor-not-allowed text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] shadow-2xs active:scale-[0.98] cursor-pointer touch-manipulation"
                         >
                             Previous
                         </button>
-                        <span className="flex items-center px-2 text-[12px] font-mono tabular-nums text-[var(--theme-text-secondary)]">
+                        <span className="flex items-center px-2 text-xs font-mono tabular-nums text-[var(--theme-text-secondary)]">
                             Page {currentMovementsPage}
                         </span>
                         <button
                             type="button"
                             onClick={() => setCurrentMovementsPage(prev => (localMovements.length === MOVEMENTS_PER_PAGE ? prev + 1 : prev))}
                             disabled={localMovements.length < MOVEMENTS_PER_PAGE || movementsLoading}
-                            className="min-h-11 sm:h-8 px-3.5 sm:px-3 rounded-xl sm:rounded-lg text-[12px] font-semibold bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-hover)] disabled:opacity-40 disabled:cursor-not-allowed text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] shadow-xs active:scale-[0.98] cursor-pointer touch-manipulation"
+                            className="min-h-11 sm:h-8 px-3.5 sm:px-3 rounded-xl sm:rounded-lg text-xs font-medium bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-40 disabled:cursor-not-allowed text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] shadow-2xs active:scale-[0.98] cursor-pointer touch-manipulation"
                         >
                             Next
                         </button>

@@ -152,13 +152,13 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
             <div className="p-3.5 sm:p-5 border-b border-[var(--theme-border)] space-y-3 sm:space-y-4 bg-[var(--theme-bg-subtle)]">
                 {/* Top Search & Records Count Row */}
                 <div className="flex items-center gap-3">
-                    <div className="min-h-[44px] sm:min-h-[48px] min-w-0 flex items-center bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3.5 flex-1 focus-within:border-[var(--theme-accent)] focus-within:ring-2 focus-within:ring-[var(--theme-accent)]/20 transition-all shadow-xs group">
+                    <div className="min-h-[44px] sm:min-h-[48px] min-w-0 flex items-center bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3.5 flex-1 focus-within:border-[var(--theme-accent)] focus-within:ring-2 focus-within:ring-[var(--theme-accent)]/20 transition-all shadow-2xs group">
                         <Search className="w-4 h-4 text-[var(--theme-text-muted)] group-focus-within:text-[var(--theme-accent)] transition-colors shrink-0" />
                         <input
                             type="text"
                             aria-label="Search products"
                             placeholder="Search products, SKU or bin…"
-                            className="bg-transparent border-none ml-2.5 min-w-0 w-full flex-1 text-[var(--theme-text-primary)] outline-none placeholder:text-[var(--theme-text-muted)] font-medium text-[13px]"
+                            className="bg-transparent border-none ml-2.5 min-w-0 w-full flex-1 text-[var(--theme-text-primary)] outline-none placeholder:text-[var(--theme-text-muted)] font-normal text-xs sm:text-[13px]"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -174,8 +174,8 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                         )}
                     </div>
 
-                    <div className="hidden sm:flex min-h-[48px] items-center text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider bg-[var(--theme-bg-card)] px-3.5 rounded-xl border border-[var(--theme-border)] whitespace-nowrap tabular-nums">
-                        {products.length} on this page
+                    <div className="hidden sm:flex min-h-[48px] items-center text-xs text-[var(--theme-text-secondary)] font-normal bg-[var(--theme-bg-card)] px-3.5 rounded-xl border border-[var(--theme-border)] whitespace-nowrap tabular-nums shadow-2xs">
+                        <span className="font-semibold text-[var(--theme-text-primary)] mr-1">{products.length}</span> on this page
                     </div>
                 </div>
 
@@ -189,9 +189,9 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                                 type="button"
                                 aria-pressed={preset.isActive}
                                 onClick={preset.onClick}
-                                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 active:scale-[0.98] touch-manipulation ${
+                                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-150 cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 active:scale-[0.98] touch-manipulation shadow-2xs ${
                                     preset.isActive
-                                        ? 'bg-[var(--theme-accent)] text-[var(--theme-btn-primary-text)]'
+                                        ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold'
                                         : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-hover)]'
                                 }`}
                             >
@@ -212,7 +212,7 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                                     value={filters.siteId || 'All'}
                                     aria-label="Filter by Site"
                                     onChange={(e) => setFilters((prev: any) => ({ ...prev, siteId: e.target.value }))}
-                                    className="min-h-[44px] w-full appearance-none bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl pl-8 pr-8 py-2 text-xs font-semibold text-[var(--theme-text-primary)] outline-none cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-all sm:max-w-[150px]"
+                                    className="min-h-[44px] w-full appearance-none bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl pl-8 pr-8 py-2 text-xs font-medium text-[var(--theme-text-primary)] outline-none cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-all shadow-2xs sm:max-w-[150px]"
                                 >
                                     <option value="All">All Sites</option>
                                     {sites.filter(s => s.type !== 'Store' && s.type !== 'Administration' && s.type !== 'Administrative').map(s => (
@@ -232,7 +232,7 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                                 value={filters.category || 'All'}
                                 aria-label="Filter by Category"
                                 onChange={(e) => setFilters((prev: any) => ({ ...prev, category: e.target.value }))}
-                                className="min-h-[44px] w-full appearance-none bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl pl-8 pr-8 py-2 text-xs font-semibold text-[var(--theme-text-primary)] outline-none cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-all sm:max-w-[160px]"
+                                className="min-h-[44px] w-full appearance-none bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl pl-8 pr-8 py-2 text-xs font-medium text-[var(--theme-text-primary)] outline-none cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-all shadow-2xs sm:max-w-[160px]"
                             >
                                 <option value="All">All Categories</option>
                                 {allCategories.map(cat => (
@@ -254,7 +254,7 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                                     const selected = SORT_OPTIONS.find(opt => opt.value === e.target.value);
                                     if (selected) handleSort(selected.key, selected.direction);
                                 }}
-                                className="min-h-[44px] w-full appearance-none bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl pl-8 pr-8 py-2 text-xs font-semibold text-[var(--theme-text-primary)] outline-none cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-all"
+                                className="min-h-[44px] w-full appearance-none bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl pl-8 pr-8 py-2 text-xs font-medium text-[var(--theme-text-primary)] outline-none cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-all shadow-2xs"
                             >
                                 {SORT_OPTIONS.map(opt => (
                                     <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -267,9 +267,9 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                         <button
                             type="button"
                             onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
-                            className={`min-h-[44px] flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all duration-150 border cursor-pointer active:scale-[0.98] touch-manipulation flex-1 sm:flex-initial ${
+                            className={`min-h-[44px] flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-150 border cursor-pointer active:scale-[0.98] touch-manipulation flex-1 sm:flex-initial shadow-2xs ${
                                 isAdvancedOpen || activeFiltersCount > 0
-                                    ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] border-[var(--theme-accent)] shadow-xs'
+                                    ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] border-[var(--theme-primary)] font-semibold'
                                     : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-hover)]'
                             }`}
                         >
@@ -287,12 +287,12 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                 {/* Active Filter Badges Bar */}
                 {activeFiltersCount > 0 && (
                     <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[var(--theme-border)]">
-                        <span className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
-                            Active:
+                        <span className="text-xs font-medium text-[var(--theme-text-secondary)]">
+                            Active filters:
                         </span>
 
                         {filters.category && filters.category !== 'All' && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--theme-status-success-bg)]/10 text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]/20">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                                 <Package size={12} /> {filters.category}
                                 <button type="button" onClick={() => setFilters((p: any) => ({ ...p, category: 'All' }))} className="text-[var(--theme-status-danger-text)] ml-1 cursor-pointer">
                                     <X size={12} />
@@ -301,7 +301,7 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                         )}
 
                         {filters.brand && filters.brand.trim() !== '' && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--theme-status-warning-bg)]/10 text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]/20">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                 <Tag size={12} /> Brand: {filters.brand}
                                 <button type="button" onClick={() => setFilters((p: any) => ({ ...p, brand: '' }))} className="text-[var(--theme-status-danger-text)] ml-1 cursor-pointer">
                                     <X size={12} />
@@ -310,7 +310,7 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                         )}
 
                         {(filters.minPrice || filters.maxPrice) && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--theme-status-success-bg)]/10 text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]/20">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                                 <DollarSign size={12} /> {filters.minPrice || 0} - {filters.maxPrice || '∞'} {currencySymbol}
                                 <button type="button" onClick={() => setFilters((p: any) => ({ ...p, minPrice: '', maxPrice: '' }))} className="text-[var(--theme-status-danger-text)] ml-1 cursor-pointer">
                                     <X size={12} />
@@ -319,7 +319,7 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                         )}
 
                         {(filters.minStock || filters.maxStock) && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)]">
                                 <Box size={12} /> Stock: {filters.minStock || 0} - {filters.maxStock || '∞'}
                                 <button type="button" onClick={() => setFilters((p: any) => ({ ...p, minStock: '', maxStock: '' }))} className="text-[var(--theme-status-danger-text)] ml-1 cursor-pointer">
                                     <X size={12} />
@@ -328,8 +328,8 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                         )}
 
                         {filters.locationStatus && filters.locationStatus !== 'All' && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--theme-status-warning-bg)]/10 text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]/20">
-                                <MapPin size={12} /> {filters.locationStatus === 'assigned' ? 'Located' : 'No Bay'}
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                                <MapPin size={12} /> {filters.locationStatus === 'assigned' ? 'Located' : 'No bay'}
                                 <button type="button" onClick={() => setFilters((p: any) => ({ ...p, locationStatus: 'All' }))} className="text-[var(--theme-status-danger-text)] ml-1 cursor-pointer">
                                     <X size={12} />
                                 </button>
@@ -337,8 +337,8 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                         )}
 
                         {filters.hasBarcode && filters.hasBarcode !== 'All' && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
-                                {filters.hasBarcode === 'with_barcode' ? 'Has Barcode' : 'No Barcode'}
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
+                                {filters.hasBarcode === 'with_barcode' ? 'Has barcode' : 'No barcode'}
                                 <button type="button" onClick={() => setFilters((p: any) => ({ ...p, hasBarcode: 'All' }))} className="text-[var(--theme-status-danger-text)] ml-1 cursor-pointer">
                                     <X size={12} />
                                 </button>
@@ -348,9 +348,9 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
                         <button
                             type="button"
                             onClick={handleResetAll}
-                            className="text-[11px] font-semibold uppercase text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] transition-colors ml-auto cursor-pointer"
+                            className="text-xs font-medium text-[var(--theme-status-danger-text)] hover:underline transition-colors ml-auto cursor-pointer"
                         >
-                            Reset All
+                            Reset all
                         </button>
                     </div>
                 )}
@@ -371,14 +371,14 @@ export const InventoryToolbar: React.FC<InventoryToolbarProps> = ({
             {selectedIds.size > 0 && (
                 <div className="bg-[var(--theme-bg-subtle)] border-b border-[var(--theme-border)] p-3 flex items-center justify-between px-6 animate-in slide-in-from-top-2">
                     <div className="flex items-center gap-3">
-                        <span className="text-xs text-[var(--theme-text-primary)] font-semibold uppercase tracking-wider">
-                            {selectedIds.size} Selected
+                        <span className="text-xs text-[var(--theme-text-primary)] font-medium">
+                            {selectedIds.size} selected
                         </span>
-                        <Button onClick={() => handleBulkAction('Print Labels')} size="sm" variant="secondary" className="px-3.5 py-1.5 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-text-primary)] font-semibold text-[11px] uppercase tracking-wider hover:opacity-90">
+                        <Button onClick={() => handleBulkAction('Print Labels')} size="sm" variant="secondary" className="px-3.5 py-1.5 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:bg-[var(--theme-primary-hover)] active:bg-[var(--theme-primary-active)] font-semibold text-xs shadow-2xs">
                             Print Labels
                         </Button>
-                        <Button onClick={() => setSelectedIds(new Set())} size="sm" variant="ghost" className="px-3 py-1.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]">
-                            Clear Selection
+                        <Button onClick={() => setSelectedIds(new Set())} size="sm" variant="ghost" className="px-3 py-1.5 text-xs font-medium text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]">
+                            Clear selection
                         </Button>
                     </div>
                 </div>

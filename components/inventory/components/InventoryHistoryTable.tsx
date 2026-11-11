@@ -58,7 +58,7 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
                         </div>
                     </div>
 
-                    <span className="text-[11px] font-mono tabular-nums px-2.5 py-1 rounded-full bg-[var(--theme-bg-hover)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)] self-start sm:self-auto">
+                    <span className="text-[11px] font-mono tabular-nums px-2.5 py-1 rounded-full bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)] self-start sm:self-auto">
                         {filteredHistory.length} recorded
                     </span>
                 </div>
@@ -72,20 +72,20 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Filter by product, SKU, user..."
-                            className="w-full pl-8 pr-3 h-11 sm:h-9 text-xs bg-[var(--theme-bg-hover)] border border-[var(--theme-border)] rounded-xl text-[var(--theme-text-primary)] placeholder-[var(--theme-text-muted)] focus:outline-hidden focus:border-[var(--theme-accent)] transition-colors"
+                            className="w-full pl-8 pr-3 h-11 sm:h-9 text-xs bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-[var(--theme-text-primary)] placeholder-[var(--theme-text-muted)] focus:outline-hidden focus:border-[var(--theme-accent)] transition-colors shadow-2xs"
                         />
                     </div>
 
                     {/* Change Type Filter */}
-                    <div className="flex items-center gap-1 bg-[var(--theme-bg-hover)]/60 p-1 rounded-xl border border-[var(--theme-border)] text-[11px] overflow-x-auto no-scrollbar w-full sm:w-auto touch-manipulation">
+                    <div className="flex items-center gap-1 bg-[var(--theme-bg-subtle)] p-1 rounded-xl border border-[var(--theme-border)] text-xs overflow-x-auto no-scrollbar w-full sm:w-auto touch-manipulation">
                         {(['All', 'edit', 'stock_adjustment', 'create', 'delete'] as const).map(type => (
                             <button
                                 key={type}
                                 type="button"
                                 onClick={() => setTypeFilter(type)}
-                                className={`min-h-9 sm:min-h-0 px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 touch-manipulation ${
+                                className={`min-h-9 sm:min-h-0 px-2.5 py-1.5 sm:py-1 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 touch-manipulation ${
                                     typeFilter === type
-                                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-2xs'
+                                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-2xs font-semibold'
                                         : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
                                 }`}
                             >
@@ -95,15 +95,15 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
                     </div>
 
                     {/* Status Filter */}
-                    <div className="flex items-center gap-1 bg-[var(--theme-bg-hover)]/60 p-1 rounded-xl border border-[var(--theme-border)] text-[11px] overflow-x-auto no-scrollbar w-full sm:w-auto touch-manipulation">
+                    <div className="flex items-center gap-1 bg-[var(--theme-bg-subtle)] p-1 rounded-xl border border-[var(--theme-border)] text-xs overflow-x-auto no-scrollbar w-full sm:w-auto touch-manipulation">
                         {(['All', 'approved', 'rejected'] as const).map(status => (
                             <button
                                 key={status}
                                 type="button"
                                 onClick={() => setStatusFilter(status)}
-                                className={`min-h-9 sm:min-h-0 px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 touch-manipulation ${
+                                className={`min-h-9 sm:min-h-0 px-2.5 py-1.5 sm:py-1 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 touch-manipulation ${
                                     statusFilter === status
-                                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-2xs'
+                                        ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-2xs font-semibold'
                                         : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
                                 }`}
                             >
@@ -117,7 +117,7 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
             {/* Content */}
             {filteredHistory.length === 0 ? (
                 <div className="p-12 text-center">
-                    <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-hover)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] mx-auto mb-3">
+                    <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] mx-auto mb-3">
                         <History size={22} className="opacity-40" />
                     </div>
                     <p className="text-[13px] font-semibold text-[var(--theme-text-primary)]">No change history records found</p>
@@ -183,10 +183,10 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
                                     <button
                                         type="button"
                                         onClick={() => onViewDetails(item)}
-                                        className="min-h-11 px-3.5 rounded-xl text-xs font-semibold bg-[var(--theme-bg-hover)] hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] shadow-2xs transition-all active:scale-[0.98] cursor-pointer inline-flex items-center gap-1.5 touch-manipulation"
+                                        className="min-h-11 px-3.5 rounded-xl text-xs font-semibold bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] shadow-2xs transition-all active:scale-[0.98] cursor-pointer inline-flex items-center gap-1.5 touch-manipulation"
                                     >
                                         <Search size={13} />
-                                        <span>View Diff</span>
+                                        <span>View diff</span>
                                     </button>
                                 </div>
                             </article>
@@ -196,20 +196,20 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
                     {/* Desktop Table View */}
                     <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left">
-                        <thead className="bg-[var(--theme-bg-hover)]/40 border-b border-[var(--theme-border)]">
+                        <thead className="bg-[var(--theme-thead-bg)] text-[var(--theme-thead-text)] border-b border-[var(--theme-border)]">
                             <tr>
-                                <th className="px-4 py-3 text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">Type</th>
-                                <th className="px-4 py-3 text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">Product</th>
-                                <th className="px-4 py-3 text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">SKU</th>
-                                <th className="px-4 py-3 text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">What Changed</th>
-                                <th className="px-4 py-3 text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">Requested By</th>
-                                <th className="px-4 py-3 text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">Decision & Sign-Off</th>
-                                <th className="px-4 py-3 text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider text-center">Audit</th>
+                                <th className="px-4 py-3 text-xs text-[var(--theme-thead-text)] font-semibold tracking-tight">Type</th>
+                                <th className="px-4 py-3 text-xs text-[var(--theme-thead-text)] font-semibold tracking-tight">Product</th>
+                                <th className="px-4 py-3 text-xs text-[var(--theme-thead-text)] font-semibold tracking-tight">SKU</th>
+                                <th className="px-4 py-3 text-xs text-[var(--theme-thead-text)] font-semibold tracking-tight">What changed</th>
+                                <th className="px-4 py-3 text-xs text-[var(--theme-thead-text)] font-semibold tracking-tight">Requested by</th>
+                                <th className="px-4 py-3 text-xs text-[var(--theme-thead-text)] font-semibold tracking-tight">Decision & sign-off</th>
+                                <th className="px-4 py-3 text-xs text-[var(--theme-thead-text)] font-semibold tracking-tight text-center">Audit</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-[var(--theme-border)]">
                             {filteredHistory.map((item) => (
-                                <tr key={item.id} className="hover:bg-[var(--theme-bg-hover)]/30 transition-colors">
+                                <tr key={item.id} className="hover:bg-[var(--theme-table-row-hover)] transition-colors">
                                     {/* Change Type */}
                                     <td className="px-4 py-3 align-top">
                                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
@@ -330,7 +330,7 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
                                         <button
                                             type="button"
                                             onClick={() => onViewDetails(item)}
-                                            className="h-7 px-2.5 rounded-lg text-[11px] font-semibold bg-[var(--theme-bg-hover)] hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] shadow-2xs transition-all active:scale-[0.98] cursor-pointer inline-flex items-center gap-1"
+                                            className="h-7 px-2.5 rounded-lg text-xs font-medium bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] shadow-2xs transition-all active:scale-[0.98] cursor-pointer inline-flex items-center gap-1"
                                             title="View complete before-and-after audit diff"
                                         >
                                             <Search size={11} />

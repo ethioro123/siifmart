@@ -178,13 +178,13 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                             </p>
                         </div>
                     </div>
-                    <span className="text-[11px] font-mono tabular-nums px-2.5 py-1 rounded-full bg-[var(--theme-bg-hover)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
+                    <span className="text-[11px] font-mono tabular-nums px-2.5 py-1 rounded-full bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
                         {filteredBarcodes.length} mappings
                     </span>
                 </div>
 
                 {/* Advanced Filters Bar */}
-                <div className="p-3.5 border-b border-[var(--theme-border)] bg-[var(--theme-bg-hover)]/30 flex flex-col md:flex-row gap-2.5 items-center">
+                <div className="p-3.5 border-b border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex flex-col md:flex-row gap-2.5 items-center">
                     <div className="relative flex-1 group w-full">
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)]" size={15} />
                         <input
@@ -195,7 +195,7 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                                 setBarcodeSearch(e.target.value);
                                 setCurrentBarcodePage(1);
                             }}
-                            className="w-full min-h-11 sm:h-10 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl py-2 pl-10 pr-4 text-[13px] text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)]/60 outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] shadow-xs transition-all"
+                            className="w-full min-h-11 sm:h-10 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl py-2 pl-10 pr-4 text-[13px] text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)]/60 outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] shadow-2xs transition-all"
                         />
                     </div>
 
@@ -262,7 +262,7 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                 <div className="p-4 sm:p-5">
                     {filteredBarcodes.length === 0 ? (
                         <div className="p-12 text-center">
-                            <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-hover)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] mb-3 mx-auto">
+                            <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] mb-3 mx-auto">
                                 <Barcode size={22} className="opacity-40" />
                             </div>
                             <p className="font-semibold text-[13px] text-[var(--theme-text-primary)]">
@@ -279,7 +279,7 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                                 return (
                                     <div
                                         key={approval.id}
-                                        className="group bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:border-[var(--theme-border-strong)] rounded-xl transition-all p-3.5 shadow-xs"
+                                        className="group bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:border-[var(--theme-border-strong)] rounded-xl transition-all p-3.5 shadow-2xs"
                                     >
                                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                                             {/* Product Info & Click-to-Zoom Thumbnail */}
@@ -295,7 +295,7 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                                                             });
                                                         }
                                                     }}
-                                                    className={`w-11 h-11 rounded-lg bg-[var(--theme-bg-hover)] border border-[var(--theme-border)] flex items-center justify-center shrink-0 overflow-hidden relative ${approval.image_url ? 'cursor-zoom-in group/img' : ''}`}
+                                                    className={`w-11 h-11 rounded-lg bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center shrink-0 overflow-hidden relative ${approval.image_url ? 'cursor-zoom-in group/img' : ''}`}
                                                     title={approval.image_url ? 'Click to view full photo' : 'No photo available'}
                                                 >
                                                     {approval.image_url ? (
@@ -314,10 +314,10 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                                                         {approval.product?.name || 'Unknown Product'}
                                                     </h4>
                                                     <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                                                        <span className="text-[11px] font-mono tabular-nums font-semibold text-[var(--theme-text-secondary)] bg-[var(--theme-bg-hover)] px-2 py-0.5 rounded border border-[var(--theme-border)]">
+                                                        <span className="text-[11px] font-mono tabular-nums font-semibold text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)] px-2 py-0.5 rounded border border-[var(--theme-border)]">
                                                             {approval.product?.sku || 'NO SKU'}
                                                         </span>
-                                                        <span className="text-[11px] font-mono tabular-nums font-semibold text-[var(--theme-status-success-text)] bg-[var(--theme-status-success-bg)]/10 px-2 py-0.5 rounded border border-[var(--theme-status-success-border)]/20">
+                                                        <span className="text-[11px] font-mono tabular-nums font-semibold text-[var(--theme-status-success-text)] bg-[var(--theme-status-success-bg)] px-2 py-0.5 rounded border border-[var(--theme-status-success-border)]">
                                                             Barcode: {approval.barcode}
                                                         </span>
                                                         {siteName && (
@@ -364,7 +364,7 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                                                         setSelectedAuditRecord(approval);
                                                         setIsApprovalDetailsOpen(true);
                                                     }}
-                                                    className="min-h-11 sm:h-8 flex-1 md:flex-initial px-3.5 sm:px-3 rounded-xl sm:rounded-lg bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] active:scale-[0.98] transition-all flex items-center justify-center gap-1 text-[12px] font-semibold cursor-pointer shadow-xs touch-manipulation"
+                                                    className="min-h-11 sm:h-8 flex-1 md:flex-initial px-3.5 sm:px-3 rounded-xl sm:rounded-lg bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] active:scale-[0.98] transition-all flex items-center justify-center gap-1 text-[12px] font-semibold cursor-pointer shadow-2xs touch-manipulation"
                                                 >
                                                     <span>Details</span>
                                                     <ChevronRight size={13} />
@@ -373,7 +373,7 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDeleteAuditRecord(approval)}
-                                                        className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-[var(--theme-status-danger-bg)]/10 text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]/20 hover:bg-[var(--theme-status-danger-bg)]/15 transition-all flex items-center justify-center cursor-pointer active:scale-[0.98] touch-manipulation"
+                                                        className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] hover:bg-[var(--theme-status-danger-bg)]/80 transition-all flex items-center justify-center cursor-pointer active:scale-[0.98] touch-manipulation shadow-2xs"
                                                         title="Delete Mapping"
                                                     >
                                                         <Trash2 size={14} />
@@ -390,8 +390,8 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                     {/* Pagination Controls after 15 items */}
                     {filteredBarcodes.length > 0 && (
                         <div className="flex flex-wrap justify-between items-center mt-5 pt-3.5 border-t border-[var(--theme-border)] gap-3">
-                            <div className="text-[12px] font-medium text-[var(--theme-text-secondary)]">
-                                Showing <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{(currentBarcodePage - 1) * BARCODE_PER_PAGE + 1} - {Math.min(currentBarcodePage * BARCODE_PER_PAGE, filteredBarcodes.length)}</span> of <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{filteredBarcodes.length}</span> Records
+                            <div className="text-xs font-normal text-[var(--theme-text-secondary)]">
+                                Showing <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{(currentBarcodePage - 1) * BARCODE_PER_PAGE + 1} - {Math.min(currentBarcodePage * BARCODE_PER_PAGE, filteredBarcodes.length)}</span> of <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{filteredBarcodes.length}</span> records
                             </div>
 
                             {totalPages > 1 && (
@@ -400,7 +400,7 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                                         type="button"
                                         onClick={() => setCurrentBarcodePage(prev => Math.max(1, prev - 1))}
                                         disabled={currentBarcodePage === 1}
-                                        className="min-h-11 sm:h-8 px-3 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-hover)] text-[var(--theme-text-primary)] rounded-lg text-[12px] font-semibold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98] transition-all shadow-xs flex items-center justify-center touch-manipulation"
+                                        className="min-h-11 sm:h-8 px-3 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-lg text-xs font-medium disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98] transition-all shadow-2xs flex items-center justify-center touch-manipulation"
                                     >
                                         <ChevronLeft size={13} className="inline mr-0.5" /> Prev
                                     </button>
@@ -408,32 +408,32 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                                     {Array.from({ length: totalPages }, (_, i) => i + 1)
                                         .filter(p => p === 1 || p === totalPages || Math.abs(p - currentBarcodePage) <= 1)
                                         .map((p, idx, arr) => {
-                                            const prevP = arr[idx - 1];
-                                            const hasGap = prevP && p - prevP > 1;
+                                             const prevP = arr[idx - 1];
+                                             const hasGap = prevP && p - prevP > 1;
 
-                                            return (
-                                                <React.Fragment key={p}>
-                                                    {hasGap && <span className="px-1 text-[var(--theme-text-secondary)] text-[12px]">...</span>}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setCurrentBarcodePage(p)}
-                                                        className={`min-h-11 min-w-11 sm:min-h-7 sm:min-w-7 sm:w-7 sm:h-7 rounded-lg text-[12px] font-semibold font-mono tabular-nums transition-all cursor-pointer active:scale-[0.98] flex items-center justify-center touch-manipulation ${
-                                                            currentBarcodePage === p
-                                                                ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs'
-                                                                : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)] hover:text-[var(--theme-text-primary)]'
-                                                        }`}
-                                                    >
-                                                        {p}
-                                                    </button>
-                                                </React.Fragment>
-                                            );
-                                        })}
+                                             return (
+                                                 <React.Fragment key={p}>
+                                                     {hasGap && <span className="px-1 text-[var(--theme-text-secondary)] text-xs">...</span>}
+                                                     <button
+                                                         type="button"
+                                                         onClick={() => setCurrentBarcodePage(p)}
+                                                         className={`min-h-11 min-w-11 sm:min-h-7 sm:min-w-7 sm:w-7 sm:h-7 rounded-lg text-xs font-medium font-mono tabular-nums transition-all cursor-pointer active:scale-[0.98] flex items-center justify-center touch-manipulation ${
+                                                             currentBarcodePage === p
+                                                                 ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold shadow-2xs'
+                                                                 : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)] hover:text-[var(--theme-text-primary)]'
+                                                         }`}
+                                                     >
+                                                         {p}
+                                                     </button>
+                                                 </React.Fragment>
+                                             );
+                                         })}
 
                                     <button
                                         type="button"
                                         onClick={() => setCurrentBarcodePage(prev => Math.min(totalPages, prev + 1))}
                                         disabled={currentBarcodePage >= totalPages}
-                                        className="min-h-11 sm:h-8 px-3 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-hover)] text-[var(--theme-text-primary)] rounded-lg text-[12px] font-semibold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98] transition-all shadow-xs flex items-center justify-center touch-manipulation"
+                                        className="min-h-11 sm:h-8 px-3 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-lg text-xs font-medium disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98] transition-all shadow-2xs flex items-center justify-center touch-manipulation"
                                     >
                                         Next <ChevronRight size={13} className="inline ml-0.5" />
                                     </button>

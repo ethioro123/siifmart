@@ -57,8 +57,8 @@ export const InventoryDesktopTable: React.FC<InventoryDesktopTableProps> = ({
 
     return (
         <table className="w-full text-left border-collapse hidden md:table">
-            <thead className="sticky top-0 bg-[var(--theme-bg-subtle)] z-10 border-b border-[var(--theme-border)]">
-                <tr className="bg-[var(--theme-bg-subtle)]">
+            <thead className="sticky top-0 bg-[var(--theme-thead-bg)] text-[var(--theme-thead-text)] z-10 border-b border-[var(--theme-border)]">
+                <tr className="bg-[var(--theme-thead-bg)]">
                     <th className="py-3 px-3.5 w-10">
                         <div className="relative flex items-center justify-center">
                             <input
@@ -75,74 +75,74 @@ export const InventoryDesktopTable: React.FC<InventoryDesktopTableProps> = ({
                         </div>
                     </th>
 
-                    <th className="py-3 px-3.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('name')}>
+                    <th className="py-3 px-3.5 text-xs font-semibold text-[var(--theme-thead-text)] cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('name')}>
                         <div className="flex items-center gap-1.5">
                             Product
-                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'name' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
+                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'name' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
                                 <ArrowUpDown size={11} className={sortConfig?.key === 'name' && sortConfig.direction === 'asc' ? 'rotate-180' : ''} />
                             </div>
                         </div>
                     </th>
-                    <th className="py-3 px-3.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('location')}>
+                    <th className="py-3 px-3.5 text-xs font-semibold text-[var(--theme-thead-text)] cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('location')}>
                         <div className="flex items-center gap-1.5">
                             Location
-                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'location' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
+                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'location' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
                                 <ArrowUpDown size={11} className={sortConfig?.key === 'location' && sortConfig.direction === 'asc' ? 'rotate-180' : ''} />
                             </div>
                         </div>
                     </th>
-                    <th className="py-3 px-3.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider text-center cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('stock')}>
+                    <th className="py-3 px-3.5 text-xs font-semibold text-[var(--theme-thead-text)] text-center cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('stock')}>
                         <div className="flex items-center justify-center gap-1.5">
                             Stock
-                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'stock' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
+                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'stock' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
                                 <ArrowUpDown size={11} className={sortConfig?.key === 'stock' && sortConfig.direction === 'asc' ? 'rotate-180' : ''} />
                             </div>
                         </div>
                     </th>
 
-                    <th className="py-3 px-3.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider text-right cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('price')}>
+                    <th className="py-3 px-3.5 text-xs font-semibold text-[var(--theme-thead-text)] text-right cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('price')}>
                         <div className="flex items-center justify-end gap-1.5">
                             Selling price
-                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'price' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
+                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'price' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
                                 <ArrowUpDown size={11} className={sortConfig?.key === 'price' && sortConfig.direction === 'asc' ? 'rotate-180' : ''} />
                             </div>
                         </div>
                     </th>
                     {showCostPrice && (
-                        <th className="py-3 px-3.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider text-right cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('costPrice')}>
+                        <th className="py-3 px-3.5 text-xs font-semibold text-[var(--theme-thead-text)] text-right cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('costPrice')}>
                             <div className="flex items-center justify-end gap-1.5">
                                 Cost
-                                <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'costPrice' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
+                                <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'costPrice' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
                                     <ArrowUpDown size={11} className={sortConfig?.key === 'costPrice' && sortConfig.direction === 'asc' ? 'rotate-180' : ''} />
                                 </div>
                             </div>
                         </th>
                     )}
-                    <th className="py-3 px-3.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider text-right cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('assetValue')}>
+                    <th className="py-3 px-3.5 text-xs font-semibold text-[var(--theme-thead-text)] text-right cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('assetValue')}>
                         <div className="flex items-center justify-end gap-1.5">
-                            Total Value
-                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'assetValue' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
+                            Total value
+                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'assetValue' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
                                 <ArrowUpDown size={11} className={sortConfig?.key === 'assetValue' && sortConfig.direction === 'asc' ? 'rotate-180' : ''} />
                             </div>
                         </div>
                     </th>
-                    <th className="py-3 px-3.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider text-center cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('abc')}>
+                    <th className="py-3 px-3.5 text-xs font-semibold text-[var(--theme-thead-text)] text-center cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('abc')}>
                         <div className="flex items-center justify-center gap-1.5">
                             Class
-                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'abc' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
+                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'abc' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
                                 <ArrowUpDown size={11} className={sortConfig?.key === 'abc' && sortConfig.direction === 'asc' ? 'rotate-180' : ''} />
                             </div>
                         </div>
                     </th>
-                    <th className="py-3 px-3.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider text-right cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('createdAt')}>
+                    <th className="py-3 px-3.5 text-xs font-semibold text-[var(--theme-thead-text)] text-right cursor-pointer hover:text-[var(--theme-text-primary)] transition-colors group select-none" onClick={() => handleSort('createdAt')}>
                         <div className="flex items-center justify-end gap-1.5">
                             Date
-                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'createdAt' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
+                            <div className={`p-1 rounded-md transition-colors ${sortConfig?.key === 'createdAt' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-secondary)]'}`}>
                                 <ArrowUpDown size={11} className={sortConfig?.key === 'createdAt' && sortConfig.direction === 'asc' ? 'rotate-180' : ''} />
                             </div>
                         </div>
                     </th>
-                    <th className="py-3 px-3.5 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider text-right w-24">Actions</th>
+                    <th className="py-3 px-3.5 text-xs font-semibold text-[var(--theme-thead-text)] text-right w-24">Actions</th>
                 </tr>
             </thead>
             <tbody className="divide-y divide-[var(--theme-border)]">
@@ -154,17 +154,17 @@ export const InventoryDesktopTable: React.FC<InventoryDesktopTableProps> = ({
                     const isOutOfStock = stockVal <= 0;
                     const isLowStock = stockVal < threshold;
                     const stockColor = isOutOfStock
-                        ? 'bg-[var(--theme-status-danger-bg)]/10 text-[var(--theme-status-error-text)] border-[var(--theme-status-danger-border)]/25'
+                        ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
                         : isLowStock
-                        ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]/25'
-                        : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]/25';
+                        ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]'
+                        : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]';
                     const packDesc = formatPackagingDescription(product, stockVal);
 
                     return (
                         <tr
                             key={product.id}
                             onClick={() => setSelectedViewProduct(product)}
-                            className={`group hover:bg-[var(--theme-bg-subtle)] transition-colors duration-150 cursor-pointer ${isSelected ? 'bg-[var(--theme-bg-subtle)]' : ''}`}
+                            className={`group hover:bg-[var(--theme-table-row-hover)] transition-colors duration-150 cursor-pointer ${isSelected ? 'bg-[var(--theme-bg-subtle)]' : ''}`}
                         >
                             {/* Checkbox */}
                             <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
@@ -260,7 +260,7 @@ export const InventoryDesktopTable: React.FC<InventoryDesktopTableProps> = ({
                                                 )}
                                             </div>
                                         ) : (
-                                            <span className="text-[11px] font-medium text-[var(--theme-status-error-text)] bg-[var(--theme-status-danger-bg)]/10 px-2 py-0.5 rounded border border-[var(--theme-status-danger-border)]/20">Not assigned</span>
+                                            <span className="text-xs font-medium text-[var(--theme-status-danger-text)] bg-[var(--theme-status-danger-bg)] px-2 py-0.5 rounded border border-[var(--theme-status-danger-border)]">Not assigned</span>
                                         );
                                     })()
                                 )}
@@ -307,9 +307,9 @@ export const InventoryDesktopTable: React.FC<InventoryDesktopTableProps> = ({
                             {/* Class */}
                             <td className="py-4 px-4 text-center">
                                 <div className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold border transition-all ${
-                                    abc === 'A' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]/30' :
-                                    abc === 'B' ? 'bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border-[var(--theme-border-focus)]/30' :
-                                    'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]'
+                                    abc === 'A' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]' :
+                                    abc === 'B' ? 'bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)]' :
+                                    'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]'
                                 }`}>
                                     {abc}
                                 </div>
@@ -333,7 +333,7 @@ export const InventoryDesktopTable: React.FC<InventoryDesktopTableProps> = ({
                                 <div className="flex items-center justify-end gap-1 opacity-100" onClick={(e) => e.stopPropagation()}>
                                     <button
                                         onClick={() => setSelectedViewProduct(product)}
-                                        className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 hover:bg-[var(--theme-accent)]/10 hover:text-[var(--theme-accent)] text-[var(--theme-text-muted)] rounded-lg transition-colors cursor-pointer"
+                                        className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 hover:bg-[var(--theme-bg-card-hover)] hover:text-[var(--theme-text-primary)] text-[var(--theme-text-muted)] rounded-lg transition-colors cursor-pointer"
                                         aria-label="View Product Details" title="View Product Details"
                                     >
                                         <Eye size={14} />
@@ -352,14 +352,14 @@ export const InventoryDesktopTable: React.FC<InventoryDesktopTableProps> = ({
                                                 </Protected>
                                                 <button
                                                     onClick={() => handleOpenEditProduct(product)}
-                                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 hover:bg-[var(--theme-accent)]/10 hover:text-[var(--theme-accent)] text-[var(--theme-text-muted)] rounded-lg transition-colors cursor-pointer"
+                                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 hover:bg-[var(--theme-bg-card-hover)] hover:text-[var(--theme-text-primary)] text-[var(--theme-text-muted)] rounded-lg transition-colors cursor-pointer"
                                                     aria-label="Edit Product" title="Edit Product"
                                                 >
                                                     <Edit size={14} />
                                                 </button>
                                                 <button
                                                     onClick={() => handleDeleteProduct(product.id)}
-                                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 hover:bg-[var(--theme-status-danger-bg)]/10 hover:text-[var(--theme-status-error-text)] text-[var(--theme-text-muted)] rounded-lg transition-colors cursor-pointer"
+                                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 hover:bg-[var(--theme-status-danger-bg)] hover:text-[var(--theme-status-danger-text)] text-[var(--theme-text-muted)] rounded-lg transition-colors cursor-pointer"
                                                     aria-label="Delete Product" title="Delete Product"
                                                 >
                                                     <Trash2 size={14} />

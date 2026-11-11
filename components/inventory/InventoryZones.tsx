@@ -187,19 +187,19 @@ export const InventoryZones: React.FC = () => {
 
             {/* Zones Grid List */}
             {isLoading && zones.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-12 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-xs">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 border border-[var(--theme-accent)]/20 flex items-center justify-center text-[var(--theme-accent)] mb-3">
+                <div className="flex flex-col items-center justify-center p-12 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-2xs">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] flex items-center justify-center text-[var(--theme-status-info-text)] mb-3">
                         <RefreshCw className="animate-spin" size={18} />
                     </div>
                     <p className="text-[13px] text-[var(--theme-text-secondary)] font-medium">Loading storage zones...</p>
                 </div>
             ) : zones.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-12 sm:p-16 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-xs space-y-4">
-                    <div className="w-12 h-12 rounded-xl bg-[var(--theme-status-warning-bg)]/10 border border-[var(--theme-status-warning-border)]/20 flex items-center justify-center text-[var(--theme-status-warning-text)]">
+                <div className="flex flex-col items-center justify-center p-12 sm:p-16 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-2xs space-y-4">
+                    <div className="w-12 h-12 rounded-xl bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] flex items-center justify-center text-[var(--theme-status-warning-text)]">
                         <AlertCircle size={22} />
                     </div>
                     <div>
-                        <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight">No Zones Configured</h3>
+                        <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight">No zones configured</h3>
                         <p className="text-[13px] text-[var(--theme-text-secondary)] mt-1 max-w-md mx-auto leading-relaxed">
                             There are currently no storage zones defined for {activeSite?.name || 'this facility'}. Initialize standard zones or define a custom layout.
                         </p>
@@ -209,18 +209,18 @@ export const InventoryZones: React.FC = () => {
                             type="button"
                             onClick={handleInitializeDefaults}
                             disabled={isLoading}
-                            className="min-h-11 sm:h-9 px-4 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-50 bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:opacity-95 active:scale-[0.98] transition-all touch-manipulation"
+                            className="min-h-11 sm:h-9 px-4 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-2xs disabled:opacity-50 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:bg-[var(--theme-primary-hover)] active:bg-[var(--theme-primary-active)] transition-all touch-manipulation"
                         >
                             <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-                            <span>Initialize Default Zones</span>
+                            <span>Initialize default zones</span>
                         </button>
                         {['group_ceo', 'country_managing_director', 'warehouse_manager', 'store_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '') && (
                             <button
                                 type="button"
                                 onClick={() => setIsCreateOpen(true)}
-                                className="min-h-11 sm:h-9 px-4 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-[0.98] touch-manipulation"
+                                className="min-h-11 sm:h-9 px-4 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer active:scale-[0.98] touch-manipulation"
                             >
-                                <span>Add Custom Zone</span>
+                                <span>Add custom zone</span>
                             </button>
                         )}
                     </div>

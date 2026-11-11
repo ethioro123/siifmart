@@ -121,7 +121,7 @@ export const InventoryStockList: React.FC<InventoryStockListProps> = ({
 
     return (
         <div className="flex min-w-0 flex-col" aria-busy={isLoading}>
-            <div className="flex-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex flex-col rounded-2xl isolate overflow-hidden shadow-xs">
+            <div className="flex-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex flex-col rounded-2xl isolate overflow-hidden shadow-2xs">
                 <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--theme-border)] px-3.5 py-4 sm:px-6 sm:py-5">
                     <div className="min-w-0"><h2 className="text-base sm:text-lg font-semibold tracking-tight text-[var(--theme-text-primary)]">Stock list</h2><p className="mt-0.5 sm:mt-1 text-xs sm:text-sm text-[var(--theme-text-secondary)] break-words">{activeSite?.name || 'Authorized facilities'} · {t('inventory.inventorySummaryHint')}</p></div>
                     <div className="rounded-xl bg-[var(--theme-bg-subtle)] px-3 py-2 text-xs sm:text-sm tabular-nums text-[var(--theme-text-primary)]" role="status">{isLoading ? 'Updating stock…' : t('inventory.matchingProducts', { count: formatCompactNumber(totalCount) })}</div>
@@ -191,32 +191,32 @@ export const InventoryStockList: React.FC<InventoryStockListProps> = ({
 
                 {/* Product Pagination Controls */}
                 <div className="flex flex-col sm:flex-row justify-between items-center gap-4 p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] rounded-b-2xl">
-                    <div className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider flex items-center gap-2.5">
-                        This page: <span className="text-[var(--theme-text-primary)] font-bold font-mono tabular-nums">{visibleProducts.length}</span> <span className="text-[var(--theme-text-muted)]">/</span> <span className="text-[var(--theme-text-secondary)] font-mono tabular-nums">{formatCompactNumber(totalCount)}</span> Products
+                    <div className="text-xs font-normal text-[var(--theme-text-secondary)] flex items-center gap-2">
+                        This page: <span className="text-[var(--theme-text-primary)] font-semibold font-mono tabular-nums">{visibleProducts.length}</span> <span className="text-[var(--theme-text-muted)]">/</span> <span className="text-[var(--theme-text-secondary)] font-mono tabular-nums">{formatCompactNumber(totalCount)}</span> products
                     </div>
                     <div className="flex items-center gap-3">
                         <button
                             type="button"
                             onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                             disabled={currentPage === 1 || isLoading}
-                            className="min-h-11 px-3.5 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-30 rounded-xl text-xs font-semibold text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] flex items-center gap-1.5 group cursor-pointer shadow-xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                            className="min-h-11 px-3.5 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-30 rounded-xl text-xs font-medium text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] flex items-center gap-1.5 group cursor-pointer shadow-2xs active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                         >
                             <ChevronLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
                             Prev
                         </button>
 
-                        <div className="flex items-center gap-2 bg-[var(--theme-bg-card)] px-3 py-1.5 rounded-xl border border-[var(--theme-border)] shadow-xs">
-                            <span className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Page</span>
+                        <div className="flex items-center gap-2 bg-[var(--theme-bg-card)] px-3 py-1.5 rounded-xl border border-[var(--theme-border)] shadow-2xs">
+                            <span className="text-xs text-[var(--theme-text-secondary)] font-normal">Page</span>
                             <span className="text-xs font-semibold text-[var(--theme-text-primary)] font-mono tabular-nums">{currentPage}</span>
-                            <span className="text-[var(--theme-text-muted)] mx-0.5 text-[11px]">/</span>
-                            <span className="text-xs font-semibold text-[var(--theme-text-secondary)] font-mono tabular-nums">{Math.max(1, Math.ceil(totalCount / itemsPerPage))}</span>
+                            <span className="text-[var(--theme-text-muted)] mx-0.5 text-xs">/</span>
+                            <span className="text-xs font-normal text-[var(--theme-text-secondary)] font-mono tabular-nums">{Math.max(1, Math.ceil(totalCount / itemsPerPage))}</span>
                         </div>
 
                         <button
                             type="button"
                             onClick={() => setCurrentPage(prev => Math.min(prev + 1, Math.max(1, Math.ceil(totalCount / itemsPerPage))))}
                             disabled={currentPage >= Math.ceil(totalCount / itemsPerPage) || isLoading}
-                            className="min-h-11 px-3.5 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-30 rounded-xl text-xs font-semibold text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] flex items-center gap-1.5 group cursor-pointer shadow-xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                            className="min-h-11 px-3.5 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] disabled:opacity-30 rounded-xl text-xs font-medium text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] flex items-center gap-1.5 group cursor-pointer shadow-2xs active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                         >
                             Next
                             <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />

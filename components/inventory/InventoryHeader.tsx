@@ -33,11 +33,11 @@ export const InventoryHeader: React.FC<InventoryHeaderProps> = ({
         <div className="flex-none p-3.5 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
                 <div>
-                    <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
+                    <h1 className="text-xl sm:text-2xl font-semibold text-[var(--theme-text-primary)] tracking-tight">
                         Inventory Command
                     </h1>
-                    <div className="flex items-center gap-2 mt-1.5 sm:mt-2">
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                    <div className="flex items-center gap-2 mt-1 sm:mt-1.5">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                             isReadOnly
                                 ? "bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]"
                                 : "bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]"
@@ -53,7 +53,7 @@ export const InventoryHeader: React.FC<InventoryHeaderProps> = ({
                         permission="ADD_PRODUCT"
                         onClick={handleOpenAddProduct}
                         disabled={isReadOnly}
-                        className="min-h-11 flex-1 sm:flex-initial justify-center px-4 rounded-xl bg-[var(--theme-btn-primary-bg)] text-[var(--theme-btn-primary-text)] hover:opacity-90 font-semibold text-xs transition-colors flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50 active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="min-h-11 flex-1 sm:flex-initial justify-center px-4 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:bg-[var(--theme-primary-hover)] active:bg-[var(--theme-primary-active)] font-semibold text-xs transition-colors flex items-center gap-2 shadow-2xs cursor-pointer disabled:opacity-50 active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
                         <Plus size={16} />
                         Create Product
@@ -62,7 +62,7 @@ export const InventoryHeader: React.FC<InventoryHeaderProps> = ({
                         onClick={() => { setLabelsToPrint([]); setIsPrintHubOpen(true); }}
                         variant="secondary"
                         icon={<Printer size={16} />}
-                        className="min-h-11 flex-1 sm:flex-initial justify-center px-4 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-panel-hover)] border border-[var(--theme-border)] font-semibold text-xs transition-colors flex items-center gap-2 shadow-xs cursor-pointer active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="min-h-11 flex-1 sm:flex-initial justify-center px-4 rounded-xl bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-border)] font-semibold text-xs transition-colors flex items-center gap-2 shadow-2xs cursor-pointer active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
                         Print Labels
                     </Button>
@@ -88,7 +88,7 @@ export const InventoryHeader: React.FC<InventoryHeaderProps> = ({
                             onClick={() => setActiveTab(tab.id as InventoryTab)}
                             className={`min-h-11 shrink-0 flex items-center gap-2 border border-transparent px-3.5 sm:px-4 py-2 rounded-lg sm:rounded-xl text-xs whitespace-nowrap transition-colors relative cursor-pointer active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
                                 isSelected
-                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs border-[var(--theme-border)] font-semibold'
+                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-2xs border-[var(--theme-border)] font-semibold'
                                     : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] font-medium'
                             }`}
                         >
