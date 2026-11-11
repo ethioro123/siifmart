@@ -198,17 +198,17 @@ export default function PurchaseRequests() {
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm">Destination warehouse
-            <select required value={destinationId} onChange={event => setDestinationId(event.target.value)} className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]">
+            <select required value={destinationId} onChange={event => setDestinationId(event.target.value)} className="ui-input w-full">
               <option value="">Choose a warehouse or DC</option>
               {warehouses.map(site => <option key={site.id} value={site.id}>{site.name}</option>)}
             </select>
           </label>
           <label className="space-y-1 text-sm">Request title
-            <input required minLength={3} maxLength={160} value={title} onChange={event => setTitle(event.target.value)} className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" />
+            <input required minLength={3} maxLength={160} value={title} onChange={event => setTitle(event.target.value)} className="ui-input w-full" />
           </label>
         </div>
         <label className="block space-y-1 text-sm">Business reason
-          <textarea required minLength={3} maxLength={1200} value={reason} onChange={event => setReason(event.target.value)} className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" />
+          <textarea required minLength={3} maxLength={1200} value={reason} onChange={event => setReason(event.target.value)} className="ui-input w-full" />
         </label>
         {items.map((item, index) => <div key={index} className="grid items-end gap-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-3 sm:grid-cols-[minmax(0,1fr)_6rem_auto]">
           <label className="space-y-1 text-sm">Existing catalog item
@@ -217,18 +217,18 @@ export default function PurchaseRequests() {
               setItems(rows => rows.map((row, i) => i === index ? {
                 ...row, product_id: product?.id || '', product_name: product?.name || '', sku: product?.sku || ''
               } : row));
-            }} className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]">
+            }} className="ui-input w-full">
               <option value="">Choose an item already in your site catalog</option>
               {requestableProducts.map(product => <option key={product.id} value={product.id}>{product.name} · {product.sku}</option>)}
             </select>
           </label>
-          <label className="space-y-1 text-sm">Quantity<input aria-label="Quantity" type="number" min="1" required value={item.quantity} onChange={e => setItems(rows => rows.map((row, i) => i === index ? { ...row, quantity: e.target.value } : row))} className="min-h-11 w-full rounded-xl border border-[var(--theme-border)] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" /></label>
-          <button type="button" aria-label="Remove item" onClick={() => setItems(rows => rows.filter((_, i) => i !== index))} disabled={items.length === 1} className="flex min-h-11 items-center justify-center rounded-xl border border-[var(--theme-border)] px-3 text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] disabled:opacity-40"><X size={16} /></button>
+          <label className="space-y-1 text-sm">Quantity<input aria-label="Quantity" type="number" min="1" required value={item.quantity} onChange={e => setItems(rows => rows.map((row, i) => i === index ? { ...row, quantity: e.target.value } : row))} className="ui-input w-full" /></label>
+          <button type="button" aria-label="Remove item" onClick={() => setItems(rows => rows.filter((_, i) => i !== index))} disabled={items.length === 1} className="ui-action ui-action--secondary min-w-11 px-3 cursor-pointer"><X size={16} /></button>
         </div>)}
         {!warehouses.length && <p role="status" className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-3 text-sm text-[var(--theme-text-secondary)]">No receiving warehouse or DC is available in your assigned scope.</p>}
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setItems(rows => [...rows, blankItem()])} className="min-h-11 rounded-xl border border-[var(--theme-border)] px-4 py-2 text-sm font-medium text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] cursor-pointer disabled:opacity-50"><Plus size={16} className="mr-1 inline" />Add item</button>
-          <button disabled={submit.isPending || !warehouses.length} className="min-h-11 rounded-xl bg-[var(--theme-primary)] px-5 py-2.5 font-medium text-[var(--theme-primary-text)] cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2">{submit.isPending ? 'Submitting…' : 'Submit stock request'}</button>
+          <button type="button" onClick={() => setItems(rows => [...rows, blankItem()])} className="ui-action ui-action--secondary cursor-pointer"><Plus size={16} />Add item</button>
+          <button disabled={submit.isPending || !warehouses.length} className="ui-action ui-action--primary cursor-pointer">{submit.isPending ? 'Submitting…' : 'Submit stock request'}</button>
         </div>
       </form>}
 
@@ -244,32 +244,32 @@ export default function PurchaseRequests() {
           </div>
         </div>
         <label className="block space-y-1 text-sm">Product or need
-          <input required minLength={2} maxLength={160} value={suggestedName} onChange={event => setSuggestedName(event.target.value)} placeholder="For example, lactose-free 1L milk" className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" />
+          <input required minLength={2} maxLength={160} value={suggestedName} onChange={event => setSuggestedName(event.target.value)} placeholder="For example, lactose-free 1L milk" className="ui-input w-full" />
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm">Category (optional)
-            <input maxLength={100} value={suggestedCategory} onChange={event => setSuggestedCategory(event.target.value)} placeholder="Dairy" className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" />
+            <input maxLength={100} value={suggestedCategory} onChange={event => setSuggestedCategory(event.target.value)} placeholder="Dairy" className="ui-input w-full" />
           </label>
           <label className="space-y-1 text-sm">Brand or example (optional)
-            <input maxLength={160} value={brandOrExample} onChange={event => setBrandOrExample(event.target.value)} className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" />
+            <input maxLength={160} value={brandOrExample} onChange={event => setBrandOrExample(event.target.value)} className="ui-input w-full" />
           </label>
         </div>
         <label className="block space-y-1 text-sm">Useful details (optional)
-          <input maxLength={500} value={productDetails} onChange={event => setProductDetails(event.target.value)} placeholder="Size, pack type, or key feature" className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" />
+          <input maxLength={500} value={productDetails} onChange={event => setProductDetails(event.target.value)} placeholder="Size, pack type, or key feature" className="ui-input w-full" />
         </label>
         <label className="block space-y-1 text-sm">What did you observe?
-          <textarea required minLength={3} maxLength={1000} value={demandSignal} onChange={event => setDemandSignal(event.target.value)} placeholder="Customer requests, unmet need, or repeated substitute requests" className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" />
+          <textarea required minLength={3} maxLength={1000} value={demandSignal} onChange={event => setDemandSignal(event.target.value)} placeholder="Customer requests, unmet need, or repeated substitute requests" className="ui-input w-full" />
         </label>
         <label className="block space-y-1 text-sm">Approximate customer requests (optional)
-          <input type="number" min="0" step="1" value={requestCount} onChange={event => setRequestCount(event.target.value)} className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" />
+          <input type="number" min="0" step="1" value={requestCount} onChange={event => setRequestCount(event.target.value)} className="ui-input w-full" />
         </label>
-        <button disabled={productSuggestions.submit.isPending} className="min-h-11 rounded-xl bg-[var(--theme-primary)] px-5 py-2.5 font-medium text-[var(--theme-primary-text)] cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2">
+        <button disabled={productSuggestions.submit.isPending} className="ui-action ui-action--primary cursor-pointer">
           {productSuggestions.submit.isPending ? 'Sending…' : 'Send suggestion'}
         </button>
       </form>}
       {view === 'suggestions' && !canSubmitSuggestion && <div className="ui-card p-6 text-sm text-[var(--theme-text-secondary)]">Product suggestions are submitted by staff assigned to an operating site. You can review available suggestions below.</div>}
       </div>
-      <aside className="space-y-4 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-5">
+      <aside className="ui-card space-y-4 p-5">
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-muted)]">Your workspace</p>
         <div className="flex items-start gap-2 text-sm text-[var(--theme-text-primary)]"><MapPin size={16} className="mt-0.5 shrink-0 text-[var(--theme-accent)]" /><div><p className="font-medium">{assignedSite?.name || 'No facility assigned'}</p><p className="mt-1 text-xs text-[var(--theme-text-secondary)]">{user?.regionCode || assignedSite?.regionCode || 'Assigned facility scope'}</p></div></div>
         <div className="border-t border-[var(--theme-border)] pt-4">
@@ -284,8 +284,8 @@ export default function PurchaseRequests() {
     </div>
 
     <div className="flex flex-col gap-3 ui-card p-4 sm:flex-row sm:items-center">
-      <div className="relative min-w-0 flex-1"><Search size={16} className="pointer-events-none absolute left-3 top-3.5 text-[var(--theme-text-muted)]" /><input aria-label="Search request history" value={search} onChange={event => setSearch(event.target.value)} placeholder={view === 'stock' ? 'Search request number, title or requester…' : 'Search product suggestions…'} className="min-h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] py-2 pl-10 pr-3 text-sm text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" /></div>
-      <select aria-label="Filter request status" value={statusFilter} onChange={event => setStatusFilter(event.target.value)} className="min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 text-sm text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]">
+      <div className="relative min-w-0 flex-1"><Search size={16} className="pointer-events-none absolute left-3 top-3.5 text-[var(--theme-text-muted)]" /><input aria-label="Search request history" value={search} onChange={event => setSearch(event.target.value)} placeholder={view === 'stock' ? 'Search request number, title or requester…' : 'Search product suggestions…'} className="ui-input w-full pl-10" /></div>
+      <select aria-label="Filter request status" value={statusFilter} onChange={event => setStatusFilter(event.target.value)} className="ui-input">
         {(view === 'stock' ? ['All', 'Submitted', 'Approved', 'Rejected', 'Converted'] : ['All', 'Submitted', ...suggestionDecisions]).map(status => <option key={status} value={status}>{status === 'All' ? 'All statuses' : status}</option>)}
       </select>
     </div>
@@ -293,7 +293,7 @@ export default function PurchaseRequests() {
     {view === 'suggestions' && <section className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">Product suggestions visible to you</h2>
-        <button type="button" onClick={() => productSuggestions.refresh()} className="rounded-lg border px-3 py-2 text-sm">Refresh</button>
+        <button type="button" onClick={() => productSuggestions.refresh()} className="ui-action ui-action--secondary">Refresh</button>
       </div>
       {productSuggestions.suggestions.isLoading ? <p>Loading suggestions…</p>
         : productSuggestions.suggestions.error ? <p role="alert">{productSuggestions.suggestions.error.message}</p>
@@ -316,9 +316,9 @@ export default function PurchaseRequests() {
             {suggestion.customer_request_count !== null && <p className="text-xs text-[var(--theme-text-secondary)]">Approximate customer requests: {suggestion.customer_request_count}</p>}
             {suggestion.review_note && <p className="text-sm text-[var(--theme-text-secondary)]">Review note: {suggestion.review_note}</p>}
             {mayReview && <div className="space-y-2">
-              <input aria-label="Product suggestion review note" placeholder="Review note (required for decline or duplicate)" value={suggestionNotes[suggestion.id] || ''} onChange={event => setSuggestionNotes(notes => ({ ...notes, [suggestion.id]: event.target.value }))} className="w-full min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2.5 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" />
+              <input aria-label="Product suggestion review note" placeholder="Review note (required for decline or duplicate)" value={suggestionNotes[suggestion.id] || ''} onChange={event => setSuggestionNotes(notes => ({ ...notes, [suggestion.id]: event.target.value }))} className="ui-input w-full" />
               <div className="flex flex-wrap gap-2">
-                {suggestionDecisions.map(decision => <button key={decision} type="button" onClick={() => decideSuggestion(suggestion, decision)} disabled={productSuggestions.review.isPending} className="rounded-lg border px-3 py-2 text-sm">
+                {suggestionDecisions.map(decision => <button key={decision} type="button" onClick={() => decideSuggestion(suggestion, decision)} disabled={productSuggestions.review.isPending} className="ui-action ui-action--secondary">
                   {decision === 'Under Review' ? 'Start review' : decision === 'Accepted for Sourcing' ? 'Accept for sourcing' : decision === 'Duplicate' ? 'Mark duplicate' : 'Decline'}
                 </button>)}
               </div>
@@ -330,7 +330,7 @@ export default function PurchaseRequests() {
     {view === 'stock' && <section className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">Stock requests visible to you</h2>
-        <button type="button" onClick={() => refresh()} className="rounded-lg border px-3 py-2 text-sm">Refresh</button>
+        <button type="button" onClick={() => refresh()} className="ui-action ui-action--secondary">Refresh</button>
       </div>
       {requests.isLoading ? <p>Loading requests…</p> : requests.error ? <p role="alert">{requests.error.message}</p> : !visibleRequests.length ? <p className="text-sm text-[var(--theme-text-secondary)]">No stock requests match this view.</p> : visibleRequests.map(request =>
         <article key={request.id} className="space-y-3 ui-card p-5 sm:p-6">
@@ -346,8 +346,8 @@ export default function PurchaseRequests() {
           {request.decision_reason && <p className="text-sm text-[var(--theme-text-secondary)]">Review note: {request.decision_reason}</p>}
           {canReviewRequests && request.status === 'Submitted' && request.requester_employee_id !== user?.id && <div className="flex flex-wrap gap-2">
             <input aria-label="Decision note" placeholder="Note or rejection reason" value={decisionReasons[request.id] || ''} onChange={e => setDecisionReasons(notes => ({ ...notes, [request.id]: e.target.value }))} className="min-w-48 flex-1 rounded-lg border p-2" />
-            <button onClick={() => decideRequest(request, 'Approved')} disabled={review.isPending} className="min-h-11 rounded-xl border border-[var(--theme-border)] px-4 py-2 text-sm font-medium text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] cursor-pointer disabled:opacity-50"><Check size={16} className="mr-1 inline" />Buyer review</button>
-            <button onClick={() => decideRequest(request, 'Rejected')} disabled={review.isPending} className="min-h-11 rounded-xl border border-[var(--theme-border)] px-4 py-2 text-sm font-medium text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] cursor-pointer disabled:opacity-50">Reject</button>
+            <button type="button" onClick={() => decideRequest(request, 'Approved')} disabled={review.isPending} className="ui-action ui-action--secondary cursor-pointer"><Check size={16} />Buyer review</button>
+            <button type="button" onClick={() => decideRequest(request, 'Rejected')} disabled={review.isPending} className="ui-action ui-action--secondary cursor-pointer">Reject</button>
           </div>}
           {request.status === 'Approved' && canCreatePO && request.requester_employee_id !== user?.id && <button onClick={() => openPO(request)} className="rounded-lg bg-[var(--theme-accent)] px-3 py-2 text-[var(--theme-accent-contrast)]">Create draft PO</button>}
         </article>

@@ -77,25 +77,25 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onCl
         <Modal isOpen={isOpen} onClose={onClose} title="Add New Supplier" size="md" mobileFullScreen>
             <div className="space-y-4">
                 <div>
-                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5 block">Supplier Name *</label>
+                    <label className="ui-label">Supplier Name *</label>
                     <input
                         type="text"
-                        className="w-full h-11 px-3.5 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-primary)] font-semibold placeholder:text-[var(--theme-text-secondary)]/70 focus:outline-none focus:border-[var(--theme-accent)] transition-all"
+                        className="ui-input w-full"
                         placeholder="Enter supplier legal business name"
                         value={newSupName}
                         onChange={e => setNewSupName(e.target.value)}
                     />
                 </div>
                 <div>
-                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5 block">Contact person *</label>
+                    <label className="ui-label">Contact person *</label>
                     <input type="text" value={newSupContact} onChange={e => setNewSupContact(e.target.value)}
-                        className="w-full h-11 px-3.5 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-primary)]"
+                        className="ui-input w-full"
                         placeholder="Supplier contact name" />
                 </div>
                 <div>
-                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5 block">Supplier Type</label>
+                    <label className="ui-label">Supplier Type</label>
                     <select
-                        className="w-full h-11 px-3.5 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-primary)] font-semibold focus:outline-none focus:border-[var(--theme-accent)] transition-all cursor-pointer"
+                        className="ui-input w-full cursor-pointer"
                         value={newSupType}
                         onChange={e => setNewSupType(e.target.value as SupplierType)}
                         title="Select Supplier Type"
@@ -109,20 +109,20 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onCl
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5 block">Email</label>
+                        <label className="ui-label">Email</label>
                         <input
                             type="email"
-                            className="w-full h-11 px-3.5 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-primary)] font-semibold placeholder:text-[var(--theme-text-secondary)]/70 focus:outline-none focus:border-[var(--theme-accent)] transition-all"
+                            className="ui-input w-full"
                             placeholder="vendor@example.com"
                             value={newSupEmail}
                             onChange={e => setNewSupEmail(e.target.value)}
                         />
                     </div>
                     <div>
-                        <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5 block">Phone</label>
+                        <label className="ui-label">Phone</label>
                         <input
                             type="tel"
-                            className="w-full h-11 px-3.5 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs font-mono text-[var(--theme-text-primary)] font-semibold placeholder:text-[var(--theme-text-secondary)]/70 focus:outline-none focus:border-[var(--theme-accent)] transition-all"
+                            className="ui-input w-full font-mono"
                             placeholder="+251 / +254..."
                             value={newSupPhone}
                             onChange={e => setNewSupPhone(e.target.value)}
@@ -130,20 +130,20 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onCl
                     </div>
                 </div>
                 <div>
-                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5 block">Category</label>
+                    <label className="ui-label">Category</label>
                     <input
                         type="text"
-                        className="w-full h-11 px-3.5 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-primary)] font-semibold placeholder:text-[var(--theme-text-secondary)]/70 focus:outline-none focus:border-[var(--theme-accent)] transition-all"
+                        className="ui-input w-full"
                         placeholder="e.g. Produce, Grains, Dairy, Packaging"
                         value={newSupCategory}
                         onChange={e => setNewSupCategory(e.target.value)}
                     />
                 </div>
                 <div>
-                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5 block">Tax ID / TIN / National ID</label>
+                    <label className="ui-label">Tax ID / TIN / National ID</label>
                     <input
                         type="text"
-                        className="w-full h-11 px-3.5 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs font-mono text-[var(--theme-text-primary)] font-semibold placeholder:text-[var(--theme-text-secondary)]/70 focus:outline-none focus:border-[var(--theme-accent)] transition-all"
+                        className="ui-input w-full font-mono"
                         placeholder="TIN / National ID (Checked for uniqueness)"
                         value={newSupID}
                         onChange={e => setNewSupID(e.target.value)}
@@ -153,20 +153,20 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onCl
                     <p className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-2">Banking & Settlement (Dual-Control)</p>
                     <div className="grid grid-cols-2 gap-3 mb-3">
                         <div>
-                            <label className="text-[10px] font-semibold text-[var(--theme-text-secondary)] uppercase mb-1 block">Bank Name</label>
+                            <label className="ui-label">Bank Name</label>
                             <input
                                 type="text"
-                                className="w-full h-10 px-3 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-primary)] font-semibold focus:outline-none focus:border-[var(--theme-accent)]"
+                                className="ui-input w-full"
                                 placeholder="e.g. CBE, KCB, Equity"
                                 value={newSupBankName}
                                 onChange={e => setNewSupBankName(e.target.value)}
                             />
                         </div>
                         <div>
-                            <label className="text-[10px] font-semibold text-[var(--theme-text-secondary)] uppercase mb-1 block">Account Number</label>
+                            <label className="ui-label">Account Number</label>
                             <input
                                 type="text"
-                                className="w-full h-10 px-3 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs font-mono text-[var(--theme-text-primary)] font-semibold focus:outline-none focus:border-[var(--theme-accent)]"
+                                className="ui-input w-full font-mono"
                                 placeholder="Bank Account #"
                                 value={newSupBankAccountNumber}
                                 onChange={e => setNewSupBankAccountNumber(e.target.value)}
@@ -175,10 +175,10 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onCl
                     </div>
                 </div>
                 <div>
-                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5 block">Location</label>
+                    <label className="ui-label">Location</label>
                     <input
                         type="text"
-                        className="w-full h-11 px-3.5 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs text-[var(--theme-text-primary)] font-semibold placeholder:text-[var(--theme-text-secondary)]/70 focus:outline-none focus:border-[var(--theme-accent)] transition-all"
+                        className="ui-input w-full"
                         placeholder="City, District, Commercial Region"
                         value={newSupLocation}
                         onChange={e => setNewSupLocation(e.target.value)}

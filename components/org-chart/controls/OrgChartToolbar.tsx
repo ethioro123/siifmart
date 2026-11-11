@@ -84,9 +84,7 @@ export const OrgChartToolbar: React.FC<OrgChartToolbarProps> = ({
     };
 
     return (
-        <div className={`flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 p-3.5 rounded-2xl border transition-colors ${
-            'bg-[var(--theme-bg-panel)] border-[var(--theme-border)] shadow-xs'
-        }`}>
+        <div className="ui-panel flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 p-3.5">
             {/* Left: Matrix Branding & Headcount Badges */}
             <div className="flex items-center gap-2.5 flex-wrap">
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--theme-primary)]/10 dark:bg-[var(--theme-primary-muted)]/15 text-[var(--theme-primary)] dark:text-[var(--theme-text-secondary)] border border-[var(--theme-border)]/20">
@@ -117,13 +115,14 @@ export const OrgChartToolbar: React.FC<OrgChartToolbarProps> = ({
                         value={filters.searchTerm}
                         onChange={(e) => setFilters(prev => ({ ...prev, searchTerm: e.target.value }))}
                         placeholder="Search name, role, code..."
-                        className="w-full pl-8 pr-7 py-1.5 text-xs rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-muted)] outline-none focus:border-[var(--theme-border-focus)] transition-colors"
+                        className="ui-input w-full pl-9 pr-12"
                     />
                     {filters.searchTerm && (
                         <button
                             type="button"
                             onClick={handleClearSearch}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)]"
+                            className="ui-action ui-action--ghost absolute right-0 top-1/2 -translate-y-1/2 min-w-11 p-2"
+                            aria-label="Clear search"
                             title="Clear search"
                         >
                             <X size={12} />
@@ -136,7 +135,7 @@ export const OrgChartToolbar: React.FC<OrgChartToolbarProps> = ({
                     value={filters.siteId}
                     onChange={(e) => setFilters(prev => ({ ...prev, siteId: e.target.value }))}
                     title="Filter by facility or operational site"
-                    className="px-2.5 py-1.5 text-xs rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-border-focus)] cursor-pointer transition-colors"
+                    className="ui-input cursor-pointer"
                 >
                     <option value="">All Facilities / Sites</option>
                     {sites.map(s => (
@@ -149,7 +148,7 @@ export const OrgChartToolbar: React.FC<OrgChartToolbarProps> = ({
                     value={filters.department}
                     onChange={(e) => setFilters(prev => ({ ...prev, department: e.target.value }))}
                     title="Filter by department swimlane"
-                    className="px-2.5 py-1.5 text-xs rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-border-focus)] cursor-pointer transition-colors"
+                    className="ui-input cursor-pointer"
                 >
                     {departments.map(d => (
                         <option key={d.id} value={d.id}>{d.label}</option>
@@ -164,7 +163,7 @@ export const OrgChartToolbar: React.FC<OrgChartToolbarProps> = ({
                         hierarchyLevel: e.target.value ? Number(e.target.value) : null
                     }))}
                     title="Filter by command hierarchy level"
-                    className="px-2.5 py-1.5 text-xs rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-border-focus)] cursor-pointer transition-colors"
+                    className="ui-input cursor-pointer"
                 >
                     <option value="">All Hierarchy Tiers</option>
                     <option value="1">L1: Global Executive</option>
@@ -184,7 +183,7 @@ export const OrgChartToolbar: React.FC<OrgChartToolbarProps> = ({
                     value={filters.status}
                     onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
                     title="Filter by employee operational status"
-                    className="px-2.5 py-1.5 text-xs rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-border-focus)] cursor-pointer transition-colors"
+                    className="ui-input cursor-pointer"
                 >
                     <option value="">All Statuses</option>
                     <option value="Active">Active</option>
@@ -198,7 +197,7 @@ export const OrgChartToolbar: React.FC<OrgChartToolbarProps> = ({
                     <button
                         type="button"
                         onClick={handleReset}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[var(--theme-status-warning-border)] bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] text-xs font-semibold transition-colors cursor-pointer"
+                        className="ui-action ui-action--secondary cursor-pointer"
                         title="Reset all active filters"
                     >
                         <RotateCcw size={12} />

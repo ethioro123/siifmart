@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import Modal from './Modal';
 
 interface PromptModalProps {
@@ -30,6 +30,7 @@ export default function PromptModal({
 }: PromptModalProps) {
   const [inputValue, setInputValue] = useState(defaultValue);
   const [error, setError] = useState('');
+  const errorId = useId();
 
   useEffect(() => {
     if (isOpen) {
@@ -63,14 +64,16 @@ export default function PromptModal({
       footer={
         <div className="flex gap-3 justify-end">
           <button
+            type="button"
             onClick={handleClose}
-            className="px-4 py-2 rounded-lg bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)] hover:bg-[color-mix(in_srgb,var(--theme-bg-card)_10%,transparent)] text-[var(--theme-text-muted)] font-bold transition-colors"
+            className="ui-action ui-action--secondary"
           >
             {cancelText}
           </button>
           <button
+            type="button"
             onClick={handleConfirm}
-            className="min-h-11 rounded-xl bg-[var(--theme-primary)] px-4 py-2 text-sm font-semibold text-[var(--theme-primary-text)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+            className="ui-action ui-action--primary"
           >
             {confirmText}
           </button>
@@ -97,11 +100,14 @@ export default function PromptModal({
               }
             }}
             placeholder={placeholder}
-            className="min-h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+            aria-label={title}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
+            className="ui-input w-full"
             autoFocus
           />
           {error && (
-            <p className="text-[var(--theme-status-danger-text)] text-xs mt-1">{error}</p>
+            <p id={errorId} className="text-[var(--theme-status-danger-text)] text-xs mt-1">{error}</p>
           )}
         </div>
       </div>

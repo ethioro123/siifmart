@@ -188,11 +188,11 @@ export function SiteModal({
             </div>
 
             <div className="md:col-span-2">
-              <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">
+              <label className="ui-label">
                 {newSite.type === 'Administration' ? 'Office Name' : 'Location Name'} *
               </label>
               <input
-                className="w-full h-11 bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-text-muted)]"
+                className="ui-input w-full"
                 placeholder={
                   newSite.type === 'Administration' ? (newSite.country === 'KE' ? 'e.g. Nairobi Regional Office' : 'e.g. Central Administration HQ') :
                     newSite.type === 'Warehouse' ? (newSite.country === 'KE' ? 'e.g. Nairobi Central Warehouse' : 'e.g. Addis Ababa Central Warehouse') :
@@ -206,11 +206,11 @@ export function SiteModal({
             </div>
 
             <div className="md:col-span-2">
-              <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">
+              <label className="ui-label">
                 {newSite.type === 'Administration' ? 'Office Address' : 'Physical Address'} *
               </label>
               <input
-                className="w-full h-11 bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-text-muted)]"
+                className="ui-input w-full"
                 placeholder={newSite.country === 'KE' ? "e.g. Waiyaki Way, Westlands, Nairobi" : "e.g. Bole Medhanialem, Addis Ababa"}
                 value={newSite.address || ''}
                 onChange={(e) => setNewSite({ ...newSite, address: e.target.value })}
@@ -219,9 +219,9 @@ export function SiteModal({
             </div>
 
             <div>
-              <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Status</label>
+              <label className="ui-label">Status</label>
               <select
-                className="w-full h-11 bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
+                className="ui-input w-full"
                 value={newSite.status || 'Active'}
                 onChange={(e) => setNewSite({ ...newSite, status: e.target.value as Site['status'] })}
                 disabled={newSite.status === 'Closed'}
@@ -234,9 +234,9 @@ export function SiteModal({
             </div>
 
             <div>
-              <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Operational Region</label>
+              <label className="ui-label">Operational Region</label>
               <select
-                className="w-full h-11 bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
+                className="ui-input w-full"
                 value={newSite.region_code || newSite.regionCode || ''}
                 onChange={(e) => setNewSite({ ...newSite, region_code: e.target.value || undefined, regionCode: e.target.value || undefined, areaManagerId: null })}
                 aria-label="Operational Region"
@@ -253,9 +253,9 @@ export function SiteModal({
             </div>
 
             <div>
-              <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Logistics Zone</label>
+              <label className="ui-label">Logistics Zone</label>
               <select
-                className="w-full h-11 bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
+                className="ui-input w-full"
                 value={newSite.logisticsZoneId || ''}
                 onChange={(e) => setNewSite({ ...newSite, logisticsZoneId: e.target.value })}
                 aria-label="Logistics Zone"
@@ -277,12 +277,12 @@ export function SiteModal({
             {newSite.type === 'Administration' ? (
               <>
                 <div>
-                  <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Staff Capacity</label>
+                  <label className="ui-label">Staff Capacity</label>
                   <input
                     type="number"
                     min="1"
                     placeholder="e.g. 50 employees"
-                    className="w-full h-11 bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-text-muted)]"
+                    className="ui-input w-full"
                     value={newSite.capacity || ''}
                     onChange={(e) => setNewSite({ ...newSite, capacity: e.target.value === '' ? undefined : parseInt(e.target.value) })}
                     aria-label="Staff Capacity"
@@ -292,9 +292,9 @@ export function SiteModal({
             ) : newSite.type === 'Warehouse' || newSite.type === 'Distribution Center' ? (
               <>
                 <div>
-                  <label htmlFor="warehouse-manager-account" className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Warehouse Manager account</label>
+                  <label htmlFor="warehouse-manager-account" className="ui-label">Warehouse Manager account</label>
                   {newSite.id && canAssignAreaManager ? <select id="warehouse-manager-account"
-                    className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] touch-manipulation"
+                    className="ui-input w-full touch-manipulation"
                     value={newSite.warehouseManagerId || ''}
                     onChange={e => setNewSite({ ...newSite, warehouseManagerId: e.target.value || null })}>
                     <option value="">Unassigned</option>
@@ -303,7 +303,7 @@ export function SiteModal({
                 </div>
                 {newSite.id && (
                   <div>
-                    <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Site Code (ID)</label>
+                    <label className="ui-label">Site Code (ID)</label>
                     <div className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 flex items-center text-[var(--theme-text-secondary)] font-mono text-xs">
                       {newSite.code}
                     </div>
@@ -311,24 +311,24 @@ export function SiteModal({
                   </div>
                 )}
                 <div>
-                  <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Storage Capacity (m²)</label>
+                  <label className="ui-label">Storage Capacity (m²)</label>
                   <input
                     type="number"
                     min="100"
                     placeholder="e.g. 5000"
-                    className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-text-muted)]"
+                    className="ui-input w-full"
                     value={newSite.capacity || ''}
                     onChange={(e) => setNewSite({ ...newSite, capacity: e.target.value === '' ? undefined : parseInt(e.target.value) })}
                     aria-label="Storage Capacity"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Loading Docks</label>
+                  <label className="ui-label">Loading Docks</label>
                   <input
                     type="number"
                     min="0"
                     placeholder="e.g. 4"
-                    className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-text-muted)]"
+                    className="ui-input w-full"
                     value={newSite.terminalCount || ''}
                     onChange={(e) => setNewSite({ ...newSite, terminalCount: e.target.value === '' ? undefined : parseInt(e.target.value) })}
                     aria-label="Loading Docks"
@@ -346,9 +346,9 @@ export function SiteModal({
             ) : (
               <>
                 <div>
-                  <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Store Manager</label>
+                  <label className="ui-label">Store Manager</label>
                   <input
-                    className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-text-muted)]"
+                    className="ui-input w-full"
                     placeholder="Manager name..."
                     value={newSite.manager || ''}
                     onChange={(e) => setNewSite({ ...newSite, manager: e.target.value })}
@@ -357,12 +357,12 @@ export function SiteModal({
                 </div>
                 {canAssignAreaManager && (
                   <div>
-                    <label htmlFor="store-area-manager" className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">
+                    <label htmlFor="store-area-manager" className="ui-label">
                       Area Manager
                     </label>
                     <select
                       id="store-area-manager"
-                      className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] touch-manipulation"
+                      className="ui-input w-full touch-manipulation"
                       value={newSite.areaManagerId || ''}
                       onChange={(e) => setNewSite({ ...newSite, areaManagerId: e.target.value || null })}
                     >
@@ -378,7 +378,7 @@ export function SiteModal({
                 )}
                 {newSite.id && (
                   <div>
-                    <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">Site Code (ID)</label>
+                    <label className="ui-label">Site Code (ID)</label>
                     <div className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 flex items-center text-[var(--theme-text-secondary)] font-mono text-xs">
                       {newSite.code}
                     </div>
@@ -386,12 +386,12 @@ export function SiteModal({
                   </div>
                 )}
                 <div>
-                  <label className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 block">POS Terminals</label>
+                  <label className="ui-label">POS Terminals</label>
                   <input
                     type="number"
                     min="1"
                     placeholder="e.g. 3"
-                    className="w-full h-11 bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-text-muted)]"
+                    className="ui-input w-full"
                     value={newSite.terminalCount || ''}
                     onChange={(e) => setNewSite({ ...newSite, terminalCount: e.target.value === '' ? undefined : parseInt(e.target.value) })}
                     aria-label="POS Terminals"
