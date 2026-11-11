@@ -173,7 +173,7 @@ export const CategorySpecificAttributes: React.FC<CategorySpecificAttributesProp
 
                     return (
                         <div key={field.key} className={`${colSpanClass} space-y-1`}>
-                            <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">
+                            <label className="ui-label mb-1">
                                 {field.label}
                                 {field.required && <span className="text-[var(--theme-status-danger-text)] ml-0.5">*</span>}
                             </label>

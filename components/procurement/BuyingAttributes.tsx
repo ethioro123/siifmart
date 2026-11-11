@@ -160,7 +160,7 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-6 gap-3.5">
                         <div className="col-span-full sm:col-span-2 space-y-1">
-                            <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Brand { !customAttributes.identity?.unbranded && <span className="text-[var(--theme-status-danger-text)]">*</span> }</label>
+                            <label className="ui-label mb-1">Brand { !customAttributes.identity?.unbranded && <span className="text-[var(--theme-status-danger-text)]">*</span> }</label>
                             <input
                                 type="text"
                                 className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.brand ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70 font-semibold`}
@@ -179,7 +179,7 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
                             {errors.brand && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.brand}</span>}
                         </div>
                         <div className="col-span-full sm:col-span-4 space-y-1">
-                            <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Product Name / Consumer Description <span className="text-[var(--theme-status-danger-text)]">*</span></label>
+                            <label className="ui-label mb-1">Product Name / Consumer Description <span className="text-[var(--theme-status-danger-text)]">*</span></label>
                             <input
                                 type="text"
                                 className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.name ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-semibold focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70`}
@@ -194,7 +194,7 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-6 gap-3.5">
                         <div className="col-span-full sm:col-span-2 space-y-1">
-                            <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Category <span className="text-[var(--theme-status-danger-text)]">*</span></label>
+                            <label className="ui-label mb-1">Category <span className="text-[var(--theme-status-danger-text)]">*</span></label>
                             <div className="relative">
                                 <select
                                     title="Category"
@@ -214,20 +214,20 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
                             {errors.category && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.category}</span>}
                         </div>
                         <div className="col-span-full sm:col-span-2 space-y-1">
-                            <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Subcategory</label>
+                            <label className="ui-label mb-1">Subcategory</label>
                             <input
                                 type="text"
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70 font-semibold"
+                                className="ui-input w-full"
                                 placeholder="e.g. E-Readers, Groceries"
                                 value={customAttributes.identity?.subcategory || ''}
                                 onChange={e => setCustomAttributes((p: any) => ({ ...p, identity: { ...p.identity, subcategory: e.target.value } }))}
                             />
                         </div>
                         <div className="col-span-full sm:col-span-2 space-y-1">
-                            <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Variant / Style</label>
+                            <label className="ui-label mb-1">Variant / Style</label>
                             <input
                                 type="text"
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70 font-semibold"
+                                className="ui-input w-full"
                                 placeholder="e.g. Black, 16GB"
                                 value={customAttributes.identity?.variant || ''}
                                 onChange={e => setCustomAttributes((p: any) => ({ ...p, identity: { ...p.identity, variant: e.target.value } }))}

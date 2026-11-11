@@ -90,11 +90,11 @@ export const PackagingHierarchySection: React.FC<PackagingHierarchySectionProps>
             {/* Container Type + Multipliers */}
             <div className="grid grid-cols-1 sm:grid-cols-6 gap-3.5 pt-1">
                 <div className="col-span-full sm:col-span-2 space-y-1">
-                    <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Package Container Type</label>
+                    <label className="ui-label mb-1">Package Container Type</label>
                     <div className="relative">
                         <select
                             title="Package Container Type"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none appearance-none font-semibold cursor-pointer"
+                            className="ui-input w-full appearance-none cursor-pointer"
                             value={customAttributes.packaging?.packageType || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, packaging: { ...p.packaging, packageType: e.target.value } }))}
                         >
@@ -107,7 +107,7 @@ export const PackagingHierarchySection: React.FC<PackagingHierarchySectionProps>
 
                 {packagingLevel !== 'single' && (
                     <div className="col-span-full sm:col-span-2 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">
+                        <label className="ui-label mb-1">
                             {packagingLevel === 'two_tier' ? 'Inner Pack Qty' : packagingLevel === 'bale' ? 'Bale Qty' : 'Case Qty'}{' '}
                             <span className="text-[9px] text-[var(--theme-text-secondary)] normal-case font-medium">
                                 ({packagingLevel === 'two_tier' ? 'units per inner pack' : packagingLevel === 'bale' ? 'units per bale' : 'units per case'})
@@ -131,7 +131,7 @@ export const PackagingHierarchySection: React.FC<PackagingHierarchySectionProps>
 
                 {packagingLevel === 'two_tier' && (
                     <div className="col-span-full sm:col-span-2 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">
+                        <label className="ui-label mb-1">
                             Case Size <span className="text-[9px] text-[var(--theme-text-secondary)] normal-case font-medium">(inner packs per case)</span> <span className="text-[var(--theme-status-danger-text)]">*</span>
                         </label>
                         <input
@@ -150,11 +150,11 @@ export const PackagingHierarchySection: React.FC<PackagingHierarchySectionProps>
                 )}
 
                 <div className="col-span-full sm:col-span-2 space-y-1">
-                    <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Packaging Material</label>
+                    <label className="ui-label mb-1">Packaging Material</label>
                     <div className="relative">
                         <select
                             title="Packaging Material"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] outline-none font-semibold cursor-pointer appearance-none"
+                            className="ui-input w-full appearance-none cursor-pointer"
                             value={customAttributes.packaging?.material || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, packaging: { ...p.packaging, material: e.target.value } }))}
                         >

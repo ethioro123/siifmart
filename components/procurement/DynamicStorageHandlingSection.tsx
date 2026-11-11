@@ -79,11 +79,11 @@ export const DynamicStorageHandlingSection: React.FC<DynamicStorageHandlingSecti
             <div className="grid gap-3.5 sm:grid-cols-6">
                 {/* Storage Temperature Condition */}
                 <div className="col-span-full sm:col-span-2 space-y-1">
-                    <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Storage Temperature</label>
+                    <label className="ui-label mb-1">Storage Temperature</label>
                     <div className="relative">
                         <select
                             title="Storage Temperature"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] outline-none font-semibold cursor-pointer appearance-none"
+                            className="ui-input w-full appearance-none cursor-pointer"
                             value={storageType}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, storage: { ...p.storage, requirementsConfirmed: false, type: e.target.value } }))}
                         >
@@ -99,7 +99,7 @@ export const DynamicStorageHandlingSection: React.FC<DynamicStorageHandlingSecti
 
                 {/* Shelf Life Days */}
                 <div className="col-span-full sm:col-span-2 space-y-1">
-                    <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">
+                    <label className="ui-label mb-1">
                         Total product shelf life (days) {isPerishable && <span className="text-[var(--theme-status-danger-text)]">*</span>}
                     </label>
                     <input
@@ -129,12 +129,12 @@ export const DynamicStorageHandlingSection: React.FC<DynamicStorageHandlingSecti
 
                 {/* Max Stack Limit */}
                 <div className="col-span-full sm:col-span-2 space-y-1">
-                    <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Max Stack Limit</label>
+                    <label className="ui-label mb-1">Max Stack Limit</label>
                     <input
                         type="number"
                         aria-label="Total product shelf life (days)"
                         min="1"
-                        className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-bold focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70"
+                        className="ui-input w-full font-mono"
                         placeholder="e.g. 5 cartons high"
                         value={customAttributes.storage?.stackLimit || ''}
                         onChange={e => setCustomAttributes((p: any) => ({ ...p, storage: { ...p.storage, stackLimit: e.target.value } }))}
@@ -151,7 +151,7 @@ export const DynamicStorageHandlingSection: React.FC<DynamicStorageHandlingSecti
                 <div className="relative">
                     <select
                         title="Inbound QC Directive"
-                        className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] outline-none font-semibold cursor-pointer appearance-none"
+                        className="ui-input w-full appearance-none cursor-pointer"
                         value={customAttributes.storage?.inboundQcDirective || ''}
                         onChange={e => setCustomAttributes((p: any) => ({
                             ...p,
