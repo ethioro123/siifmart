@@ -11,6 +11,7 @@ import type { Country } from '../../utils/localization';
 import { getCountryProfile } from '../../utils/localization';
 import { findCountryAdminSite, isAdminSite, getCountryAdminDefaults } from '../../utils/countryAdmin';
 import { logger } from '../../utils/logger';
+import { useHasOperationalDataDemand } from '../../hooks/useOperationalDataDemand';
 
 interface UseDataInitializationProps {
   user: User | undefined;
@@ -54,6 +55,8 @@ export function useDataInitialization({
   queries
 }: UseDataInitializationProps) {
   const queryClient = useQueryClient();
+  const hasOperationalDemand = useHasOperationalDataDemand();
+  const loadedGlobalIdentity = React.useRef<string | null>(null);
 
   useInitialSiteSelection(user, sites, activeSiteId, setActiveSiteId, settings?.country);
 
@@ -203,8 +206,6 @@ export function useDataInitialization({
     }
   }, [setSettings]);
 
-  const hasLoadedGlobalRef = React.useRef(false);
-
   const loadGlobalData = useCallback(async () => {
     if (!navigator.onLine) {
       setIsDataInitialLoading(false);
@@ -265,32 +266,14 @@ export function useDataInitialization({
     }
   }, [user, loadSites, loadSettings, setIsDataInitialLoading]);
 
-  // Load Global Data once on mount (background)
+  // Preserve legacy multi-site working sets, but defer them until a consumer mounts.
   useEffect(() => {
-    if (!user) return;
-    if (hasLoadedGlobalRef.current) return;
-    hasLoadedGlobalRef.current = true;
-
-    loadGlobalData();
-
-    const quickTimeout = setTimeout(() => {
-      if (isDataInitialLoading) {
-        logger.warn('useDataInitialization', '5s fail-safe triggered - Unblocking UI for authenticated user');
-        setIsDataInitialLoading(false);
-      }
-    }, 5000);
-
-    const timeout = setTimeout(() => {
-      if (products.length === 0 && sites.length === 0) {
-        setLoadError('Synchronization is taking longer than expected. Please check your connection.');
-      }
-    }, 15000);
-
-    return () => {
-      clearTimeout(quickTimeout);
-      clearTimeout(timeout);
-    };
-  }, [user, loadGlobalData, products.length, sites.length, isDataInitialLoading, setLoadError, setIsDataInitialLoading]);
+    if (!user) { loadedGlobalIdentity.current = null; return; }
+    const identity = `${user.id}:${settings.country}`;
+    if (!hasOperationalDemand || loadedGlobalIdentity.current === identity) return;
+    loadedGlobalIdentity.current = identity;
+    void loadGlobalData();
+  }, [user?.id, settings.country, hasOperationalDemand, loadGlobalData]);
 
   const queriesRef = React.useRef(queries);
   queriesRef.current = queries;

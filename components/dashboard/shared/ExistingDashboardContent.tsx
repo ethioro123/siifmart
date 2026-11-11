@@ -1,4 +1,5 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useOperationalDataDemand } from '../../../hooks/useOperationalDataDemand';
 import { useData } from '../../../contexts/DataContext';
 import type { useDashboardData } from '../../../hooks/useDashboardData';
 import { canAccessModule, hasPermission } from '../../../utils/permissions';
@@ -16,6 +17,27 @@ export function ExistingDashboardContent({data}:{data:ReturnType<typeof useDashb
         if(activeSite?.type==='Store'&&hasPermission(role,'VIEW_POS_DASHBOARD'))content=<Store embedded/>;
         else if(activeSite?.type&&['Warehouse','Distribution Center'].includes(activeSite.type)&&canAccessModule(role,'warehouse')&&hasPermission(role,'VIEW_WMS_DASHBOARD'))content=<Warehouse embedded/>;
     }
+    const container = useRef<HTMLDivElement>(null);
+    const [nearViewport, setNearViewport] = useState(false);
+    const hasContent = Boolean(content);
+    const mountContent = !data.territorial || (data.complete && nearViewport);
+    useOperationalDataDemand(hasContent && mountContent);
+    useEffect(() => {
+        if (!hasContent || mountContent || !container.current || (data.territorial && !data.complete)) return;
+        if (typeof IntersectionObserver === 'undefined') {
+            setNearViewport(true);
+            return;
+        }
+        const observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                setNearViewport(true);
+                observer.disconnect();
+            }
+        }, { rootMargin: '200px' });
+        observer.observe(container.current);
+        return () => observer.disconnect();
+    }, [hasContent, mountContent, data.territorial, data.complete]);
     if(!content)return null;
+    if(!mountContent)return <div ref={container} className="min-h-40" />;
     return <ModuleErrorBoundary moduleName="Performance and operations"><Suspense fallback={<p role="status">Loading performance and operations…</p>}>{content}</Suspense></ModuleErrorBoundary>;
 }

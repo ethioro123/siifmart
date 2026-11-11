@@ -61,12 +61,11 @@ import AppleBootProgress from './components/AppleBootProgress';
 export default function App() {
   useCapacitor();
   const { user, loading } = useStore();
-  const { activeSite, cleanupAdminProducts, isDataInitialLoading, loadError, loadingProgress, settings } = useData();
+  const { activeSite, cleanupAdminProducts, loadError, loadingProgress, settings } = useData();
 
   const [bootFinished, setBootFinished] = React.useState(false);
-  const [bootFading, setBootFading] = React.useState(false);
 
-  const isDataReady = !loading && (!user || !isDataInitialLoading);
+  const isDataReady = !loading;
 
   React.useEffect(() => {
     const isStaging = import.meta.env.MODE === 'staging';
@@ -140,9 +139,7 @@ export default function App() {
 
     return (
       <div
-        className={`min-h-screen bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] flex flex-col items-center justify-center p-6 select-none transition-all duration-200 ${
-          bootFading ? 'opacity-0 scale-[0.99] pointer-events-none' : 'opacity-100 scale-100'
-        }`}
+        className="min-h-screen bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] flex flex-col items-center justify-center p-6 select-none"
       >
         {/* Brand Display — Pure, Simple, Elegant Presentation */}
         <div className="flex flex-col items-center text-center">
@@ -151,13 +148,10 @@ export default function App() {
 
         {/* Minimal Precision Progress Bar */}
         <AppleBootProgress
-          isReady={isDataReady && !loadError}
+          isReady={isDataReady}
           realProgress={progressPercent}
-          hasError={Boolean(loadError)}
-          onComplete={() => {
-            setBootFading(true);
-            setTimeout(() => setBootFinished(true), 220);
-          }}
+          hasError={false}
+          onComplete={() => setBootFinished(true)}
         />
 
         {/* Error Display with Retry */}
@@ -184,6 +178,7 @@ export default function App() {
         <LoginPage />
       ) : (
         <Layout>
+          {loadError && <p role="alert" className="p-4 text-[var(--theme-status-danger-text)]">{loadError}</p>}
           <Suspense fallback={<ModuleLoader />}>
             <Routes>
             {/* Dashboard - Accessible by all authenticated users, content strictly scoped by role & active site */}

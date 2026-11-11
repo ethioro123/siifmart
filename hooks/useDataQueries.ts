@@ -12,6 +12,7 @@ import {
     EmployeeTask, StaffSchedule, BarcodeApproval, WarehouseZone, ExpenseRecord, SystemLog, ShiftRecord
 } from '../types';
 import type { RefreshDataScope } from '../contexts/DataContextTypes';
+import { useHasOperationalDataDemand } from './useOperationalDataDemand';
 
 
 // Query Keys
@@ -44,7 +45,9 @@ interface UseDataQueriesProps {
     onProgress?: (entity: string, status: 'loading' | 'success' | 'error') => void;
 }
 
-export const useDataQueries = ({ siteId, enabled, onProgress }: UseDataQueriesProps) => {
+export const useDataQueries = ({ siteId, enabled: sessionEnabled, onProgress }: UseDataQueriesProps) => {
+    const hasDemand = useHasOperationalDataDemand();
+    const enabled = sessionEnabled && hasDemand;
 
     // Helper to wrap queries with progress tracking
     const trackProgress = <T>(key: string, fn: () => Promise<T>): () => Promise<T> => {

@@ -23,7 +23,7 @@ describe('AppleBootProgress', () => {
     expect(bar.getAttribute('aria-valuemax')).toBe('100');
   });
 
-  it('smoothly advances and triggers onComplete when ready', async () => {
+  it('completes as soon as readiness changes without an animation delay', async () => {
     const onComplete = vi.fn();
     const { rerender } = render(<AppleBootProgress isReady={false} onComplete={onComplete} />);
 
@@ -38,6 +38,7 @@ describe('AppleBootProgress', () => {
 
     // Signal ready
     rerender(<AppleBootProgress isReady={true} onComplete={onComplete} />);
+    expect(onComplete).toHaveBeenCalledTimes(1);
 
     // Advance frames to reach 100% and then fire completion timer
     act(() => {
@@ -47,6 +48,13 @@ describe('AppleBootProgress', () => {
     });
 
     expect(onComplete).toHaveBeenCalled();
+  });
+
+  it('never bypasses readiness after a timeout', () => {
+    const onComplete = vi.fn();
+    render(<AppleBootProgress isReady={false} onComplete={onComplete} />);
+    act(() => { vi.advanceTimersByTime(30_000); });
+    expect(onComplete).not.toHaveBeenCalled();
   });
 
   it('freezes animation and does not complete when error is present', () => {

@@ -21,7 +21,7 @@ export function useTerritoryOverview(mode?: 'country', enabled = true) {
     const requestedRegion = mode === 'country' ? null : countryRole ? params.get('regionCode') : lockedRegion;
     const regions = (regionQuery.data || []).filter(region => region.country === country && (countryRole || Boolean(lockedRegion)) && (!requestedRegion || region.code === requestedRegion));
     const queries = useQueries({ queries: regions.map(region => ({ queryKey: ['regional-operating-summary', user?.id, region.code, country],
-        queryFn: () => territoryOverviewService.summary(region.code, country), enabled: Boolean(enabled && user?.id && directory.isSuccess), staleTime: 60_000, retry: false })) });
+        queryFn: () => territoryOverviewService.summary(region.code, country), enabled: Boolean(enabled && user?.id), staleTime: 60_000, retry: false })) });
     const available = countryRole || Boolean(lockedRegion);
     const allSites = (directory.data || []).filter(site => canSelectSite(user, site, homeDirectory, employees, country));
     const sites = allSites.filter(site => (!requestedRegion || site.region_code === requestedRegion) && (countryRole || site.region_code === lockedRegion));

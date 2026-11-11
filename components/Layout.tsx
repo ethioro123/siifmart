@@ -10,12 +10,14 @@ import { useData } from '../contexts/DataContext';
 import { useStore } from '../contexts/CentralStore';
 import { getRoleDashboardRoute } from '../utils/roleDashboard';
 import { native } from '../utils/native';
+import { useOperationalDataDemand } from '../hooks/useOperationalDataDemand';
 
 export default function Layout({ children }: { children?: React.ReactNode }) {
   const { activeSite } = useData();
   const { user } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
+  useOperationalDataDemand(!['/', '/dashboard', '/admin', '/site-command', '/group-command', '/country-command', '/regional-ops'].includes(location.pathname));
   const isStoreDashboard = location.pathname === '/dashboard' && activeSite?.type === 'Store';
   const hasMounted = useRef(false);
   const prevSiteIdRef = useRef<string | undefined>(activeSite?.id);

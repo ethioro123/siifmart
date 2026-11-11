@@ -1,3 +1,8 @@
+- 2026-11-12: First-page startup no longer waits for operational working sets:
+  - App shell opens after session restoration; the boot bar completes on readiness without simulated progress, timeout bypass or completion hold/fade.
+  - Operational queries and legacy multi-site batches wait for mounted screen demand. Territorial dashboards defer their embedded operational screen until primary summaries finish and its section approaches the viewport; store dashboards remain immediate.
+  - Regional summary requests start after region discovery alongside the independent site directory request, while final totals still require complete authorized evidence.
+  - Regression coverage: boot readiness and timeout behavior, operational demand registration/cleanup, and dashboard summary hooks. Inventory work in progress is preserved separately.
 - Older entries from October 2026 are preserved in [feature history archive](FEATURE_REGISTRY_ARCHIVE_202610.md).
 - 2026-11-11: Streamlined First Screen with Smooth Boot Progress Bar:
   - Simplified the initial boot/startup screen (`App.tsx`) with a centered brand emblem/wordmark and balanced precision progress bar.
