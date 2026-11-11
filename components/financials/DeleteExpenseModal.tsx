@@ -50,7 +50,7 @@ export const DeleteExpenseModal: React.FC = () => {
                         disabled={deleteInput !== 'DELETE' || isSubmitting}
                         className={`px-6 py-2 rounded-lg font-bold transition-all flex items-center gap-2 ${
                             deleteInput === 'DELETE'
-                                ? 'bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-primary)] shadow-[0_0_15px_rgba(239,68,68,0.4)]'
+                                ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
                                 : 'bg-[var(--theme-bg-subtle)] bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)] text-[var(--theme-text-muted)] text-[var(--theme-text-secondary)] cursor-not-allowed'
                         }`}
                     >

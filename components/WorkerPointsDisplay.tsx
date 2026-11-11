@@ -72,10 +72,10 @@ const WorkerPointsDisplay: React.FC<WorkerPointsDisplayProps> = ({ employeeId, c
     // Compact version for sidebar/header
     if (compact) {
         return (
-            <div className="group relative flex items-center gap-3 bg-[color-mix(in_srgb,var(--theme-bg-card)_80%,transparent)] bg-[color-mix(in_srgb,var(--theme-overlay)_80%,transparent)] hover:bg-[var(--theme-bg-card)] hover:bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] backdrop-blur-md border border-[var(--theme-border)] border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] hover:border-[var(--theme-border)]/30 rounded-full py-1.5 pr-5 pl-1.5 transition-all duration-300 cursor-default">
+            <div tabIndex={0} className="group relative flex min-h-11 items-center gap-3 rounded-full border border-[var(--theme-border)] bg-[var(--theme-bg-panel)] py-1.5 pl-1.5 pr-5 transition-colors hover:bg-[var(--theme-bg-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]">
                 {/* Level Badge with Ring */}
                 <div className={`relative w-9 h-9 flex items-center justify-center`}>
-                    <div className={`absolute inset-0 rounded-full bg-gradient-to-br ${levelColor} opacity-20 animate-pulse`} />
+                    <div className={`absolute inset-0 rounded-full bg-gradient-to-br ${levelColor} opacity-20 motion-safe:animate-pulse`} />
                     <div className={`relative w-full h-full rounded-full bg-gradient-to-br ${levelColor} flex items-center justify-center shadow-lg border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)]`}>
                         <span className="text-xs font-black text-[var(--theme-text-primary)]">{levelInfo.currentLevel.level}</span>
                     </div>
@@ -97,13 +97,13 @@ const WorkerPointsDisplay: React.FC<WorkerPointsDisplayProps> = ({ employeeId, c
 
                 {/* Rank Indicator (Subtle) */}
                 {points.rank <= 3 && (
-                    <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--theme-status-warning-bg)] flex items-center justify-center shadow-lg animate-bounce">
+                    <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--theme-status-warning-bg)] flex items-center justify-center motion-safe:animate-bounce">
                         <Crown size={10} className="text-[var(--theme-text-primary)]" />
                     </div>
                 )}
 
                 {/* Hover Tooltip for Details */}
-                <div className="absolute top-full right-0 mt-3 w-56 bg-[var(--theme-bg-card)] bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-2xl p-4 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none z-50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl translate-y-2 group-hover:translate-y-0 scale-95 group-hover:scale-100 origin-top-right">
+                <div className="pointer-events-none absolute right-0 top-full z-50 mt-3 w-56 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-panel)] p-4 opacity-0 shadow-[var(--shadow-lg)] transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                     <div className="flex items-center justify-between mb-2">
                         <span className={`text-xs font-bold px-2 py-0.5 rounded-full bg-gradient-to-r ${levelColor} text-[var(--theme-text-primary)]`}>
                             {levelInfo.currentLevel.title}
