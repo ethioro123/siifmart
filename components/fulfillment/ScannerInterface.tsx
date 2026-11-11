@@ -390,10 +390,10 @@ export const ScannerInterface: React.FC = () => {
             {/* Header */}
             <div className="p-4 pt-[calc(1rem+env(safe-area-inset-top))] bg-[var(--theme-bg-panel)] flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 border-b border-[var(--theme-border-subtle)]">
                 <div className="text-[var(--theme-text-primary)] w-full md:w-auto">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <h2 className="font-bold text-lg text-[var(--theme-text-primary)]">{selectedJob.type} {formatJobId(selectedJob)}</h2>
-                            <p className="text-xs text-[var(--theme-text-muted)] font-mono tabular-nums">{selectedJob.lineItems.length} {t('warehouse.items')} • {selectedJob.lineItems.filter(i => i.status === 'Pending').length} {t('warehouse.remaining')}</p>
+                    <div className="flex justify-between items-start gap-2 min-w-0">
+                        <div className="min-w-0 flex-1">
+                            <h2 className="font-bold text-lg text-[var(--theme-text-primary)] break-all">{selectedJob.type} {formatJobId(selectedJob)}</h2>
+                            <p className="text-xs text-[var(--theme-text-muted)] font-mono tabular-nums break-words">{selectedJob.lineItems.length} {t('warehouse.items')} • {selectedJob.lineItems.filter(i => i.status === 'Pending').length} {t('warehouse.remaining')}</p>
                         </div>
                         <button onClick={() => setSelectedJob(null)} aria-label={t('warehouse.backToJobs')} className="ui-action ui-action--ghost md:hidden min-h-11 min-w-11 touch-manipulation">
                             <ArrowLeft size={20} />

@@ -173,7 +173,7 @@ export const PickJobModal: React.FC<PickJobModalProps> = ({
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1 flex-wrap">
-                                <h2 className="text-sm sm:text-xl font-bold text-[var(--theme-text-primary)] tracking-tight uppercase truncate font-mono">
+                                <h2 className="min-w-0 text-sm sm:text-xl font-bold text-[var(--theme-text-primary)] tracking-tight break-all font-mono">
                                     {formatJobId(job)}
                                 </h2>
                                 <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)]">
@@ -181,12 +181,12 @@ export const PickJobModal: React.FC<PickJobModalProps> = ({
                                 </span>
                             </div>
                             <div className="flex items-center gap-2 sm:gap-3 text-xs text-[var(--theme-text-secondary)] font-medium uppercase tracking-wider flex-wrap">
-                                <span className="flex items-center gap-1 text-[var(--theme-text-primary)] truncate max-w-[150px] sm:max-w-none">
+                                <span className="flex items-start gap-1 min-w-0 text-[var(--theme-text-primary)] break-words">
                                     <MapPin size={12} className="text-[var(--theme-accent)] shrink-0" />
-                                    <span className="truncate">{sourceSite?.name || 'Warehouse'}</span>
+                                    <span className="min-w-0 break-words">{sourceSite?.name || 'Warehouse'}</span>
                                 </span>
                                 {job.orderRef && (
-                                    <span className="font-mono text-[10px] sm:text-[11px] text-[var(--theme-text-muted)] truncate">
+                                    <span className="min-w-0 font-mono text-[10px] sm:text-[11px] text-[var(--theme-text-muted)] break-all">
                                         {t('warehouse.ref') || 'Ref'}: {resolveOrderRef(job.orderRef)}
                                     </span>
                                 )}

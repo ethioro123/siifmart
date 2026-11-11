@@ -56,24 +56,24 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
             {/* UNIFIED RECEIVE HEADER CARD - Sticky on mobile */}
             <div className="ui-panel p-3 sm:p-4 md:p-5 shrink-0 relative sticky top-0 z-20">
                 {/* Mobile Active Receiving Location Indicator */}
-                <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--theme-bg-subtle)] text-sm mb-3">
-                    <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--theme-bg-subtle)] text-sm mb-3 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0 w-full sm:w-auto">
                         <MapPin size={13} className="text-[var(--theme-accent)] shrink-0" />
-                        <span className="font-medium text-[var(--theme-text-secondary)] shrink-0">
+                        <span className="font-medium text-[var(--theme-text-secondary)] break-words">
                             {t('warehouse.receivingAt') || 'Receiving Location'}:
                         </span>
-                        <span className="font-semibold text-[var(--theme-text-primary)] truncate text-sm">
+                        <span className="font-semibold text-[var(--theme-text-primary)] min-w-0 break-words text-sm">
                             {activeSite?.name || 'Inbound Dock'}
                         </span>
                     </div>
-                    <span className="font-mono text-xs text-[var(--theme-text-secondary)] shrink-0 px-1.5 py-0.5 rounded bg-[var(--theme-bg-card)]">
+                    <span className="font-mono text-xs text-[var(--theme-text-secondary)] max-w-full break-all px-1.5 py-0.5 rounded bg-[var(--theme-bg-card)]">
                         {activeSite?.code || 'DOCK-1'}
                     </span>
                 </div>
 
                 {/* Unified Smart Scan & Search Bar */}
-                <div className="flex gap-1.5 sm:gap-3 mb-2 sm:mb-3">
-                    <div className="flex-1 relative group">
+                <div className="flex min-w-0 gap-1.5 sm:gap-3 mb-2 sm:mb-3">
+                    <div className="flex-1 min-w-0 relative group">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] pointer-events-none flex items-center">
                             <Scan size={16} className="text-[var(--theme-accent)] sm:w-5 sm:h-5" />
                         </div>
@@ -131,7 +131,7 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                 </div>
 
                 {/* Controls row */}
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
                     {/* Left: Mobile Dot Indicator / Desktop title */}
                     <div className="flex items-center gap-2 sm:gap-3">
                         <div className="hidden md:flex items-center gap-2.5">
@@ -171,7 +171,7 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                     )}
 
                     {/* Right: View Mode Toggle */}
-                    <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented select-none shrink-0">
+                    <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented select-none min-w-0 max-w-full">
                         <button
                             type="button"
                             onClick={() => setViewMode('Process')}

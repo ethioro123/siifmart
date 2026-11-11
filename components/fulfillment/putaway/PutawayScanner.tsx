@@ -328,7 +328,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                         <X size={20} />
                     </button>
                     <div className="min-w-0">
-                        <h3 className="font-semibold text-[var(--theme-text-primary)] text-base sm:text-lg tracking-tight truncate">
+                        <h3 className="min-w-0 font-semibold text-[var(--theme-text-primary)] text-base sm:text-lg tracking-tight break-words leading-tight">
                             {step === 'LOCATION' ? t('warehouse.scanLocation') : step === 'ITEM' ? t('warehouse.scanSkuToConfirm') : (t('warehouse.putaway.enterShelvedQuantity') || 'Enter Shelved Quantity')}
                         </h3>
                         <p className="text-sm text-[var(--theme-text-secondary)] font-medium font-mono break-all">

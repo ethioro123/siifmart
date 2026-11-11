@@ -109,14 +109,14 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
         <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-y-auto">
             <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-4xl flex flex-col max-h-[92dvh] overflow-hidden relative">
                 {/* Header */}
-                <div className="p-4 sm:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-card)] shrink-0 z-10">
-                    <div className="flex gap-4 items-start">
+                <div className="p-4 sm:p-6 border-b border-[var(--theme-border)] flex justify-between items-start gap-2 bg-[var(--theme-bg-card)] shrink-0 z-10 min-w-0">
+                    <div className="flex gap-3 sm:gap-4 items-start min-w-0 flex-1">
                         <div className="p-3 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] shrink-0">
                             <Package size={24} strokeWidth={1.75} />
                         </div>
-                        <div>
+                        <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                <h3 className="text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight font-mono">{data.reference}</h3>
+                                <h3 className="min-w-0 break-all text-lg sm:text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight font-mono">{data.reference}</h3>
                                 <div className="flex gap-2">
                                     <span className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border ${
                                         isCompleted ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-status-danger-bg)] border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)]'
@@ -130,7 +130,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                                     )}
                                 </div>
                             </div>
-                            <p className="text-sm text-[var(--theme-text-secondary)] font-medium flex items-center gap-1.5">
+                            <p className="min-w-0 break-words text-sm text-[var(--theme-text-secondary)] font-medium flex items-center gap-1.5">
                                 <Box size={13} />
                                 {data.title}
                             </p>
@@ -146,7 +146,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                 </div>
 
                 {/* Metadata Grid */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)] shrink-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)] shrink-0 min-w-0">
                     <div className="bg-[var(--theme-bg-card)] p-3.5 sm:p-4 flex items-center gap-3">
                         <div className="p-2 bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-accent)] border border-[var(--theme-border)] shrink-0">
                             <Calendar size={16} />

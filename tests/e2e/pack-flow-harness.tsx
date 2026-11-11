@@ -9,7 +9,7 @@ import '../../index.css';
 const siteId = 'site-playwright';
 const product: Product = {
     id: 'product-playwright',
-    name: 'Playwright Test Milk',
+    name: 'Playwright Test Milk Organic Full Cream Family Carton with Extended Product Details',
     sku: 'TEST-MILK-1L',
     barcode: '1234567890123',
     siteId,
@@ -18,7 +18,7 @@ const product: Product = {
 
 const initialJob: WMSJob = {
     id: 'job-playwright',
-    jobNumber: 'PACK-PLAYWRIGHT',
+    jobNumber: 'PACK-PLAYWRIGHT-EXTENDED-REFERENCE-ET-2026',
     type: 'PACK',
     status: 'Pending',
     siteId,

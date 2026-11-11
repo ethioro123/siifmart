@@ -93,8 +93,8 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                 /* MOBILE: Compact bar */
                 <div className="flex flex-col gap-2 relative z-10">
                     {/* View mode toggle + dot numbers + sync on top row */}
-                    <div className="flex items-center justify-between gap-2">
-                        <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented shrink-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                        <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented min-w-0 max-w-full">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('Process')}
@@ -114,7 +114,7 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                         </div>
 
                         {/* Mobile Dot Numbers */}
-                        <div className="flex items-center gap-1.5 px-2 py-1 bg-[var(--theme-bg-subtle)] rounded-lg text-xs tabular-nums shrink-0">
+                        <div className="flex items-center gap-1.5 px-2 py-1 bg-[var(--theme-bg-subtle)] rounded-lg text-xs tabular-nums">
                             <span className="inline-flex items-center gap-1 text-[var(--theme-status-success-text)] font-bold" title={t('warehouse.putaway.active') || 'Active'}>
                                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)] animate-pulse" />
                                 {filteredJobsCount.active}

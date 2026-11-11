@@ -336,14 +336,14 @@ export const PickScanner: React.FC<PickScannerProps> = ({
                             <X size={20} />
                         </button>
                         <div className="min-w-0">
-                            <h3 className="font-bold text-sm sm:text-lg tracking-tight truncate">
+                            <h3 className="min-w-0 font-bold text-sm sm:text-lg tracking-tight break-words leading-tight">
                                 {step === 'LOCATION'
                                     ? t('warehouse.picking.goToSourceBay')
                                     : step === 'QUANTITY'
                                         ? t('warehouse.confirmQty')
                                         : t('warehouse.picking.scanProductToPick')}
                             </h3>
-                            <p className="text-sm text-[var(--theme-text-secondary)] font-mono font-medium truncate">
+                            <p className="min-w-0 text-sm text-[var(--theme-text-secondary)] font-mono font-medium break-all">
                                 {t('warehouse.job')}: {formatJobId(job)}
                             </p>
                         </div>

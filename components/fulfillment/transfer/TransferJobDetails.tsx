@@ -135,14 +135,14 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
             <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.transferDetails')} className="ui-dialog w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden relative">
                 {/* Header */}
                 <div className="px-5 sm:px-6 py-4 border-b border-[var(--theme-border)] bg-[var(--theme-bg-card)] shrink-0 z-10">
-                    <div className="flex justify-between items-center gap-3">
+                    <div className="flex justify-between items-center gap-3 min-w-0">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-accent)] shrink-0">
                                 <Truck size={20} />
                             </div>
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <h2 className="text-base font-bold text-[var(--theme-text-primary)] tracking-tight uppercase truncate">
+                                    <h2 className="min-w-0 text-base font-bold text-[var(--theme-text-primary)] tracking-tight break-words">
                                         {t('warehouse.transferDetails')}
                                     </h2>
                                     <span className="px-2 py-0.5 rounded-md bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[11px] font-mono tabular-nums font-semibold text-[var(--theme-accent)] uppercase">

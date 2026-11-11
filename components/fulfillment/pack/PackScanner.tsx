@@ -244,14 +244,14 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                             <X size={22} />
                         </button>
                         <div className="min-w-0">
-                            <h3 className="font-semibold text-sm sm:text-base tracking-tight truncate">
+                            <h3 className="min-w-0 font-semibold text-sm sm:text-base tracking-tight break-words leading-tight">
                                 {isFullyPacked
                                     ? (t('warehouse.packing.allItemsVerified') || 'All Items Verified')
                                     : step === 'SCAN'
                                         ? t('warehouse.scanProductBarcode')
                                         : t('warehouse.confirmQty')}
                             </h3>
-                            <p className="text-sm text-[var(--theme-text-secondary)] font-mono tabular-nums font-medium truncate">
+                            <p className="min-w-0 text-sm text-[var(--theme-text-secondary)] font-mono tabular-nums font-medium break-all">
                                 {t('warehouse.job') || 'JOB'}: {formatJobId(job)}
                             </p>
                         </div>
@@ -336,11 +336,11 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                                 <span className="font-semibold text-[var(--theme-text-secondary)] uppercase text-[10px] tracking-wider shrink-0">
                                     {t('warehouse.packStation') || 'Pack Station'}:
                                 </span>
-                                <span className="font-mono font-bold text-[var(--theme-text-primary)] truncate text-xs">
+                                <span className="min-w-0 font-mono font-bold text-[var(--theme-text-primary)] break-all text-xs">
                                     {(job as any).station || (job as any).stagingLocation || (job as any).destinationSite || 'Pack Station 1'}
                                 </span>
                                 {(nextUnpackedItem?.location || matchedItem?.location) && (
-                                    <span className="font-mono text-[10px] text-[var(--theme-accent)] bg-[var(--theme-bg-card)] px-1.5 py-0.5 rounded border border-[var(--theme-border)] shrink-0 truncate max-w-[120px]">
+                                    <span className="font-mono text-[10px] text-[var(--theme-accent)] bg-[var(--theme-bg-card)] px-1.5 py-0.5 rounded border border-[var(--theme-border)] min-w-0 max-w-[120px] break-all">
                                         Bay: {nextUnpackedItem?.location || matchedItem?.location}
                                     </span>
                                 )}

@@ -231,7 +231,7 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                                     >
                                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                             <div className="min-w-0">
-                                                <p className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-tight truncate">{line.name}</p>
+                                                <p className="min-w-0 text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight break-words">{line.name}</p>
                                                 <p className="text-[11px] font-mono text-[var(--theme-text-secondary)] uppercase tracking-wider mt-0.5">{line.sku}</p>
                                             </div>
                                             <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">

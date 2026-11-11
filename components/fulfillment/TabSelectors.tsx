@@ -101,7 +101,7 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
     const otherActiveCount = otherTabs.reduce((acc, tab) => acc + getTabActiveCount(tab), 0);
 
     return (
-        <div className="md:hidden relative z-[60] mb-1 space-y-1">
+        <div className="md:hidden relative z-[60] mb-1 space-y-1 min-w-0 max-w-full">
             {/* 1-Tap Core Operational Segments */}
             <div role="group" aria-label={t('warehouse.primaryOperations')} className="ui-segmented no-scrollbar">
                 {quickTabs.map(tab => {
@@ -116,11 +116,11 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
                                 setIsMobileTabMenuOpen(false);
                             }}
                             aria-pressed={isActive}
-                            className="ui-segment flex-1 min-w-[70px] touch-manipulation"
+                            className="ui-segment flex-1 min-w-[70px] max-w-[48%] touch-manipulation"
                         >
-                            <span>{t(`warehouse.tabs.${tab.toLowerCase()}`)}</span>
+                            <span className="min-w-0 whitespace-normal break-words text-center leading-tight">{t(`warehouse.tabs.${tab.toLowerCase()}`)}</span>
                             {count > 0 && (
-                                <span className="ui-count">
+                                <span className="ui-count shrink-0">
                                     {count}
                                 </span>
                             )}
@@ -136,10 +136,10 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
                         aria-expanded={isMobileTabMenuOpen}
                         aria-controls="fulfillment-mobile-tab-menu"
                         aria-pressed={!isQuickActive}
-                        className="ui-segment touch-manipulation"
+                        className="ui-segment min-w-0 max-w-[48%] touch-manipulation"
                         title={t('warehouse.moreOperations')}
                     >
-                        <span>{!isQuickActive ? t(`warehouse.tabs.${activeTab.toLowerCase()}`) : t('warehouse.moreOperations')}</span>
+                        <span className="min-w-0 whitespace-normal break-words text-center leading-tight">{!isQuickActive ? t(`warehouse.tabs.${activeTab.toLowerCase()}`) : t('warehouse.moreOperations')}</span>
                         {otherActiveCount > 0 && isQuickActive && (
                             <span className="ui-count">
                                 {otherActiveCount}
@@ -154,7 +154,7 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
             {isMobileTabMenuOpen && (
                 <>
                     <div aria-hidden="true" className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] z-[65]" onClick={() => setIsMobileTabMenuOpen(false)} />
-                    <div id="fulfillment-mobile-tab-menu" role="group" aria-label={t('warehouse.moreOperations')} className="ui-popover absolute top-full left-0 right-0 mt-2 p-3 sm:p-4 grid grid-cols-2 gap-2 sm:gap-3 z-[70] max-h-[70vh] overflow-y-auto custom-scrollbar">
+                    <div id="fulfillment-mobile-tab-menu" role="group" aria-label={t('warehouse.moreOperations')} className="ui-popover absolute top-full left-0 right-0 mt-2 p-3 sm:p-4 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 sm:gap-3 z-[70] max-h-[70vh] overflow-y-auto custom-scrollbar">
                         {visibleTabs.map((tab) => {
                             const isActive = activeTab === tab;
                             const count = getTabActiveCount(tab);
@@ -179,9 +179,9 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
                                     }}
                                     aria-pressed={isActive}
                                     aria-label={hasTransferDiscrepancies ? t('warehouse.tabTransferDiscrepancies').replace('{tab}', t(`warehouse.tabs.${tab.toLowerCase()}`)).replace('{count}', String(discrepancyCount)) : t(`warehouse.tabs.${tab.toLowerCase()}`)}
-                                    className={`ui-segment w-full justify-between touch-manipulation ${hasTransferDiscrepancies && !isActive ? 'text-[var(--theme-status-warning-text)]' : ''}`}
+                                    className={`ui-segment w-full min-w-0 justify-between touch-manipulation ${hasTransferDiscrepancies && !isActive ? 'text-[var(--theme-status-warning-text)]' : ''}`}
                                 >
-                                    <span className="text-xs font-medium leading-tight truncate px-1">{t(`warehouse.tabs.${tab.toLowerCase()}`)}</span>
+                                    <span className="min-w-0 text-sm font-medium leading-tight whitespace-normal break-words text-left px-1">{t(`warehouse.tabs.${tab.toLowerCase()}`)}</span>
                                     {count > 0 && (
                                         <span className="ui-count">
                                             {count}

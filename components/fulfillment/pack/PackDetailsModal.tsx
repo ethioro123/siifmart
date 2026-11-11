@@ -117,15 +117,15 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
             <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-4xl h-[100dvh] md:h-auto md:max-h-[90vh] rounded-none md:rounded-[24px] flex flex-col overflow-hidden relative">
 
                 {/* Header */}
-                <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-card)] shrink-0">
-                    <div className="flex gap-3 md:gap-4 items-center">
+                <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start gap-2 bg-[var(--theme-bg-card)] shrink-0 min-w-0">
+                    <div className="flex gap-3 md:gap-4 items-center min-w-0 flex-1">
                         <div className="p-2.5 md:p-3 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] shrink-0">
                             <Archive size={22} className="md:w-6 md:h-6" />
                         </div>
-                        <div>
-                            <div className="flex items-center gap-2 mb-1">
-                                <h3 className="text-lg md:text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight font-mono leading-none">{data.reference}</h3>
-                                <div className="flex gap-1.5">
+                        <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2 mb-1 min-w-0">
+                                <h3 className="min-w-0 break-all text-lg md:text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight font-mono leading-tight">{data.reference}</h3>
+                                <div className="flex flex-wrap gap-1.5 min-w-0">
                                     <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${data.status === 'Completed' ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-status-danger-bg)] border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)]'}`}>
                                         {data.status}
                                     </span>
@@ -136,7 +136,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                                     )}
                                 </div>
                             </div>
-                            <p className="text-[var(--theme-text-secondary)] text-sm font-medium flex items-center gap-1.5">
+                            <p className="min-w-0 break-words text-[var(--theme-text-secondary)] text-sm font-medium flex items-center gap-1.5">
                                 <Box size={12} className="text-[var(--theme-accent)]" />
                                 {data.title}
                             </p>
@@ -152,7 +152,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                 </div>
 
                 {/* Metadata Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)] shrink-0">
+                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)] shrink-0 min-w-0">
                     <div className="bg-[var(--theme-bg-card)] p-3 md:p-4 flex items-center gap-2.5 md:gap-3">
                         <div className="p-2 bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-accent)] border border-[var(--theme-border)] shrink-0">
                             <Calendar size={16} />
@@ -175,7 +175,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                         </div>
                     </div>
 
-                    <div className="bg-[var(--theme-bg-card)] p-3 md:p-4 flex items-center gap-2.5 md:gap-3 col-span-2 sm:col-span-1">
+                    <div className="bg-[var(--theme-bg-card)] p-3 md:p-4 flex items-center gap-2.5 md:gap-3 col-span-1">
                         <div className="p-2 bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-accent)] border border-[var(--theme-border)] shrink-0">
                             <Printer size={16} />
                         </div>
@@ -201,7 +201,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                         </div>
                     </div>
 
-                    <div className="bg-[var(--theme-bg-card)] p-3 md:p-4 flex items-center gap-2.5 md:gap-3 col-span-2 sm:col-span-1">
+                    <div className="bg-[var(--theme-bg-card)] p-3 md:p-4 flex items-center gap-2.5 md:gap-3 col-span-1">
                         <div className="p-2 bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-accent)] border border-[var(--theme-border)] shrink-0">
                             <ArrowRight size={16} />
                         </div>

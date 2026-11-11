@@ -62,10 +62,10 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
             </div>
 
             {/* Controls row */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full">
-                <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full min-w-0">
+                <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 min-w-0 w-full sm:w-auto">
                     {/* View mode toggle */}
-                    <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented shrink-0">
+                    <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented min-w-0 max-w-full">
                         <button
                             type="button"
                             onClick={() => setViewMode('Process')}
@@ -95,15 +95,15 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
                     )}
 
                     {/* Filter dropdown */}
-                    <div className="relative shrink-0">
+                    <div className="relative min-w-0 max-w-full">
                         <button
                             onClick={() => setIsPackFilterDropdownOpen(!isPackFilterDropdownOpen)}
                             type="button"
                             aria-expanded={isPackFilterDropdownOpen}
-                            className="ui-action ui-action--secondary cursor-pointer"
+                            className="ui-action ui-action--secondary min-w-0 max-w-full cursor-pointer"
                         >
                             <Filter size={13} className={packJobFilter !== 'all' ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-text-secondary)]'} />
-                            <span className="inline truncate max-w-[100px]">{packJobFilter === 'all' ? t('warehouse.allStatus') : packJobFilter === 'in-progress' ? t('warehouse.inProgress') : t(`warehouse.${packJobFilter}`)}</span>
+                            <span className="min-w-0 whitespace-normal break-words text-left leading-tight">{packJobFilter === 'all' ? t('warehouse.allStatus') : packJobFilter === 'in-progress' ? t('warehouse.inProgress') : t(`warehouse.${packJobFilter}`)}</span>
                             <ChevronDown size={13} className={`transition-transform duration-200 text-[var(--theme-text-secondary)] ${isPackFilterDropdownOpen ? 'rotate-180' : ''}`} />
                         </button>
                         {isPackFilterDropdownOpen && (

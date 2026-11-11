@@ -63,13 +63,13 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
         <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center p-2 sm:p-4 z-[150] overflow-x-hidden">
             <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.finalizeManifest')} className="ui-dialog w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] relative">
                 {/* Header */}
-                <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-subtle)]">
-                    <div>
+                <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start gap-2 bg-[var(--theme-bg-subtle)] min-w-0">
+                    <div className="min-w-0 flex-1">
                         <h3 className="text-base md:text-xl font-bold text-[var(--theme-text-primary)] flex items-center gap-2 md:gap-3 tracking-tight">
                             <FileText className="text-[var(--theme-text-primary)]" size={20} />
                             {t('warehouse.finalizeManifest')}
                         </h3>
-                        <p className="text-sm text-[var(--theme-text-secondary)] font-medium mt-1.5 font-mono">
+                        <p className="min-w-0 break-all text-sm text-[var(--theme-text-secondary)] font-medium mt-1.5 font-mono">
                             {t('warehouse.poNumber')}: {po.poNumber} • <span className="text-[var(--theme-text-primary)] font-semibold">{po.supplierName}</span>
                         </p>
                     </div>
@@ -86,7 +86,7 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
                 <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 md:space-y-6 custom-scrollbar bg-[var(--theme-bg-app)]">
 
                     {/* Summary Stats */}
-                    <div className="grid grid-cols-2 gap-3 md:gap-4">
+                    <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 md:gap-4 min-w-0">
                         <div className="ui-card p-4 md:p-5 text-center">
                             <p className="text-sm text-[var(--theme-text-secondary)] font-medium mb-1.5">{t('warehouse.totalOrdered')}</p>
                             <p className="text-xl md:text-2xl font-bold text-[var(--theme-text-primary)] tabular-nums font-mono leading-none">
@@ -118,8 +118,8 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
                         </div>
                     )}
 
-                    <div className="ui-card overflow-hidden relative">
-                        <table className="w-full text-sm text-left">
+                    <div className="ui-card overflow-x-auto relative max-w-full">
+                        <table className="w-full min-w-[480px] text-sm text-left">
                             <thead className="bg-[var(--theme-thead-bg)] text-[var(--theme-text-secondary)] font-semibold text-sm border-b border-[var(--theme-border-subtle)]">
                                 <tr>
                                     <th className="p-3 md:p-4">{t('warehouse.productAttributes')}</th>
@@ -132,7 +132,7 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
                                 {stats.details.map((item, idx) => (
                                     <tr key={idx} className="hover:bg-[var(--theme-bg-subtle)] transition-colors">
                                         <td className="p-3 md:p-4">
-                                            <p className="text-[var(--theme-text-primary)] font-semibold tracking-tight truncate max-w-[140px] md:max-w-[200px] text-xs md:text-sm">{formatPOItemDescription(item) || item.productName}</p>
+                                            <p className="text-[var(--theme-text-primary)] font-semibold tracking-tight break-words max-w-[140px] md:max-w-[200px] text-xs md:text-sm">{formatPOItemDescription(item) || item.productName}</p>
                                             {(() => {
                                                 const badge = formatPackBadge(item);
                                                 return badge ? (

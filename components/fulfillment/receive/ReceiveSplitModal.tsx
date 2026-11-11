@@ -243,7 +243,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                 <div className="p-4 sm:p-5 border-b border-[var(--theme-border)] bg-[var(--theme-bg-card)] shrink-0 z-10 flex justify-between items-start">
                     <div className="min-w-0 pr-3">
                         <h2 id="receive-item-title" className="text-lg sm:text-xl font-semibold text-[var(--theme-text-primary)] break-words">{t('warehouse.receiveAction')} · {splitReceivingItem.name || splitReceivingItem.productName}</h2>
-                        <p className="mt-1 text-sm text-[var(--theme-text-secondary)] break-words">{t('warehouse.poNumber')}: {splitReceivingPO.poNumber || splitReceivingPO.id} · {splitReceivingPO.supplierName}</p>
+                        <p className="mt-1 text-sm text-[var(--theme-text-secondary)] break-all">{t('warehouse.poNumber')}: {splitReceivingPO.poNumber || splitReceivingPO.id} · {splitReceivingPO.supplierName}</p>
                     </div>
 
                     <button

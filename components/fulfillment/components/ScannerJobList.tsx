@@ -23,8 +23,8 @@ export const ScannerJobList: React.FC<ScannerJobListProps> = ({
 }) => {
     return (
         <div className="fixed inset-0 z-[150] bg-[var(--theme-bg-app)] flex flex-col">
-            <div className="p-4 bg-[var(--theme-bg-panel)] border-b border-[var(--theme-border-subtle)] flex justify-between items-center">
-                <h2 className="text-lg font-semibold text-[var(--theme-text-primary)]">{t('warehouse.selectJob')}</h2>
+            <div className="p-4 bg-[var(--theme-bg-panel)] border-b border-[var(--theme-border-subtle)] flex justify-between items-center gap-2 min-w-0">
+                <h2 className="min-w-0 text-lg font-semibold text-[var(--theme-text-primary)] break-words">{t('warehouse.selectJob')}</h2>
                 <button
                     onClick={() => setIsScannerMode(false)}
                     aria-label={t('warehouse.dismiss')}
@@ -48,19 +48,19 @@ export const ScannerJobList: React.FC<ScannerJobListProps> = ({
                                 setSelectedJob(job);
                                 setScannerStep('NAV');
                             }}
-                            className="ui-card w-full text-left p-4 hover:bg-[var(--theme-bg-card-hover)] cursor-pointer group transition-colors touch-manipulation focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
+                            className="ui-card w-full min-w-0 text-left p-4 hover:bg-[var(--theme-bg-card-hover)] cursor-pointer group transition-colors touch-manipulation focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
                         >
-                            <div className="flex justify-between items-start mb-2">
-                                <div>
-                                    <div className="flex items-center gap-2">
+                            <div className="flex justify-between items-start gap-2 mb-2 min-w-0">
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2 min-w-0">
                                         <span className="px-2 py-0.5 rounded-md bg-[var(--theme-accent-subtle)] text-[var(--theme-accent)] border border-[var(--theme-accent-subtle-border)] font-semibold text-[11px] uppercase">
                                             {job.type}
                                         </span>
-                                        <span className="text-[var(--theme-text-primary)] font-mono tabular-nums font-bold text-base">{formatJobId(job)}</span>
+                                        <span className="min-w-0 break-all text-[var(--theme-text-primary)] font-mono tabular-nums font-bold text-base">{formatJobId(job)}</span>
                                     </div>
-                                    <p className="text-sm text-[var(--theme-text-secondary)] mt-1">{job.assignedTo ? t('warehouse.scannerAssignedTo').replace('{name}', job.assignedTo) : t('warehouse.scannerUnassigned')}</p>
+                                    <p className="text-sm text-[var(--theme-text-secondary)] mt-1 break-words">{job.assignedTo ? t('warehouse.scannerAssignedTo').replace('{name}', job.assignedTo) : t('warehouse.scannerUnassigned')}</p>
                                 </div>
-                                <div className="text-right">
+                                <div className="min-w-0 max-w-[38%] text-right break-words">
                                     <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${job.priority === 'High' || job.priority === 'Critical' ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]' : 'bg-[var(--theme-accent-subtle)] text-[var(--theme-accent)] border-[var(--theme-accent-subtle-border)]'} `}>
                                         {job.priority}
                                     </span>
@@ -69,9 +69,9 @@ export const ScannerJobList: React.FC<ScannerJobListProps> = ({
                                     </div>
                                 </div>
                             </div>
-                            <div className="mt-2 pt-2 border-t border-[var(--theme-border)] flex justify-between items-center">
-                                <span className="text-sm text-[var(--theme-text-secondary)]">{job.sourceSiteId ? t('warehouse.scannerFrom').replace('{site}', sites.find(s => s.id === job.sourceSiteId)?.name || job.sourceSiteId) : ''}</span>
-                                <ChevronRight size={16} className="text-[var(--theme-text-muted)] group-hover:text-[var(--theme-accent)] transition-colors" />
+                            <div className="mt-2 pt-2 border-t border-[var(--theme-border)] flex justify-between items-center gap-2 min-w-0">
+                                <span className="min-w-0 break-words text-sm text-[var(--theme-text-secondary)]">{job.sourceSiteId ? t('warehouse.scannerFrom').replace('{site}', sites.find(s => s.id === job.sourceSiteId)?.name || job.sourceSiteId) : ''}</span>
+                                <ChevronRight size={16} className="shrink-0 text-[var(--theme-text-muted)] group-hover:text-[var(--theme-accent)] transition-colors" />
                             </div>
                         </button>
                     ))

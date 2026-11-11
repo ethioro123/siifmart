@@ -81,14 +81,14 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
         <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-y-auto">
             <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-2xl flex flex-col h-full max-h-[90vh] overflow-hidden relative">
                 {/* Header */}
-                <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-subtle)] relative z-10">
-                    <div className="flex gap-4">
+                <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start gap-2 bg-[var(--theme-bg-subtle)] relative z-10 min-w-0">
+                    <div className="flex gap-3 sm:gap-4 min-w-0 flex-1">
                         <div className="hidden md:flex p-3 ui-card text-[var(--theme-text-primary)] items-center justify-center shadow-sm">
                             <PackageCheck size={24} />
                         </div>
-                        <div>
+                        <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2.5 mb-1.5">
-                                <h3 className="text-lg md:text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight font-mono leading-none">#{data.reference}</h3>
+                                <h3 className="min-w-0 break-all text-lg md:text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight font-mono leading-tight">#{data.reference}</h3>
                                 <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border ${data.status === 'Completed' ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] text-[var(--theme-text-secondary)]'}`}>
                                     {data.status === 'Completed' ? t('warehouse.completed') : data.status === 'Pending' ? t('warehouse.pending') : t('warehouse.inProgress')}
                                 </span>
@@ -109,7 +109,7 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                 </div>
 
                 {/* Metadata Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)] relative z-10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)] relative z-10 min-w-0">
                     {[
                         { label: t('warehouse.date'), icon: <Calendar size={18} />, value: formatDateTime(data.date), mono: true },
                         { label: workerLabel, icon: <User size={18} />, value: displayId ? `${data.user} (${displayId})` : data.user, mono: false },

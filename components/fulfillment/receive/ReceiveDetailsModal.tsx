@@ -111,19 +111,19 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
         <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-x-hidden">
             <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden relative">
                 {/* Header */}
-                <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-subtle)]">
-                    <div className="flex gap-3 md:gap-4 relative z-10">
+                <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start gap-2 bg-[var(--theme-bg-subtle)] min-w-0">
+                    <div className="flex gap-3 md:gap-4 relative z-10 min-w-0 flex-1">
                         <div className="hidden md:flex p-3 ui-card text-[var(--theme-text-primary)] items-center justify-center shadow-sm">
                             {data.type === 'PO' ? <FileText size={22} /> : <Box size={22} />}
                         </div>
-                        <div>
-                            <div className="flex items-center gap-2 mb-1">
-                                <h3 className="text-base md:text-xl font-bold text-[var(--theme-text-primary)] tracking-tight font-mono">{data.reference}</h3>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2 mb-1 min-w-0">
+                                <h3 className="min-w-0 break-all text-base md:text-xl font-bold text-[var(--theme-text-primary)] tracking-tight font-mono">{data.reference}</h3>
                                 <Badge variant="neutral" className="border-[var(--theme-border)] bg-[var(--theme-bg-card)] text-[11px] font-mono text-[var(--theme-text-secondary)] rounded-full px-2 py-0.5">
                                     {data.status}
                                 </Badge>
                             </div>
-                            <p className="text-[var(--theme-text-secondary)] text-[11px] font-semibold uppercase tracking-wider flex items-center gap-2 mt-1">
+                            <p className="min-w-0 break-words text-[var(--theme-text-secondary)] text-sm font-medium flex items-center gap-2 mt-1">
                                 {data.type === 'PO' ? <Truck size={14} className="text-[var(--theme-text-secondary)]" /> : <Package size={14} className="text-[var(--theme-text-secondary)]" />}
                                 {data.title}
                             </p>
@@ -139,7 +139,7 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
                 </div>
 
                 {/* Metadata Grid */}
-                <div className="grid grid-cols-2 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)] min-w-0">
                     <div className="bg-[var(--theme-bg-card)] p-3 md:p-4 flex items-center gap-2 md:gap-3">
                         <div className="hidden md:flex p-2.5 bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-text-primary)] border border-[var(--theme-border)]">
                             <Calendar size={18} />
@@ -162,7 +162,7 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
                             </p>
                         </div>
                     </div>
-                    <div className="bg-[var(--theme-bg-card)] p-3 md:p-4 flex items-center gap-2 md:gap-3 col-span-2">
+                    <div className="bg-[var(--theme-bg-card)] p-3 md:p-4 flex items-center gap-2 md:gap-3 col-span-1 sm:col-span-2">
                         <div className="hidden md:flex p-2.5 bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-text-primary)] border border-[var(--theme-border)]">
                             <ArrowRight size={18} />
                         </div>
