@@ -26,7 +26,7 @@ function ModuleErrorFallback({ error, resetErrorBoundary, moduleName }: ModuleEr
         </p>
         <button
           onClick={resetErrorBoundary}
-          className="w-full py-3 bg-cyber-primary/20 hover:bg-cyber-primary/30 text-cyber-primary font-bold uppercase tracking-widest text-xs rounded-xl transition-colors border border-cyber-primary/20"
+          className="w-full py-3 bg-[var(--theme-accent)]/20 hover:bg-[var(--theme-accent)]/30 text-[var(--theme-accent)] font-bold uppercase tracking-widest text-xs rounded-xl transition-colors border border-[var(--theme-accent)]/20"
         >
           Retry {moduleName}
         </button>

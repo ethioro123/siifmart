@@ -385,7 +385,7 @@ export default function Roadmap() {
                       </span>
                     </div>
                   </div>
-                  <ChevronRight size={20} className="text-[var(--theme-text-secondary)] group-hover:text-cyber-primary transition-colors flex-shrink-0" />
+                  <ChevronRight size={20} className="text-[var(--theme-text-secondary)] group-hover:text-[var(--theme-accent)] transition-colors flex-shrink-0" />
                 </div>
               </button>
             );

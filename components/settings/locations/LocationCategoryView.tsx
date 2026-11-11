@@ -7,7 +7,6 @@ interface CategoryConfig {
     label: string;
     desc: string;
     dotColor: string;
-    shadowColor: string;
 }
 
 const LOCATION_CATEGORIES: CategoryConfig[] = [
@@ -16,28 +15,24 @@ const LOCATION_CATEGORIES: CategoryConfig[] = [
         label: 'Administration',
         desc: 'Central Operations',
         dotColor: 'bg-[var(--theme-accent-muted)]',
-        shadowColor: 'shadow-[0_0_8px_rgba(168,85,247,0.3)]',
     },
     {
         types: ['Warehouse'],
         label: 'Warehouse',
         desc: 'Storage & Fulfillment',
         dotColor: 'bg-[var(--theme-status-info-bg)]',
-        shadowColor: 'shadow-[0_0_8px_rgba(59,130,246,0.3)]',
     },
     {
         types: ['Distribution Center'],
         label: 'Distribution Center',
         desc: 'Regional Hub',
         dotColor: 'bg-[var(--theme-status-info-bg)]',
-        shadowColor: 'shadow-[0_0_8px_rgba(6,182,212,0.3)]',
     },
     {
         types: ['Store'],
         label: 'Retail Store',
         desc: 'Customer-facing',
         dotColor: 'bg-[var(--theme-status-success-bg)]',
-        shadowColor: 'shadow-[0_0_8px_rgba(44,94,59,0.3)]',
     }
 ];
 
@@ -51,14 +46,14 @@ export const LocationCategoryView: React.FC<LocationCategoryViewProps> = ({
     renderSiteCard
 }) => {
     return (
-        <div className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start">
             {LOCATION_CATEGORIES.map(cat => {
                 const catSites = sites.filter((s: Site) => cat.types.includes(s.type));
 
                 return (
                     <div
                         key={cat.label}
-                        className="bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-4 flex-col gap-3 min-h-[300px] shadow-xs"
+                        className="flex flex-col gap-3 rounded-3xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4 min-h-[300px] shadow-xs"
                     >
                         <div className="flex items-center gap-2 border-b border-[var(--theme-border)] pb-2.5">
                             <span className={`w-2 h-2 rounded-full ${cat.dotColor} shrink-0`} />
@@ -71,12 +66,12 @@ export const LocationCategoryView: React.FC<LocationCategoryViewProps> = ({
                         </div>
 
                         {catSites.length === 0 ? (
-                            <div className="flex-1 flex-col items-center justify-center py-8 text-center opacity-40">
+                            <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
                                 <MapPin size={16} className="text-[var(--theme-text-muted)] mb-1" />
                                 <span className="text-[11px] text-[var(--theme-text-muted)] italic">No locations</span>
                             </div>
                         ) : (
-                            <div className="flex-col gap-2.5 max-h-[500px] overflow-y-auto custom-scrollbar pr-1">
+                            <div className="flex flex-col gap-2.5 max-h-[500px] overflow-y-auto custom-scrollbar pr-1">
                                 {catSites.map((site: Site) => renderSiteCard(site))}
                             </div>
                         )}

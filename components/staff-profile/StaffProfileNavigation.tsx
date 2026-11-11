@@ -38,7 +38,7 @@ export default function StaffProfileNavigation({
                             onClick={() => setActiveProfileTab(tab.id)}
                             className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs transition-all whitespace-nowrap cursor-pointer ${
                                 isSelected
-                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.12)] font-semibold'
+                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs font-semibold'
                                     : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-medium'
                             }`}
                         >

@@ -105,7 +105,7 @@ export default function NetworkMap({ sites, products, onSiteClick }: NetworkMapP
 
     if (mappableSites.length === 0) {
         return (
-            <div className="bg-cyber-gray border border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] rounded-2xl p-12 text-center">
+            <div className="bg-[var(--theme-bg-panel)] border border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] rounded-2xl p-12 text-center">
                 <MapPin className="w-16 h-16 text-[var(--theme-text-secondary)] mx-auto mb-4" />
                 <h3 className="text-xl font-bold text-[var(--theme-text-primary)] mb-2">No Location Data</h3>
                 <p className="text-[var(--theme-text-muted)]">
@@ -119,7 +119,7 @@ export default function NetworkMap({ sites, products, onSiteClick }: NetworkMapP
     }
 
     return (
-        <div className="bg-cyber-gray border border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] rounded-2xl overflow-hidden h-[600px]">
+        <div className="bg-[var(--theme-bg-panel)] border border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] rounded-2xl overflow-hidden h-[600px]">
             <MapContainer
                 center={center}
                 zoom={6}

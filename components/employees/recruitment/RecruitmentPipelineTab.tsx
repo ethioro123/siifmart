@@ -171,7 +171,7 @@ export default function RecruitmentPipelineTab({ reviewOnly = false }: { reviewO
                             <button
                                 type="button"
                                 onClick={() => setIsReqModalOpen(true)}
-                                className="h-10 px-4 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-95 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-[0_2px_8px_rgba(0,113,227,0.25)] active:scale-[0.98] transition-all cursor-pointer"
+                                className="h-10 px-4 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-95 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-xs active:scale-[0.98] transition-all cursor-pointer"
                             >
                                 <Plus size={15} />
                                 <span>New Requisition</span>
@@ -204,7 +204,7 @@ export default function RecruitmentPipelineTab({ reviewOnly = false }: { reviewO
                                 onClick={() => setSelectedReqId(isSelected ? null : req.id)}
                                 className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
                                     isSelected
-                                        ? 'bg-[var(--theme-bg-card)] border-[var(--theme-border-focus)] dark:border-[var(--theme-border-focus)] ring-1 ring-[var(--theme-accent)]/20 shadow-[0_2px_12px_rgba(0,113,227,0.12)]'
+                                        ? 'bg-[var(--theme-bg-card)] border-[var(--theme-border-focus)] dark:border-[var(--theme-border-focus)] ring-1 ring-[var(--theme-accent)]/20 shadow-xs'
                                         : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] shadow-[var(--shadow-sm)] hover:border-[var(--theme-border-strong)]'
                                 }`}
                             >

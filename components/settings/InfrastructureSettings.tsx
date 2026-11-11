@@ -66,7 +66,7 @@ const DeviceCard: React.FC<DeviceCardProps> = ({ device, onTest, onConfig, isTes
             <div
                 className={`absolute top-4 right-4 w-2 h-2 rounded-full ${
                     device.status === 'online'
-                        ? 'bg-[var(--theme-status-success-bg)] shadow-[0_0_6px_rgba(16,185,129,0.5)]'
+                        ? 'bg-[var(--theme-status-success-bg)] '
                         : 'bg-[var(--theme-bg-card-hover)]'
                 }`}
             />

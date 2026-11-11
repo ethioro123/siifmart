@@ -406,7 +406,7 @@ export default function LocationSettings() {
                         <button
                             type="button"
                             onClick={handleOpenAddSite}
-                            className="min-h-11 sm:h-10 bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:opacity-95 px-5 rounded-xl font-semibold text-xs flex items-center gap-2 shadow-[0_2px_8px_rgba(0,113,227,0.25)] transition-all cursor-pointer active:scale-[0.98] touch-manipulation"
+                            className="min-h-11 sm:h-10 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-95 px-5 rounded-xl font-semibold text-xs flex items-center gap-2 shadow-xs transition-all cursor-pointer active:scale-[0.98] touch-manipulation"
                         >
                             <Plus size={16} /> Add Location
                         </button>

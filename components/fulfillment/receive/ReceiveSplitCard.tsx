@@ -311,7 +311,7 @@ export const ReceiveSplitCard: React.FC<ReceiveSplitCardProps> = ({
                                 <button
                                     type="button"
                                     onClick={onDismissFeedback}
-                                    className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-black/10 transition-opacity text-current shrink-0 min-h-[28px] min-w-[28px] flex items-center justify-center cursor-pointer"
+                                    className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-[var(--theme-bg-card-hover)] transition-opacity text-current shrink-0 min-h-11 min-w-11 flex items-center justify-center cursor-pointer"
                                     aria-label={t('warehouse.dismiss') || 'Dismiss'}
                                     title={t('warehouse.dismiss') || 'Dismiss'}
                                 >

@@ -23,7 +23,7 @@ const DeviceCard = ({ device, onTest, onConfig }: any) => (
     <div className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl p-4 hover:border-[var(--theme-accent)]/30 transition-all flex-col gap-4 group relative overflow-hidden shadow-xs">
 
         {/* Status Dot */}
-        <div className={`absolute top-4 right-4 w-2 h-2 rounded-full ${device.status === 'online' ? 'bg-[var(--theme-status-success-bg)] shadow-[0_0_8px_rgba(34,197,94,0.6)]' : 'bg-[var(--theme-status-danger-bg)]'}`} />
+        <div className={`absolute top-4 right-4 w-2 h-2 rounded-full ${device.status === 'online' ? 'bg-[var(--theme-status-success-text)]' : 'bg-[var(--theme-status-danger-bg)]'}`} />
 
         <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-lg bg-[var(--theme-bg-card)] flex items-center justify-center text-[var(--theme-text-secondary)] group-hover:bg-[var(--theme-accent)]/10 group-hover:text-[var(--theme-accent)] transition-colors border-[var(--theme-border)]">

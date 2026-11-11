@@ -60,13 +60,13 @@ export const FinancialSection = ({
                                 <XAxis type="number" hide />
                                 <YAxis dataKey="name" type="category" width={110} tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11 }} axisLine={false} tickLine={false} />
                                 <Tooltip
-                                    cursor={{ fill: 'rgba(128,128,128,0.06)' }}
+                                    cursor={{ fill: 'color-mix(in srgb, var(--theme-bg-card-hover) 40%, transparent)' }}
                                     contentStyle={{
                                         backgroundColor: 'var(--theme-bg-panel)',
                                         border: '1px solid var(--theme-border)',
                                         borderRadius: '12px',
                                         padding: '10px 12px',
-                                        boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                        boxShadow: 'var(--shadow-sm)',
                                         color: 'var(--theme-text-primary)'
                                     }}
                                     itemStyle={{ color: 'var(--theme-text-primary)' }}
@@ -144,7 +144,7 @@ export const FinancialSection = ({
                                         border: '1px solid var(--theme-border)',
                                         borderRadius: '12px',
                                         padding: '10px 12px',
-                                        boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                        boxShadow: 'var(--shadow-sm)',
                                         color: 'var(--theme-text-primary)'
                                     }}
                                     itemStyle={{ color: 'var(--theme-text-primary)', fontSize: '12px' }}
@@ -169,13 +169,13 @@ export const FinancialSection = ({
                                     <XAxis type="number" hide />
                                     <YAxis dataKey="name" type="category" width={80} tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11 }} axisLine={false} tickLine={false} />
                                     <Tooltip
-                                        cursor={{ fill: 'rgba(128,128,128,0.06)' }}
+                                        cursor={{ fill: 'color-mix(in srgb, var(--theme-bg-card-hover) 40%, transparent)' }}
                                         contentStyle={{
                                             backgroundColor: 'var(--theme-bg-panel)',
                                             border: '1px solid var(--theme-border)',
                                             borderRadius: '12px',
                                             padding: '10px 12px',
-                                            boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                            boxShadow: 'var(--shadow-sm)',
                                             color: 'var(--theme-text-primary)'
                                         }}
                                         itemStyle={{ color: 'var(--theme-text-primary)' }}

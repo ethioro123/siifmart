@@ -117,10 +117,10 @@ const ImageCropper: React.FC<ImageCropperProps> = ({ imageSrc, onCropComplete, o
                         <button
                             onClick={createCroppedImage}
                             disabled={loading || !!imageLoadError || imageLoading}
-                            className={`px-4 py-2 rounded-xl bg-cyber-primary text-cyber-dark font-bold hover:bg-cyber-primary/90 transition-all flex items-center gap-2 ${(loading || imageLoadError || imageLoading) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`px-4 py-2 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] font-bold hover:bg-[var(--theme-accent)]/90 transition-all flex items-center gap-2 ${(loading || imageLoadError || imageLoading) ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
                             {loading ? (
-                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-cyber-dark" />
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[var(--theme-accent-contrast)]" />
                             ) : (
                                 <Check size={18} />
                             )}
@@ -146,7 +146,7 @@ const ImageCropper: React.FC<ImageCropperProps> = ({ imageSrc, onCropComplete, o
                     </div>
                 ) : imageLoading ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyber-primary mb-4" />
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--theme-accent)] mb-4" />
                         <p className="text-[var(--theme-text-muted)] text-sm">Loading image...</p>
                     </div>
                 ) : (
@@ -176,7 +176,7 @@ const ImageCropper: React.FC<ImageCropperProps> = ({ imageSrc, onCropComplete, o
                         step={0.1}
                         aria-label="Zoom level"
                         onChange={(e) => setZoom(Number(e.target.value))}
-                        className="w-full h-1 bg-[var(--theme-bg-panel)] rounded-lg appearance-none cursor-pointer accent-cyber-primary"
+                        className="w-full h-1 bg-[var(--theme-bg-panel)] rounded-lg appearance-none cursor-pointer accent-[var(--theme-accent)]"
                     />
                 </div>
             )}

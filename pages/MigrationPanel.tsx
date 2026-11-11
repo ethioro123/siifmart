@@ -37,12 +37,12 @@ export default function MigrationPanel() {
     const totalFailed = results?.reduce((sum, r) => sum + r.failed, 0) || 0;
 
     return (
-        <div className="min-h-screen bg-cyber-dark p-6">
+        <div className="min-h-screen bg-[var(--theme-bg-app)] p-6">
             <div className="max-w-4xl mx-auto space-y-6">
                 {/* Header */}
-                <div className="bg-cyber-gray border border-[var(--theme-border)] rounded-2xl p-6">
+                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
                     <div className="flex items-center gap-3 mb-2">
-                        <Database className="text-cyber-primary" size={32} />
+                        <Database className="text-[var(--theme-accent)]" size={32} />
                         <h1 className="text-2xl font-bold text-[var(--theme-text-primary)]">Friendly ID Migration</h1>
                     </div>
                     <p className="text-[var(--theme-text-secondary)] text-sm">
@@ -63,13 +63,13 @@ export default function MigrationPanel() {
                 </div>
 
                 {/* Action Button */}
-                <div className="bg-cyber-gray border border-[var(--theme-border)] rounded-2xl p-6">
+                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
                     <button
                         onClick={handleRunMigration}
                         disabled={isRunning}
                         className={`w-full py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-3 transition-all ${isRunning
                             ? 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] cursor-not-allowed'
-                            : 'bg-cyber-primary hover:bg-cyber-accent text-[var(--theme-primary-text)] shadow-sm'
+                            : 'bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] shadow-sm'
                             }`}
                     >
                         <RefreshCw className={isRunning ? 'animate-spin' : ''} size={24} />
@@ -92,7 +92,7 @@ export default function MigrationPanel() {
                 {results && (
                     <div className="space-y-4">
                         {/* Summary */}
-                        <div className="bg-cyber-gray border border-[var(--theme-border)] rounded-2xl p-6">
+                        <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
                             <h2 className="text-lg font-bold text-[var(--theme-text-primary)] mb-4 flex items-center gap-2">
                                 <CheckCircle className="text-[var(--theme-status-success-text)]" size={20} />
                                 Migration Complete
@@ -110,7 +110,7 @@ export default function MigrationPanel() {
                         </div>
 
                         {/* Detailed Results */}
-                        <div className="bg-cyber-gray border border-[var(--theme-border)] rounded-2xl p-6">
+                        <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
                             <h3 className="text-sm font-bold text-[var(--theme-text-primary)] mb-4 uppercase">Details by Table</h3>
                             <div className="space-y-3">
                                 {results.map((result, idx) => (
@@ -141,12 +141,12 @@ export default function MigrationPanel() {
                 )}
 
                 {/* Instructions */}
-                <div className="bg-cyber-gray border border-[var(--theme-border)] rounded-2xl p-6">
+                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl p-6">
                     <h3 className="text-sm font-bold text-[var(--theme-text-primary)] mb-3 uppercase">What This Does</h3>
                     <div className="space-y-2 text-sm text-[var(--theme-text-secondary)]">
-                        <p>✅ Updates Purchase Orders: UUID → <span className="font-mono text-cyber-primary">PO00123</span></p>
-                        <p>✅ Updates Sales Records: UUID → <span className="font-mono text-cyber-primary">S00090</span></p>
-                        <p>✅ Updates Warehouse Jobs: UUID → <span className="font-mono text-cyber-primary">P00045</span></p>
+                        <p className="flex items-center gap-2"><CheckCircle size={16} aria-hidden="true" /> Updates Purchase Orders: UUID → <span className="font-mono text-[var(--theme-accent)]">PO00123</span></p>
+                        <p className="flex items-center gap-2"><CheckCircle size={16} aria-hidden="true" /> Updates Sales Records: UUID → <span className="font-mono text-[var(--theme-accent)]">S00090</span></p>
+                        <p className="flex items-center gap-2"><CheckCircle size={16} aria-hidden="true" /> Updates Warehouse Jobs: UUID → <span className="font-mono text-[var(--theme-accent)]">P00045</span></p>
                         <p className="text-xs text-[var(--theme-text-secondary)] mt-3">
                             Note: Only records without friendly IDs will be updated. This is safe to run multiple times.
                         </p>

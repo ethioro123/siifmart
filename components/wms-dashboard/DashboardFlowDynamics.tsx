@@ -61,7 +61,7 @@ export const DashboardFlowDynamics: React.FC<DashboardFlowDynamicsProps> = ({
                             dx={-10}
                         />
                         <Tooltip
-                            cursor={{ fill: 'rgba(128,128,128,0.06)' }}
+                            cursor={{ fill: 'color-mix(in srgb, var(--theme-bg-card-hover) 40%, transparent)' }}
                             content={({ active, payload }) => {
                                 if (active && payload && payload.length) {
                                     return (

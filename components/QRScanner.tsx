@@ -142,8 +142,8 @@ export const QRScanner: React.FC<QRScannerProps> = ({
                 {/* Header */}
                 <div className="bg-[var(--theme-bg-panel)] border-b sm:border border-[var(--theme-border)] sm:rounded-t-2xl p-4 flex items-center justify-between shrink-0 z-10">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-cyber-primary/10 flex items-center justify-center">
-                            <Camera className="text-cyber-primary" size={20} />
+                        <div className="w-10 h-10 rounded-lg bg-[var(--theme-accent)]/10 flex items-center justify-center">
+                            <Camera className="text-[var(--theme-accent)]" size={20} />
                         </div>
                         <div>
                             <h3 className="text-[var(--theme-text-primary)] font-bold">{title}</h3>
@@ -152,7 +152,7 @@ export const QRScanner: React.FC<QRScannerProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="w-10 h-10 rounded-lg bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors"
+                        className="w-11 h-11 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                         aria-label="Close Scanner"
                         title="Close Scanner"
                     >
@@ -185,14 +185,14 @@ export const QRScanner: React.FC<QRScannerProps> = ({
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                 <div className="relative w-64 h-64 sm:w-64 sm:h-64 border border-[var(--theme-border)] rounded-xl bg-[color-mix(in_srgb,var(--theme-overlay)_10%,transparent)] backdrop-blur-[2px]">
                                     {/* Corner brackets */}
-                                    <div className="absolute top-0 left-0 w-12 h-12 border-t-4 border-l-4 border-cyber-primary rounded-tl-xl shadow-[0_0_15px_rgba(0,255,157,0.5)]"></div>
-                                    <div className="absolute top-0 right-0 w-12 h-12 border-t-4 border-r-4 border-cyber-primary rounded-tr-xl shadow-[0_0_15px_rgba(0,255,157,0.5)]"></div>
-                                    <div className="absolute bottom-0 left-0 w-12 h-12 border-b-4 border-l-4 border-cyber-primary rounded-bl-xl shadow-[0_0_15px_rgba(0,255,157,0.5)]"></div>
-                                    <div className="absolute bottom-0 right-0 w-12 h-12 border-b-4 border-r-4 border-cyber-primary rounded-br-xl shadow-[0_0_15px_rgba(0,255,157,0.5)]"></div>
+                                    <div className="absolute top-0 left-0 w-12 h-12 border-t-2 border-l-2 border-[var(--theme-accent)] rounded-tl-xl"></div>
+                                    <div className="absolute top-0 right-0 w-12 h-12 border-t-2 border-r-2 border-[var(--theme-accent)] rounded-tr-xl"></div>
+                                    <div className="absolute bottom-0 left-0 w-12 h-12 border-b-2 border-l-2 border-[var(--theme-accent)] rounded-bl-xl"></div>
+                                    <div className="absolute bottom-0 right-0 w-12 h-12 border-b-2 border-r-2 border-[var(--theme-accent)] rounded-br-xl"></div>
 
                                     {/* Scanning line animation */}
                                     <div className="absolute inset-0 overflow-hidden rounded-xl">
-                                        <div className="absolute w-full h-1 bg-gradient-to-r from-transparent via-cyber-primary to-transparent animate-scan-line shadow-[0_0_20px_rgba(0,255,157,0.8)]"></div>
+                                        <div className="absolute w-full h-0.5 bg-[var(--theme-accent)]/70 motion-safe:animate-scan-line"></div>
                                     </div>
 
                                     {/* Crosshair guides */}
@@ -205,9 +205,9 @@ export const QRScanner: React.FC<QRScannerProps> = ({
 
                             {/* Status indicator */}
                             <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-full px-6 flex justify-center">
-                                <div className="bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] backdrop-blur-md border border-cyber-primary/30 rounded-full px-6 py-3 flex items-center gap-3 shadow-lg">
-                                    <div className="w-2.5 h-2.5 rounded-full bg-cyber-primary animate-pulse shadow-[0_0_10px_rgba(0,255,157,0.8)]"></div>
-                                    <span className="text-cyber-primary text-sm font-bold tracking-wide uppercase">Searching for code...</span>
+                                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-full px-5 py-3 flex items-center gap-3 shadow-[var(--shadow-sm)]">
+                                    <div className="w-2.5 h-2.5 rounded-full bg-[var(--theme-accent)] motion-safe:animate-pulse"></div>
+                                    <span className="text-[var(--theme-text-primary)] text-sm font-semibold">Searching for code...</span>
                                 </div>
                             </div>
                         </>

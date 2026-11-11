@@ -12,7 +12,7 @@ export default function PhotoApprovalList({ photoRequests, onApprove, onReject }
    if (photoRequests.length === 0) return null;
 
    return (
-      <div className="bg-cyber-gray border border-[var(--theme-status-warning-border)] rounded-2xl p-6 mb-6 relative overflow-hidden">
+      <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-status-warning-border)] rounded-2xl p-6 mb-6 relative overflow-hidden">
          <div className="absolute top-0 left-0 w-1 h-full bg-[var(--theme-status-warning-bg)]"></div>
          <h3 className="text-lg font-bold text-[var(--theme-text-primary)] mb-4 flex items-center gap-2">
             <Camera className="text-[var(--theme-status-warning-text)]" size={20} />

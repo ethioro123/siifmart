@@ -327,11 +327,11 @@ export default function OverviewTab({ employee, employeeTasks, sites, isOwnProfi
                                     padding: '10px 12px',
                                     color: 'var(--theme-text-primary)',
                                     fontSize: '12px',
-                                    boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))'
+                                    boxShadow: 'var(--shadow-sm)'
                                 }}
                                 itemStyle={{ color: 'var(--theme-text-primary)' }}
                                 labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
-                                cursor={{ fill: 'rgba(128,128,128,0.05)' }}
+                                cursor={{ fill: 'color-mix(in srgb, var(--theme-bg-card-hover) 35%, transparent)' }}
                             />
                             <Bar dataKey="hours" fill="var(--chart-series-1)" radius={[4, 4, 0, 0]} maxBarSize={40} />
                         </BarChart>

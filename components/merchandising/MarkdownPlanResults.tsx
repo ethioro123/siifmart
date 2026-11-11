@@ -48,7 +48,7 @@ export function MarkdownPlanResults({plan,currency,selectedStage,onSelectStage,c
                                 border: '1px solid var(--theme-border)',
                                 borderRadius: '12px',
                                 padding: '10px 12px',
-                                boxShadow: 'var(--theme-shadow-sm, 0 2px 8px rgba(0,0,0,0.08))',
+                                boxShadow: 'var(--shadow-sm)',
                                 fontSize: '12px',
                                 color: 'var(--theme-text-primary)'
                             }}

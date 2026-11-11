@@ -17,7 +17,7 @@ export default function GlobalTaskQueue({ tasks, employees, setIsTaskQueueOpen }
          <div className="bg-[var(--theme-bg-card)] border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
                <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2">
-                  <ClipboardList size={18} className="text-cyber-primary" />
+                  <ClipboardList size={18} className="text-[var(--theme-accent)]" />
                   Global Task Board
                </h3>
                <div className="flex items-center gap-2">

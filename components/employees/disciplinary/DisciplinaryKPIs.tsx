@@ -60,7 +60,7 @@ export function DisciplinaryKPIs({ records }: DisciplinaryKPIsProps) {
                         key={i}
                         className={`p-4 rounded-2xl bg-[var(--theme-bg-card)] border transition-all ${
                             card.highlight
-                                ? 'border-[var(--theme-border-accent)] shadow-[0_0_12px_rgba(168,85,247,0.15)]'
+                                ? 'border-[var(--theme-border-accent)] '
                                 : 'border-[var(--theme-border)] shadow-[var(--shadow-sm)]'
                         }`}
                     >

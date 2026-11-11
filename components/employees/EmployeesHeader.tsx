@@ -81,7 +81,7 @@ export const EmployeesHeader: React.FC<EmployeesHeaderProps> = ({
                         onClick={() => setViewMode(v.id as ViewMode)}
                         className={`min-h-11 px-3 rounded-lg text-xs flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
                            isActive
-                              ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.12)] font-semibold'
+                              ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs font-semibold'
                               : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-medium'
                         }`}
                      >

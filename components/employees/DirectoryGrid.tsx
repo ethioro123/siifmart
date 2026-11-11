@@ -64,7 +64,7 @@ export default function DirectoryGrid({
                            title={isOnline ? 'Online now' : 'Offline'}
                            className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[var(--theme-bg-card)] transition-colors duration-300 ${
                               isOnline
-                                 ? 'bg-[var(--theme-status-success-bg)] shadow-[0_0_6px_rgba(52,211,153,0.6)] animate-pulse'
+                                 ? 'bg-[var(--theme-status-success-bg)]  animate-pulse'
                                  : 'bg-[var(--theme-bg-card-hover)]'
                            }`}
                         />

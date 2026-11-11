@@ -79,7 +79,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                             onClick={() => setDetailTab('receipt')}
                             className={`px-4 py-1.5 text-xs rounded-lg transition-all cursor-pointer ${
                                 detailTab === 'receipt'
-                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.12)] font-semibold'
+                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs font-semibold'
                                     : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-medium'
                             }`}
                         >
@@ -90,7 +90,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                             onClick={() => setDetailTab('audit')}
                             className={`px-4 py-1.5 text-xs rounded-lg transition-all cursor-pointer ${
                                 detailTab === 'audit'
-                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.12)] font-semibold'
+                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs font-semibold'
                                     : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-medium'
                             }`}
                         >

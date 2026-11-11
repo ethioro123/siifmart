@@ -70,7 +70,7 @@ export default function PromptModal({
           </button>
           <button
             onClick={handleConfirm}
-            className="px-4 py-2 rounded-lg bg-cyber-primary hover:bg-cyber-accent text-[var(--theme-text-primary)] font-bold transition-colors"
+            className="min-h-11 rounded-xl bg-[var(--theme-primary)] px-4 py-2 text-sm font-semibold text-[var(--theme-primary-text)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
           >
             {confirmText}
           </button>
@@ -97,7 +97,7 @@ export default function PromptModal({
               }
             }}
             placeholder={placeholder}
-            className="w-full bg-[color-mix(in_srgb,var(--theme-overlay)_30%,transparent)] border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-lg px-3 py-2 text-[var(--theme-text-primary)] text-sm focus:border-cyber-primary focus:ring-1 focus:ring-cyber-primary outline-none"
+            className="min-h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 py-2 text-sm text-[var(--theme-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
             autoFocus
           />
           {error && (

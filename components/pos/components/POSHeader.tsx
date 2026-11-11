@@ -205,7 +205,7 @@ export const POSHeader: React.FC<POSHeaderProps> = ({ setIsFilterPanelOpen, acti
                     ) : (posPendingSyncCount || 0) > 0 ? (
                         <CloudOff size={13} className="text-[var(--theme-status-warning-text)]" />
                     ) : (
-                        <span className="w-2 h-2 rounded-full bg-[var(--theme-status-success-bg)] shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+                        <span className="w-2 h-2 rounded-full bg-[var(--theme-status-success-text)]" />
                     )}
                     <span className="hidden lg:inline text-[11px] font-medium">
                         {posSyncStatus === 'offline' ? t('pos.offline') :

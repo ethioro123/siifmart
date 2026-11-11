@@ -69,10 +69,10 @@ export default function LocationManagementPanel({ products, sites, currentSiteId
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-cyber-gray/50 backdrop-blur-md border border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] rounded-2xl p-6">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[var(--theme-bg-panel)] backdrop-blur-md border border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] rounded-2xl p-6">
                 <div className="flex items-center gap-4">
-                    <div className="p-4 rounded-xl bg-gradient-to-br from-cyber-primary/20 to-[var(--theme-status-info)] border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] shadow-inner">
-                        <Building2 className="text-cyber-primary" size={32} />
+                    <div className="p-4 rounded-xl bg-gradient-to-br from-[var(--theme-bg-subtle)] to-[var(--theme-status-info)] border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] shadow-inner">
+                        <Building2 className="text-[var(--theme-accent)]" size={32} />
                     </div>
                     <div>
                         <h2 className="text-2xl font-bold text-[var(--theme-text-primary)] tracking-tight">Location Directory</h2>
@@ -88,12 +88,12 @@ export default function LocationManagementPanel({ products, sites, currentSiteId
                 {/* Search Bar */}
                 <div className="w-full md:w-auto relative group">
                     <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                        <Search className="text-[var(--theme-text-secondary)] group-focus-within:text-cyber-primary transition-colors" size={16} />
+                        <Search className="text-[var(--theme-text-secondary)] group-focus-within:text-[var(--theme-accent)] transition-colors" size={16} />
                     </div>
                     <input
                         type="text"
                         placeholder="Search product, SKU, or bay..."
-                        className="w-full md:w-80 bg-[color-mix(in_srgb,var(--theme-overlay)_40%,transparent)] border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-xl py-2.5 pl-10 pr-4 text-sm text-[var(--theme-text-primary)] focus:border-cyber-primary/50 focus:ring-1 focus:ring-cyber-primary/50 transition-all outline-none"
+                        className="w-full md:w-80 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] py-2.5 pl-10 pr-4 text-sm text-[var(--theme-text-primary)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -105,7 +105,7 @@ export default function LocationManagementPanel({ products, sites, currentSiteId
                 <StatCard icon={Package} label="Total Inventory" value={stats.totalProducts} color="text-[var(--theme-text-primary)]" subValue="items" />
                 <StatCard icon={CheckCircle} label="Assigned Locations" value={stats.productsWithLocation} color="text-[var(--theme-status-success-text)]" subValue={`${((stats.productsWithLocation / stats.totalProducts) * 100).toFixed(0)}%`} />
                 <StatCard icon={AlertTriangle} label="Unassigned" value={stats.productsWithoutLocation} color="text-[var(--theme-status-warning-text)]" subValue="Attn. Req" />
-                <StatCard icon={TrendingUp} label="Space Utilization" value={`${stats.utilizationRate.toFixed(1)}%`} color="text-cyber-primary" subValue="capacity" />
+                <StatCard icon={TrendingUp} label="Space Utilization" value={`${stats.utilizationRate.toFixed(1)}%`} color="text-[var(--theme-accent)]" subValue="capacity" />
             </div>
 
             {/* Main Content Area - Split View */}
@@ -113,7 +113,7 @@ export default function LocationManagementPanel({ products, sites, currentSiteId
 
                 {/* Left Panel: Zone Navigation */}
                 <div className="lg:col-span-3 space-y-4">
-                    <div className="bg-cyber-gray/30 backdrop-blur-md border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-xl p-4 h-full flex flex-col">
+                    <div className="bg-[var(--theme-bg-panel)] backdrop-blur-md border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-xl p-4 h-full flex flex-col">
                         <h3 className="text-sm font-bold text-[var(--theme-text-muted)] uppercase tracking-wider mb-4 flex items-center gap-2">
                             <MapPin size={14} /> Zone Map
                         </h3>
@@ -130,12 +130,12 @@ export default function LocationManagementPanel({ products, sites, currentSiteId
                                             setSearchQuery('');
                                         }}
                                         className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all ${isSelected
-                                            ? 'bg-cyber-primary/10 border-cyber-primary/50 shadow-[0_0_15px_rgba(0,255,157,0.1)]'
+                                            ? 'bg-[var(--theme-bg-subtle)] border-[var(--theme-accent)]'
                                             : 'bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)] border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] hover:bg-[color-mix(in_srgb,var(--theme-bg-card)_10%,transparent)] hover:border-[color-mix(in_srgb,var(--theme-border)_20%,transparent)]'
                                             }`}
                                     >
                                         <div className="flex items-center gap-3">
-                                            <div className={`w-8 h-8 rounded flex items-center justify-center font-bold text-sm ${isSelected ? 'bg-cyber-primary text-[var(--theme-text-primary)]' : 'bg-[color-mix(in_srgb,var(--theme-bg-card)_10%,transparent)] text-[var(--theme-text-muted)]'
+                                            <div className={`w-8 h-8 rounded flex items-center justify-center font-bold text-sm ${isSelected ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)]' : 'bg-[color-mix(in_srgb,var(--theme-bg-card)_10%,transparent)] text-[var(--theme-text-muted)]'
                                                 }`}>
                                                 {zone}
                                             </div>
@@ -151,14 +151,14 @@ export default function LocationManagementPanel({ products, sites, currentSiteId
 
                 {/* Right Panel: Content / Aisles / Products */}
                 <div className="lg:col-span-9">
-                    <div className="bg-cyber-gray/30 backdrop-blur-md border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-xl h-full overflow-hidden flex flex-col">
+                    <div className="bg-[var(--theme-bg-panel)] backdrop-blur-md border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-xl h-full overflow-hidden flex flex-col">
                         {/* Toolbar */}
                         {(selectedZone || searchQuery) ? (
                             <div className="p-4 border-b border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)] flex items-center justify-between">
                                 <div className="flex items-center gap-4">
                                     {searchQuery ? (
                                         <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2">
-                                            <Search size={18} className="text-cyber-primary" />
+                                            <Search size={18} className="text-[var(--theme-accent)]" />
                                             Search Results: "{searchQuery}"
                                         </h3>
                                     ) : (
@@ -179,7 +179,7 @@ export default function LocationManagementPanel({ products, sites, currentSiteId
                                                     <button
                                                         key={aisle}
                                                         onClick={() => setSelectedAisle(aisle)}
-                                                        className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${selectedAisle === aisle ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs' : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)]'}`}
+                                                        className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${selectedAisle === aisle ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] shadow-xs' : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)]'}`}
                                                     >
                                                         {aisle}
                                                     </button>
@@ -209,7 +209,7 @@ export default function LocationManagementPanel({ products, sites, currentSiteId
                                         {filteredProducts.map(product => {
                                             const location = parseLocation(product.location);
                                             return (
-                                                <div key={product.id} className="p-3 bg-[color-mix(in_srgb,var(--theme-overlay)_20%,transparent)] border border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] rounded-xl hover:border-cyber-primary/30 transition-all group">
+                                                <div key={product.id} className="p-3 bg-[color-mix(in_srgb,var(--theme-overlay)_20%,transparent)] border border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] rounded-xl hover:border-[var(--theme-accent)]/30 transition-all group">
                                                     <div className="flex gap-3">
                                                         <div className="w-12 h-12 bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)] rounded-lg shrink-0 overflow-hidden">
                                                             <img src={product.image || '/placeholder.png'} alt="" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
@@ -218,7 +218,7 @@ export default function LocationManagementPanel({ products, sites, currentSiteId
                                                             <div className="flex justify-between items-start">
                                                                 <h4 className="font-bold text-[var(--theme-text-primary)] text-sm truncate pr-2" title={product.name}>{product.name}</h4>
                                                                 {location.formatted ? (
-                                                                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyber-primary/10 text-cyber-primary border border-cyber-primary/20 whitespace-nowrap">
+                                                                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 whitespace-nowrap">
                                                                         {location.formatted}
                                                                     </span>
                                                                 ) : (

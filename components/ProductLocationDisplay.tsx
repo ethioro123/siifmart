@@ -114,18 +114,15 @@ export default function ProductLocationDisplay({
     if (showFullPath || size === 'large') {
         return (
             <div className="relative group max-w-2xl">
-                {/* Visual Ambient Glow */}
-                <div className={`absolute -top-4 -left-4 w-24 h-24 rounded-full blur-3xl opacity-20 ${zoneColor.split(' ')[0]}`} />
-
-                <div className="relative bg-[color-mix(in_srgb,var(--theme-bg-card)_85%,transparent)] dark:bg-[var(--theme-bg-panel)]/60 border border-[var(--theme-border)] border-[var(--theme-status-success-border)] rounded-[2rem] overflow-hidden shadow-[0_24px_80px_-12px_rgba(34,50,38,0.06)] dark:shadow-[0_32px_96px_-12px_rgba(5,8,6,0.65)] backdrop-blur-2xl transition-all duration-300">
+                <div className="relative overflow-hidden rounded-3xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] shadow-[var(--shadow-sm)]">
                     {/* Header */}
-                    <div className="p-6 border-b border-[var(--theme-border-subtle)] border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] bg-gradient-to-b from-[var(--theme-accent)] from-[var(--theme-accent)] to-transparent flex items-center justify-between">
+                    <div className="flex items-center justify-between border-b border-[var(--theme-border-subtle)] bg-[var(--theme-bg-subtle)] p-6">
                         <div className="flex items-center gap-4">
-                            <div className="p-3 bg-[color-mix(in_srgb,var(--theme-bg-card)_90%,transparent)] bg-[color-mix(in_srgb,var(--theme-overlay)_90%,transparent)] rounded-2xl border border-[var(--theme-border)] border-[var(--theme-status-success-border)] text-[var(--theme-primary)] dark:text-[var(--theme-text-secondary)] shadow-sm text-[var(--theme-status-info-text)] transition-colors">
+                            <div className="rounded-2xl bg-[var(--theme-bg-card)] p-3 text-[var(--theme-text-secondary)]">
                                 {getSiteIcon()}
                             </div>
                             <div>
-                                <h4 className="text-base font-black text-[var(--theme-text-primary)] dark:text-[var(--theme-text-secondary)] uppercase tracking-tight leading-none mb-1.5">{locationInfo.siteName}</h4>
+                                <h4 className="mb-1.5 text-base font-semibold text-[var(--theme-text-primary)] leading-tight">{locationInfo.siteName}</h4>
                                 <div className="flex items-center gap-2 opacity-60">
                                     <span className="text-[10px] font-black text-[var(--theme-text-secondary)] uppercase tracking-[0.2em]">{locationInfo.siteType}</span>
                                     <ArrowRight size={10} className="text-[var(--theme-text-muted)] text-[var(--theme-text-secondary)]" />
@@ -234,7 +231,7 @@ export function CompactLocationDisplay({ product, sites }: { product: Product; s
     return (
         <div className="flex items-center gap-2">
             {locationInfo.location.isValid ? (
-                <div className="flex items-center bg-[color-mix(in_srgb,var(--theme-bg-card)_75%,transparent)] dark:bg-[var(--theme-bg-panel)]/40 backdrop-blur-xl border border-[var(--theme-border)] border-[var(--theme-status-success-border)] rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(44,94,59,0.02)] hover:border-[var(--theme-border)]/40 dark:hover:border-[var(--theme-border)]/30 transition-all select-none">
+                <div className="flex items-center overflow-hidden rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] shadow-xs select-none">
                     {/* Zone Mini-Badge */}
                     <div className={`px-3 py-2 ${zoneColor.split(' ')[0]} bg-opacity-20 border-r border-[var(--theme-border)] border-[var(--theme-status-success-border)] flex items-center gap-1.5`}>
                         <span className="text-[8px] font-black text-[var(--theme-text-secondary)] text-[var(--theme-text-muted)] uppercase tracking-widest">Zone</span>

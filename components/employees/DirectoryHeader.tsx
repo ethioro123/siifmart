@@ -149,7 +149,7 @@ export default function DirectoryHeader({
                      aria-pressed={layoutMode === 'grid'}
                      className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
                         layoutMode === 'grid'
-                           ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                           ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs'
                            : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
                      }`}
                      title="Grid View"
@@ -163,7 +163,7 @@ export default function DirectoryHeader({
                      aria-pressed={layoutMode === 'list'}
                      className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
                         layoutMode === 'list'
-                           ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                           ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs'
                            : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
                      }`}
                      title="List View"
