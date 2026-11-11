@@ -16,6 +16,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const { user } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
+  const isStoreDashboard = location.pathname === '/dashboard' && activeSite?.type === 'Store';
   const hasMounted = useRef(false);
   const prevSiteIdRef = useRef<string | undefined>(activeSite?.id);
 
@@ -43,8 +44,8 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <GhostModeBanner />
         <TopBar />
-        <main className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 pb-20 md:pb-6 scroll-smooth">
-          <div className="w-full space-y-6">
+        <main className={`flex-1 min-w-0 overflow-y-auto ${isStoreDashboard ? 'p-2 sm:p-3 lg:p-4 pb-20 md:pb-4' : 'p-3 sm:p-4 lg:p-6 pb-20 md:pb-6'} scroll-smooth`}>
+          <div className="w-full min-w-0 space-y-6">
             <ApprovalInboxNotice />
             {children}
           </div>
