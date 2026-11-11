@@ -1,6 +1,15 @@
 import { TranslationBlock } from '../types';
 
 export const core: TranslationBlock = {
+    primaryOperations: { en: 'Fulfillment operations', am: 'የማሟላት ስራዎች', or: 'Hojii raawwii ajajaa' },
+    moreOperations: { en: 'More operations', am: 'ተጨማሪ ስራዎች', or: 'Hojii dabalataa' },
+    tabTransferDiscrepancies: { en: '{tab}, {count} transfer discrepancies', am: '{tab}፣ {count} የዝውውር ልዩነቶች', or: '{tab}, garaagarummaa dabarsaa {count}' },
+    loadingOperations: { en: 'Loading operations…', am: 'ስራዎች በመጫን ላይ…', or: 'Hojiiwwan fe’amaa jiru…' },
+    queueViews: { en: 'Queue views', am: 'የሥራ ወረፋ እይታዎች', or: 'Ilaalcha tarree hojii' },
+    scannerItemsCount: { en: '{count} items', am: '{count} ዕቃዎች', or: 'Meeshalee {count}' },
+    scannerAssignedTo: { en: 'Assigned to {name}', am: 'ለ{name} ተመድቧል', or: '{name}f ramadame' },
+    scannerUnassigned: { en: 'Unassigned', am: 'ያልተመደበ', or: 'Hin ramadamne' },
+    scannerFrom: { en: 'From {site}', am: 'ከ{site}', or: '{site} irraa' },
     tabs: {
         docks: { en: 'Docks & Dispatch', am: 'መርከቦች', or: 'Buufata Fe\'umsaa' },
         receive: { en: 'Receive', am: 'ተቀበል', or: 'Fudhachuu' },

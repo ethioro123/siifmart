@@ -6,7 +6,8 @@ import {
 import { JobItem, User, Site, WMSJob, Product, PurchaseOrder } from '../types';
 import { playBeep } from '../utils/audioUtils';
 import { Protected } from '../components/Protected';
-import Modal from '../components/Modal';
+import Modal, { WorkspaceModalDesignProvider } from '../components/Modal';
+import '../styles/workspace-modals.css';
 
 import { useStore } from '../contexts/CentralStore';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -390,7 +391,9 @@ export default function WarehouseOperations() {
     return (
         <Protected permission="ACCESS_WAREHOUSE" showMessage>
             <FulfillmentProvider value={contextValue}>
-                <FulfillmentContent />
+                <WorkspaceModalDesignProvider value={true}>
+                    <FulfillmentContent />
+                </WorkspaceModalDesignProvider>
             </FulfillmentProvider>
         </Protected>
     );

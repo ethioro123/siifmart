@@ -34,16 +34,16 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
     filteredJobsCount, isScanning, scanSuccess, scanError, onGlobalScan
 }) => {
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl sm:rounded-2xl p-2.5 sm:p-5 mb-1.5 sm:mb-4 shadow-xs sticky top-0 z-20">
+        <div className="ui-panel p-3 sm:p-5 mb-2 sm:mb-4 sticky top-0 z-20">
             {/* Title row — hidden on mobile to maximize screen real estate */}
             <div className="hidden sm:flex items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-[var(--theme-accent)]/10 border border-[var(--theme-accent)]/20 flex items-center justify-center text-[var(--theme-accent)] shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-[var(--theme-bg-subtle)] flex items-center justify-center text-[var(--theme-text-secondary)] shrink-0">
                         <Package size={22} strokeWidth={1.75} />
                     </div>
                     <div>
-                        <h2 className="text-xl font-bold text-[var(--theme-text-primary)] uppercase tracking-tight">{t('warehouse.tabs.pack')}</h2>
-                        <p className="text-xs font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider mt-0.5">{t('warehouse.packDesc')}</p>
+                        <h2 className="text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight">{t('warehouse.tabs.pack')}</h2>
+                        <p className="text-sm text-[var(--theme-text-secondary)] mt-0.5">{t('warehouse.packDesc')}</p>
                     </div>
                 </div>
 
@@ -65,20 +65,20 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full">
                 <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0">
                     {/* View mode toggle */}
-                    <div className="bg-[var(--theme-bg-subtle)] p-0.5 sm:p-1 rounded-xl border border-[var(--theme-border)] flex gap-1 shrink-0 min-h-[36px] sm:min-h-[42px] items-center">
+                    <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented shrink-0">
                         <button
+                            type="button"
                             onClick={() => setViewMode('Process')}
-                            className={`px-3 sm:px-4 py-1 sm:py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors min-h-[30px] sm:min-h-[34px] cursor-pointer ${
-                                viewMode === 'Process' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-                            }`}
+                            aria-pressed={viewMode === 'Process'}
+                            className="ui-segment cursor-pointer"
                         >
                             {t('warehouse.process')}
                         </button>
                         <button
+                            type="button"
                             onClick={() => setViewMode('History')}
-                            className={`px-3 sm:px-4 py-1 sm:py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors min-h-[30px] sm:min-h-[34px] cursor-pointer ${
-                                viewMode === 'History' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-                            }`}
+                            aria-pressed={viewMode === 'History'}
+                            className="ui-segment cursor-pointer"
                         >
                             {t('warehouse.history')}
                         </button>
@@ -86,7 +86,7 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
 
                     {/* Mobile Dot Numbers */}
                     {filteredJobsCount && (
-                        <div className="flex sm:hidden items-center gap-1.5 px-2 py-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-lg text-[10px] font-mono shrink-0">
+                        <div className="flex sm:hidden items-center gap-1.5 px-2 py-1 bg-[var(--theme-bg-subtle)] rounded-lg text-xs tabular-nums shrink-0">
                             <span className="inline-flex items-center gap-1 text-[var(--theme-status-success-text)] font-bold" title={t('warehouse.activeLabel') || 'Active'}>
                                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)] animate-pulse" />
                                 {filteredJobsCount.active}
@@ -98,25 +98,26 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
                     <div className="relative shrink-0">
                         <button
                             onClick={() => setIsPackFilterDropdownOpen(!isPackFilterDropdownOpen)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] rounded-xl border border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider transition-colors min-h-[36px] sm:min-h-[42px] cursor-pointer"
+                            type="button"
+                            aria-expanded={isPackFilterDropdownOpen}
+                            className="ui-action ui-action--secondary cursor-pointer"
                         >
                             <Filter size={13} className={packJobFilter !== 'all' ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-text-secondary)]'} />
-                            <span className="inline truncate max-w-[80px] sm:max-w-[90px]">{packJobFilter === 'all' ? t('warehouse.allStatus') : packJobFilter}</span>
+                            <span className="inline truncate max-w-[100px]">{packJobFilter === 'all' ? t('warehouse.allStatus') : packJobFilter === 'in-progress' ? t('warehouse.inProgress') : t(`warehouse.${packJobFilter}`)}</span>
                             <ChevronDown size={13} className={`transition-transform duration-200 text-[var(--theme-text-secondary)] ${isPackFilterDropdownOpen ? 'rotate-180' : ''}`} />
                         </button>
                         {isPackFilterDropdownOpen && (
                             <>
                                 <div className="fixed inset-0 z-[50]" onClick={() => setIsPackFilterDropdownOpen(false)} />
-                                <div className="absolute top-full left-0 mt-2 w-48 ui-card p-1.5 shadow-xl z-[51] animate-in fade-in zoom-in-95 duration-150">
+                                <div className="ui-popover absolute top-full left-0 mt-2 w-48 p-1.5 z-[51]">
                                     {['all', 'pending', 'in-progress', 'completed'].map(status => (
                                         <button
                                             key={status}
                                             onClick={() => { setPackJobFilter(status as any); setIsPackFilterDropdownOpen(false); }}
-                                            className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase transition-colors flex items-center justify-between min-h-[38px] cursor-pointer ${
-                                                packJobFilter === status ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-secondary)] hover:bg-[var(--theme-bg-subtle)] hover:text-[var(--theme-text-primary)]'
-                                            }`}
+                                            aria-pressed={packJobFilter === status}
+                                            className="ui-segment w-full justify-between cursor-pointer"
                                         >
-                                            {status === 'all' ? t('warehouse.allStatus') : status}
+                                            {status === 'all' ? t('warehouse.allStatus') : status === 'in-progress' ? t('warehouse.inProgress') : t(`warehouse.${status}`)}
                                             {packJobFilter === status && <CheckCircle size={14} />}
                                         </button>
                                     ))}
@@ -178,14 +179,14 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
                                 }
                             }}
                             autoComplete="off"
-                            className={`w-full pl-9 sm:pl-10 text-xs font-medium text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)]/60 border rounded-xl outline-none transition-all min-h-[36px] sm:min-h-[42px] py-2 scroll-mt-20 scroll-mb-20 ${
-                                packSearch && onGlobalScan ? 'pr-20 sm:pr-24' : packSearch ? 'pr-8 sm:pr-9' : 'pr-3'
+                            className={`ui-input w-full pl-10 font-medium min-h-[52px] scroll-mt-20 scroll-mb-20 ${
+                                packSearch && onGlobalScan ? 'pr-32' : packSearch ? 'pr-14' : 'pr-3'
                             } ${
                                 scanSuccess
-                                    ? '!bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] border-[var(--theme-status-success-border)] focus:ring-2 ring-[var(--theme-status-success-border)]'
+                                    ? '!bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)]'
                                     : scanError
-                                        ? '!bg-[var(--theme-status-danger-bg)] border-[var(--theme-status-danger-border)] border-[var(--theme-status-danger-border)] focus:ring-2 ring-[var(--theme-status-danger-border)]'
-                                        : '!bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] focus:border-[var(--theme-accent)] focus:ring-2 focus:ring-[var(--theme-accent)]/20'
+                                        ? '!bg-[var(--theme-status-danger-bg)] border-[var(--theme-status-danger-border)]'
+                                        : ''
                             }`}
                         />
                         <div className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 shrink-0 z-10">
@@ -194,7 +195,7 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
                                     type="button"
                                     onClick={() => setPackSearch('')}
                                     aria-label={t('warehouse.clearSearch') || 'Clear search'}
-                                    className="p-1 text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors rounded-lg cursor-pointer"
+                                    className="ui-action ui-action--ghost min-h-11 min-w-11 p-2 cursor-pointer"
                                 >
                                     <X size={14} />
                                 </button>
@@ -207,7 +208,7 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
                                         if (val) onGlobalScan(val);
                                     }}
                                     disabled={isScanning}
-                                    className="h-7 sm:h-8 px-2.5 sm:px-3 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all active:scale-95 disabled:opacity-50 flex items-center gap-1 cursor-pointer"
+                                    className="ui-action ui-action--primary min-h-11 px-3 cursor-pointer"
                                 >
                                     {isScanning ? <Loader2 size={12} className="animate-spin" /> : <span>{t('warehouse.auxiliary.go') || 'Go'}</span>}
                                 </button>
@@ -217,10 +218,10 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
 
                     {/* Status Feedback Pill */}
                     {(scanSuccess || scanError) && (
-                        <div className={`mt-1.5 px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 animate-in fade-in duration-150 ${
+                        <div role="status" className={`mt-2 px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 ${
                             scanSuccess
-                                ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
-                                : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
+                                ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]'
+                                : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)]'
                         }`}>
                             {scanSuccess ? <CheckCircle size={13} className="shrink-0" /> : <AlertTriangle size={13} className="shrink-0" />}
                             <span className="truncate">{scanSuccess || scanError}</span>

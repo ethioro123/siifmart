@@ -23,12 +23,12 @@ export const ScannerJobList: React.FC<ScannerJobListProps> = ({
 }) => {
     return (
         <div className="fixed inset-0 z-[150] bg-[var(--theme-bg-app)] flex flex-col">
-            <div className="p-4 bg-[var(--theme-bg-subtle)] border-b border-[var(--theme-border)] flex justify-between items-center">
-                <h2 className="text-lg font-bold text-[var(--theme-text-primary)] uppercase tracking-wider">{t('warehouse.selectJob')}</h2>
+            <div className="p-4 bg-[var(--theme-bg-panel)] border-b border-[var(--theme-border-subtle)] flex justify-between items-center">
+                <h2 className="text-lg font-semibold text-[var(--theme-text-primary)]">{t('warehouse.selectJob')}</h2>
                 <button
                     onClick={() => setIsScannerMode(false)}
-                    aria-label="Close Scanner"
-                    className="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation"
+                    aria-label={t('warehouse.dismiss')}
+                    className="ui-action ui-action--ghost min-h-11 min-w-11 touch-manipulation"
                 >
                     <X size={20} />
                 </button>
@@ -41,13 +41,14 @@ export const ScannerJobList: React.FC<ScannerJobListProps> = ({
                     </div>
                 ) : (
                     myScannerJobs.map((job: any) => (
-                        <div
+                        <button
                             key={job.id}
+                            type="button"
                             onClick={() => {
                                 setSelectedJob(job);
                                 setScannerStep('NAV');
                             }}
-                            className="ui-card p-4 hover:bg-[var(--theme-bg-subtle)] cursor-pointer group transition-colors touch-manipulation"
+                            className="ui-card w-full text-left p-4 hover:bg-[var(--theme-bg-card-hover)] cursor-pointer group transition-colors touch-manipulation focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
                         >
                             <div className="flex justify-between items-start mb-2">
                                 <div>
@@ -57,22 +58,22 @@ export const ScannerJobList: React.FC<ScannerJobListProps> = ({
                                         </span>
                                         <span className="text-[var(--theme-text-primary)] font-mono tabular-nums font-bold text-base">{formatJobId(job)}</span>
                                     </div>
-                                    <p className="text-xs text-[var(--theme-text-muted)] mt-1">To: {job.assignedTo || 'Unassigned'}</p>
+                                    <p className="text-sm text-[var(--theme-text-secondary)] mt-1">{job.assignedTo ? t('warehouse.scannerAssignedTo').replace('{name}', job.assignedTo) : t('warehouse.scannerUnassigned')}</p>
                                 </div>
                                 <div className="text-right">
                                     <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${job.priority === 'High' || job.priority === 'Critical' ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]' : 'bg-[var(--theme-accent-subtle)] text-[var(--theme-accent)] border-[var(--theme-accent-subtle-border)]'} `}>
                                         {job.priority}
                                     </span>
                                     <div className="mt-2 text-[var(--theme-text-muted)] text-xs font-mono tabular-nums">
-                                        {job.items || job.lineItems?.length} items
+                                        {t('warehouse.scannerItemsCount').replace('{count}', String(job.items || job.lineItems?.length || 0))}
                                     </div>
                                 </div>
                             </div>
                             <div className="mt-2 pt-2 border-t border-[var(--theme-border)] flex justify-between items-center">
-                                <span className="text-xs text-[var(--theme-text-secondary)]">{job.sourceSiteId ? `From: ${sites.find(s => s.id === job.sourceSiteId)?.name} ` : ''}</span>
+                                <span className="text-sm text-[var(--theme-text-secondary)]">{job.sourceSiteId ? t('warehouse.scannerFrom').replace('{site}', sites.find(s => s.id === job.sourceSiteId)?.name || job.sourceSiteId) : ''}</span>
                                 <ChevronRight size={16} className="text-[var(--theme-text-muted)] group-hover:text-[var(--theme-accent)] transition-colors" />
                             </div>
-                        </div>
+                        </button>
                     ))
                 )}
             </div>

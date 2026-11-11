@@ -11,6 +11,7 @@ import { PickStepIndicator, PickStep } from './steps/PickStepIndicator';
 import { Step1PickRoute } from './steps/Step1PickRoute';
 import { Step2PickCollect } from './steps/Step2PickCollect';
 import { Step3PickStaging } from './steps/Step3PickStaging';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 const resolveLoc = (t: ((key: string) => string) | undefined, key: string, fallback: string) => {
     if (!t) return fallback;
@@ -86,6 +87,7 @@ export const PickJobModal: React.FC<PickJobModalProps> = ({
     onReportDiscrepancy,
 }) => {
     const { t } = useLanguage();
+    const dialogRef = useFulfillmentDialogFocus(isOpen, onClose, !isSubmitting);
 
     const [step, setStep] = useState<PickStep>('ROUTE');
 
@@ -157,8 +159,8 @@ export const PickJobModal: React.FC<PickJobModalProps> = ({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-2 sm:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] overflow-x-hidden">
-            <div className="bg-[var(--theme-bg-card)] w-full max-w-4xl h-[92dvh] md:h-[88vh] rounded-3xl border border-[var(--theme-border)] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 relative">
+        <div className="workspace-modal fixed inset-0 z-[150] flex items-center justify-center p-2 sm:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] overflow-x-hidden">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.tabs.pick')} className="ui-dialog w-full max-w-4xl h-[92dvh] md:h-[88vh] flex flex-col overflow-hidden relative">
                 {/* Header */}
                 <div className="p-3.5 sm:p-5 border-b border-[var(--theme-border)] bg-[var(--theme-bg-card)] shrink-0 z-10 flex justify-between items-start gap-2">
                     <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">
@@ -195,7 +197,7 @@ export const PickJobModal: React.FC<PickJobModalProps> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors shrink-0"
+                        className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                         aria-label={t('warehouse.dismiss')}
                     >
                         <X size={18} />

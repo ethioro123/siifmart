@@ -325,12 +325,12 @@ export const PickScanner: React.FC<PickScannerProps> = ({
     return (
         <div className="fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col overflow-hidden max-w-full h-[100dvh] max-h-[100dvh]">
             {/* Top Bar */}
-            <div className="px-3 py-2.5 sm:p-4 bg-[var(--theme-bg-card)] border-b border-[var(--theme-border)] text-[var(--theme-text-primary)] shrink-0">
+            <div className="px-3 py-2.5 sm:p-4 bg-[var(--theme-bg-panel)] border-b border-[var(--theme-border-subtle)] text-[var(--theme-text-primary)] shrink-0">
                 <div className="flex justify-between items-center gap-2">
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                         <button
                             onClick={onClose}
-                            className="p-2 -ml-1 text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0 touch-manipulation cursor-pointer"
+                            className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0 touch-manipulation cursor-pointer"
                             aria-label={t('warehouse.dismiss')}
                         >
                             <X size={20} />
@@ -343,18 +343,18 @@ export const PickScanner: React.FC<PickScannerProps> = ({
                                         ? t('warehouse.confirmQty')
                                         : t('warehouse.picking.scanProductToPick')}
                             </h3>
-                            <p className="text-sm text-[var(--theme-accent)] font-mono font-bold truncate">
-                                JOB: {formatJobId(job)}
+                            <p className="text-sm text-[var(--theme-text-secondary)] font-mono font-medium truncate">
+                                {t('warehouse.job')}: {formatJobId(job)}
                             </p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-xs sm:text-sm font-bold bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-3 py-2 rounded-full text-[var(--theme-text-secondary)] whitespace-nowrap">
+                        <span className="ui-count text-xs sm:text-sm whitespace-nowrap">
                             {currentItem ? `${currentItemNumber}/${totalItems} · ` : ''}{step === 'LOCATION' ? '1/3' : step === 'ITEM' ? '2/3' : '3/3'}
                         </span>
                     </div>
                 </div>
-                <div className="mt-3 h-2.5 rounded-full bg-[var(--theme-bg-subtle)] overflow-hidden" role="progressbar" aria-label="Pick mission progress" aria-valuenow={completedItems} aria-valuemin={0} aria-valuemax={totalItems}>
+                <div className="mt-3 h-2.5 rounded-full bg-[var(--theme-bg-subtle)] overflow-hidden" role="progressbar" aria-label={t('warehouse.progress')} aria-valuenow={completedItems} aria-valuemin={0} aria-valuemax={totalItems}>
                     <div
                         ref={el => el?.style.setProperty('--progress', `${totalItems ? (completedItems / totalItems) * 100 : 0}%`)}
                         className="w-dynamic h-full rounded-full bg-[var(--theme-accent)] transition-[width] duration-300"

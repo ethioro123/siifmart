@@ -451,7 +451,6 @@
   - Database: any DB columns/tables involved
   - Root Cause: (for bug fixes) what caused the issue
 ```
-
 ### Site Product Suggestions and PO Preparation Roles (2026-10-23)
 - Added a site-scoped product suggestion queue for operational employees to report unmet customer or operational demand without supplier or cost details; Procurement/category reviewers can send suitable suggestions to sourcing, decline them, or mark duplicates. Suggestions do not create catalog products or POs.
 - Allowed demand and replenishment planners to prepare scoped draft POs; approval remains a separate, maker-checker controlled action.
@@ -497,3 +496,4 @@
 - 2026-11-12: Inventory module alignment with SIIFMART Design Standard: purged non-existent CSS tokens (`var(--theme-bg-hover)` and `var(--theme-chart-4)`), fixed progress bar fills in ZoneStats, standardized tables to `ui-panel`/`ui-card`, `var(--theme-thead-bg)`, and `var(--theme-table-row-hover)`, and unified action buttons and typography. All 40 inventory tests pass, 0 tsc errors.
 - 2026-11-12: POS Terminal and POS Command dialogs share route-scoped dialog, control, focus, and disabled styling. Weight entry and photo editing use the shared modal; label printing uses a full-viewport dialog beside Stock Lookup with keyboard focus containment. Receiving and stock filters use shared segmented controls. Label controls and photo editing copy are translated in English, Amharic, and Oromo. Focused POS dialog and translation tests pass; rendered route review remains outstanding.
 - 2026-11-12: Inventory dialogs now use the shared workspace dialog scope, including product, stock, zone, approval, barcode, image, and label flows. Zone creation/editing and barcode image viewing use the shared modal shell; stock adjustment choices and action buttons use explicit neutral or semantic states. New or moved dialog copy has English, Amharic, and Oromo translations. Focused form, location, stock review, and shared-modal checks pass; rendered route review remains outstanding.
+- 2026-11-12: Fulfillment design rollout aligns live navigation, operational summaries, Receive/Pick/Pack/Putaway headers, full-screen scanner bars, and scanner job selection with shared surfaces and touch controls. Core job and custody dialogs use the shared dialog surface, keyboard focus containment, and translated navigation labels; approval, blind receiving, and handoff logic is unchanged. Type, focused workflow, size and build checks recorded in this commit; rendered route review remains outstanding.

@@ -233,32 +233,32 @@ export const PackScanner: React.FC<PackScannerProps> = ({
     return (
         <div className="fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col overflow-hidden max-w-full h-[100dvh] max-h-[100dvh]">
             {/* Mobile-First Top Bar */}
-            <div className="px-3 py-2.5 sm:p-4 bg-[var(--theme-bg-card)] border-b border-[var(--theme-border)] text-[var(--theme-text-primary)] shrink-0">
+            <div className="px-3 py-2.5 sm:p-4 bg-[var(--theme-bg-panel)] border-b border-[var(--theme-border-subtle)] text-[var(--theme-text-primary)] shrink-0">
                 <div className="flex justify-between items-center gap-2">
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                         <button
                             onClick={onClose}
-                            className="p-2 -ml-1 text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors rounded-xl hover:bg-[var(--theme-bg-subtle)] min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0 touch-manipulation cursor-pointer"
+                            className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0 touch-manipulation cursor-pointer"
                             aria-label={t('warehouse.dismiss')}
                         >
                             <X size={22} />
                         </button>
                         <div className="min-w-0">
-                            <h3 className="font-bold text-sm sm:text-base uppercase tracking-tight truncate">
+                            <h3 className="font-semibold text-sm sm:text-base tracking-tight truncate">
                                 {isFullyPacked
                                     ? (t('warehouse.packing.allItemsVerified') || 'All Items Verified')
                                     : step === 'SCAN'
                                         ? t('warehouse.scanProductBarcode')
                                         : t('warehouse.confirmQty')}
                             </h3>
-                            <p className="text-xs text-[var(--theme-accent)] font-mono tabular-nums font-bold truncate">
+                            <p className="text-sm text-[var(--theme-text-secondary)] font-mono tabular-nums font-medium truncate">
                                 {t('warehouse.job') || 'JOB'}: {formatJobId(job)}
                             </p>
                         </div>
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         {!isFullyPacked && (
-                            <span className="text-[11px] sm:text-xs font-mono tabular-nums font-bold bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-2.5 py-1 rounded-full text-[var(--theme-text-secondary)] whitespace-nowrap">
+                            <span className="ui-count text-xs font-mono tabular-nums whitespace-nowrap">
                                 {packedItems.length}/{totalItems} · {step === 'SCAN' ? '1/2' : '2/2'}
                             </span>
                         )}
@@ -269,7 +269,7 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                             }}
                             title={t('warehouse.toggleFullscreen') || 'Toggle Fullscreen'}
                             aria-label={t('warehouse.toggleFullscreen') || 'Toggle Fullscreen'}
-                            className="hidden sm:flex p-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors min-h-[44px] min-w-[44px] items-center justify-center touch-manipulation cursor-pointer"
+                            className="ui-action ui-action--ghost hidden sm:flex min-h-11 min-w-11 touch-manipulation cursor-pointer"
                         >
                             <Maximize2 size={18} />
                         </button>
@@ -288,7 +288,7 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                     <div
                         style={{ width: `${totalItems ? (packedItems.length / totalItems) * 100 : 0}%` }}
                         className={`h-full rounded-full transition-[width] duration-300 ${
-                            isFullyPacked ? 'bg-[var(--theme-status-success-bg)]' : 'bg-[var(--theme-accent)]'
+                            isFullyPacked ? 'bg-[var(--theme-status-success)]' : 'bg-[var(--theme-accent)]'
                         }`}
                     />
                 </div>

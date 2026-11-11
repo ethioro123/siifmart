@@ -62,18 +62,17 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
 }) => {
     const isMobile = useIsMobile();
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl md:rounded-2xl p-2.5 md:p-6 mb-2 md:mb-4 relative overflow-hidden shadow-[var(--shadow-sm)] sticky top-0 z-20">
+        <div className="ui-panel p-3 md:p-5 mb-2 md:mb-4 relative sticky top-0 z-20">
             {/* DESKTOP: Full header with title + stats */}
             <div className="hidden md:flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative z-10">
                 <div className="flex items-center gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                         <Layers size={22} />
                     </div>
                     <div>
                         <h3 className="text-xl font-bold text-[var(--theme-text-primary)] tracking-tight">{t('warehouse.putaway.putaway')}</h3>
                         <div className="flex items-center gap-2 mt-1 font-mono">
-                            <span className="flex h-2 w-2 rounded-full bg-[var(--theme-status-success-bg)] animate-pulse" />
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">{t('warehouse.putaway.active')}</p>
+                            <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.putaway.active')}</p>
                         </div>
                     </div>
                 </div>
@@ -95,23 +94,27 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                 <div className="flex flex-col gap-2 relative z-10">
                     {/* View mode toggle + dot numbers + sync on top row */}
                     <div className="flex items-center justify-between gap-2">
-                        <div className="p-0.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl flex items-center shrink-0">
+                        <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented shrink-0">
                             <button
+                                type="button"
                                 onClick={() => setViewMode('Process')}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[32px] ${viewMode === 'Process' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm' : 'text-[var(--theme-text-secondary)]'}`}
+                                aria-pressed={viewMode === 'Process'}
+                                className="ui-segment"
                             >
                                 {t('warehouse.putaway.process')}
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setViewMode('History')}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[32px] ${viewMode === 'History' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm' : 'text-[var(--theme-text-secondary)]'}`}
+                                aria-pressed={viewMode === 'History'}
+                                className="ui-segment"
                             >
                                 {t('warehouse.putaway.history')}
                             </button>
                         </div>
 
                         {/* Mobile Dot Numbers */}
-                        <div className="flex items-center gap-1.5 px-2 py-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-lg text-[10px] font-mono shrink-0">
+                        <div className="flex items-center gap-1.5 px-2 py-1 bg-[var(--theme-bg-subtle)] rounded-lg text-xs tabular-nums shrink-0">
                             <span className="inline-flex items-center gap-1 text-[var(--theme-status-success-text)] font-bold" title={t('warehouse.putaway.active') || 'Active'}>
                                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)] animate-pulse" />
                                 {filteredJobsCount.active}
@@ -121,8 +124,9 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                         <button
                             onClick={() => refreshData()}
                             disabled={isSubmitting}
-                            className="p-1.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] min-h-[34px] min-w-[34px] flex items-center justify-center transition-colors shrink-0"
+                            className="ui-action ui-action--ghost min-h-11 min-w-11 p-2 shrink-0"
                             title={t('warehouse.putaway.syncOperations')}
+                            aria-label={t('warehouse.putaway.syncOperations')}
                         >
                             <RefreshCw size={15} className={isSubmitting ? 'animate-spin' : ''} />
                         </button>
@@ -144,7 +148,7 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                                     target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
                                 }, 150);
                             }}
-                            className="w-full pl-9 pr-4 py-1.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-mono text-[var(--theme-text-primary)] min-h-[38px] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all scroll-mt-20 scroll-mb-20"
+                            className="ui-input w-full pl-9 pr-4 min-h-11 scroll-mt-20 scroll-mb-20"
                         />
                     </div>
 
@@ -152,7 +156,7 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                         <button
                             onClick={onStartScanning}
                             disabled={isSubmitting}
-                            className="w-full h-12 rounded-xl bg-[var(--theme-status-info-bg)] bg-[var(--theme-status-info-bg)] text-[var(--theme-text-primary)] font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-all shadow-sm"
+                            className="ui-action ui-action--primary w-full min-h-13"
                         >
                             <Smartphone size={16} /> {t('warehouse.scanBarcode')}
                         </button>
@@ -170,21 +174,25 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                             title={t('warehouse.putaway.search')}
                             value={putawaySearch}
                             onChange={(e) => setPutawaySearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl font-mono text-xs md:text-sm text-[var(--theme-text-primary)] min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
+                            className="ui-input w-full pl-10 pr-4 min-h-11"
                         />
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <div className="p-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl flex items-center shrink-0">
+                        <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented shrink-0">
                             <button
+                                type="button"
                                 onClick={() => setViewMode('Process')}
-                                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all min-h-[36px] ${viewMode === 'Process' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
+                                aria-pressed={viewMode === 'Process'}
+                                className="ui-segment"
                             >
                                 {t('warehouse.putaway.process')}
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setViewMode('History')}
-                                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all min-h-[36px] ${viewMode === 'History' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
+                                aria-pressed={viewMode === 'History'}
+                                className="ui-segment"
                             >
                                 {t('warehouse.putaway.history')}
                             </button>
@@ -192,12 +200,14 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
 
                         {viewMode === 'Process' && (
                             <>
-                                <div className="p-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl flex items-center shrink-0">
+                                <div role="group" aria-label={t('warehouse.status')} className="ui-segmented shrink-0">
                                     {(['All', 'Pending', 'In-Progress'] as const).map(status => (
                                         <button
                                             key={status}
+                                            type="button"
                                             onClick={() => setPutawayStatusFilter(status)}
-                                            className={`px-4 py-2 text-xs font-semibold transition-all rounded-lg min-h-[36px] ${putawayStatusFilter === status ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
+                                            aria-pressed={putawayStatusFilter === status}
+                                            className="ui-segment"
                                         >
                                             {status === 'All' ? t('warehouse.allStatus') : status === 'Pending' ? t('warehouse.pending') : t('warehouse.inProgress')}
                                         </button>
@@ -223,7 +233,7 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                             <button
                                 onClick={onCompleteJob}
                                 disabled={isSubmitting}
-                                className="px-5 py-2.5 rounded-xl bg-[var(--theme-status-info-bg)] bg-[var(--theme-status-info-bg)] text-[var(--theme-text-primary)] text-xs font-semibold uppercase tracking-wider min-h-[44px] flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
+                                className="ui-action ui-action--primary min-h-11"
                             >
                                 {isSubmitting ? (
                                     <Loader2 size={18} className="animate-spin" />
@@ -238,8 +248,9 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                         <button
                             onClick={() => refreshData()}
                             disabled={isSubmitting}
-                            className="p-2.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] min-h-[44px] min-w-[44px] flex items-center justify-center active:scale-95 transition-all group"
+                            className="ui-action ui-action--ghost min-h-11 min-w-11 p-2.5 group"
                             title={t('warehouse.putaway.syncOperations')}
+                            aria-label={t('warehouse.putaway.syncOperations')}
                         >
                             <RefreshCw size={18} className={`transform group-hover:rotate-180 transition-transform duration-700 ${isSubmitting ? 'animate-spin' : ''}`} />
                         </button>

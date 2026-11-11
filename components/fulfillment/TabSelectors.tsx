@@ -103,7 +103,7 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
     return (
         <div className="md:hidden relative z-[60] mb-1 space-y-1">
             {/* 1-Tap Core Operational Segments */}
-            <div role="group" aria-label="Primary fulfillment tabs" className="flex items-center gap-1 overflow-x-auto no-scrollbar p-0.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl">
+            <div role="group" aria-label={t('warehouse.primaryOperations')} className="ui-segmented no-scrollbar">
                 {quickTabs.map(tab => {
                     const isActive = activeTab === tab;
                     const count = getTabActiveCount(tab);
@@ -116,19 +116,11 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
                                 setIsMobileTabMenuOpen(false);
                             }}
                             aria-pressed={isActive}
-                            className={`flex-1 min-w-[70px] min-h-[44px] border border-transparent px-2 py-1.5 rounded-xl text-xs font-semibold uppercase tracking-tight flex items-center justify-center gap-1.5 transition-colors touch-manipulation active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                                isActive
-                                    ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-text-primary)] shadow-xs border-[var(--theme-accent)] font-bold'
-                                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
-                            }`}
+                            className="ui-segment flex-1 min-w-[70px] touch-manipulation"
                         >
                             <span>{t(`warehouse.tabs.${tab.toLowerCase()}`)}</span>
                             {count > 0 && (
-                                <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
-                                    isActive
-                                        ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-border)]'
-                                        : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]'
-                                }`}>
+                                <span className="ui-count">
                                     {count}
                                 </span>
                             )}
@@ -143,16 +135,13 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
                         onClick={() => setIsMobileTabMenuOpen(!isMobileTabMenuOpen)}
                         aria-expanded={isMobileTabMenuOpen}
                         aria-controls="fulfillment-mobile-tab-menu"
-                        className={`min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-semibold uppercase tracking-tight flex items-center justify-center gap-1 transition-colors touch-manipulation active:scale-[0.97] shrink-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                            !isQuickActive
-                                ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-text-primary)] border-[var(--theme-accent)] shadow-xs font-bold'
-                                : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]'
-                        }`}
-                        title="More Operations"
+                        aria-pressed={!isQuickActive}
+                        className="ui-segment touch-manipulation"
+                        title={t('warehouse.moreOperations')}
                     >
-                        <span>{!isQuickActive ? t(`warehouse.tabs.${activeTab.toLowerCase()}`) : 'More'}</span>
+                        <span>{!isQuickActive ? t(`warehouse.tabs.${activeTab.toLowerCase()}`) : t('warehouse.moreOperations')}</span>
                         {otherActiveCount > 0 && isQuickActive && (
-                            <span className="text-[10px] font-mono px-1 py-0.2 rounded-full bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] font-bold">
+                            <span className="ui-count">
                                 {otherActiveCount}
                             </span>
                         )}
@@ -165,17 +154,20 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
             {isMobileTabMenuOpen && (
                 <>
                     <div aria-hidden="true" className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] z-[65]" onClick={() => setIsMobileTabMenuOpen(false)} />
-                    <div id="fulfillment-mobile-tab-menu" role="group" aria-label="More fulfillment tabs" className="absolute top-full left-0 right-0 mt-2 ui-card p-3 sm:p-4 grid grid-cols-2 gap-2 sm:gap-3 z-[70] animate-in fade-in zoom-in-95 duration-200 max-h-[70vh] overflow-y-auto custom-scrollbar shadow-2xl">
+                    <div id="fulfillment-mobile-tab-menu" role="group" aria-label={t('warehouse.moreOperations')} className="ui-popover absolute top-full left-0 right-0 mt-2 p-3 sm:p-4 grid grid-cols-2 gap-2 sm:gap-3 z-[70] max-h-[70vh] overflow-y-auto custom-scrollbar">
                         {visibleTabs.map((tab) => {
                             const isActive = activeTab === tab;
                             const count = getTabActiveCount(tab);
-                            const hasTransferDiscrepancies = tab === 'TRANSFER' && filteredJobs
-                                .filter(j => j.type === 'TRANSFER' && ['Received', 'Delivered', 'Completed'].some(s => s === j.transferStatus || s === j.status))
-                                .some(j => (j.lineItems || []).some((item: any) =>
+                            const discrepancyCount = tab === 'TRANSFER' ? filteredJobs.filter(j =>
+                                j.type === 'TRANSFER' &&
+                                ['Received', 'Delivered', 'Completed'].some(s => s === j.transferStatus || s === j.status) &&
+                                (j.lineItems || []).some(item =>
                                     item.receivedQty !== undefined &&
                                     item.receivedQty !== (item.requestedMeasureQty !== undefined ? item.requestedMeasureQty : item.expectedQty) &&
                                     !['Resolved', 'Completed'].includes(item.status)
-                                ));
+                                )
+                            ).length : 0;
+                            const hasTransferDiscrepancies = discrepancyCount > 0;
 
                             return (
                                 <button
@@ -186,17 +178,12 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
                                         setIsMobileTabMenuOpen(false);
                                     }}
                                     aria-pressed={isActive}
-                                    aria-label={hasTransferDiscrepancies ? `${t(`warehouse.tabs.${tab.toLowerCase()}`)}, transfer discrepancies` : t(`warehouse.tabs.${tab.toLowerCase()}`)}
-                                    className={`p-2.5 min-h-[44px] rounded-xl flex items-center justify-between gap-1.5 transition-colors active:scale-95 border relative touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${isActive
-                                        ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-text-primary)] border-[var(--theme-accent)] shadow-xs font-semibold'
-                                        : hasTransferDiscrepancies
-                                            ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
-                                            : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)] hover:bg-[var(--theme-bg-card)] hover:text-[var(--theme-text-primary)]'
-                                        }`}
+                                    aria-label={hasTransferDiscrepancies ? t('warehouse.tabTransferDiscrepancies').replace('{tab}', t(`warehouse.tabs.${tab.toLowerCase()}`)).replace('{count}', String(discrepancyCount)) : t(`warehouse.tabs.${tab.toLowerCase()}`)}
+                                    className={`ui-segment w-full justify-between touch-manipulation ${hasTransferDiscrepancies && !isActive ? 'text-[var(--theme-status-warning-text)]' : ''}`}
                                 >
                                     <span className="text-xs font-medium leading-tight truncate px-1">{t(`warehouse.tabs.${tab.toLowerCase()}`)}</span>
                                     {count > 0 && (
-                                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full border bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]">
+                                        <span className="ui-count">
                                             {count}
                                         </span>
                                     )}
@@ -228,7 +215,7 @@ export const DesktopTabSelector: React.FC<DesktopTabSelectorProps> = ({
     const userPoints = user ? getWorkerPoints(user.id) : undefined;
 
     return (
-        <div role="group" aria-label="Fulfillment tabs" className="hidden md:flex items-center gap-2 overflow-x-auto pb-0 -mx-0 px-0 bg-[var(--theme-bg-subtle)] p-1 rounded-2xl border border-[var(--theme-border)] shrink-0 no-scrollbar touch-pan-x">
+        <div role="group" aria-label={t('warehouse.primaryOperations')} className="ui-segmented hidden md:flex items-center shrink-0 no-scrollbar touch-pan-x">
             <div className="flex gap-1 min-w-max">
                 {visibleTabs.map((tab) => {
                     const hasTransferDiscrepancies = tab === 'TRANSFER' && filteredJobs
@@ -256,17 +243,12 @@ export const DesktopTabSelector: React.FC<DesktopTabSelectorProps> = ({
                             type="button"
                             onClick={() => setActiveTab(tab as OpTab)}
                             aria-pressed={isActive}
-                            aria-label={hasTransferDiscrepancies ? `${t(`warehouse.tabs.${tab.toLowerCase()}`)}, ${discrepancyCount} transfer discrepancies` : t(`warehouse.tabs.${tab.toLowerCase()}`)}
-                            className={`px-3.5 py-2 rounded-xl text-xs transition-colors whitespace-nowrap min-h-[44px] border border-transparent select-none relative touch-manipulation active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${isActive
-                                ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-text-primary)] font-semibold shadow-xs border border-[var(--theme-accent)]'
-                                : hasTransferDiscrepancies
-                                    ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] font-semibold'
-                                    : 'text-[var(--theme-text-secondary)] border border-transparent hover:bg-[var(--theme-bg-card)] hover:text-[var(--theme-text-primary)] font-medium'
-                                } `}
+                            aria-label={hasTransferDiscrepancies ? t('warehouse.tabTransferDiscrepancies').replace('{tab}', t(`warehouse.tabs.${tab.toLowerCase()}`)).replace('{count}', String(discrepancyCount)) : t(`warehouse.tabs.${tab.toLowerCase()}`)}
+                            className={`ui-segment relative cursor-pointer touch-manipulation ${hasTransferDiscrepancies && !isActive ? 'text-[var(--theme-status-warning-text)]' : ''}`}
                         >
                             {t(`warehouse.tabs.${tab.toLowerCase()}`)}
                             {hasTransferDiscrepancies && (
-                                <span className="absolute -top-1 -right-1 px-1.5 py-0.5 bg-[var(--theme-status-warning-bg)] text-[11px] text-[var(--theme-status-warning-text)] rounded-full font-bold min-w-[18px] text-center border border-[var(--theme-status-warning-border)] font-mono tabular-nums">
+                                <span className="ui-count bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]">
                                     {discrepancyCount}
                                 </span>
                             )}

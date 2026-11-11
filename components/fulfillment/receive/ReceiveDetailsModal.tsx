@@ -11,6 +11,7 @@ import { resolveReceivingPolicy } from '../../../utils/receivingPolicy';
 import { formatPOItemDescription, formatPackBadge } from '../../procurement/utils';
 import { ItemAttributeBadges } from '../ItemAttributeBadges';
 import { resolveFulfillmentWorker } from '../../../utils/fulfillmentUserResolver';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface ReceiveDetailsModalProps {
     selectedItem: WMSJob | PurchaseOrder;
@@ -29,6 +30,7 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
     sites,
     t
 }) => {
+    const dialogRef = useFulfillmentDialogFocus(true, onClose);
     const { addNotification, isSubmitting, setIsSubmitting, employees, user, jobs, historicalJobs, allProducts } = useFulfillment();
     const { settings, effectiveCountry } = useData();
     const [printingId, setPrintingId] = useState<string | null>(null);
@@ -106,8 +108,8 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-x-hidden animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden relative shadow-2xl">
+        <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-x-hidden">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden relative">
                 {/* Header */}
                 <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-subtle)]">
                     <div className="flex gap-3 md:gap-4 relative z-10">
@@ -129,8 +131,8 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2.5 rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-                        aria-label="Close details"
+                        className="ui-action ui-action--ghost min-h-11 min-w-11 p-2.5"
+                        aria-label={t('warehouse.dismiss')}
                     >
                         <X size={20} />
                     </button>

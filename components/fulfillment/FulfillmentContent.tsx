@@ -121,7 +121,7 @@ export const FulfillmentContent: React.FC = () => {
     const isMobile = useIsMobile();
 
     return (
-        <div className="h-full flex flex-col gap-1.5 md:gap-6 p-1.5 md:p-0">
+        <div className="h-full min-w-0 w-full flex flex-col gap-4 md:gap-5 p-1.5 md:p-0">
             {isScannerMode && (
                 <div className="fixed inset-0 z-[100] bg-[var(--theme-bg-app)]">
                     <ScannerInterface />
@@ -156,8 +156,8 @@ export const FulfillmentContent: React.FC = () => {
 
             {canAccessTab(activeTab) && (
                 <React.Suspense fallback={
-                    <div className="flex items-center justify-center p-12 text-xs text-[var(--theme-text-secondary)]">
-                        Loading...
+                    <div role="status" className="flex items-center justify-center p-12 text-sm text-[var(--theme-text-secondary)]">
+                        {t('warehouse.loadingOperations')}
                     </div>
                 }>
             {/* --- DOCKS TAB --- */}

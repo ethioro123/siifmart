@@ -22,15 +22,6 @@ import { ScannerNavStep } from './components/ScannerNavStep';
 import { ScannerScanStep } from './components/ScannerScanStep';
 import { resolveFulfillmentScanningPolicy } from '../../utils/receivingPolicy';
 
-// Helper component for metrics
-const MetricBadge = ({ label, value, color }: { label: string; value: string | number; color: string }) => (
-    <div className={`px-3 py-1 rounded-lg border flex flex-col items-center ${color}`}>
-        <span className="text-[10px] uppercase font-bold opacity-80">{label}</span>
-        <span className="text-lg font-mono font-bold">{value}</span>
-    </div>
-);
-
-
 export const ScannerInterface: React.FC = () => {
     // --- HOOKS & CONTEXT ---
     const { t } = useLanguage();
@@ -387,7 +378,7 @@ export const ScannerInterface: React.FC = () => {
             <div className="fixed inset-0 z-[150] bg-[var(--theme-bg-app)] flex flex-col items-center justify-center text-[var(--theme-text-primary)] p-6">
                 <CheckCircle size={64} className="text-[var(--theme-status-success)] mb-4" />
                 <h2 className="text-2xl font-bold mb-2">{t('warehouse.jobComplete')}</h2>
-                <button onClick={() => setSelectedJob(null)} className="px-6 py-3 mt-6 min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-surface)] text-[var(--theme-text-primary)] font-semibold hover:bg-[var(--theme-bg-subtle)] active:scale-95 transition-all touch-manipulation cursor-pointer">
+                <button onClick={() => setSelectedJob(null)} className="ui-action ui-action--secondary mt-6 min-h-11 touch-manipulation cursor-pointer">
                     {t('warehouse.backToJobs')}
                 </button>
             </div>
@@ -397,20 +388,20 @@ export const ScannerInterface: React.FC = () => {
     return (
         <div className="fixed inset-0 z-[150] bg-[var(--theme-bg-app)] flex flex-col h-[100dvh] max-h-[100dvh]">
             {/* Header */}
-            <div className="p-4 pt-[calc(1rem+env(safe-area-inset-top))] bg-[var(--theme-bg-subtle)] flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 border-b border-[var(--theme-border)]">
+            <div className="p-4 pt-[calc(1rem+env(safe-area-inset-top))] bg-[var(--theme-bg-panel)] flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 border-b border-[var(--theme-border-subtle)]">
                 <div className="text-[var(--theme-text-primary)] w-full md:w-auto">
                     <div className="flex justify-between items-start">
                         <div>
                             <h2 className="font-bold text-lg text-[var(--theme-text-primary)]">{selectedJob.type} {formatJobId(selectedJob)}</h2>
                             <p className="text-xs text-[var(--theme-text-muted)] font-mono tabular-nums">{selectedJob.lineItems.length} {t('warehouse.items')} • {selectedJob.lineItems.filter(i => i.status === 'Pending').length} {t('warehouse.remaining')}</p>
                         </div>
-                        <button onClick={() => setSelectedJob(null)} aria-label="Back to Jobs" className="md:hidden text-[var(--theme-text-secondary)] p-2 min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation">
+                        <button onClick={() => setSelectedJob(null)} aria-label={t('warehouse.backToJobs')} className="ui-action ui-action--ghost md:hidden min-h-11 min-w-11 touch-manipulation">
                             <ArrowLeft size={20} />
                         </button>
                     </div>
                 </div>
                 <div className="flex gap-2">
-                    <button onClick={() => setSelectedJob(null)} className="hidden md:flex items-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] text-sm font-semibold min-h-[44px] touch-manipulation">
+                    <button onClick={() => setSelectedJob(null)} className="ui-action ui-action--ghost hidden md:flex min-h-11 touch-manipulation">
                         {t('warehouse.backToJobs')}
                     </button>
                 </div>
@@ -426,7 +417,7 @@ export const ScannerInterface: React.FC = () => {
                             <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-[var(--theme-status-success-bg)] flex items-center justify-center animate-pulse border border-[var(--theme-status-success-border)]">
                                 <CheckCircle size={48} className="text-[var(--theme-status-success)]" />
                             </div>
-                            <h3 className="text-2xl font-bold mb-2 text-[var(--theme-text-primary)]">Picked</h3>
+                            <h3 className="text-2xl font-bold mb-2 text-[var(--theme-text-primary)]">{t('warehouse.picked')}</h3>
                             <p className="text-[var(--theme-status-success)] font-bold text-lg mb-1">{lastCompletedItem.qty}x {lastCompletedItem.name}</p>
                         </div>
                     </div>

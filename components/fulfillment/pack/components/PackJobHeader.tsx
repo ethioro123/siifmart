@@ -66,7 +66,7 @@ export const PackJobHeader: React.FC<PackJobHeaderProps> = ({
                 <button
                     onClick={onClose}
                     aria-label={t('warehouse.dismiss')}
-                    className="p-2 sm:p-2.5 min-w-[38px] min-h-[38px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center hover:bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors shrink-0"
+                    className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                 >
                     <X size={18} className="sm:w-5 sm:h-5" />
                 </button>

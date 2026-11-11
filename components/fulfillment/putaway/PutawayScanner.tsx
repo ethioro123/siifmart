@@ -318,26 +318,26 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
     return (
         <div className="fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col transition-colors overflow-hidden h-[100dvh] max-h-[100dvh]">
             {/* Top Navigation Bar */}
-            <div className="p-3.5 sm:p-4 bg-[var(--theme-bg-card)] border-b border-[var(--theme-border)] flex justify-between items-center gap-2 shrink-0">
+            <div className="p-3.5 sm:p-4 bg-[var(--theme-bg-panel)] border-b border-[var(--theme-border-subtle)] flex justify-between items-center gap-2 shrink-0">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                     <button
                         onClick={onClose}
-                        className="p-2 -ml-1 text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors rounded-xl hover:bg-[var(--theme-bg-subtle)] min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0 touch-manipulation cursor-pointer"
+                        className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0 touch-manipulation cursor-pointer"
                         aria-label={t('warehouse.dismiss')}
                     >
                         <X size={20} />
                     </button>
                     <div className="min-w-0">
-                        <h3 className="font-bold text-[var(--theme-text-primary)] text-base sm:text-lg uppercase tracking-tight truncate">
+                        <h3 className="font-semibold text-[var(--theme-text-primary)] text-base sm:text-lg tracking-tight truncate">
                             {step === 'LOCATION' ? t('warehouse.scanLocation') : step === 'ITEM' ? t('warehouse.scanSkuToConfirm') : (t('warehouse.putaway.enterShelvedQuantity') || 'Enter Shelved Quantity')}
                         </h3>
-                        <p className="text-[11px] text-[var(--theme-accent)] font-semibold uppercase tracking-wider font-mono break-all">
-                            JOB: {formatJobId(job)}
+                        <p className="text-sm text-[var(--theme-text-secondary)] font-medium font-mono break-all">
+                            {t('warehouse.job')}: {formatJobId(job)}
                         </p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider bg-[var(--theme-bg-subtle)] px-3 py-1 rounded-full text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
+                    <span className="ui-count text-xs">
                         {t('warehouse.putaway.stepOf', { step: step === 'LOCATION' ? '1' : step === 'ITEM' ? '2' : '3', total: scanningPolicy.requirePutawayQuantityEntry ? '3' : '2' }) || `STEP ${step === 'LOCATION' ? '1' : step === 'ITEM' ? '2' : '3'} OF ${scanningPolicy.requirePutawayQuantityEntry ? '3' : '2'}`}
                     </span>
                 </div>

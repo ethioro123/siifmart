@@ -13,6 +13,7 @@ import { Step2BoxPrep, BoxSizeType, PackingMaterialsState } from './steps/Step2B
 import { Step3WeighSeal } from './steps/Step3WeighSeal';
 import { Step4PrintFinish } from './steps/Step4PrintFinish';
 import { PackJobFooter } from './components/PackJobFooter';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface PackJobModalProps {
     isOpen: boolean;
@@ -48,6 +49,7 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
     onDeleteJob,
 }) => {
     const { t } = useLanguage();
+    const dialogRef = useFulfillmentDialogFocus(isOpen, onClose, !isSubmitting);
     const { settings, effectiveCountry } = useData();
     const packPolicy = resolveCountAndPackPolicy(settings, effectiveCountry);
     const canDelete = ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
@@ -194,8 +196,8 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-1 sm:p-2 md:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_80%,transparent)] overflow-x-hidden">
-            <div className="bg-[var(--theme-bg-card)] w-full max-w-5xl h-[95dvh] sm:h-[92dvh] md:h-[88vh] rounded-2xl sm:rounded-3xl border border-[var(--theme-border)] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 relative">
+        <div className="workspace-modal fixed inset-0 z-[150] flex items-center justify-center p-1 sm:p-2 md:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] overflow-x-hidden">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.tabs.pack')} className="ui-dialog w-full max-w-5xl h-[95dvh] sm:h-[92dvh] md:h-[88vh] flex flex-col overflow-hidden relative">
                 {/* Header */}
                 <PackJobHeader
                     isFullyPacked={isFullyPacked}

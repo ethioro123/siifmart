@@ -4,6 +4,7 @@ import { ShieldCheck, AlertTriangle, CheckCircle, Truck, UserCheck, X } from 'lu
 import { WMSJob, ReceivingItem, Product, User } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface CustodyHandshakeModalProps {
     isOpen: boolean;
@@ -35,6 +36,7 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
     verifiedDiscrepancyCount
 }) => {
     const { t } = useLanguage();
+    const dialogRef = useFulfillmentDialogFocus(isOpen, onClose, !isSubmitting);
     const isBlindReceiving = true;
 
     if (!isOpen) return null;
@@ -58,12 +60,12 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
     };
 
     const modalContent = (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_80%,transparent)] animate-in fade-in duration-200">
-            <div className="ui-card max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+        <div className="workspace-modal fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)]">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.receiptAccountability')} className="ui-dialog max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
 
                 {/* Header */}
                 <div className="px-6 py-4 border-b border-[var(--theme-border)] flex items-center justify-between bg-[var(--theme-bg-subtle)]">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                         <div className={`p-2.5 rounded-xl ${hasDiscrepancy ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]' : 'bg-primary/10 text-primary'}`}>
                             {hasDiscrepancy ? <AlertTriangle size={22} /> : <ShieldCheck size={22} />}
                         </div>
@@ -71,7 +73,7 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
                             <h3 className="text-base font-bold text-[var(--theme-text-primary)] tracking-tight">
                                 {t('warehouse.receiptAccountability')}
                             </h3>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">
+                            <p className="text-sm text-[var(--theme-text-secondary)]">
                                 {t('warehouse.blindCountRecordedToReceiver')}
                             </p>
                         </div>
@@ -79,15 +81,15 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
                     <button
                         onClick={onClose}
                         disabled={isSubmitting}
-                        className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] rounded-xl hover:bg-[var(--theme-bg-card)] transition-colors touch-manipulation"
-                        aria-label="Close modal"
+                        className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
+                        aria-label={t('warehouse.dismiss')}
                     >
                         <X size={18} />
                     </button>
                 </div>
 
                 {/* Body Content */}
-                <div className="p-6 overflow-y-auto space-y-4 custom-scrollbar text-xs">
+                <div className="p-4 sm:p-6 overflow-y-auto space-y-4 custom-scrollbar text-sm">
 
                     {/* Legal Custody Notice */}
                     <div className="p-3.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] leading-relaxed font-normal">
