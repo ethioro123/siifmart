@@ -259,23 +259,23 @@ export default function StoreBonusDisplay({
     }
 
     return (
-        <div className={`${dashboardPanelBaseClass} relative space-y-3 p-3.5 sm:p-4`}>
+        <div className={`${dashboardPanelBaseClass} relative space-y-6 p-6`}>
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-border-focus)]/20 flex items-center justify-center shrink-0">
-                        <Store size={16} />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-2xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                        <Store size={22} />
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h3 className="text-xs font-semibold text-[var(--theme-text-primary)]">
+                            <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
                                 Store Team Bonus &amp; Performance
                             </h3>
                             <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                 {bonusInfo.tier.tierName} Tier
                             </span>
                         </div>
-                        <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-[var(--theme-text-secondary)]">
+                        <div className="flex items-center gap-2 mt-1 text-xs text-[var(--theme-text-secondary)]">
                             <span className="inline-flex rounded-full h-1.5 w-1.5 bg-[var(--theme-status-success)]" />
                             <span className="font-medium text-[var(--theme-text-primary)]">{effectiveStore.siteName}</span>
                             <span>•</span>
@@ -284,60 +284,60 @@ export default function StoreBonusDisplay({
                     </div>
                 </div>
 
-                <div className="text-left sm:text-right bg-[var(--theme-bg-subtle)] sm:bg-transparent p-2 sm:p-0 rounded-xl sm:rounded-none border sm:border-0 border-[var(--theme-border)]">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Store Bonus Pool</p>
-                    <p className="text-lg font-black font-mono text-[var(--theme-accent)]">
+                <div className="text-left sm:text-right">
+                    <p className="text-xs font-semibold text-[var(--theme-text-secondary)]">Store Bonus Pool</p>
+                    <p className="text-2xl font-bold font-mono text-[var(--theme-accent)]">
                         {formatCompactNumber(bonusInfo.bonus, { currency: CURRENCY_SYMBOL, maxFractionDigits: 0 })}
                     </p>
                 </div>
             </div>
 
             {/* Main Stats Grid */}
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 {/* Store Points */}
-                <div className="bg-[var(--theme-bg-subtle)] rounded-xl p-2.5">
-                    <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Team Points</span>
-                        <Trophy size={12} className="text-[var(--theme-status-warning-text)]" />
+                <div className="bg-[var(--theme-bg-subtle)] rounded-2xl p-4">
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-semibold text-[var(--theme-text-secondary)]">Team Points</span>
+                        <Trophy size={16} className="text-[var(--theme-status-warning-text)]" />
                     </div>
-                    <p className="text-base sm:text-lg font-black font-mono text-[var(--theme-text-primary)]">
+                    <p className="text-2xl font-bold font-mono text-[var(--theme-text-primary)]">
                         {effectiveStore.monthlyPoints.toLocaleString()}
                     </p>
-                    <p className="text-[10px] text-[var(--theme-text-secondary)] flex items-center gap-1 font-medium mt-0.5">
-                        <TrendingUp size={10} className="text-[var(--theme-status-success-text)]" />
+                    <p className="text-xs text-[var(--theme-text-secondary)] flex items-center gap-1.5 font-medium mt-1">
+                        <TrendingUp size={12} className="text-[var(--theme-status-success-text)]" />
                         <span>+{effectiveStore.todayPoints.toLocaleString()} today</span>
                     </p>
                 </div>
 
                 {/* Personal Score */}
-                <div className="bg-[var(--theme-bg-subtle)] rounded-xl p-2.5">
-                    <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Your Score</span>
-                        <Zap size={12} className="text-[var(--theme-accent)]" />
+                <div className="bg-[var(--theme-bg-subtle)] rounded-2xl p-4">
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-semibold text-[var(--theme-text-secondary)]">Your Score</span>
+                        <Zap size={16} className="text-[var(--theme-accent)]" />
                     </div>
-                    <p className="text-base sm:text-lg font-black font-mono text-[var(--theme-text-primary)]">
+                    <p className="text-2xl font-bold font-mono text-[var(--theme-text-primary)]">
                         {(workerPoints?.totalPoints || 0).toLocaleString()}
                     </p>
-                    <p className="text-[10px] text-[var(--theme-text-secondary)] font-medium mt-0.5 truncate">
+                    <p className="text-xs text-[var(--theme-text-secondary)] font-medium mt-1 truncate">
                         Lv.{levelInfo?.currentLevel.level || 1} {levelInfo?.currentLevel.title || 'Rookie'}
                     </p>
                 </div>
 
                 {/* Rank */}
-                <div className="bg-[var(--theme-bg-subtle)] rounded-xl p-2.5">
-                    <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">Branch Rank</span>
-                        <Crown size={12} className="text-[var(--theme-status-warning-text)]" />
+                <div className="bg-[var(--theme-bg-subtle)] rounded-2xl p-4">
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-semibold text-[var(--theme-text-secondary)]">Branch Rank</span>
+                        <Crown size={16} className="text-[var(--theme-status-warning-text)]" />
                     </div>
                     <div className="flex items-baseline gap-1">
-                        <p className="text-base sm:text-lg font-black font-mono text-[var(--theme-text-primary)]">
+                        <p className="text-2xl font-bold font-mono text-[var(--theme-text-primary)]">
                             #{workerPoints?.rank && workerPoints.rank > 0 ? workerPoints.rank : '-'}
                         </p>
-                        <span className="text-[10px] text-[var(--theme-text-secondary)] font-medium">
+                        <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             of {leaderboard?.length || 0} active
                         </span>
                     </div>
-                    <p className="text-[10px] text-[var(--theme-text-secondary)] font-medium mt-0.5">
+                    <p className="text-xs text-[var(--theme-text-secondary)] font-medium mt-1">
                         Live leaderboard
                     </p>
                 </div>

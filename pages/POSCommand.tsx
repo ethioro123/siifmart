@@ -105,9 +105,9 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
         {/* POS operating metrics */}
         <DashboardKPIs />
 
-        {/* Compact section switcher + Manager Review inline */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div role="group" aria-label="POS command panels" className="flex w-full sm:w-auto items-center p-1 rounded-xl bg-[var(--theme-bg-subtle)] gap-1 overflow-x-auto max-w-full no-scrollbar touch-manipulation">
+        {/* Dashboard section switcher + Manager Review */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="group" aria-label="POS command panels" className="flex w-full sm:w-auto items-center p-1 rounded-2xl bg-[var(--theme-bg-subtle)] gap-1.5 overflow-x-auto max-w-full no-scrollbar touch-manipulation">
             {[
               { id: 'overview', label: t('posCommand.tabOverview'), icon: ReceiptText },
               { id: 'audit', label: t('posCommand.tabAudit'), icon: ShieldCheck },
@@ -119,13 +119,13 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
                 type="button"
                 onClick={() => setActiveTab(tab.id as 'overview' | 'audit' | 'roster' | 'all')}
                 aria-pressed={activeTab === tab.id}
-                className={`min-h-8 px-3 py-1 rounded-lg text-xs font-semibold transition-colors flex flex-1 sm:flex-initial justify-center items-center gap-1.5 whitespace-nowrap touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
+                className={`min-h-11 px-4 py-2 rounded-xl text-sm font-semibold transition-colors flex flex-1 sm:flex-initial justify-center items-center gap-2 whitespace-nowrap touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
                   activeTab === tab.id
                     ? 'bg-[var(--theme-bg-panel)] text-[var(--theme-text-primary)] shadow-2xs'
                     : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
                 }`}
               >
-                <tab.icon size={12} aria-hidden="true" className={activeTab === tab.id ? 'text-[var(--theme-accent)]' : ''} />
+                <tab.icon size={14} aria-hidden="true" className={activeTab === tab.id ? 'text-[var(--theme-accent)]' : ''} />
                 <span>{tab.label}</span>
               </button>
             ))}
@@ -137,38 +137,34 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
 
         {/* 1. Register & Sales Panel */}
         {(activeTab === 'overview' || activeTab === 'all') && (
-          <div className="space-y-2.5">
+          <div className="space-y-6">
             {activeTab === 'all' && (
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-text-secondary)]">
                 <ReceiptText size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
                 <span>{t('posCommand.tabOverviewHeader')}</span>
               </div>
             )}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-              <div className="lg:col-span-5 xl:col-span-4">
-                <POSCommandCharts />
-              </div>
-              <div className="lg:col-span-7 xl:col-span-8">
-                <RecentTransactions />
-              </div>
+            <div className="space-y-6">
+              <POSCommandCharts />
+              <RecentTransactions />
             </div>
           </div>
         )}
 
         {/* 2. Cash & Audit Control Panel */}
         {(activeTab === 'audit' || activeTab === 'all') && (
-          <div className="space-y-2.5">
+          <div className="space-y-6">
             {activeTab === 'all' && (
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-text-secondary)]">
                 <ShieldCheck size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
                 <span>{t('posCommand.tabAuditHeader')}</span>
               </div>
             )}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
               <div className="xl:col-span-7">
                 <ShiftReconciliationTable />
               </div>
-              <div className="xl:col-span-5 space-y-3">
+              <div className="xl:col-span-5 space-y-5">
                 <CounterReviewPanel />
                 <OverrideVelocityWidget />
               </div>
@@ -178,17 +174,17 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
 
         {/* 3. Staff & Floor Roster Panel */}
         {(activeTab === 'roster' || activeTab === 'all') && (
-          <div className="space-y-2.5">
+          <div className="space-y-6">
             {activeTab === 'all' && (
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-text-secondary)]">
                 <Users2 size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
                 <span>{t('posCommand.tabRosterHeader')}</span>
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               <div className={`${posCommandSurfaceClass} lg:col-span-6 relative overflow-hidden isolate`}>
-                <SiteRoster layout="list" limit={5} highlightUser={user?.id} />
+                <SiteRoster layout="list" limit={6} highlightUser={user?.id} />
               </div>
               <div className={`${posCommandSurfaceClass} lg:col-span-6 relative overflow-hidden isolate`}>
                 <RosterManager />

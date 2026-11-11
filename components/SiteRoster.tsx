@@ -56,41 +56,41 @@ export default function SiteRoster({
             : 'Operations Node';
 
     return (
-        <div className={`space-y-3 ${className}`}>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                        <Users size={16} />
+        <div className={`space-y-5 ${className}`}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                        <Users size={20} />
                     </div>
                     <div>
-                        <h3 className="text-xs sm:text-sm font-semibold text-[var(--theme-text-primary)]">
+                        <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
                             Site Personnel Roster
                         </h3>
-                        <p className="text-[11px] text-[var(--theme-text-secondary)]">
+                        <p className="mt-0.5 text-xs text-[var(--theme-text-secondary)]">
                             {siteEmployees.length} Total Staff Stationed at {activeSite.name || siteTypeLabel}
                         </p>
                     </div>
                 </div>
 
-                <div className="flex -space-x-2">
+                <div className="flex -space-x-2.5">
                     {displayEmployees.slice(0, 5).map((e) => (
-                        <div key={e.id} className="w-7 h-7 rounded-full border-2 border-[var(--theme-bg-card)] bg-[var(--theme-bg-subtle)] flex items-center justify-center overflow-hidden shadow-xs">
+                        <div key={e.id} className="w-8 h-8 rounded-full border-2 border-[var(--theme-bg-card)] bg-[var(--theme-bg-subtle)] flex items-center justify-center overflow-hidden shadow-xs">
                             {e.avatar ? (
                                 <img src={e.avatar} alt={e.name} className="w-full h-full object-cover" />
                             ) : (
-                                <User size={12} className="text-[var(--theme-text-secondary)]" />
+                                <User size={14} className="text-[var(--theme-text-secondary)]" />
                             )}
                         </div>
                     ))}
                     {siteEmployees.length > 5 && (
-                        <div className="w-7 h-7 rounded-full border-2 border-[var(--theme-bg-card)] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center text-[10px] font-semibold shadow-xs">
+                        <div className="w-8 h-8 rounded-full border-2 border-[var(--theme-bg-card)] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center text-xs font-semibold shadow-xs">
                             +{siteEmployees.length - 5}
                         </div>
                     )}
                 </div>
             </div>
 
-            <div className={layout === 'grid' ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3" : "space-y-2 max-h-[240px] overflow-y-auto pr-1"}>
+            <div className={layout === 'grid' ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" : "space-y-2.5"}>
                 {displayEmployees.map((emp) => {
                     const isHighlighted = emp.id === highlightUser;
 
@@ -98,11 +98,11 @@ export default function SiteRoster({
                         <div
                             key={emp.id}
                             className={`
-                                relative overflow-hidden group transition-colors rounded-xl
+                                relative overflow-hidden group transition-colors rounded-2xl
                                 ${isHighlighted
                                     ? 'bg-[var(--theme-accent-muted)] ring-2 ring-[var(--theme-accent)]/40'
                                     : 'bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)]'}
-                                ${layout === 'grid' ? 'p-3.5' : 'p-2.5 flex items-center gap-2.5'}
+                                ${layout === 'grid' ? 'p-4 sm:p-5' : 'p-3.5 flex items-center gap-3.5'}
                             `}
                         >
                             {/* Grid Layout Card */}
