@@ -246,7 +246,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                             );
 
                             return (
-                                <div key={idx} className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-3 md:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:border-[var(--theme-accent)]/30 transition-colors shadow-sm">
+                                <div key={idx} className="ui-card p-3 md:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:border-[var(--theme-accent)]/30 transition-colors shadow-sm">
                                     <div className="flex flex-row items-center gap-3 md:gap-4 min-w-0">
                                         <div className="w-9 h-9 md:w-10 md:h-10 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] font-semibold text-xs shrink-0 font-mono">
                                             {String(idx + 1).padStart(2, '0')}
@@ -347,7 +347,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                             </button>
 
                             {isPrintMenuOpen && (
-                                <div className="absolute bottom-full left-0 mb-2 w-40 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-xl overflow-hidden p-1.5 z-50 animate-in slide-in-from-bottom-2 duration-150">
+                                <div className="absolute bottom-full left-0 mb-2 w-40 ui-card shadow-xl overflow-hidden p-1.5 z-50 animate-in slide-in-from-bottom-2 duration-150">
                                     <div className="text-[10px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider px-2 py-1 border-b border-[var(--theme-border)]">
                                         {t('warehouse.labelSize') || 'Label Size'}
                                     </div>

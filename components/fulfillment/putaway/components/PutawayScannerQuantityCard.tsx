@@ -16,7 +16,7 @@ export const PutawayScannerQuantityCard: React.FC<PutawayScannerQuantityCardProp
             <p className="text-[var(--theme-text-secondary)] text-[11px] font-semibold uppercase tracking-wider mb-2">
                 Physical Count Verification
             </p>
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div className="ui-card p-4 sm:p-5 shadow-sm">
                 <p className="text-xl sm:text-2xl text-[var(--theme-text-primary)] font-bold uppercase tracking-tight leading-snug mb-2 break-words">
                     {currentItem?.name || currentItem?.productName}
                 </p>

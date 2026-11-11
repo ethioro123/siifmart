@@ -200,7 +200,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                             );
 
                             return (
-                                <div key={idx} className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+                                <div key={idx} className="ui-card p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
                                     <div className="flex items-center gap-3.5">
                                         <div className="w-9 h-9 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] font-mono text-xs font-semibold shrink-0">
                                             {String(idx + 1).padStart(2, '0')}

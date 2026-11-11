@@ -233,7 +233,7 @@ export const POSHeader: React.FC<POSHeaderProps> = ({ setIsFilterPanelOpen, acti
                     </div>
 
                     {/* Popover Breakdown on Hover */}
-                    <div className="absolute right-0 top-full mt-2 hidden group-hover:block z-50 w-56 p-3 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-xl animate-in fade-in duration-200">
+                    <div className="absolute right-0 top-full mt-2 hidden group-hover:block z-50 w-56 p-3 ui-card shadow-xl animate-in fade-in duration-200">
                         <div className="flex items-center justify-between mb-1">
                             <span className="text-xs font-semibold text-[var(--theme-text-primary)]">{t('pos.teamBonus')}</span>
                             <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-[var(--theme-pill-bg)] text-[var(--theme-text-primary)] border border-[var(--theme-border)]">

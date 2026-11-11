@@ -101,7 +101,7 @@ export function AuditLPIncidentModal({
       aria-labelledby="audit-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[var(--theme-overlay-strong)] backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-2xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden text-[var(--theme-text-primary)]">
+      <div className="relative w-full max-w-2xl ui-panel shadow-2xl max-h-[90vh] flex flex-col overflow-hidden text-[var(--theme-text-primary)]">
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-[var(--theme-border-subtle)] flex items-start justify-between gap-3 bg-[var(--theme-status-danger-bg)]">
           <div className="flex items-start gap-3">

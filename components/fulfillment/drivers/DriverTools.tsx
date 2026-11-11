@@ -18,7 +18,7 @@ export const DriverTools: React.FC<DriverToolsProps> = ({
     onEnd,
 }) => {
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-2.5 flex items-center justify-between gap-2.5 shadow-xs">
+        <div className="ui-card p-2.5 flex items-center justify-between gap-2.5 shadow-xs">
             {[
                 { icon: QrCode, label: t('warehouse.driverHub.scan'), action: () => setDriverScannerOpen(true), color: 'text-[var(--theme-primary)]', bg: 'bg-[var(--theme-primary)]/10' },
                 { icon: AlertTriangle, label: t('warehouse.driverHub.report'), action: onIssue, color: 'text-[var(--theme-status-warning-text)]', bg: 'bg-[var(--theme-status-warning-bg)]' },

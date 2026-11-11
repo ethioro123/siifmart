@@ -27,7 +27,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({
     onDispatch
 }) => {
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-2 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between sticky top-0 z-40 gap-2 sm:gap-3 mb-2">
+        <div className="ui-card p-2 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between sticky top-0 z-40 gap-2 sm:gap-3 mb-2">
             <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                     <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[var(--theme-primary)]/10 border border-[var(--theme-primary)]/20 text-[var(--theme-primary)] flex items-center justify-center shrink-0">

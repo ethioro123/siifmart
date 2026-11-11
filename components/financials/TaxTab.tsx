@@ -136,7 +136,7 @@ export const TaxTab: React.FC = () => {
             {/* Main Content Grid: Tax Statement & Compliance Calendar */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Statement Card */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                <div className="ui-card p-6 shadow-sm flex flex-col justify-between">
                     <div>
                         <div className="flex justify-between items-start mb-5">
                             <div>
@@ -211,7 +211,7 @@ export const TaxTab: React.FC = () => {
                 </div>
 
                 {/* Compliance Calendar Card */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-sm space-y-4">
+                <div className="ui-card p-6 shadow-sm space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
                             <h3 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">

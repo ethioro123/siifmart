@@ -58,7 +58,7 @@ export default function SettingsPage() {
                 ${isNavOpen ? 'translate-x-0' : '-translate-x-full'}
                 lg:relative lg:translate-x-0 lg:flex-shrink-0 lg:z-0
             `}>
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-3.5 h-full overflow-y-auto custom-scrollbar shadow-xs">
+                <div className="ui-card p-3.5 h-full overflow-y-auto custom-scrollbar shadow-xs">
                     <div className="flex items-center justify-between mb-4 px-2">
                         <div>
                             <p className="text-base font-semibold text-[var(--theme-text-primary)]">Settings</p>
@@ -79,7 +79,7 @@ export default function SettingsPage() {
             </nav>
 
             {/* Main Content */}
-            <div className="flex-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl flex flex-col relative overflow-hidden h-full shadow-xs">
+            <div className="flex-1 ui-card flex flex-col relative overflow-hidden h-full shadow-xs">
                 {/* Toolbar */}
                 <div className="p-4 border-b border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-card)] z-10 sticky top-0">
                     <div className="flex items-center gap-3">

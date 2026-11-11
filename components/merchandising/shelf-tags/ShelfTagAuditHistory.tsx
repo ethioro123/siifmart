@@ -21,7 +21,7 @@ export const ShelfTagAuditHistory: React.FC<ShelfTagAuditHistoryProps> = ({
    if (records.length === 0) return null;
 
    return (
-      <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-5 shadow-xs space-y-4">
+      <div className="ui-card p-5 shadow-xs space-y-4">
          <div className="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
             <div className="flex items-center gap-2">
                <ShieldCheck size={18} className="text-[var(--theme-accent)]" />

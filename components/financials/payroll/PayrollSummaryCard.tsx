@@ -37,7 +37,7 @@ export const PayrollSummaryCard: React.FC<PayrollSummaryCardProps> = ({
     const totalPayout = totalSalaries + totalBonuses;
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 h-fit space-y-5 shadow-sm">
+        <div className="ui-card p-5 h-fit space-y-5 shadow-sm">
             <div>
                 <h3 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">
                     Payroll Summary

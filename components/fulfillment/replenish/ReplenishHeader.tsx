@@ -70,7 +70,7 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
     };
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-2 sm:p-5 shadow-xs mb-2">
+        <div className="ui-card p-2 sm:p-5 shadow-xs mb-2">
             {/* Mobile compact top row */}
             <div className="flex sm:hidden items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-1.5 min-w-0">
@@ -147,7 +147,7 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
                                 {isReplenishFilterDropdownOpen && (
                                     <>
                                         <div className="fixed inset-0 z-[50]" onClick={() => setIsReplenishFilterDropdownOpen(false)} />
-                                        <div className="absolute top-full left-0 mt-2 w-48 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-1.5 shadow-xl z-[51] animate-in fade-in zoom-in-95 duration-150">
+                                        <div className="absolute top-full left-0 mt-2 w-48 ui-card p-1.5 shadow-xl z-[51] animate-in fade-in zoom-in-95 duration-150">
                                             {(['all', 'critical', 'low', 'optimal'] as const).map(filter => (
                                                 <button
                                                     key={filter}

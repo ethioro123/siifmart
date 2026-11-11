@@ -19,7 +19,7 @@ export const DemandChartSection: React.FC<DemandChartSectionProps> = ({
     totalSales
 }) => {
     return (
-        <div className="lg:col-span-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs">
+        <div className="lg:col-span-2 ui-panel p-4 sm:p-6 shadow-xs">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
                 <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--chart-series-1)] flex items-center justify-center shrink-0">

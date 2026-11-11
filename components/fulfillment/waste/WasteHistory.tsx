@@ -97,7 +97,7 @@ export const WasteHistory: React.FC<WasteHistoryProps> = ({
                                         setSelectedJob(m);
                                         setIsDetailsOpen(true);
                                     }}
-                                    className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 hover:border-primary/40 transition-all group cursor-pointer shadow-xs touch-manipulation"
+                                    className="ui-card p-4 hover:border-primary/40 transition-all group cursor-pointer shadow-xs touch-manipulation"
                                 >
                                     <div className="flex justify-between items-start mb-2.5">
                                         <span className="text-[11px] font-mono text-primary font-bold">{m.id.slice(0, 8)}</span>

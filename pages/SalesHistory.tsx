@@ -335,7 +335,7 @@ export default function SalesHistory() {
          />
 
          {/* --- DATA GRID & MOBILE CARDS --- */}
-         <div aria-busy={loading} className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl isolate overflow-hidden shadow-[var(--shadow-sm)] flex flex-col min-h-[500px]">
+         <div aria-busy={loading} className="ui-card isolate overflow-hidden shadow-[var(--shadow-sm)] flex flex-col min-h-[500px]">
             <div className="flex-1 relative">
                {loading && (
                   <div role="status" className="absolute inset-0 bg-[var(--theme-bg-card)]/85 z-20 flex items-center justify-center gap-2">

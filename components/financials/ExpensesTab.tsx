@@ -96,7 +96,7 @@ export const ExpensesTab: React.FC = () => {
             <ExpenseMetricRibbon stats={stats} currencySymbol={currencySymbol} />
 
             {/* Table Container */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs">
+            <div className="ui-card overflow-hidden shadow-xs">
                 {/* Action & Filter Toolbar */}
                 <div className="p-4 border-b border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[var(--theme-bg-card)]">
                     <div className="flex flex-wrap items-center gap-2.5">

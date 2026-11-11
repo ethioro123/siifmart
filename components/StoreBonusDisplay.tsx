@@ -419,7 +419,7 @@ export function StoreLeaderboard({
 
     if (sortedStores.length === 0) {
         return (
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 text-center shadow-xs">
+            <div className="ui-card p-6 text-center shadow-xs">
                 <Trophy className="mx-auto text-[var(--theme-text-secondary)] mb-2" size={28} />
                 <p className="text-xs font-semibold text-[var(--theme-text-primary)]">{t('posCommand.noStoreRankings')}</p>
             </div>
@@ -427,7 +427,7 @@ export function StoreLeaderboard({
     }
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 shadow-xs">
+        <div className="ui-card p-5 shadow-xs">
             <h3 className="font-semibold text-xs text-[var(--theme-text-primary)] uppercase tracking-wider mb-4 flex items-center gap-2">
                 <Trophy className="text-[var(--theme-status-warning-text)]" size={15} />
                 <span>{t('posCommand.storeRankings')}</span>

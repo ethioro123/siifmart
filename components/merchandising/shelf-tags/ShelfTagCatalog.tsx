@@ -189,7 +189,7 @@ export const ShelfTagCatalog: React.FC<ShelfTagCatalogProps> = ({
          </div>
 
          {/* Catalog Table */}
-         <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs">
+         <div className="ui-card overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
                <table className="w-full text-left text-xs">
                   <thead>

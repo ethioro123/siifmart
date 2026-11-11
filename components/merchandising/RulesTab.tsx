@@ -50,7 +50,7 @@ export const RulesTab: React.FC = () => {
          {/* Left: Pricing Rules List & Filters */}
          <div className="lg:col-span-2 space-y-4">
             {/* Header info & explanation of manual review workflow */}
-            <div className="p-3.5 sm:p-4 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div className="p-3.5 sm:p-4 ui-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
                <div>
                   <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">Pricing Rules & Proposals</h3>
                   <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
@@ -140,7 +140,7 @@ export const RulesTab: React.FC = () => {
                pricingRules.map(rule => (
                   <div
                      key={rule.id}
-                     className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all hover:border-[var(--theme-accent)]/40 group"
+                     className="ui-card sm:rounded-3xl p-3.5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all hover:border-[var(--theme-accent)]/40 group"
                   >
                      <div className="flex items-start gap-4">
                         <div
@@ -268,7 +268,7 @@ export const RulesTab: React.FC = () => {
          </div>
 
          {/* Right: Rule Simulator Card */}
-         <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-sm flex flex-col justify-between">
+         <div className="ui-card sm:rounded-3xl p-3.5 sm:p-6 shadow-sm flex flex-col justify-between">
             <div>
                <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--theme-border)]">
                   <div className="flex items-center gap-3">

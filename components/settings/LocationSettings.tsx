@@ -317,7 +317,7 @@ export default function LocationSettings() {
     return (
         <Protected permission="MANAGE_SITES" fallback={
             <div className="max-w-2xl mx-auto py-12">
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-8 text-center shadow-xs">
+                <div className="ui-card p-8 text-center shadow-xs">
                     <div className="w-12 h-12 rounded-2xl bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] flex items-center justify-center mx-auto mb-3">
                         <Lock size={20} />
                     </div>

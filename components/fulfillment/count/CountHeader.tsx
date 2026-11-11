@@ -20,7 +20,7 @@ export const CountHeader: React.FC<CountHeaderProps> = ({
     const { t } = useLanguage();
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-2 sm:p-5 shadow-xs mb-2">
+        <div className="ui-card p-2 sm:p-5 shadow-xs mb-2">
             {/* Desktop header */}
             <div className="hidden sm:flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div className="flex items-center gap-3">

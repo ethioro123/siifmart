@@ -81,7 +81,7 @@ export const GeneralLedgerTab: React.FC = () => {
     return (
         <div className="space-y-4">
             {/* Header & Governance Bar */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
+            <div className="ui-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
                 <div>
                     <div className="flex items-center gap-2">
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
@@ -135,7 +135,7 @@ export const GeneralLedgerTab: React.FC = () => {
 
             {/* Trial Balance Health Ribbon */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs flex items-center justify-between">
+                <div className="ui-card p-4 shadow-xs flex items-center justify-between">
                     <div>
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">Total Debits</span>
                         <h4 className="text-xl font-semibold tracking-tight text-[var(--theme-text-primary)] font-mono tabular-nums mt-1">
@@ -150,7 +150,7 @@ export const GeneralLedgerTab: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs flex items-center justify-between">
+                <div className="ui-card p-4 shadow-xs flex items-center justify-between">
                     <div>
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">Total Credits</span>
                         <h4 className="text-xl font-semibold tracking-tight text-[var(--theme-text-primary)] font-mono tabular-nums mt-1">
@@ -212,7 +212,7 @@ export const GeneralLedgerTab: React.FC = () => {
             </div>
 
             {/* Table Container */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs">
+            <div className="ui-card overflow-hidden shadow-xs">
                 {/* Mobile Card View */}
                 <div className="block md:hidden">
                     <GeneralLedgerMobileList

@@ -134,7 +134,7 @@ export default function Customers() {
          <RegionalScopeBanner moduleName="Customers" />
 
          {/* Search Bar */}
-          <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+          <div className="ui-card p-4 shadow-xs">
              <div className="flex items-center min-h-11 bg-[var(--theme-input-bg)] border border-[var(--theme-input-border)] rounded-xl px-4 focus-within:ring-2 focus-within:ring-[var(--theme-accent)]/25 transition-colors">
                 <Search className="w-4 h-4 text-[var(--theme-text-secondary)]" aria-hidden="true" />
                 <input
@@ -159,7 +159,7 @@ export default function Customers() {
                      aria-pressed={selectedCustomer?.id === customer.id}
                      onClick={() => setSelectedCustomer(customer)}
                      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedCustomer(customer); } }}
-                     className={`bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 cursor-pointer transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${selectedCustomer?.id === customer.id ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-muted)] shadow-xs' : 'hover:bg-[var(--theme-bg-card-hover)]'}`}
+                     className={`ui-card p-5 cursor-pointer transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${selectedCustomer?.id === customer.id ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-muted)] shadow-xs' : 'hover:bg-[var(--theme-bg-card-hover)]'}`}
                   >
                      <div className="flex justify-between items-start mb-4">
                         <div className="flex items-center gap-3">
@@ -199,7 +199,7 @@ export default function Customers() {
             </div>
 
             {/* Desktop Detail Panel (Sticky Sidebar) */}
-            <div className="hidden lg:block bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 sm:p-6 h-fit lg:sticky lg:top-6 shadow-xs">
+            <div className="hidden lg:block ui-card p-5 sm:p-6 h-fit lg:sticky lg:top-6 shadow-xs">
                {selectedCustomer ? (
                   <CustomerDetailContent
                      customer={selectedCustomer}

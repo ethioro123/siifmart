@@ -50,7 +50,7 @@ export const CountHistory: React.FC<CountHistoryProps> = ({
         <div className="space-y-6">
             {/* KPI Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div className="ui-card p-4 sm:p-5 shadow-sm">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="w-9 h-9 bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] rounded-xl flex items-center justify-center shrink-0">
                             <CheckCircle size={18} />
@@ -61,7 +61,7 @@ export const CountHistory: React.FC<CountHistoryProps> = ({
                     <p className="text-[11px] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] mt-1 font-medium">{t('warehouse.varianceFromLastMonth')}</p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div className="ui-card p-4 sm:p-5 shadow-sm">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="w-9 h-9 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] rounded-xl flex items-center justify-center shrink-0">
                             <AlertTriangle size={18} />
@@ -80,7 +80,7 @@ export const CountHistory: React.FC<CountHistoryProps> = ({
                     <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1 font-medium">{t('warehouse.totalAdjustmentValue')}</p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div className="ui-card p-4 sm:p-5 shadow-sm">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="w-9 h-9 bg-[var(--theme-bg-subtle)] text-[var(--theme-accent)] border border-[var(--theme-border)] rounded-xl flex items-center justify-center shrink-0">
                             <RotateCcw size={18} />
@@ -132,7 +132,7 @@ export const CountHistory: React.FC<CountHistoryProps> = ({
                                             setSelectedJob(m);
                                             setIsDetailsOpen(true);
                                         }}
-                                        className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 hover:border-[var(--theme-accent)]/40 transition-colors shadow-sm cursor-pointer flex flex-col justify-between gap-3"
+                                        className="ui-card p-4 hover:border-[var(--theme-accent)]/40 transition-colors shadow-sm cursor-pointer flex flex-col justify-between gap-3"
                                     >
                                         <div className="flex justify-between items-start gap-2">
                                             <span className="text-xs font-mono tabular-nums text-[var(--theme-accent)] font-semibold break-words">

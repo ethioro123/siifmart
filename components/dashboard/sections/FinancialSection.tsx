@@ -124,7 +124,7 @@ export const FinancialSection = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-[400px]">
                 {/* Revenue Velocity Chart */}
-                <div className="lg:col-span-3 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 relative overflow-hidden group shadow-xs">
+                <div className="lg:col-span-3 ui-panel p-4 sm:p-6 relative overflow-hidden group shadow-xs">
                     <WidgetErrorBoundary title="Revenue Chart">
                         {revenueBySiteData.length === 0 && <EmptyState message="No revenue data available" />}
                         <div className="flex justify-between items-center mb-6">

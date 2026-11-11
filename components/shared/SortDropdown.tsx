@@ -21,7 +21,7 @@ const SortDropdown = <T extends string>({
     <div className="relative">
         <button
             onClick={() => setIsOpen(!isOpen)}
-            className="flex items-center gap-2 px-3 py-2 bg-[var(--theme-bg-card)] rounded-xl border border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] transition-all whitespace-nowrap cursor-pointer shadow-xs"
+            className="ui-action ui-action--secondary whitespace-nowrap"
         >
             <ListFilter size={14} className={value !== options[0].id ? 'text-[var(--theme-primary)]' : 'text-[var(--theme-text-muted)]'} />
             <span>{label}: {options.find(o => o.id === value)?.label || value}</span>

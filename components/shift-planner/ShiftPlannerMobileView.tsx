@@ -99,7 +99,7 @@ export const ShiftPlannerMobileView: React.FC<ShiftPlannerMobileViewProps> = ({
                     return (
                         <div
                             key={emp.id}
-                            className="p-3 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl flex items-center justify-between gap-3 shadow-2xs"
+                            className="p-3 ui-card flex items-center justify-between gap-3 shadow-2xs"
                         >
                             {/* Employee info */}
                             <div className="flex items-center gap-2.5 min-w-0 flex-1">

@@ -46,7 +46,7 @@ const MetricCard = ({ title, value, sub, icon: Icon, color = 'emerald' }: Metric
     const isSky = color === 'sky';
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-xs transition-colors group">
+        <div className="ui-card p-4 sm:p-5 shadow-xs transition-colors group">
             <div className="flex justify-between items-start mb-3">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
                     isRed
@@ -122,7 +122,7 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
             {/* Charts Row */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
                 {/* Value by Category */}
-                <div className="lg:col-span-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs">
+                <div className="lg:col-span-2 ui-panel p-4 sm:p-6 shadow-xs">
                     <div className="flex items-center gap-2 mb-5">
                         <BarChart3 size={16} className="text-[var(--chart-series-1)]" />
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
@@ -173,7 +173,7 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                 </div>
 
                 {/* ABC Analysis */}
-                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+                <div className="ui-panel p-4 sm:p-6 shadow-xs flex flex-col justify-between">
                     <div>
                         <div className="flex items-center gap-2 mb-4">
                             <PieIcon size={16} className="text-[var(--chart-series-2)]" />

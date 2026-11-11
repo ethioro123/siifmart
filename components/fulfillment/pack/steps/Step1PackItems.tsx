@@ -60,7 +60,7 @@ export const Step1PackItems: React.FC<Step1PackItemsProps> = ({
                     />
                 ))}
                 {!job.lineItems?.length && (
-                    <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-6 text-center text-sm text-[var(--theme-text-secondary)]">
+                    <div className="ui-card p-6 text-center text-sm text-[var(--theme-text-secondary)]">
                         {t('warehouse.packing.noItemLines') || 'This pack job has no item lines.'}
                     </div>
                 )}

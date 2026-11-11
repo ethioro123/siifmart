@@ -14,7 +14,7 @@ export const WasteHeader: React.FC<WasteHeaderProps> = ({
     const { t } = useLanguage();
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-2 sm:p-5 mb-2 sm:mb-5 shadow-xs">
+        <div className="ui-card p-2 sm:p-5 mb-2 sm:mb-5 shadow-xs">
             {/* Desktop header */}
             <div className="hidden sm:flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>

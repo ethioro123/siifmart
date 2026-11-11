@@ -122,7 +122,7 @@ export function RegionBadge() {
 
             {/* Dropdown Menu - HQ Only */}
             {canSwitchRegion && isOpen && (
-                <div className="absolute left-0 mt-1.5 w-64 sm:w-72 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-xl z-50 p-2 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="absolute left-0 mt-1.5 w-64 sm:w-72 ui-card shadow-xl z-50 p-2 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                     {/* Header */}
                     <div className="px-3 py-1.5 mb-1 border-b border-[var(--theme-border)] flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-secondary)]">

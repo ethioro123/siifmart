@@ -39,7 +39,7 @@ export const DriverMetrics: React.FC<DriverMetricsProps> = ({
     const progressPct = totalJobs > 0 ? Math.round((stats.completed / totalJobs) * 100) : 0;
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs overflow-hidden">
+        <div className="ui-card p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs overflow-hidden">
             <div className="grid grid-cols-3 gap-3 md:gap-6 w-full sm:w-auto">
                 <div className="text-center px-2">
                     <p className="text-xs text-[var(--theme-text-secondary)] font-medium mb-1">{t('warehouse.driverHub.loadedMissions')}</p>

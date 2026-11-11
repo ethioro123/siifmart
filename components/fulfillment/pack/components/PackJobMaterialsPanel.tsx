@@ -61,7 +61,7 @@ export const PackJobMaterialsPanel: React.FC<PackJobMaterialsPanelProps> = ({
     return (
         <div className="w-full lg:w-84 flex flex-col gap-3.5 shrink-0 p-3.5 lg:p-4 border-t lg:border-t-0 lg:border-l border-[var(--theme-border)] bg-[var(--theme-bg-subtle)]">
             {/* Box Specification Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-sm space-y-3">
+            <div className="ui-card p-4 shadow-sm space-y-3">
                 <div className="flex items-center justify-between pb-1.5 border-b border-[var(--theme-border)]">
                     <span className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider flex items-center gap-1.5">
                         <Box size={14} className="text-[var(--theme-accent)]" />
@@ -103,7 +103,7 @@ export const PackJobMaterialsPanel: React.FC<PackJobMaterialsPanelProps> = ({
             </div>
 
             {/* Special Packaging & Protection Badges */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-sm space-y-3">
+            <div className="ui-card p-4 shadow-sm space-y-3">
                 <div className="flex items-center justify-between pb-1.5 border-b border-[var(--theme-border)]">
                     <span className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider flex items-center gap-1.5">
                         <ShieldAlert size={14} className="text-[var(--theme-status-warning-text)]" />
@@ -277,7 +277,7 @@ export const PackJobMaterialsPanel: React.FC<PackJobMaterialsPanelProps> = ({
 
             {/* Carton Scale Weight Verification Card */}
             {(requireWeight || (expectedWeightKg !== undefined && expectedWeightKg > 0)) && (
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-sm space-y-3">
+                <div className="ui-card p-4 shadow-sm space-y-3">
                     <div className="flex items-center justify-between pb-1.5 border-b border-[var(--theme-border)]">
                         <span className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider flex items-center gap-1.5">
                             <Scale size={14} className="text-[var(--theme-accent)]" />

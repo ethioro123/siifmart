@@ -141,7 +141,7 @@ export const AccountsPayableTab: React.FC = () => {
         <div className="space-y-4">
             {/* Executive KPI Ribbon */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                         Total AP Outstanding
                     </span>
@@ -153,7 +153,7 @@ export const AccountsPayableTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             3-Way Matched &amp; Ready
@@ -170,7 +170,7 @@ export const AccountsPayableTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             Match Discrepancies
@@ -187,7 +187,7 @@ export const AccountsPayableTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             Payment Batch Staged
@@ -206,7 +206,7 @@ export const AccountsPayableTab: React.FC = () => {
             </div>
 
             {/* Invoices Table Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs">
+            <div className="ui-card overflow-hidden shadow-xs">
                 {/* Header & Filter Toolbar */}
                 <div className="p-4 border-b border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[var(--theme-bg-card)]">
                     <div className="flex flex-wrap items-center gap-2.5">

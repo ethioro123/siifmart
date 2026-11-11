@@ -108,7 +108,7 @@ export default function MobileScannerToolbar({
     return (
         <div className="md:hidden flex flex-col gap-1.5 sticky top-0 z-30 bg-[var(--theme-bg-app)] py-1">
             {/* ROW 1: Compact Header Bar */}
-            <div className="flex items-center justify-between bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl px-3 py-2 shadow-sm overflow-hidden">
+            <div className="flex items-center justify-between ui-card px-3 py-2 shadow-sm overflow-hidden">
                 {/* Left: Icon + Name + Location */}
                 <div className="flex items-center gap-2.5 min-w-0 flex-shrink">
                     <div className="w-8 h-8 min-w-[32px] rounded-xl bg-[var(--theme-accent-subtle)] border border-[var(--theme-accent-subtle-border)] flex items-center justify-center text-[var(--theme-accent)]">
@@ -237,7 +237,7 @@ export default function MobileScannerToolbar({
 
                     <div
                         ref={menuRef}
-                        className="absolute top-full left-0 right-0 mt-2 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 z-50 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200"
+                        className="absolute top-full left-0 right-0 mt-2 ui-card p-4 z-50 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200"
                     >
                         {/* Stats Row */}
                         {stats && stats.length > 0 && (

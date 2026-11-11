@@ -202,7 +202,7 @@ export const AssignPendingJobs: React.FC<AssignPendingJobsProps> = ({
         setSortDirection('asc');
     };
 
-    return <section aria-label={t('warehouse.jobQueueTitle')} className="min-w-0 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] overflow-hidden">
+    return <section aria-label={t('warehouse.jobQueueTitle')} className="min-w-0 ui-card overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b border-[var(--theme-border)]">
             <div>
                 <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">

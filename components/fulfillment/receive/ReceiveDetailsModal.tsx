@@ -111,7 +111,7 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
                 {/* Header */}
                 <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-subtle)]">
                     <div className="flex gap-3 md:gap-4 relative z-10">
-                        <div className="hidden md:flex p-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] items-center justify-center shadow-sm">
+                        <div className="hidden md:flex p-3 ui-card text-[var(--theme-text-primary)] items-center justify-center shadow-sm">
                             {data.type === 'PO' ? <FileText size={22} /> : <Box size={22} />}
                         </div>
                         <div>

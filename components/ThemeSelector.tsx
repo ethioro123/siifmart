@@ -14,7 +14,7 @@ export function ThemeSelector({ className = '', variant = 'icon' }: { className?
                 onClick={toggleTheme}
                 aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
                 title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:border-[var(--theme-border-focus)] hover:bg-[var(--theme-bg-subtle)] shadow-xs transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] touch-manipulation ${className}`}
+                className={`min-h-11 min-w-11 inline-flex items-center justify-center ui-card text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:border-[var(--theme-border-focus)] hover:bg-[var(--theme-bg-subtle)] shadow-xs transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] touch-manipulation ${className}`}
             >
                 {isDark ? (
                     <Sun size={18} aria-hidden="true" className="transition-transform duration-200" />

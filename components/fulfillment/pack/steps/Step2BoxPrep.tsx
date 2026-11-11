@@ -97,7 +97,7 @@ export const Step2BoxPrep: React.FC<Step2BoxPrepProps> = ({
             </div>
 
             {/* Container Grid */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 md:p-5 shadow-sm space-y-3">
+            <div className="ui-card p-4 md:p-5 shadow-sm space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider flex items-center gap-2">
                         <Box size={16} className="text-[var(--theme-accent)]" />
@@ -149,7 +149,7 @@ export const Step2BoxPrep: React.FC<Step2BoxPrepProps> = ({
             </div>
 
             {/* Protective Materials & Directives */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 md:p-5 shadow-sm space-y-3">
+            <div className="ui-card p-4 md:p-5 shadow-sm space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider flex items-center gap-2">
                         <ShieldAlert size={16} className="text-[var(--theme-status-warning-text)]" />

@@ -23,11 +23,11 @@ export default function FilterBar({
     showClearButton = false
 }: FilterBarProps) {
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 space-y-3 shadow-sm">
+        <div className="ui-card p-4 space-y-3 shadow-sm">
             {/* Search Bar */}
             <div className="flex items-center gap-3">
                 {onSearchChange && (
-                    <div className="flex items-center bg-[var(--theme-input-bg)] border border-[var(--theme-input-border)] focus-within:border-[var(--theme-border-focus)] rounded-xl px-4 py-2 flex-1 transition-colors">
+                    <div className="ui-input flex min-w-0 flex-1 items-center px-4">
                         <Search className="w-4 h-4 text-[var(--theme-text-muted)]" />
                         <input
                             type="text"
@@ -39,7 +39,8 @@ export default function FilterBar({
                         {searchValue && (
                             <button
                                 onClick={() => onSearchChange('')}
-                                className="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors cursor-pointer"
+                                className="flex min-h-11 min-w-11 items-center justify-center text-[var(--theme-text-muted)] transition-colors hover:text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                aria-label="Clear search"
                             >
                                 <X size={16} />
                             </button>

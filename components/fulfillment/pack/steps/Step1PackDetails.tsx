@@ -62,7 +62,7 @@ export const Step1PackDetails: React.FC<Step1PackDetailsProps> = ({
             {/* Key Information Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {/* Destination & Order */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-sm flex flex-col justify-between overflow-hidden">
+                <div className="ui-card p-4 shadow-sm flex flex-col justify-between overflow-hidden">
                     <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)] gap-2">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] flex items-center gap-1.5 shrink-0">
                             <MapPin size={13} className="text-[var(--theme-accent)]" />
@@ -90,7 +90,7 @@ export const Step1PackDetails: React.FC<Step1PackDetailsProps> = ({
                 </div>
 
                 {/* Cargo Metrics */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                <div className="ui-card p-4 shadow-sm flex flex-col justify-between">
                     <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] flex items-center gap-1.5">
                             <Package size={13} className="text-[var(--theme-accent)]" />
@@ -109,7 +109,7 @@ export const Step1PackDetails: React.FC<Step1PackDetailsProps> = ({
                 </div>
 
                 {/* Handling Alerts */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-sm flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+                <div className="ui-card p-4 shadow-sm flex flex-col justify-between sm:col-span-2 lg:col-span-1">
                     <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] flex items-center gap-1.5">
                             <ShieldCheck size={13} className="text-[var(--theme-accent)]" />
@@ -146,7 +146,7 @@ export const Step1PackDetails: React.FC<Step1PackDetailsProps> = ({
             </div>
 
             {/* Cargo Manifest Line Item Preview */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 md:p-5 shadow-sm space-y-3">
+            <div className="ui-card p-4 md:p-5 shadow-sm space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider flex items-center gap-2">
                         <Box size={14} className="text-[var(--theme-accent)]" />

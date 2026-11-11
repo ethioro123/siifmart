@@ -61,7 +61,7 @@ export const AccountsReceivableTab: React.FC = () => {
         <div className="space-y-4">
             {/* Header & Aging Schedule Ribbon */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                         Current (0-30 Days)
                     </span>
@@ -73,7 +73,7 @@ export const AccountsReceivableTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                         31-60 Days
                     </span>
@@ -85,7 +85,7 @@ export const AccountsReceivableTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                         61-90 Days
                     </span>
@@ -97,7 +97,7 @@ export const AccountsReceivableTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                         90+ Days Overdue
                     </span>
@@ -109,7 +109,7 @@ export const AccountsReceivableTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs col-span-2 md:col-span-1">
+                <div className="ui-card p-4 shadow-xs col-span-2 md:col-span-1">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                         Total Outstanding AR
                     </span>
@@ -123,7 +123,7 @@ export const AccountsReceivableTab: React.FC = () => {
             </div>
 
             {/* Invoices Table Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs">
+            <div className="ui-card overflow-hidden shadow-xs">
                 {/* Header & Filter Toolbar */}
                 <div className="p-4 border-b border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[var(--theme-bg-card)]">
                     <div className="flex flex-wrap items-center gap-2.5">

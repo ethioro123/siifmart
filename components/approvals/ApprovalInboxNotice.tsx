@@ -44,7 +44,7 @@ export function ApprovalInboxNotice() {
   const areas = [...new Set(query.data?.queues.filter(q => q.status === 'ready' && (q.count || 0) > 0).map(q => APPROVAL_QUEUES[q.key]?.area).filter(Boolean))];
 
   return (
-    <section aria-label={t('pos.approvals.yourApprovals')} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4 shadow-xs">
+    <section aria-label={t('pos.approvals.yourApprovals')} className="flex flex-wrap items-center justify-between gap-3 ui-card p-4 shadow-xs">
       <div className="flex items-start gap-3">
         <ClipboardCheck size={22} aria-hidden="true" className="text-[var(--theme-accent)] shrink-0 mt-0.5" />
         <div>

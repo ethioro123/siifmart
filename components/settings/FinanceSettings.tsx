@@ -244,7 +244,7 @@ export default function FinanceSettings() {
             )}
 
             {/* HEADER BANNER */}
-            <div className="p-4 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl flex items-start gap-3 shadow-xs">
+            <div className="p-4 ui-card flex items-start gap-3 shadow-xs">
                 <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center border border-[var(--theme-accent)]/20 shrink-0 mt-0.5">
                     <Landmark size={18} />
                 </div>
@@ -274,7 +274,7 @@ export default function FinanceSettings() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* COLUMN 1: FISCAL & GLOBAL TAX */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 lg:p-6 shadow-xs">
+                    <div className="ui-card p-5 lg:p-6 shadow-xs">
                         <div className="mb-5 border-b border-[var(--theme-border)] pb-3.5 flex justify-between items-center">
                             <div>
                                 <div className="flex items-center gap-2">
@@ -393,7 +393,7 @@ export default function FinanceSettings() {
                     </div>
 
                     {/* TAX JURISDICTIONS (TAX MATRIX) */}
-                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 lg:p-6 shadow-xs">
+                    <div className="ui-card p-5 lg:p-6 shadow-xs">
                         <div className="mb-5 border-b border-[var(--theme-border)] pb-3.5 flex justify-between items-center">
                             <div>
                                 <h3 className="text-sm font-semibold tracking-tight text-[var(--theme-text-primary)]">Tax Jurisdictions</h3>

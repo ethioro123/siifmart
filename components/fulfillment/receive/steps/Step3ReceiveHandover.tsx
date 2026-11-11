@@ -25,7 +25,7 @@ export const Step3ReceiveHandover: React.FC<Step3ReceiveHandoverProps> = ({
     return (
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 md:p-6 space-y-4 md:space-y-6 bg-[var(--theme-bg-app)]">
             {/* Handover Summary Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 md:p-6 shadow-sm space-y-4">
+            <div className="ui-card p-4 md:p-6 shadow-sm space-y-4">
                 <div className="flex flex-wrap gap-3 items-center justify-between pb-3 border-b border-[var(--theme-border)]">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-2xl bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] flex items-center justify-center">
@@ -90,7 +90,7 @@ export const Step3ReceiveHandover: React.FC<Step3ReceiveHandoverProps> = ({
             </div>
 
             {/* Print and Confirmation Actions Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 md:p-6 shadow-sm space-y-4">
+            <div className="ui-card p-4 md:p-6 shadow-sm space-y-4">
 
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">

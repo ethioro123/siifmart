@@ -8,7 +8,7 @@ const labels = { planogram: 'Shelf layout', price: 'Price change', product: 'Pro
 export function ProductApprovalInboxCard() {
   const query = useProductApprovalInbox();
   if (!query.enabled) return null;
-  return <section aria-labelledby="regional-product-approvals-title" className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4 sm:p-5 space-y-4">
+  return <section aria-labelledby="regional-product-approvals-title" className="ui-card p-4 sm:p-5 space-y-4">
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex items-start gap-3"><ClipboardCheck aria-hidden="true" className="mt-1 text-[var(--theme-accent)]" size={22} />
         <div><h2 id="regional-product-approvals-title" className="font-semibold text-[var(--theme-text-primary)]">Product approvals awaiting you</h2>

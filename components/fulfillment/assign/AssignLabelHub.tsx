@@ -163,7 +163,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
     return (
         <div className="pb-12 space-y-3 sm:space-y-6">
             {/* LEFT PANEL: PRINTING HUB */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden relative">
+            <div className="ui-card overflow-hidden relative">
                 <div className="p-3 sm:p-6">
                     {/* Mobile compact header */}
                     <div className="flex sm:hidden items-center justify-between gap-2 w-full mb-3">

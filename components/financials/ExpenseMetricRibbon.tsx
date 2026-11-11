@@ -17,7 +17,7 @@ export const ExpenseMetricRibbon: React.FC<ExpenseMetricRibbonProps> = ({
 }) => {
     return (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+            <div className="ui-card p-4 shadow-xs">
                 <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                     Active Period Outlays
                 </span>
@@ -29,7 +29,7 @@ export const ExpenseMetricRibbon: React.FC<ExpenseMetricRibbonProps> = ({
                 </p>
             </div>
 
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+            <div className="ui-card p-4 shadow-xs">
                 <div className="flex items-center justify-between">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                         Pending 4-Eyes
@@ -46,7 +46,7 @@ export const ExpenseMetricRibbon: React.FC<ExpenseMetricRibbonProps> = ({
                 </p>
             </div>
 
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+            <div className="ui-card p-4 shadow-xs">
                 <div className="flex items-center justify-between">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                         Settled / Approved
@@ -63,7 +63,7 @@ export const ExpenseMetricRibbon: React.FC<ExpenseMetricRibbonProps> = ({
                 </p>
             </div>
 
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+            <div className="ui-card p-4 shadow-xs">
                 <div className="flex items-center justify-between">
                     <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                         Voided Audit Trail

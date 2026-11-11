@@ -54,7 +54,7 @@ export const SalesToolbar: React.FC<SalesToolbarProps> = ({
    };
 
    return (
-      <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]">
+      <div className="ui-card p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]">
          {/* Top Row: Search & Date Range */}
          <div className="flex flex-col md:flex-row gap-3 sm:gap-4">
             {/* Apple Search Field */}

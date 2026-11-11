@@ -298,7 +298,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
 
     return (
         <div className="mt-4 md:mt-6 relative">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 md:gap-4 p-4 md:p-5 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-[var(--shadow-sm)] mb-4 md:mb-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 md:gap-4 p-4 md:p-5 ui-card shadow-[var(--shadow-sm)] mb-4 md:mb-6">
                 <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 flex items-center justify-center shrink-0">
                         <HistoryIcon size={18} />

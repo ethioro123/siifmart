@@ -343,7 +343,7 @@ export default function Roadmap() {
       )}
       <div className="flex-1 overflow-y-auto space-y-3">
         {filteredEntries.length === 0 ? (
-          <div className="text-center py-16 px-4 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl">
+          <div className="text-center py-16 px-4 ui-card">
             <BookOpen size={40} className="mx-auto mb-4 text-[var(--theme-text-muted)]" aria-hidden="true" />
             <p className="text-[var(--theme-text-primary)] font-semibold">{entries.length === 0 ? 'No entries yet' : 'No matching entries'}</p>
             <p className="text-[var(--theme-text-secondary)] text-sm mt-1">{entries.length === 0 ? 'Create an entry to capture a policy, idea, workflow, or note.' : 'Try another search or clear your filters.'}</p>

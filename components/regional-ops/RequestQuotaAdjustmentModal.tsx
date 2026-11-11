@@ -80,7 +80,7 @@ export const RequestQuotaAdjustmentModal: React.FC<RequestQuotaAdjustmentModalPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] backdrop-blur-xs animate-in fade-in">
-      <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl w-full max-w-lg p-6 shadow-2xl space-y-5">
+      <div className="ui-panel w-full max-w-lg p-6 shadow-2xl space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-accent)] dark:text-[var(--theme-accent)] border border-[var(--theme-status-info-border)] flex items-center justify-center">

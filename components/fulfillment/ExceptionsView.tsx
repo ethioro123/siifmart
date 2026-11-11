@@ -44,7 +44,7 @@ export function ExceptionsView({ activeSite, onResolve }: ExceptionsViewProps) {
     }, [activeSite?.id]);
 
     return (
-        <div className="h-full flex flex-col gap-6 p-6 animate-in fade-in bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl">
+        <div className="h-full flex flex-col gap-6 p-6 animate-in fade-in ui-card">
             <div className="flex items-center justify-between">
                 <div>
                     <h2 className="text-xl font-bold text-[var(--theme-text-primary)] flex items-center gap-2">

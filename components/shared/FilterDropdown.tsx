@@ -21,7 +21,7 @@ export default function FilterDropdown({
             <select
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                className="appearance-none bg-[var(--theme-input-bg)] border border-[var(--theme-border)] rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-[var(--theme-text-primary)] outline-none cursor-pointer hover:bg-[var(--theme-bg-card-hover)] focus:border-[var(--theme-primary)] transition-colors"
+                className="ui-input min-w-0 cursor-pointer appearance-none pl-3 pr-8 font-medium"
                 aria-label={label}
             >
                 {options.map((option) => (

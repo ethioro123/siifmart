@@ -73,7 +73,7 @@ export const AssignAvailableWorkers: React.FC<AssignAvailableWorkersProps> = ({ 
             lock.current = false; setBusy(null); setIsSubmitting(false);
         }
     };
-    return <section id="assignment-team" aria-label={t('warehouse.teamTitle')} className="min-w-0 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] overflow-hidden scroll-mt-4">
+    return <section id="assignment-team" aria-label={t('warehouse.teamTitle')} className="min-w-0 ui-card overflow-hidden scroll-mt-4">
         <header className="p-4 border-b border-[var(--theme-border)]">
             <div className="flex flex-wrap justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">

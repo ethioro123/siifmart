@@ -76,7 +76,7 @@ export default function NotificationSettings() {
     return (
         <div className="w-full max-w-full space-y-6 animate-in fade-in slide-in-from-right-4">
             {/* HEADER BANNER */}
-            <div className="p-4 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl flex items-start gap-3 shadow-xs">
+            <div className="p-4 ui-card flex items-start gap-3 shadow-xs">
                 <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                     <Bell size={18} />
                 </div>
@@ -96,7 +96,7 @@ export default function NotificationSettings() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 {/* EMAIL CONFIG (SMTP) */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-5">
+                <div className="ui-card p-6 shadow-xs flex flex-col justify-between space-y-5">
                     <div>
                         <div className="flex justify-between items-start mb-4">
                             <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
@@ -176,7 +176,7 @@ export default function NotificationSettings() {
                 </div>
 
                 {/* SMS CONFIG */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-5">
+                <div className="ui-card p-6 shadow-xs flex flex-col justify-between space-y-5">
                     <div>
                         <div className="flex justify-between items-start mb-4">
                             <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center">
@@ -254,7 +254,7 @@ export default function NotificationSettings() {
             </div>
 
             {/* TEMPLATES */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">Notification Templates</h3>

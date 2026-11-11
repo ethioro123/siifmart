@@ -206,7 +206,7 @@ export const ProductNetworkStockModal: React.FC<ProductNetworkStockModalProps> =
                 {/* Split Breakdown: Warehouses vs Stores */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Warehouses Column */}
-                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 space-y-3">
+                    <div className="ui-card p-4 space-y-3">
                         <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
                             <h4 className="text-xs font-bold text-[var(--theme-text-primary)] uppercase tracking-wider flex items-center gap-1.5">
                                 <Building size={14} className="text-[var(--theme-accent)]" />
@@ -242,7 +242,7 @@ export const ProductNetworkStockModal: React.FC<ProductNetworkStockModalProps> =
                     </div>
 
                     {/* Retail Stores Column */}
-                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 space-y-3">
+                    <div className="ui-card p-4 space-y-3">
                         <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
                             <h4 className="text-xs font-bold text-[var(--theme-text-primary)] uppercase tracking-wider flex items-center gap-1.5">
                                 <Store size={14} className="text-[var(--theme-accent)]" />

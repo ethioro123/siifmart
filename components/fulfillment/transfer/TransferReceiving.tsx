@@ -120,7 +120,7 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
     return (
         <div className="flex flex-col h-full">
             {/* Header - Sticky on mobile */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 mb-3 sm:mb-5 shadow-xs sticky top-0 z-20">
+            <div className="ui-card p-4 sm:p-5 mb-3 sm:mb-5 shadow-xs sticky top-0 z-20">
                 <div className="flex items-center justify-between gap-4">
                     <div>
                         <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-lg tracking-tight">
@@ -155,7 +155,7 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
 
             {receiptVerification?.hasDiscrepancy && <TransferVariancePanel jobId={activeTransferJob.id} />}
             {/* Receive List */}
-            <div className="flex-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 overflow-hidden flex flex-col shadow-xs">
+            <div className="flex-1 ui-card p-5 overflow-hidden flex flex-col shadow-xs">
                 <div className="overflow-y-auto space-y-3.5 custom-scrollbar flex-1 pb-4">
                     {transferReceiveItems.map((item, idx) => {
                         const product = allProducts.find(p => p.id === item.productId) || products.find(p => p.id === item.productId);

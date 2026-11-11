@@ -173,7 +173,7 @@ export default function DataSettings() {
     return (
         <div className="w-full max-w-full space-y-6 animate-in fade-in slide-in-from-right-4">
             {/* HEADER BANNER */}
-            <div className="p-4 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl flex items-start gap-3 shadow-xs">
+            <div className="p-4 ui-card flex items-start gap-3 shadow-xs">
                 <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                     <Database size={18} />
                 </div>
@@ -193,7 +193,7 @@ export default function DataSettings() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 {/* --- REPORTS ARCHIVE --- */}
-                <div className="md:col-span-2 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-5">
+                <div className="md:col-span-2 ui-card p-6 shadow-xs space-y-5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--theme-border)]">
                         <div>
                             <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -284,7 +284,7 @@ export default function DataSettings() {
                 </div>
 
                 {/* BACKUP & RESTORE */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+                <div className="ui-card p-6 shadow-xs space-y-4">
                     <h3 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">Backup & Recovery</h3>
                     <div className="space-y-3">
                         <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] flex items-center justify-between">
@@ -317,7 +317,7 @@ export default function DataSettings() {
                 </div>
 
                 {/* BULK CSV EXPORTS */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+                <div className="ui-card p-6 shadow-xs space-y-4">
                     <h3 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">Bulk Data Exports</h3>
                     <div className="grid grid-cols-2 gap-3">
                         <div

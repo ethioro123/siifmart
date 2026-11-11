@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/theme.css";
+@import "./styles/ui-primitives.css";
 @import "./styles/legacy-remapping.css";
 @import "./styles/theme-data-viz.css";
 @import "./styles/theme-compatibility.css";

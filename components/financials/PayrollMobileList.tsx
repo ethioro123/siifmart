@@ -32,7 +32,7 @@ export const PayrollMobileList: React.FC<PayrollMobileListProps> = ({
                 return (
                     <div
                         key={emp.id}
-                        className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4 shadow-xs space-y-3"
+                        className="ui-card p-4 shadow-xs space-y-3"
                     >
                         {/* Top: Avatar, Name & Role */}
                         <div className="flex items-start justify-between gap-2">

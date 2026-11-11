@@ -164,7 +164,7 @@ export default function NetworkInventory() {
             />
 
             {/* Search & Location Filter Bar */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+            <div className="ui-card p-4 sm:p-5 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-center gap-3 justify-between">
                     <div className="relative flex-1 min-w-[260px] max-w-lg">
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] opacity-60" size={16} />
@@ -358,7 +358,7 @@ export default function NetworkInventory() {
             </div>
 
             {filteredInventory.length === 0 && (
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-12 text-center shadow-xs">
+                <div className="ui-card p-12 text-center shadow-xs">
                     <Package className="w-12 h-12 text-[var(--theme-text-secondary)] opacity-40 mx-auto mb-3" />
                     <h3 className="text-sm font-bold text-[var(--theme-text-primary)] mb-1">No Locations Found</h3>
                     <p className="text-xs text-[var(--theme-text-secondary)]">Try adjusting your search criteria or type filter</p>

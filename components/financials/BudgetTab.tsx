@@ -96,7 +96,7 @@ export const BudgetTab: React.FC = () => {
         <div className="space-y-4">
             {/* Top Row: Budget Variance Chart + Department Payroll */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs">
+                <div className="lg:col-span-2 ui-panel p-4 sm:p-6 shadow-xs">
                     <div className="flex justify-between items-center mb-5">
                         <div>
                             <h3 className="font-semibold text-base text-[var(--theme-text-primary)]">
@@ -137,7 +137,7 @@ export const BudgetTab: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+                <div className="ui-panel p-4 sm:p-6 shadow-xs flex flex-col justify-between">
                     <div>
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="font-semibold text-sm text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -184,7 +184,7 @@ export const BudgetTab: React.FC = () => {
             </div>
 
             {/* Middle Section: Tender Reconciliations (Telebirr/CBE Birr/M-Pesa) */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs">
+            <div className="ui-card overflow-hidden shadow-xs">
                 <div className="p-4 border-b border-[var(--theme-border)] flex justify-between items-center flex-wrap gap-3">
                     <div>
                         <div className="flex items-center gap-2">
@@ -283,7 +283,7 @@ export const BudgetTab: React.FC = () => {
 
             {/* Bottom Row: Cash Forecasting & AP Aging */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs">
+                <div className="lg:col-span-2 ui-panel p-4 sm:p-6 shadow-xs">
                     <h3 className="font-semibold text-base text-[var(--theme-text-primary)] mb-1">
                         Quarterly Cash Flow Forecast (AI Projected)
                     </h3>
@@ -315,7 +315,7 @@ export const BudgetTab: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+                <div className="ui-panel p-4 sm:p-6 shadow-xs flex flex-col justify-between">
                     <div>
                         <h3 className="font-semibold text-sm text-[var(--theme-text-primary)] mb-1">
                             Accounts Payable Aging

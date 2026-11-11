@@ -135,7 +135,7 @@ export default function WMSSettings() {
     );
 
     const activeProfile = getCountryProfile(activeCountry);
-    const cardBase = "bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 lg:p-8 shadow-xs";
+    const cardBase = "ui-card p-6 lg:p-8 shadow-xs";
 
     return (
         <React.Fragment>

@@ -105,7 +105,7 @@ export const DrawerReconciliationTab: React.FC = () => {
         <div className="space-y-4">
             {/* Executive KPI Ribbon */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             Pending Review
@@ -122,7 +122,7 @@ export const DrawerReconciliationTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             Reconciled Shifts
@@ -139,7 +139,7 @@ export const DrawerReconciliationTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             Flagged Variances
@@ -156,7 +156,7 @@ export const DrawerReconciliationTab: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             Net Cash Variance
@@ -181,7 +181,7 @@ export const DrawerReconciliationTab: React.FC = () => {
             </div>
 
             {/* Shift List Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs">
+            <div className="ui-card overflow-hidden shadow-xs">
                 {/* Header & Filter Toolbar */}
                 <div className="p-4 border-b border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[var(--theme-bg-card)]">
                     <div className="flex flex-wrap items-center gap-2.5">

@@ -325,7 +325,7 @@ export const TransferTab: React.FC<TransferTabProps> = ({
                     />
 
                     {/* Content */}
-                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 md:p-6 shadow-xs">
+                    <div className="ui-card p-4 md:p-6 shadow-xs">
                         {viewMode === 'Process' ? (
                             <TransferActiveList
                                 filteredJobs={filteredJobs}

@@ -30,7 +30,7 @@ export const PickScannerPickedList: React.FC<PickScannerPickedListProps> = ({
                     {pickedItems.length}/{job.lineItems?.length || 0}
                 </span>
             </div>
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden divide-y divide-[var(--theme-border)] shadow-sm">
+            <div className="ui-card overflow-hidden divide-y divide-[var(--theme-border)] shadow-sm">
                 {pickedItems.map((item: any, idx: number) => {
                     const prod = getProduct(item);
                     return (

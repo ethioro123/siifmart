@@ -68,7 +68,7 @@ export default function GamificationTab({
     return (
         <div className="space-y-6 animate-in fade-in">
             {/* Header Stats Card */}
-            <div className="p-6 sm:p-7 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] shadow-xs relative overflow-hidden">
+            <div className="p-6 sm:p-7 ui-card shadow-xs relative overflow-hidden">
                 <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
                     <div className="flex items-center gap-4">
                         <div className="w-14 h-14 rounded-xl bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] flex items-center justify-center text-[var(--theme-status-warning-text)] shrink-0">

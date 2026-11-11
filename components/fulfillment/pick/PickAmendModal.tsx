@@ -364,7 +364,7 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                                 </div>
                             )}
 
-                            <div className="p-3.5 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl space-y-1 font-mono text-[11px]">
+                            <div className="p-3.5 ui-card space-y-1 font-mono text-[11px]">
                                 <div className="flex justify-between text-[var(--theme-text-secondary)]">
                                     <span>Supervisor: {currentUser?.name} ({currentUser?.role})</span>
                                     <span>{gpsLocation}</span>

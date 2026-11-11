@@ -137,7 +137,7 @@ export const PettyCashTab: React.FC = () => {
             {/* Executive Float Health Ribbon */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {/* Balance Card */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+                <div className="ui-card p-4 shadow-xs flex flex-col justify-between">
                     <div>
                         <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             Physical Vault Balance
@@ -155,7 +155,7 @@ export const PettyCashTab: React.FC = () => {
                 </div>
 
                 {/* Float Utilization & Progress */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+                <div className="ui-card p-4 shadow-xs flex flex-col justify-between">
                     <div>
                         <div className="flex justify-between items-center">
                             <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
@@ -187,7 +187,7 @@ export const PettyCashTab: React.FC = () => {
                 </div>
 
                 {/* Custodian Card */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+                <div className="ui-card p-4 shadow-xs flex flex-col justify-between">
                     <div className="flex items-start justify-between">
                         <div>
                             <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
@@ -208,7 +208,7 @@ export const PettyCashTab: React.FC = () => {
                 </div>
 
                 {/* Quick Actions Card */}
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs flex flex-col justify-center gap-2">
+                <div className="ui-card p-4 shadow-xs flex flex-col justify-center gap-2">
                     <button
                         onClick={() => setIsVoucherModalOpen(true)}
                         className="w-full py-2 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-95 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-xs"
@@ -227,7 +227,7 @@ export const PettyCashTab: React.FC = () => {
             </div>
 
             {/* Vouchers Table Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs">
+            <div className="ui-card overflow-hidden shadow-xs">
                 {/* Header & Filter Toolbar */}
                 <div className="p-4 border-b border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[var(--theme-bg-card)]">
                     <div className="flex flex-wrap items-center gap-2.5">

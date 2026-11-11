@@ -67,7 +67,7 @@ export default function DateRangeSelector({
                             triggerRef.current?.focus();
                         }
                     }}
-                    className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} mt-1.5 w-52 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-xl overflow-hidden z-[100] animate-in fade-in slide-in-from-top-1 duration-150`}
+                    className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} mt-1.5 w-52 ui-card shadow-xl overflow-hidden z-[100] animate-in fade-in slide-in-from-top-1 duration-150`}
                 >
                     <div className="p-1.5 space-y-0.5 max-h-[360px] overflow-y-auto custom-scrollbar">
                         {options.map((option) => (

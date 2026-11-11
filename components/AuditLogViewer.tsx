@@ -108,7 +108,7 @@ export const AuditLogViewer: React.FC = () => {
     };
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-[var(--shadow-sm)] p-6 max-w-7xl mx-auto space-y-6">
+        <div className="ui-card shadow-[var(--shadow-sm)] p-6 max-w-7xl mx-auto space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 className="text-xl sm:text-2xl font-bold text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -236,7 +236,7 @@ export const AuditLogViewer: React.FC = () => {
             {/* Detail Modal */}
             {selectedLog && (
                 <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] backdrop-blur-xs flex items-center justify-center z-50 p-4">
-                    <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl shadow-[var(--shadow-modal)] max-w-2xl w-full p-6 animate-in fade-in zoom-in duration-200">
+                    <div className="ui-panel shadow-[var(--shadow-modal)] max-w-2xl w-full p-6 animate-in fade-in zoom-in duration-200">
                         <div className="flex justify-between items-start mb-6">
                             <h3 className="text-lg font-bold text-[var(--theme-text-primary)] flex items-center gap-2">
                                 <Info className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" size={18} />

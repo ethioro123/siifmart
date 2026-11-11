@@ -231,7 +231,7 @@ export function CompactLocationDisplay({ product, sites }: { product: Product; s
     return (
         <div className="flex items-center gap-2">
             {locationInfo.location.isValid ? (
-                <div className="flex items-center overflow-hidden rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] shadow-xs select-none">
+                <div className="flex items-center overflow-hidden ui-card shadow-xs select-none">
                     {/* Zone Mini-Badge */}
                     <div className={`px-3 py-2 ${zoneColor.split(' ')[0]} bg-opacity-20 border-r border-[var(--theme-border)] border-[var(--theme-status-success-border)] flex items-center gap-1.5`}>
                         <span className="text-[8px] font-black text-[var(--theme-text-secondary)] text-[var(--theme-text-muted)] uppercase tracking-widest">Zone</span>

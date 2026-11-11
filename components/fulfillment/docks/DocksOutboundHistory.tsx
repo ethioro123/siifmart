@@ -102,7 +102,7 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
     }, [filteredHistory, currentPage]);
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-6 relative overflow-hidden shadow-sm">
+        <div className="ui-card p-4 sm:p-6 relative overflow-hidden shadow-sm">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <h3 className="text-base sm:text-lg font-bold text-[var(--theme-text-primary)] tracking-tight uppercase flex items-center gap-3">
                     <div className="p-2 bg-primary/10 rounded-xl border border-primary/20">

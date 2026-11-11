@@ -32,11 +32,11 @@ export default function Button({
     const loading = externalLoading || internalLoading;
 
     const variants = {
-        primary: 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:bg-[var(--theme-primary-hover)] shadow-sm active:scale-[0.99]',
-        secondary: 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-border)] shadow-sm active:scale-[0.99]',
-        danger: 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] hover:opacity-90 border border-[var(--theme-status-danger-border)] active:scale-[0.99]',
-        success: 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] hover:opacity-90 border border-[var(--theme-status-success-border)] active:scale-[0.99]',
-        ghost: 'bg-transparent text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)]'
+        primary: 'ui-action--primary',
+        secondary: 'ui-action--secondary',
+        danger: 'ui-action--danger',
+        success: 'ui-action--success',
+        ghost: 'ui-action--ghost'
     };
 
     const sizes = {
@@ -66,11 +66,11 @@ export default function Button({
     return (
         <button
             className={`
-        min-h-11 font-semibold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer
+        ui-action cursor-pointer
         ${variants[variant]}
         ${sizes[size]}
         ${fullWidth ? 'w-full' : ''}
-        ${isDisabled ? 'disabled:bg-[var(--theme-bg-subtle)] disabled:text-[var(--theme-text-muted)] border border-transparent disabled:border-[var(--theme-border-subtle)] opacity-60 cursor-not-allowed shadow-none active:scale-100' : ''}
+        ${isDisabled ? 'cursor-not-allowed' : ''}
         ${className}
       `}
             disabled={isDisabled}

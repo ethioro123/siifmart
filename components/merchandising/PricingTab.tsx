@@ -25,7 +25,7 @@ export const PricingTab: React.FC = () => {
    const activeFilterCount = Object.values(filters).filter(v => Array.isArray(v) ? v.length > 0 : v !== null && v !== '').length;
 
    return (
-      <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl sm:rounded-3xl shadow-sm isolate overflow-hidden transition-all duration-300">
+      <div className="ui-card sm:rounded-3xl shadow-sm isolate overflow-hidden transition-all duration-300">
          <div className="p-3.5 sm:p-6 border-b border-[var(--theme-border)] bg-[var(--theme-bg-panel)]">
             <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
                {/* Search Bar */}

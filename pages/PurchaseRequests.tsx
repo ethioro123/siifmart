@@ -191,7 +191,7 @@ export default function PurchaseRequests() {
 
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
       <div className="min-w-0">
-      {view === 'stock' && <form onSubmit={submitRequest} className="space-y-5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-5 sm:p-6">
+      {view === 'stock' && <form onSubmit={submitRequest} className="space-y-5 ui-card p-5 sm:p-6">
         <div>
           <h2 className="font-semibold">Request existing stock</h2>
           <p className="text-sm text-[var(--theme-text-secondary)]">Choose an approved item already in your site catalog and enter quantity. Procurement completes sourcing and price.</p>
@@ -232,7 +232,7 @@ export default function PurchaseRequests() {
         </div>
       </form>}
 
-      {view === 'suggestions' && canSubmitSuggestion && <form onSubmit={submitProductSuggestion} className="space-y-5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-5 sm:p-6">
+      {view === 'suggestions' && canSubmitSuggestion && <form onSubmit={submitProductSuggestion} className="space-y-5 ui-card p-5 sm:p-6">
         <div className="flex items-start gap-2">
           <Lightbulb className="mt-0.5 h-5 w-5 text-[var(--theme-accent)]" />
           <div>
@@ -267,7 +267,7 @@ export default function PurchaseRequests() {
           {productSuggestions.submit.isPending ? 'Sending…' : 'Send suggestion'}
         </button>
       </form>}
-      {view === 'suggestions' && !canSubmitSuggestion && <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-6 text-sm text-[var(--theme-text-secondary)]">Product suggestions are submitted by staff assigned to an operating site. You can review available suggestions below.</div>}
+      {view === 'suggestions' && !canSubmitSuggestion && <div className="ui-card p-6 text-sm text-[var(--theme-text-secondary)]">Product suggestions are submitted by staff assigned to an operating site. You can review available suggestions below.</div>}
       </div>
       <aside className="space-y-4 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-5">
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-muted)]">Your workspace</p>
@@ -283,7 +283,7 @@ export default function PurchaseRequests() {
       </aside>
     </div>
 
-    <div className="flex flex-col gap-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 ui-card p-4 sm:flex-row sm:items-center">
       <div className="relative min-w-0 flex-1"><Search size={16} className="pointer-events-none absolute left-3 top-3.5 text-[var(--theme-text-muted)]" /><input aria-label="Search request history" value={search} onChange={event => setSearch(event.target.value)} placeholder={view === 'stock' ? 'Search request number, title or requester…' : 'Search product suggestions…'} className="min-h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] py-2 pl-10 pr-3 text-sm text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]" /></div>
       <select aria-label="Filter request status" value={statusFilter} onChange={event => setStatusFilter(event.target.value)} className="min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 text-sm text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]">
         {(view === 'stock' ? ['All', 'Submitted', 'Approved', 'Rejected', 'Converted'] : ['All', 'Submitted', ...suggestionDecisions]).map(status => <option key={status} value={status}>{status === 'All' ? 'All statuses' : status}</option>)}
@@ -301,7 +301,7 @@ export default function PurchaseRequests() {
         : visibleSuggestions.map(suggestion => {
           const mayReview = canReviewSuggestions && ['Submitted', 'Under Review'].includes(suggestion.status)
             && suggestion.submitter_employee_id !== user?.id;
-          return <article key={suggestion.id} className="space-y-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-5 sm:p-6">
+          return <article key={suggestion.id} className="space-y-3 ui-card p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 className="font-semibold">{suggestion.product_name}</h3>
@@ -333,7 +333,7 @@ export default function PurchaseRequests() {
         <button type="button" onClick={() => refresh()} className="rounded-lg border px-3 py-2 text-sm">Refresh</button>
       </div>
       {requests.isLoading ? <p>Loading requests…</p> : requests.error ? <p role="alert">{requests.error.message}</p> : !visibleRequests.length ? <p className="text-sm text-[var(--theme-text-secondary)]">No stock requests match this view.</p> : visibleRequests.map(request =>
-        <article key={request.id} className="space-y-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-5 sm:p-6">
+        <article key={request.id} className="space-y-3 ui-card p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="font-semibold">{request.request_number} · {request.title}</h3>

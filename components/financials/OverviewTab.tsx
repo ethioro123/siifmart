@@ -54,7 +54,7 @@ export const OverviewTab: React.FC = () => {
 
     const [chartMode, setChartMode] = useState<'all' | 'revenue' | 'expenses'>('all');
 
-    const cardBase = "bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 flex flex-col justify-between shadow-xs transition-all";
+    const cardBase = "ui-card p-5 flex flex-col justify-between shadow-xs transition-all";
 
     return (
         <div className="space-y-6">
@@ -179,7 +179,7 @@ export const OverviewTab: React.FC = () => {
             {/* Charts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Cashflow Trajectory Chart */}
-                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 lg:col-span-2 isolate overflow-hidden shadow-xs">
+                <div className="ui-panel p-4 sm:p-6 lg:col-span-2 isolate overflow-hidden shadow-xs">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                         <div>
                             <h4 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">
@@ -307,7 +307,7 @@ export const OverviewTab: React.FC = () => {
                 </div>
 
                 {/* Expense Allocation Breakdown Donut */}
-                <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-4 sm:p-6 flex flex-col justify-between isolate overflow-hidden shadow-xs">
+                <div className="ui-panel p-4 sm:p-6 flex flex-col justify-between isolate overflow-hidden shadow-xs">
                     <div>
                         <h4 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">
                             Expense Allocation

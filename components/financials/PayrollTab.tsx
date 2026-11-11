@@ -108,7 +108,7 @@ export const PayrollTab: React.FC = () => {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in">
             {/* Left 2 Cols: Payroll Registry Table */}
-            <div className="lg:col-span-2 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+            <div className="lg:col-span-2 ui-card overflow-hidden shadow-sm flex flex-col justify-between">
                 <div>
                     {/* Header */}
                     <div className="p-5 border-b border-[var(--theme-border)] flex items-center justify-between">

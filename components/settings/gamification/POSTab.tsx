@@ -43,7 +43,7 @@ export const POSTab: React.FC = () => {
     return (
         <div className="space-y-6 animate-in fade-in">
             {/* POS HEADER INFO */}
-            <div className="p-4 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl flex items-start gap-3 shadow-xs">
+            <div className="p-4 ui-card flex items-start gap-3 shadow-xs">
                 <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                     <Store size={18} />
                 </div>
@@ -57,7 +57,7 @@ export const POSTab: React.FC = () => {
 
             {/* POS MAIN CONTROLS */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
@@ -81,7 +81,7 @@ export const POSTab: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center gap-3 mb-2.5">
                         <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
                             <Calendar size={20} />
@@ -103,7 +103,7 @@ export const POSTab: React.FC = () => {
                     </select>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center gap-3 mb-2.5">
                         <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
                             <Percent size={20} />
@@ -120,7 +120,7 @@ export const POSTab: React.FC = () => {
             </div>
 
             {/* STORE ELIGIBILITY SECTION */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -192,7 +192,7 @@ export const POSTab: React.FC = () => {
             </div>
 
             {/* POS BONUS TIERS */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -273,7 +273,7 @@ export const POSTab: React.FC = () => {
             </div>
 
             {/* ROLE DISTRIBUTION */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -302,7 +302,7 @@ export const POSTab: React.FC = () => {
             </div>
 
             {/* POS POINT RULES */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">

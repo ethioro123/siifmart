@@ -42,14 +42,14 @@ export const InventoryPending: React.FC<InventoryPendingProps> = ({ pendingChang
             {(['pending', 'history'] as const).map(tab => <button key={tab} type="button" aria-pressed={section === tab} onClick={() => { setSection(tab); setSelected(null); setReason(''); }} className="min-h-11 flex-1 sm:flex-initial justify-center rounded-xl border border-[var(--theme-border)] px-4 text-xs font-semibold text-[var(--theme-text-primary)] transition-all touch-manipulation active:scale-[0.98]">{tab === 'pending' ? `Stock reviews (${pendingChanges.length})` : 'Review history'}</button>)}
         </div>
         {section === 'history' ? <InventoryHistoryTable historyChanges={historyChanges} allProducts={allProducts} currencySymbol={currencySymbol} onViewDetails={change => { setSelected(change); setReason(''); }} /> : pendingChanges.length === 0 ? <p className="rounded-xl border border-[var(--theme-border)] p-6 text-sm text-[var(--theme-text-secondary)]">No stock requests awaiting review.</p> : <div className="space-y-3">
-            {pendingChanges.map(change => <article key={change.id} className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4 min-w-0 break-words shadow-xs">
+            {pendingChanges.map(change => <article key={change.id} className="ui-card p-4 min-w-0 break-words shadow-xs">
                 <h3 className="font-semibold text-sm text-[var(--theme-text-primary)]">{change.productName}</h3>
                 <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">{change.productSku} · {change.changeType === 'stock_adjustment' ? 'Stock correction' : change.changeType === 'delete' ? 'Removal request' : 'Product change request'}</p>
                 <p className="text-xs text-[var(--theme-text-muted)] mt-1">{change.adjustmentReason || 'No reason recorded'}</p>
                 <button type="button" onClick={() => { setSelected(change); setReason(''); }} className="mt-3 min-h-11 w-full sm:w-auto rounded-xl border border-[var(--theme-border)] px-4 text-xs font-semibold text-[var(--theme-text-primary)] active:scale-[0.98] touch-manipulation">Review request</button>
             </article>)}
         </div>}
-        {selected && <section aria-label="Stock request details" className="space-y-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3.5 sm:p-4 min-w-0 overflow-x-auto shadow-xs">
+        {selected && <section aria-label="Stock request details" className="space-y-3 ui-card p-3.5 sm:p-4 min-w-0 overflow-x-auto shadow-xs">
             <h3 className="font-semibold text-base text-[var(--theme-text-primary)]">{selected.productName}</h3>
             <p className="text-xs text-[var(--theme-text-secondary)]">Requested by {selected.requestedBy} · {selected.status}</p>
             {selected.changeType === 'stock_adjustment' && <p className="text-sm font-semibold text-[var(--theme-text-primary)]">{selected.adjustmentType}: {selected.adjustmentQty} units · {selected.adjustmentReason}</p>}

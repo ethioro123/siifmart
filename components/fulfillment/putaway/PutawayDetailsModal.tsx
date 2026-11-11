@@ -81,7 +81,7 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                 {/* Header */}
                 <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-subtle)] relative z-10">
                     <div className="flex gap-4">
-                        <div className="hidden md:flex p-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] items-center justify-center shadow-sm">
+                        <div className="hidden md:flex p-3 ui-card text-[var(--theme-text-primary)] items-center justify-center shadow-sm">
                             <PackageCheck size={24} />
                         </div>
                         <div>
@@ -136,7 +136,7 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
 
                     <div className="space-y-3">
                         {data.items.map((item: any, idx: number) => (
-                            <div key={idx} className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 flex items-center justify-between transition-colors shadow-sm">
+                            <div key={idx} className="ui-card p-4 flex items-center justify-between transition-colors shadow-sm">
                                 <div className="flex items-center gap-3.5 min-w-0">
                                     <div className="hidden md:flex w-10 h-10 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] items-center justify-center text-[var(--theme-text-secondary)] font-semibold text-xs font-mono">
                                         {String(idx + 1).padStart(2, '0')}

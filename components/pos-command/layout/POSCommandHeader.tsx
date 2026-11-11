@@ -243,7 +243,7 @@ export const POSCommandHeader: React.FC<POSCommandHeaderProps> = ({
             </button>
 
             {isPrintMenuOpen && (
-              <div id="pos-command-print-menu" role="group" aria-label="Print options" className="absolute left-0 top-full mt-1.5 w-60 p-1.5 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div id="pos-command-print-menu" role="group" aria-label="Print options" className="absolute left-0 top-full mt-1.5 w-60 p-1.5 ui-card shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
                 <button
                   type="button"
                   onClick={() => {

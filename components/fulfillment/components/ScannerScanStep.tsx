@@ -124,7 +124,7 @@ export const ScannerScanStep: React.FC<ScannerScanStepProps> = ({
 
             {!isVerifyingQty ? (
                 /* Scanner Input Card with Pinned Location */
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-3 sm:p-4 shadow-xs space-y-2.5">
+                <div className="ui-card p-3 sm:p-4 shadow-xs space-y-2.5">
                     {/* Location Badge Pinned Directly with Input to Prevent Keyboard Occlusion */}
                     <MobileScannerLocationBadge
                         label={t('warehouse.pickLocation') || 'Pick Location'}
@@ -167,7 +167,7 @@ export const ScannerScanStep: React.FC<ScannerScanStepProps> = ({
                 </div>
             ) : (
                 /* Zero-Trust Physical Quantity Verification */
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 space-y-4 animate-in zoom-in-95 duration-200">
+                <div className="ui-card p-5 space-y-4 animate-in zoom-in-95 duration-200">
                     <MobileScannerLocationBadge
                         label={t('warehouse.pickLocation') || 'Pick Location'}
                         location={currentProduct?.location || (currentItem as any)?.location || t('warehouse.nA') || 'N/A'}

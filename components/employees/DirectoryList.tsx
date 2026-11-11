@@ -22,7 +22,7 @@ export default function DirectoryList({
    currentUser
 }: DirectoryListProps) {
    return (
-      <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl isolate overflow-hidden shadow-[var(--shadow-sm)]">
+      <div className="ui-card isolate overflow-hidden shadow-[var(--shadow-sm)]">
          <div className="divide-y divide-[var(--theme-border-subtle)]">
             {isLoadingEmployees && (
                <div className="flex justify-center py-16">

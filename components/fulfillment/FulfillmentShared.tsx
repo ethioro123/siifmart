@@ -38,7 +38,7 @@ export const SortDropdown = <T extends string>({
         {isOpen && (
             <>
                 <div className="fixed inset-0 z-[50]" onClick={() => setIsOpen(false)} />
-                <div className="absolute top-full right-0 mt-2 w-52 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-2 shadow-2xl z-[51] animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="absolute top-full right-0 mt-2 w-52 ui-card p-2 shadow-2xl z-[51] animate-in fade-in slide-in-from-top-2 duration-200">
                     {options.map(option => (
                         <button
                             key={option.id}

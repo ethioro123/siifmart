@@ -79,7 +79,7 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
                 <button
                     disabled={isLoading || isStarting}
                     onClick={() => void start('Cycle')}
-                    className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 text-left hover:border-[var(--theme-accent)]/40 disabled:opacity-60"
+                    className="ui-card p-5 text-left hover:border-[var(--theme-accent)]/40 disabled:opacity-60"
                 >
                     <span className="flex items-center gap-3 font-semibold text-[var(--theme-text-primary)]"><RotateCcw size={20} />{t('warehouse.dailyCycleCount')}</span>
                     <span className="block mt-2 text-xs text-[var(--theme-text-secondary)]">{t('warehouse.dailyCycleCountDesc')}</span>
@@ -87,7 +87,7 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
                 <button
                     disabled={isLoading || isStarting}
                     onClick={() => void start('Spot')}
-                    className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 text-left hover:border-[var(--theme-accent)]/40 disabled:opacity-60"
+                    className="ui-card p-5 text-left hover:border-[var(--theme-accent)]/40 disabled:opacity-60"
                 >
                     <span className="flex items-center gap-3 font-semibold text-[var(--theme-text-primary)]"><Search size={20} />{t('warehouse.spotCheck')}</span>
                     <span className="block mt-2 text-xs text-[var(--theme-text-secondary)]">{t('warehouse.spotCheckDesc')}</span>
@@ -107,7 +107,7 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
                 const product = products.find((candidate) => candidate.id === item.productId);
                 const mayEnterCount = item.status === 'Pending' || item.canCount;
                 return (
-                    <div key={item.productId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3 sm:p-4">
+                    <div key={item.productId} className="flex flex-wrap items-center justify-between gap-3 ui-card p-3 sm:p-4">
                         <div className="flex min-w-0 items-center gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)]">
                                 {product?.image ? <img src={product.image} alt="" className="h-full w-full object-cover" /> : <Package size={18} className="text-[var(--theme-text-secondary)]" />}

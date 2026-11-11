@@ -38,7 +38,7 @@ export const Step3WeighSeal: React.FC<Step3WeighSealProps> = ({
     return (
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 md:p-6 space-y-4 md:space-y-6 bg-[var(--theme-bg-app)]">
             {/* Scale Weight Card */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 md:p-6 shadow-sm space-y-4">
+            <div className="ui-card p-4 md:p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
                     <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
@@ -126,7 +126,7 @@ export const Step3WeighSeal: React.FC<Step3WeighSealProps> = ({
 
             {/* Tamper Seal Serial Number Card */}
             {(packingMaterials.securitySeal || requireSeal) && (
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 md:p-6 shadow-sm space-y-4 animate-in fade-in">
+                <div className="ui-card p-4 md:p-6 shadow-sm space-y-4 animate-in fade-in">
                     <div className="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
                         <div className="flex items-center gap-2">
                             <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center">

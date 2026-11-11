@@ -32,7 +32,7 @@ export default function StatCard({
 
     return (
         <div
-            className={`bg-[var(--theme-bg-card)] rounded-2xl p-4 border border-[var(--theme-border)] shadow-sm ${onClick ? 'cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-colors' : ''
+            className={`ui-card p-4 ${onClick ? 'cursor-pointer hover:bg-[var(--theme-bg-card-hover)] transition-colors' : ''
                 }`}
             onClick={onClick}
         >

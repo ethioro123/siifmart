@@ -48,7 +48,7 @@ export const RegionCard: React.FC<RegionCardProps> = ({
     const isNearCap = budgetStatus?.isNearCap ?? (monthlyBudget > 0 && percentUsed >= 85);
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 shadow-xs hover:border-[var(--theme-accent)]/40 transition-all flex flex-col justify-between">
+        <div className="ui-card p-5 shadow-xs hover:border-[var(--theme-accent)]/40 transition-all flex flex-col justify-between">
             <div>
                 {/* Header Row */}
                 <div className="flex items-start justify-between gap-3 mb-3">

@@ -25,7 +25,7 @@ export function RegionalScopeBanner({ moduleName: _moduleName, subtitle, guardra
   const territoryTitle = activeRegion ? activeRegion.name : 'All Territories';
 
   return (
-    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+    <div className="ui-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
       <div className="flex items-center gap-3">
         <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
           isRegionalStaff

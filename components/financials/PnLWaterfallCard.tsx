@@ -109,7 +109,7 @@ export const PnLWaterfallCard: React.FC<PnLWaterfallCardProps> = ({
     ];
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 isolate overflow-hidden shadow-xs">
+        <div className="ui-card p-6 isolate overflow-hidden shadow-xs">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-[var(--theme-border)]">
                 <div>

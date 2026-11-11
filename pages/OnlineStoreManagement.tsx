@@ -128,7 +128,7 @@ export default function OnlineStoreManagement() {
         </div>
       )}
 
-      <section className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-5 sm:p-6">
+      <section className="ui-card p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-[var(--theme-text-primary)]">Enter an order</h2>
         <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">Record an order received by staff. Fulfillment leadership reviews stock before picking begins.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -185,7 +185,7 @@ export default function OnlineStoreManagement() {
         {formError && <p className="mt-2 text-sm text-[var(--theme-status-danger-text)]" role="alert">{formError}</p>}
       </section>
 
-      <section className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-5 sm:p-6">
+      <section className="ui-card p-5 sm:p-6">
         <div className="mb-5 flex items-start gap-3">
           <div className="rounded-xl bg-[var(--theme-status-warning-bg)] p-2.5 text-[var(--theme-status-warning-text)]"><ShoppingBag size={20} /></div>
           <div>

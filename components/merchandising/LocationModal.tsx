@@ -61,7 +61,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                   </div>
                </div>
 
-               <div className="overflow-hidden rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)]">
+               <div className="overflow-hidden ui-card">
                   <table className="w-full text-left">
                      <thead className="bg-[var(--theme-bg-subtle)] border-b border-[var(--theme-border)] text-[var(--theme-text-secondary)] text-[11px] uppercase font-semibold tracking-wider">
                         <tr>

@@ -22,7 +22,7 @@ export function ReplenishmentTableSection({ recommendations, isLoading, totalPro
     const pages = Math.max(1, Math.ceil(matches.length / 10));
     const current = Math.min(page, pages);
     const rows = matches.slice((current - 1) * 10, current * 10);
-    return <section className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3.5 sm:p-6 space-y-4">
+    return <section className="ui-card p-3.5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row justify-between gap-3 items-stretch sm:items-center">
             <div><h3 className="font-semibold text-[var(--theme-text-primary)]">Replenishment review</h3><p className="text-xs sm:text-sm text-[var(--theme-text-secondary)]">{recommendations.length} recommendations · {totalProductsEvaluated} location/SKU positions evaluated</p></div>
             <input aria-label="Search replenishment recommendations" placeholder="Search product or SKU" value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} className="w-full sm:w-auto h-11 sm:h-9 rounded-xl px-3 border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-xs sm:text-sm text-[var(--theme-text-primary)]" />

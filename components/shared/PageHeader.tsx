@@ -9,7 +9,7 @@ interface PageHeaderProps {
 
 export default function PageHeader({ title, subtitle, actions, stats }: PageHeaderProps) {
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl p-6 mb-6 shadow-sm">
+        <div className="ui-panel mb-6 p-4 sm:p-6">
             <div className="flex justify-between items-start mb-4">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight text-[var(--theme-text-primary)] mb-1">{title}</h1>

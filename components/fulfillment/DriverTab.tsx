@@ -163,7 +163,7 @@ export const DriverTab: React.FC<DriverTabProps> = ({
                     {/* MOBILE COLLAPSIBLE TOGGLE */}
                     <button
                         onClick={() => setShowControlCenter(!showControlCenter)}
-                        className="flex md:hidden items-center justify-between w-full p-2.5 sm:p-3.5 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-xs hover:bg-[var(--theme-bg-subtle)] transition-colors text-xs font-semibold text-[var(--theme-text-primary)] min-h-[44px] touch-manipulation"
+                        className="flex md:hidden items-center justify-between w-full p-2.5 sm:p-3.5 ui-card shadow-xs hover:bg-[var(--theme-bg-subtle)] transition-colors text-xs font-semibold text-[var(--theme-text-primary)] min-h-[44px] touch-manipulation"
                     >
                         <div className="flex items-center gap-2">
                             <Activity size={14} className="text-[var(--theme-primary)]" />

@@ -28,7 +28,7 @@ export const WarehouseTab: React.FC = () => {
         <div className="space-y-6 animate-in fade-in">
             {/* MAIN CONTROLS */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
@@ -52,7 +52,7 @@ export const WarehouseTab: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center gap-3 mb-2.5">
                         <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
                             <Calendar size={20} />
@@ -74,7 +74,7 @@ export const WarehouseTab: React.FC = () => {
                     </select>
                 </div>
 
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 shadow-xs">
+                <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center gap-3 mb-2.5">
                         <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
                             <DollarSign size={20} />
@@ -91,7 +91,7 @@ export const WarehouseTab: React.FC = () => {
             </div>
 
             {/* WAREHOUSE ELIGIBILITY SECTION */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -163,7 +163,7 @@ export const WarehouseTab: React.FC = () => {
             </div>
 
             {/* ROLE ELIGIBILITY SECTION */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -228,7 +228,7 @@ export const WarehouseTab: React.FC = () => {
             </div>
 
             {/* WAREHOUSE POINT RULES SECTION */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -331,7 +331,7 @@ export const WarehouseTab: React.FC = () => {
             </div>
 
             {/* BONUS TIERS SECTION */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
@@ -413,7 +413,7 @@ export const WarehouseTab: React.FC = () => {
             </div>
 
             {/* BONUS CALCULATOR PREVIEW */}
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="ui-card p-6 shadow-xs space-y-4">
                 <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
                     <TrendingUp className="text-[var(--theme-accent)]" size={18} />
                     Bonus Calculator Preview

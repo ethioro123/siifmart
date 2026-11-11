@@ -29,7 +29,7 @@ export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
 
     return (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5 sm:gap-4">
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-xs">
+            <div className="ui-card p-4 sm:p-5 shadow-xs">
                 <div className="flex items-center gap-2.5 mb-2">
                     <div className="p-2 bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] rounded-xl border border-[var(--theme-border)]">
                         <Building size={18} />
@@ -39,7 +39,7 @@ export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
                 <p className="text-2xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums">{totalWarehouses}</p>
             </div>
 
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-xs">
+            <div className="ui-card p-4 sm:p-5 shadow-xs">
                 <div className="flex items-center gap-2.5 mb-2">
                     <div className="p-2 bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] rounded-xl border border-[var(--theme-border)]">
                         <Store size={18} />
@@ -49,7 +49,7 @@ export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
                 <p className="text-2xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums">{totalStores}</p>
             </div>
 
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-xs">
+            <div className="ui-card p-4 sm:p-5 shadow-xs">
                 <div className="flex items-center gap-2.5 mb-2">
                     <div className="p-2 bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] rounded-xl border border-[var(--theme-border)]">
                         <Package size={18} />
@@ -64,7 +64,7 @@ export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
                 </div>
             </div>
 
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-xs">
+            <div className="ui-card p-4 sm:p-5 shadow-xs">
                 <div className="flex items-center gap-2.5 mb-2">
                     <div className="p-2 bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] rounded-xl border border-[var(--theme-border)]">
                         <DollarSign size={18} />
@@ -76,7 +76,7 @@ export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
                 </p>
             </div>
 
-            <div className="col-span-2 md:col-span-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 shadow-xs">
+            <div className="col-span-2 md:col-span-1 ui-card p-4 sm:p-5 shadow-xs">
                 <div className="flex items-center gap-2.5 mb-2">
                     <div className="p-2 bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] rounded-xl border border-[var(--theme-border)]">
                         <TrendingUp size={18} />

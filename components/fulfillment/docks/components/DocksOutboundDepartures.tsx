@@ -21,7 +21,7 @@ export const DocksOutboundDepartures: React.FC<DocksOutboundDeparturesProps> = (
     t,
 }) => {
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 flex flex-col shrink-0 mt-2 shadow-sm">
+        <div className="ui-card p-4 sm:p-5 flex flex-col shrink-0 mt-2 shadow-sm">
             <div className="flex justify-between items-center mb-4 shrink-0">
                 <h3 className="text-xs sm:text-sm font-semibold text-[var(--theme-text-primary)] tracking-wider uppercase flex items-center gap-2.5">
                     <div className="p-1.5 bg-primary/10 rounded-lg border border-primary/20">

@@ -102,7 +102,7 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
   return (
     <section className="space-y-5" aria-label="Campaign proposals">
       {/* Header bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3.5 sm:p-5 shadow-xs">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 ui-card p-3.5 sm:p-5 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-[var(--theme-text-primary)]">Campaign Plans & Governance</h3>
@@ -179,7 +179,7 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
         </div>
       )}
       {!isLoading && !error && proposals.length === 0 && (
-        <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-8 text-center text-xs text-[var(--theme-text-secondary)]">
+        <div className="ui-card p-8 text-center text-xs text-[var(--theme-text-secondary)]">
           No {statusFilter !== 'all' ? statusFilter : ''} campaign plans found for {activeCountry}.
         </div>
       )}
@@ -195,7 +195,7 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
           return (
             <article
               key={proposal.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-5 shadow-xs transition-shadow hover:shadow-sm"
+              className="flex flex-col justify-between ui-card p-5 shadow-xs transition-shadow hover:shadow-sm"
             >
               <div className="space-y-3">
                 {/* Header: Code & Status Badge */}

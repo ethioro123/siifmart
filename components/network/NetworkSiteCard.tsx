@@ -87,7 +87,7 @@ export const NetworkSiteCard: React.FC<NetworkSiteCardProps> = ({
     const paginatedProducts = displayedProducts.slice(startIdx, startIdx + PRODUCTS_PER_PAGE);
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs">
+        <div className="ui-card overflow-hidden shadow-xs">
             <div className="p-5 sm:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start sm:items-center gap-3.5 flex-1">

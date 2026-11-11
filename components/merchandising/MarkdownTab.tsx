@@ -53,7 +53,7 @@ function MarkdownPlanner({country,currency,scope}:{country:string;currency:strin
     return <div className="space-y-5 text-[var(--theme-text-primary)]">
         <header><h3 className="text-lg font-semibold">Clearance planner</h3><p className="mt-1 text-sm text-[var(--theme-text-secondary)]">Compare price stages against a deadline, then propose one price for approval.</p></header>
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
-            <section aria-label="Clearance parameters" className="min-w-0 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4 space-y-4">
+            <section aria-label="Clearance parameters" className="min-w-0 ui-card p-4 space-y-4">
                 <form onSubmit={e=>{e.preventDefault();setQuery(search.trim());setPage(1);setSelectedId('');planning.clear();}}>
                     <label htmlFor="markdown-search" className="block text-sm font-medium mb-2">Find a product</label>
                     <div className="flex gap-2"><input id="markdown-search" type="search" placeholder="Product name or SKU" value={search} onChange={e=>setSearch(e.target.value)} className={control}/><button type="submit" className={button} aria-label="Search products"><Search size={18}/></button></div>
@@ -74,7 +74,7 @@ function MarkdownPlanner({country,currency,scope}:{country:string;currency:strin
                 {(error || planning.error) && <p id="markdown-error" role="alert" className="text-sm">{error || planning.error}</p>}
                 <button type="button" onClick={generate} disabled={!product || catalog.isFetching || busy || planning.busy} className={`${button} w-full bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] flex items-center justify-center gap-2`}><Calculator size={18}/>{planning.busy ? 'Generating…' : 'Generate plan'}</button>
             </section>
-            <div className="xl:col-span-2 min-w-0 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4 space-y-4">
+            <div className="xl:col-span-2 min-w-0 ui-card p-4 space-y-4">
                 {plan ? <MarkdownPlanResults plan={plan} currency={currency} currentPrice={plan.currentPrice} selectedStage={selectedStage} onSelectStage={setSelectedStage}/> : <p role="status" className="py-12 text-center text-sm text-[var(--theme-text-secondary)]">{'Choose a product and deadline to review a clearance plan.'}</p>}
                 {plan && product && <div className="border-t border-[var(--theme-border)] pt-4 space-y-3">
                     <p className="text-sm">Only the selected price is submitted. Existing Operations, Supply Chain, Merchandising and any required Finance approvals still apply. Future stages are not scheduled.</p>

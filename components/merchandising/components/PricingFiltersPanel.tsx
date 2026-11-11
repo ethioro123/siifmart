@@ -24,7 +24,7 @@ export const PricingFiltersPanel: React.FC = () => {
     }
 
     return (
-        <div className="mt-4 p-3.5 sm:p-6 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 shadow-sm animate-in slide-in-from-top-3 duration-200">
+        <div className="mt-4 p-3.5 sm:p-6 ui-card grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 shadow-sm animate-in slide-in-from-top-3 duration-200">
             {/* Categories Section */}
             <div className="space-y-3.5">
                 <div className="flex items-center gap-2 pb-2 border-b border-[var(--theme-border)]">

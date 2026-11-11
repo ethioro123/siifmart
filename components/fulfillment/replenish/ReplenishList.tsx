@@ -83,7 +83,7 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
                 return (
                     <div
                         key={p.id}
-                        className={`bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl transition-colors overflow-hidden shadow-sm ${
+                        className={`ui-card transition-colors overflow-hidden shadow-sm ${
                             isExpanded ? 'ring-1 ring-[var(--theme-accent)]/30' : 'hover:border-[var(--theme-accent)]/30'
                         }`}
                     >
@@ -286,7 +286,7 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
             )}
 
             {sortedReplenishItems.length === 0 && (
-                <div className="py-16 px-4 flex flex-col items-center justify-center text-center bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl shadow-sm">
+                <div className="py-16 px-4 flex flex-col items-center justify-center text-center ui-card shadow-sm">
                     <div className="w-14 h-14 bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] rounded-full flex items-center justify-center mb-3 text-[var(--theme-status-success-text)]">
                         <CheckCircle size={28} />
                     </div>

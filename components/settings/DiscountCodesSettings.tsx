@@ -231,7 +231,7 @@ const DiscountCodesSettings: React.FC = () => {
       </div>
 
       {/* Info Banner */}
-      <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 flex items-start gap-3 shadow-xs">
+      <div className="ui-card p-4 flex items-start gap-3 shadow-xs">
         <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center border border-[var(--theme-accent)]/20 shrink-0 mt-0.5">
           <AlertTriangle className="w-4 h-4" />
         </div>
@@ -269,7 +269,7 @@ const DiscountCodesSettings: React.FC = () => {
       </div>
 
       {/* Codes List */}
-      <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-xs overflow-x-auto">
+      <div className="ui-card overflow-hidden shadow-xs overflow-x-auto">
         <div className="min-w-[640px] grid grid-cols-12 gap-4 px-4 py-3 bg-[var(--theme-bg-subtle)] text-[10px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider border-b border-[var(--theme-border)]">
           <div className="col-span-3">Code</div>
           <div className="col-span-2">Type</div>

@@ -117,7 +117,7 @@ export const ReplenishHistory: React.FC<ReplenishHistoryProps> = ({
                                     setSelectedJob(job);
                                     setIsDetailsOpen(true);
                                 }}
-                                className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 hover:border-[var(--theme-accent)]/40 transition-colors shadow-sm cursor-pointer flex flex-col justify-between gap-3"
+                                className="ui-card p-4 hover:border-[var(--theme-accent)]/40 transition-colors shadow-sm cursor-pointer flex flex-col justify-between gap-3"
                             >
                                 <div className="flex justify-between items-start gap-2">
                                     <div>

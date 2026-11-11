@@ -62,7 +62,7 @@ export const AssignActiveMatrix: React.FC<AssignActiveMatrixProps> = ({
         .filter(Boolean) as { employee: Employee; employeeJobs: WMSJob[]; jobsByType: Record<string, WMSJob[]>; totalJobs: number }[];
 
     return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-5 relative overflow-hidden group">
+        <div className="ui-card p-5 relative overflow-hidden group">
             <h3 className="font-semibold text-[var(--theme-text-primary)] mb-4 flex items-center gap-3 text-lg tracking-tight">
                 <div className="p-2 bg-primary/10 rounded-xl">
                     <ClipboardCheck className="text-primary" size={20} />

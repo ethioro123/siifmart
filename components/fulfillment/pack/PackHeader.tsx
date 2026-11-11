@@ -107,7 +107,7 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
                         {isPackFilterDropdownOpen && (
                             <>
                                 <div className="fixed inset-0 z-[50]" onClick={() => setIsPackFilterDropdownOpen(false)} />
-                                <div className="absolute top-full left-0 mt-2 w-48 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-1.5 shadow-xl z-[51] animate-in fade-in zoom-in-95 duration-150">
+                                <div className="absolute top-full left-0 mt-2 w-48 ui-card p-1.5 shadow-xl z-[51] animate-in fade-in zoom-in-95 duration-150">
                                     {['all', 'pending', 'in-progress', 'completed'].map(status => (
                                         <button
                                             key={status}

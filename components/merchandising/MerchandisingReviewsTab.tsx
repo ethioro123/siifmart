@@ -155,7 +155,7 @@ export const MerchandisingReviewsTab: React.FC = () => {
   return (
     <section className="space-y-4" aria-label="Merchandising proposal reviews">
       {role === 'merchandising_specialist' && (
-        <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-5 space-y-3">
+        <div className="ui-card p-5 space-y-3">
           <h3 className="font-semibold text-[var(--theme-text-primary)]">Propose product details</h3>
           <select
             aria-label="Product"
@@ -252,7 +252,7 @@ export const MerchandisingReviewsTab: React.FC = () => {
       )}
 
       {!isLoading && !error && requests.length === 0 && (
-        <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-8 text-center text-sm text-[var(--theme-text-secondary)]">
+        <div className="ui-card p-8 text-center text-sm text-[var(--theme-text-secondary)]">
           No proposals found for the selected view.
         </div>
       )}
@@ -280,7 +280,7 @@ export const MerchandisingReviewsTab: React.FC = () => {
             return (
               <article
                 key={request.id}
-                className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3.5 sm:p-5 space-y-4"
+                className="ui-card p-3.5 sm:p-5 space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
                   <div className="space-y-1">
