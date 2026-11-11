@@ -171,6 +171,16 @@
     resize: vertical;
   }
 
+  .ui-input--joined-start {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .ui-input--joined-end {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
   .ui-input[aria-invalid='true'] {
     border-color: var(--theme-status-danger-border);
   }
@@ -220,6 +230,14 @@
     color: var(--theme-text-secondary);
     font-size: 14px;
     font-weight: 500;
+    line-height: 20px;
+  }
+
+  .ui-field-error {
+    display: block;
+    margin-top: 4px;
+    color: var(--theme-status-danger-text);
+    font-size: 14px;
     line-height: 20px;
   }
 

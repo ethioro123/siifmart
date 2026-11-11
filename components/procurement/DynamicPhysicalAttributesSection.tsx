@@ -97,13 +97,15 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-3.5">
                     {/* Apparel Size / Fitment */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">
+                        <label className="ui-label mb-1">
                             Size / Fitment <span className="text-[var(--theme-status-danger-text)]">*</span>
                         </label>
                         <div className="relative">
                             <select
                                 data-po-field="size" title="Apparel Size"
-                                className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.size ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none appearance-none font-semibold cursor-pointer`}
+                                className="ui-input w-full appearance-none cursor-pointer"
+                                aria-invalid={Boolean(errors.size)}
+                                aria-describedby={errors.size ? 'po-size-error' : undefined}
                                 value={customAttributes.identity?.variant || customAttributes.categorySpecific?.apparelSize || ''}
                                 onChange={e => {
                                     const val = e.target.value;
@@ -121,15 +123,15 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                             </select>
                             <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] pointer-events-none" />
                         </div>
-                        {errors.size && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.size}</span>}
+                        {errors.size && <span id="po-size-error" className="ui-field-error">{errors.size}</span>}
                     </div>
 
                     {/* Colorway / Pattern */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Colorway / Pattern</label>
+                        <label className="ui-label mb-1">Colorway / Pattern</label>
                         <input
                             type="text"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none font-semibold placeholder:text-[var(--theme-text-secondary)]/70"
+                            className="ui-input w-full"
                             placeholder="e.g. Jet Black, Heather Grey, Navy"
                             value={customAttributes.physical?.color || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, physical: { ...p.physical, color: e.target.value } }))}
@@ -138,10 +140,10 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
 
                     {/* Fiber / Composition */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Fiber / Material</label>
+                        <label className="ui-label mb-1">Fiber / Material</label>
                         <input
                             type="text"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none font-semibold placeholder:text-[var(--theme-text-secondary)]/70"
+                            className="ui-input w-full"
                             placeholder="e.g. 100% Combed Cotton, Denim, Linen"
                             value={customAttributes.categorySpecific?.fabricMaterial || customAttributes.physical?.form || ''}
                             onChange={e => {
@@ -162,7 +164,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-3.5">
                     {/* Net Liquid Volume */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">
+                        <label className="ui-label mb-1">
                             Net Volume <span className="text-[var(--theme-status-danger-text)]">*</span>
                         </label>
                         <div className="flex gap-1">
@@ -172,14 +174,16 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                                 step="any"
                                 title="Net Liquid Volume"
                                 placeholder="e.g. 500"
-                                className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.size ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-l-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-bold focus:border-[var(--theme-accent)] outline-none`}
+                                className="ui-input ui-input--joined-start w-full font-mono"
+                                aria-invalid={Boolean(errors.size)}
+                                aria-describedby={errors.size ? 'po-size-error' : undefined}
                                 data-po-field="size" value={customItemSize}
                                 onChange={e => handleNetWeightChange(e.target.value)}
                             />
                             <div className="relative min-w-[70px]">
                                 <select
                                     title="Volume Unit"
-                                    className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-r-xl px-2 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none appearance-none font-bold text-center cursor-pointer"
+                                    className="ui-input w-full ui-input--joined-end pr-6 appearance-none text-center cursor-pointer"
                                     value={sizeType || 'ml'}
                                     onChange={e => {
                                         setSizeType(e.target.value);
@@ -193,16 +197,16 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                                 <ChevronDown size={10} className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] pointer-events-none" />
                             </div>
                         </div>
-                        {errors.size && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.size}</span>}
+                        {errors.size && <span id="po-size-error" className="ui-field-error">{errors.size}</span>}
                     </div>
 
                     {/* Container Format */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Container Type</label>
+                        <label className="ui-label mb-1">Container Type</label>
                         <div className="relative">
                             <select
                                 title="Container Format"
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none appearance-none font-semibold cursor-pointer"
+                                className="ui-input w-full appearance-none cursor-pointer"
                                 value={customAttributes.categorySpecific?.containerType || customAttributes.physical?.form || ''}
                                 onChange={e => {
                                     const val = e.target.value;
@@ -222,12 +226,12 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
 
                     {/* Gross Packed Weight */}
                     <div className="col-span-1 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Gross Wt (kg)</label>
+                        <label className="ui-label mb-1">Gross Wt (kg)</label>
                         <input
                             type="number"
                             min="0"
                             step="any"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-semibold outline-none"
+                            className="ui-input w-full font-mono"
                             placeholder="e.g. 0.55"
                             value={customAttributes.physical?.grossWeight || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, physical: { ...p.physical, grossWeight: e.target.value } }))}
@@ -236,10 +240,10 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
 
                     {/* Bottle Dimensions */}
                     <div className="col-span-1 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Height (cm)</label>
+                        <label className="ui-label mb-1">Height (cm)</label>
                         <input
                             type="text"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-semibold outline-none"
+                            className="ui-input w-full font-mono"
                             placeholder="e.g. 22.5"
                             value={customAttributes.physical?.dims || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, physical: { ...p.physical, dims: e.target.value } }))}
@@ -253,10 +257,10 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-3.5">
                     {/* Device Dimensions */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Device Dimensions (L×W×H cm)</label>
+                        <label className="ui-label mb-1">Device Dimensions (L×W×H cm)</label>
                         <input
                             type="text"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-semibold outline-none"
+                            className="ui-input w-full font-mono"
                             placeholder="e.g. 14.6 × 7.0 × 0.8"
                             value={customAttributes.physical?.dims || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, physical: { ...p.physical, dims: e.target.value } }))}
@@ -265,7 +269,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
 
                     {/* Unit Net Weight */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Device Weight</label>
+                        <label className="ui-label mb-1">Device Weight</label>
                         <div className="flex gap-1">
                             <input
                                 type="number"
@@ -273,14 +277,14 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                                 step="any"
                                 title="Device Weight"
                                 placeholder="e.g. 172"
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-l-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-bold outline-none"
+                                className="ui-input w-full ui-input--joined-start font-mono"
                                 data-po-field="size" value={customItemSize}
                                 onChange={e => handleNetWeightChange(e.target.value)}
                             />
                             <div className="relative min-w-[65px]">
                                 <select
                                     title="Weight Unit"
-                                    className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-r-xl px-2 text-xs text-[var(--theme-text-primary)] outline-none appearance-none font-bold text-center cursor-pointer"
+                                    className="ui-input w-full ui-input--joined-end pr-6 appearance-none text-center cursor-pointer"
                                     value={sizeType || 'g'}
                                     onChange={e => setSizeType(e.target.value)}
                                 >
@@ -295,10 +299,10 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
 
                     {/* Colorway / Finish */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Colorway / Finish</label>
+                        <label className="ui-label mb-1">Colorway / Finish</label>
                         <input
                             type="text"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-semibold outline-none"
+                            className="ui-input w-full"
                             placeholder="e.g. Space Gray, Titanium, Midnight"
                             value={customAttributes.physical?.color || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, physical: { ...p.physical, color: e.target.value } }))}
@@ -312,10 +316,10 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-3.5">
                     {/* Item Dimensions */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Dimensions (L×W×H cm / Dia)</label>
+                        <label className="ui-label mb-1">Dimensions (L×W×H cm / Dia)</label>
                         <input
                             type="text"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-semibold outline-none"
+                            className="ui-input w-full font-mono"
                             placeholder="e.g. 28 × 28 × 12 cm, 28cm Dia"
                             value={customAttributes.physical?.dims || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, physical: { ...p.physical, dims: e.target.value } }))}
@@ -324,10 +328,10 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
 
                     {/* Capacity / Volume */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Capacity / Size</label>
+                        <label className="ui-label mb-1">Capacity / Size</label>
                         <input
                             type="text"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-semibold outline-none"
+                            className="ui-input w-full"
                             placeholder="e.g. 5 Litre Pot, 500ml Container"
                             value={customAttributes.categorySpecific?.capacitySize || customAttributes.physical?.netWeight || ''}
                             onChange={e => {
@@ -344,11 +348,11 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
 
                     {/* Primary Material */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Primary Material</label>
+                        <label className="ui-label mb-1">Primary Material</label>
                         <div className="relative">
                             <select
                                 title="Primary Material"
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none appearance-none font-semibold cursor-pointer"
+                                className="ui-input w-full appearance-none cursor-pointer"
                                 value={customAttributes.categorySpecific?.materialType || customAttributes.physical?.form || ''}
                                 onChange={e => {
                                     const val = e.target.value;
@@ -373,7 +377,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-3.5">
                     {/* Net Content / Net Weight */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">
+                        <label className="ui-label mb-1">
                             Net Content / Weight {isConsumable ? <span className="text-[var(--theme-status-danger-text)]">*</span> : <span className="text-[9px] text-[var(--theme-text-secondary)] font-normal normal-case">(e.g. 500g, 1kg)</span>}
                         </label>
                         <div className="flex gap-1">
@@ -383,14 +387,18 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                                 step="any"
                                 title="Net Content Value"
                                 placeholder="e.g. 500"
-                                className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.size ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-l-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-bold focus:border-[var(--theme-accent)] outline-none transition-all`}
+                                className="ui-input ui-input--joined-start w-full font-mono"
+                                aria-invalid={Boolean(errors.size)}
+                                aria-describedby={errors.size ? 'po-size-error' : undefined}
                                 data-po-field="size" value={customItemSize}
                                 onChange={e => handleNetWeightChange(e.target.value)}
                             />
                             <div className="relative min-w-[75px]">
                                 <select
                                     title="Net Content Unit"
-                                    className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.size && !sizeType ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-r-xl px-2 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none appearance-none font-bold text-center cursor-pointer`}
+                                    className="ui-input ui-input--joined-end w-full appearance-none pr-6 text-center cursor-pointer"
+                                    aria-invalid={Boolean(errors.size && !sizeType)}
+                                    aria-describedby={errors.size && !sizeType ? 'po-size-error' : undefined}
                                     value={sizeType}
                                     onChange={e => {
                                         setSizeType(e.target.value);
@@ -403,17 +411,17 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                                 <ChevronDown size={10} className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] pointer-events-none" />
                             </div>
                         </div>
-                        {errors.size && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.size}</span>}
+                        {errors.size && <span id="po-size-error" className="ui-field-error">{errors.size}</span>}
                     </div>
 
                     {/* Gross Weight */}
                     <div className="col-span-1 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Gross Wt (kg)</label>
+                        <label className="ui-label mb-1">Gross Wt (kg)</label>
                         <input
                             type="number"
                             min="0"
                             step="any"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono focus:border-[var(--theme-accent)] outline-none font-semibold"
+                            className="ui-input w-full font-mono"
                             placeholder="e.g. 0.55"
                             value={customAttributes.physical?.grossWeight || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, physical: { ...p.physical, grossWeight: e.target.value } }))}
@@ -422,10 +430,10 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
 
                     {/* Dimensions */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Dimensions (L×W×H cm)</label>
+                        <label className="ui-label mb-1">Dimensions (L×W×H cm)</label>
                         <input
                             type="text"
-                            className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono focus:border-[var(--theme-accent)] outline-none font-semibold"
+                            className="ui-input w-full font-mono"
                             placeholder="e.g. 18.0 × 12.0 × 5.0"
                             value={customAttributes.physical?.dims || ''}
                             onChange={e => setCustomAttributes((p: any) => ({ ...p, physical: { ...p.physical, dims: e.target.value } }))}
@@ -434,11 +442,11 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
 
                     {/* Physical Form */}
                     <div className="col-span-1 min-w-0 space-y-1">
-                        <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold ml-1 block">Physical Form</label>
+                        <label className="ui-label mb-1">Physical Form</label>
                         <div className="relative">
                             <select
                                 title="Physical Form"
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-2 text-xs text-[var(--theme-text-primary)] outline-none font-semibold cursor-pointer appearance-none"
+                                className="ui-input w-full appearance-none cursor-pointer"
                                 value={customAttributes.physical?.form || ''}
                                 onChange={e => setCustomAttributes((p: any) => ({ ...p, physical: { ...p.physical, form: e.target.value } }))}
                             >
