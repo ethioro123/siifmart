@@ -70,19 +70,19 @@ export const PaymentModal: React.FC = () => {
             size="md"
             mobileFullScreen={true}
         >
-            <div className="space-y-5 animate-in fade-in zoom-in-95 duration-300">
+            <div className="space-y-5">
                 {/* Total Amount Card */}
                 <div className="text-center p-5 bg-[var(--theme-bg-subtle)] rounded-2xl relative overflow-hidden">
-                    <p className="text-[var(--theme-text-secondary)] text-xs font-bold uppercase tracking-widest mb-1">{t('pos.totalAmountDue')}</p>
-                    <p className="text-4xl sm:text-5xl font-black text-[var(--theme-text-primary)] font-mono tabular-nums tracking-tight">{CURRENCY_SYMBOL} {total.toLocaleString()}</p>
+                    <p className="text-[var(--theme-text-secondary)] text-sm font-medium mb-1">{t('pos.totalAmountDue')}</p>
+                    <p className="text-4xl sm:text-5xl font-semibold text-[var(--theme-text-primary)] tabular-nums tracking-tight">{CURRENCY_SYMBOL} {total.toLocaleString()}</p>
                 </div>
 
                 {/* Payment Method Selector */}
                 <div className="grid grid-cols-3 gap-3">
                     {[
-                        { id: 'Cash', icon: Banknote, color: 'text-[var(--theme-status-success-text)]', bg: 'bg-[var(--theme-status-success-bg)]', label: t('pos.cash') },
-                        { id: 'Card', icon: CreditCard, color: 'text-[var(--theme-status-info-text)]', bg: 'bg-[var(--theme-status-info-bg)]', label: t('pos.card') },
-                        { id: 'Mobile Money', icon: Smartphone, color: 'text-[var(--theme-status-warning-text)]', bg: 'bg-[var(--theme-status-warning-bg)]', label: isKenya ? 'M-Pesa' : t('pos.mobile') }
+                        { id: 'Cash', icon: Banknote, label: t('pos.cash') },
+                        { id: 'Card', icon: CreditCard, label: t('pos.card') },
+                        { id: 'Mobile Money', icon: Smartphone, label: isKenya ? 'M-Pesa' : t('pos.mobile') }
                     ].map(method => {
                         const Icon = method.icon;
                         const isSelected = selectedPaymentMethod === method.id;
@@ -98,16 +98,16 @@ export const PaymentModal: React.FC = () => {
                                         setAmountTendered((Math.round(total * 100) / 100).toString());
                                     }
                                 }}
-                                className={`min-h-24 p-4 rounded-2xl border flex flex-col items-center justify-center gap-2.5 transition-all duration-200 cursor-pointer active:scale-95 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)] ${
+                                className={`min-h-24 p-4 rounded-2xl border flex flex-col items-center justify-center gap-2.5 transition-colors cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)] ${
                                     isSelected
-                                        ? 'bg-[var(--theme-bg-card)] border-[var(--theme-primary)] ring-2 ring-[var(--theme-primary)] shadow-sm'
+                                        ? 'bg-[var(--theme-pill-bg)] border-[var(--theme-border-strong)] text-[var(--theme-pill-text)]'
                                         : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:border-[var(--theme-border-strong)]'
                                 }`}
                             >
-                                <div className={`w-10 h-10 rounded-xl ${method.bg} ${method.color} flex items-center justify-center shrink-0`}>
+                                <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                                     <Icon size={20} />
                                 </div>
-                                <span className={`text-xs font-semibold tracking-tight ${isSelected ? 'text-[var(--theme-text-primary)] font-bold' : 'text-[var(--theme-text-secondary)]'}`}>
+                                <span className={`text-sm font-semibold ${isSelected ? 'text-[var(--theme-pill-text)]' : 'text-[var(--theme-text-secondary)]'}`}>
                                     {method.label}
                                 </span>
                             </button>
@@ -120,11 +120,11 @@ export const PaymentModal: React.FC = () => {
                     <div className="space-y-4 pt-1">
                         <div>
                             <div className="flex justify-between items-baseline mb-1.5">
-                                <label htmlFor="amount-tendered-input" className="block text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+                                <label htmlFor="amount-tendered-input" className="block text-sm font-semibold text-[var(--theme-text-secondary)]">
                                     {t('pos.amountTendered')}
                                 </label>
                                 {shortage > 0 && (
-                                    <span id="amount-tendered-shortage" role="status" className="text-[11px] font-bold text-[var(--theme-status-danger-text)]">
+                                    <span id="amount-tendered-shortage" role="status" className="text-sm font-semibold text-[var(--theme-status-danger-text)]">
                                         {t('pos.needMore', { amount: `${CURRENCY_SYMBOL} ${shortage.toLocaleString()}` })}
                                     </span>
                                 )}
@@ -139,7 +139,7 @@ export const PaymentModal: React.FC = () => {
                                 onChange={(e) => setAmountTendered(e.target.value)}
                                 aria-describedby={shortage > 0 ? 'amount-tendered-shortage' : undefined}
                                 placeholder={t('pos.enterAmountPlaceholder') || 'Enter amount...'}
-                                className={`w-full bg-[var(--theme-input-bg)] border rounded-xl px-4 py-3 text-[var(--theme-input-text)] text-2xl outline-none font-mono font-bold transition-all tabular-nums tracking-tight ${
+                                className={`w-full bg-[var(--theme-input-bg)] border rounded-xl px-4 py-3 text-[var(--theme-input-text)] text-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)] font-semibold transition-colors tabular-nums tracking-tight ${
                                     shortage > 0
                                         ? 'border-[var(--theme-status-danger-border)] focus:border-[var(--theme-status-danger)]'
                                         : 'border-[var(--theme-input-border)] focus:border-[var(--theme-border-focus)] focus:ring-1 focus:ring-[var(--theme-border-focus)]'
@@ -159,9 +159,9 @@ export const PaymentModal: React.FC = () => {
                                         type="button"
                                         onClick={() => setAmountTendered(amt.toString())}
                                         aria-pressed={isSelected}
-                                        className={`min-h-11 rounded-xl border text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer tabular-nums active:scale-95 shadow-xs touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)] ${
+                                        className={`min-h-11 rounded-xl border text-sm font-semibold transition-colors cursor-pointer tabular-nums touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)] ${
                                             isSelected
-                                                ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] border-transparent'
+                                                ? 'bg-[var(--theme-pill-bg)] text-[var(--theme-pill-text)] border-[var(--theme-border-strong)]'
                                                 : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] border-[var(--theme-border)]'
                                         }`}
                                     >
@@ -172,9 +172,9 @@ export const PaymentModal: React.FC = () => {
                         </div>
 
                         {/* Change Due Box */}
-                        <div className="flex justify-between items-center p-4 bg-[var(--theme-bg-subtle)] rounded-2xl border border-[var(--theme-border)]">
+                        <div className="flex justify-between items-center gap-3 p-4 bg-[var(--theme-bg-subtle)] rounded-2xl">
                             <span className="text-sm font-bold text-[var(--theme-text-secondary)]">{t('pos.changeDue')}:</span>
-                            <span className={`font-mono text-2xl font-black tabular-nums ${shortage > 0 ? 'text-[var(--theme-status-danger-text)] text-lg' : 'text-[var(--theme-text-primary)]'}`}>
+                            <span className={`text-2xl font-semibold tabular-nums ${shortage > 0 ? 'text-[var(--theme-status-danger-text)] text-lg' : 'text-[var(--theme-text-primary)]'}`}>
                                 {shortage > 0
                                     ? `-${CURRENCY_SYMBOL} ${shortage.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                                     : `${CURRENCY_SYMBOL} ${changeDue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
@@ -197,7 +197,7 @@ export const PaymentModal: React.FC = () => {
                         <CreditCard className="w-5 h-5 text-[var(--theme-status-info)] mt-0.5 shrink-0" />
                         <div>
                             <p className="text-[var(--theme-status-info-text)] text-sm font-bold">{t('pos.cardPromptTitle')}</p>
-                            <p className="text-[var(--theme-text-secondary)] text-xs mt-0.5">{t('pos.cardPromptDesc')}</p>
+                            <p className="text-[var(--theme-text-secondary)] text-sm mt-0.5">{t('pos.cardPromptDesc')}</p>
                         </div>
                     </div>
                 )}
@@ -215,7 +215,7 @@ export const PaymentModal: React.FC = () => {
                         type="button"
                         onClick={handleComplete}
                         disabled={!canComplete}
-                        className="min-h-11 flex-[2] py-3 px-6 bg-[var(--theme-primary)] hover:opacity-90 disabled:opacity-40 text-[var(--theme-primary-text)] rounded-xl font-black text-sm uppercase tracking-wider disabled:cursor-not-allowed transition-all shadow-xs active:scale-95 touch-manipulation flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)]"
+                        className="pos-terminal-control min-h-11 flex-[2] py-3 px-6 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl font-semibold text-sm transition-colors touch-manipulation flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)]"
                     >
                         {isProcessing ? (
                             <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />

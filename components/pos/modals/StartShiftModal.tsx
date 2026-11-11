@@ -117,46 +117,46 @@ export const StartShiftModal: React.FC = () => {
         >
             <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
                 {/* Cashier & Station Header */}
-                <div className="p-4 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl space-y-2.5">
+                <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-2xl space-y-2.5">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] flex items-center justify-center border border-[var(--theme-status-info-border)] shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                                 <User size={16} />
                             </div>
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <p className="text-xs font-semibold text-[var(--theme-text-primary)] leading-tight tracking-tight">{user?.name || 'Cashier'}</p>
-                                    <span className="px-2 py-0.5 rounded-md bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] font-mono text-[10px] font-black tracking-wider border border-[var(--theme-status-info-border)]">
+                                    <p className="text-sm font-semibold text-[var(--theme-text-primary)] leading-tight">{user?.name || 'Cashier'}</p>
+                                    <span className="px-2 py-0.5 rounded-md bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] text-xs font-semibold tabular-nums">
                                         {cashierBadge}
                                     </span>
                                 </div>
-                                <p className="text-[11px] text-[var(--theme-text-secondary)] font-mono uppercase font-semibold mt-0.5">{user?.role || 'Staff'}</p>
+                                <p className="text-xs text-[var(--theme-text-secondary)] font-medium mt-0.5">{user?.role || 'Staff'}</p>
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-text-primary)] bg-[var(--theme-bg-card)] px-3 py-1.5 rounded-xl border border-[var(--theme-border)] shadow-xs">
-                            <Store size={13} className="text-[var(--theme-status-success-text)]" />
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--theme-text-primary)] bg-[var(--theme-bg-card)] px-3 py-1.5 rounded-xl">
+                            <Store size={13} className="text-[var(--theme-text-secondary)]" />
                             <span>{activeSite?.name || 'POS Station'}</span>
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs font-medium text-[var(--theme-text-secondary)] pt-2 border-t border-[var(--theme-border-subtle)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[var(--theme-text-secondary)] pt-2 border-t border-[var(--theme-border-subtle)]">
                         <div className="flex items-center gap-1.5">
-                            <Clock size={13} className="text-[var(--theme-status-warning-text)]" />
+                            <Clock size={13} className="text-[var(--theme-text-secondary)]" />
                             <span>{t('pos.startingShiftAt', { time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}</span>
                         </div>
-                        <span className="text-[10px] uppercase font-bold text-[var(--theme-status-warning-text)]">{t('pos.cashierResponsibility')}</span>
+                        <span className="text-xs font-semibold text-[var(--theme-text-secondary)]">{t('pos.cashierResponsibility')}</span>
                     </div>
                 </div>
 
                 {/* Counter Selector Grid */}
                 <div className="space-y-2">
                     <div className="flex justify-between items-baseline">
-                        <label className="text-xs font-bold text-[var(--theme-text-primary)] uppercase tracking-wider flex items-center gap-1.5">
-                            <Monitor size={14} className="text-[var(--theme-accent)]" />
+                        <label className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-1.5">
+                            <Monitor size={14} className="text-[var(--theme-text-secondary)]" />
                             {t('pos.assignCounter')}
                         </label>
-                        <span className="text-[11px] text-[var(--theme-text-secondary)]">{t('pos.strictMutualExclusion')}</span>
+                        <span className="text-xs text-[var(--theme-text-secondary)]">{t('pos.strictMutualExclusion')}</span>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -171,29 +171,30 @@ export const StartShiftModal: React.FC = () => {
                                     key={counter}
                                     type="button"
                                     disabled={isOccupied}
+                                    aria-pressed={isSelected}
                                     onClick={() => setSelectedCounter(counter)}
-                                    className={`min-h-11 p-2.5 rounded-xl border text-left transition-all relative flex flex-col justify-between touch-manipulation ${
+                                    className={`min-h-11 p-2.5 rounded-xl border text-left transition-colors relative flex flex-col justify-between touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)] ${
                                         isOccupied
-                                            ? 'bg-[var(--theme-status-danger-bg)] border-[var(--theme-status-danger-border)] opacity-60 cursor-not-allowed'
+                                            ? 'bg-[var(--theme-bg-disabled)] border-[var(--theme-border-strong)] text-[var(--theme-text-disabled)] cursor-not-allowed'
                                             : isSelected
-                                                ? 'bg-[var(--theme-status-info-bg)] border-[var(--theme-status-info-border)] shadow-xs ring-1 ring-[var(--theme-status-info-border)] cursor-pointer'
+                                                ? 'bg-[var(--theme-pill-bg)] border-[var(--theme-border-strong)] cursor-pointer'
                                                 : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-hover)] cursor-pointer'
                                     }`}
                                 >
                                     <div className="flex items-center justify-between">
-                                        <span className={`text-xs font-bold ${isSelected ? 'text-[var(--theme-status-info-text)]' : 'text-[var(--theme-text-primary)]'}`}>
+                                        <span className="text-sm font-semibold text-[var(--theme-text-primary)]">
                                             {counter}
                                         </span>
                                         {isOccupied ? (
                                             <Lock size={12} className="text-[var(--theme-status-danger-text)]" />
                                         ) : isSelected ? (
-                                            <CheckCircle2 size={12} className="text-[var(--theme-status-info-text)]" />
+                                            <CheckCircle2 size={12} className="text-[var(--theme-text-primary)]" />
                                         ) : (
                                             <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)]" />
                                         )}
                                     </div>
-                                    <span className="text-[9px] font-mono text-[var(--theme-text-secondary)] mt-1">{t('pos.counterIdentifier')}: {terminalId}</span>
-                                    <span className="text-[10px] font-mono mt-1">
+                                    <span className="text-xs tabular-nums text-[var(--theme-text-secondary)] mt-1 break-all">{t('pos.counterIdentifier')}: {terminalId}</span>
+                                    <span className="text-xs mt-1">
                                         {isOccupied ? (
                                             <span className="text-[var(--theme-status-danger-text)] font-semibold truncate block">
                                                 {occ?.cashierCode || t('pos.occupied')}
@@ -212,7 +213,7 @@ export const StartShiftModal: React.FC = () => {
 
                 {/* Opening Cash Float Input */}
                 <div className="space-y-3">
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
+                    <label htmlFor="pos-opening-float" className="block text-sm font-semibold text-[var(--theme-text-secondary)]">
                         {t('pos.openingDrawerCashFloat')} ({CURRENCY_SYMBOL})
                     </label>
 
@@ -221,12 +222,13 @@ export const StartShiftModal: React.FC = () => {
                             {CURRENCY_SYMBOL}
                         </div>
                         <input
+                            id="pos-opening-float"
                             type="number"
                             min="0"
                             step="1"
                             value={openingFloat}
                             onChange={(e) => setOpeningFloat(e.target.value)}
-                            className="w-full pl-14 pr-4 py-3 bg-[var(--theme-bg-card)] border-2 border-[var(--theme-border)] rounded-2xl font-mono text-xl font-black text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-border-focus)] transition-all tabular-nums tracking-tight"
+                            className="w-full pl-14 pr-4 py-3 bg-[var(--theme-input-bg)] border border-[var(--theme-input-border)] rounded-xl text-xl font-semibold text-[var(--theme-input-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)] transition-colors tabular-nums"
                             placeholder="2000"
                             autoFocus
                         />
@@ -242,9 +244,10 @@ export const StartShiftModal: React.FC = () => {
                                     setOpeningFloat(String(amount));
                                     native.haptic();
                                 }}
-                                className={`min-h-11 py-2 px-1 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer touch-manipulation text-center tabular-nums active:scale-95 shadow-xs flex items-center justify-center ${
+                                aria-pressed={floatNum === amount}
+                                className={`min-h-11 py-2 px-1 rounded-xl text-sm font-semibold border transition-colors cursor-pointer touch-manipulation text-center tabular-nums flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)] ${
                                     floatNum === amount
-                                        ? 'bg-[var(--theme-primary)] border-transparent text-[var(--theme-primary-text)]'
+                                        ? 'bg-[var(--theme-pill-bg)] border-[var(--theme-border-strong)] text-[var(--theme-pill-text)]'
                                         : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
                                 }`}
                             >
@@ -257,7 +260,7 @@ export const StartShiftModal: React.FC = () => {
                 {/* Anti-Skimming Notice */}
                 <div className="p-3 bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] rounded-2xl flex items-start gap-2.5">
                     <ShieldCheck size={18} className="text-[var(--theme-status-info-text)] shrink-0 mt-0.5" />
-                    <p className="text-xs text-[var(--theme-text-primary)] leading-relaxed font-medium">
+                    <p className="text-sm text-[var(--theme-text-primary)] leading-relaxed font-medium">
                         {t('pos.antiSkimmingNotice', { counter: selectedCounter, badge: cashierBadge })}
                     </p>
                 </div>
@@ -267,7 +270,7 @@ export const StartShiftModal: React.FC = () => {
                     <button
                         type="button"
                         onClick={handleClose}
-                        className="w-full sm:w-auto sm:flex-1 min-h-11 py-3 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] rounded-2xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer touch-manipulation border border-[var(--theme-border)] shadow-xs active:scale-95 tracking-tight"
+                        className="w-full sm:w-auto sm:flex-1 min-h-11 py-3 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] rounded-xl font-semibold text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer touch-manipulation border border-[var(--theme-border)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)]"
                     >
                         <ArrowLeft size={15} />
                         <span>{t('common.cancel')}</span>
@@ -276,7 +279,7 @@ export const StartShiftModal: React.FC = () => {
                     <button
                         type="submit"
                         disabled={!counterCount || !Number.isFinite(floatNum) || floatNum < 0 || isSubmitting || !activeSite?.id || occupiedCounters.has(selectedCounter) || hasOpenShiftForCashier}
-                        className="w-full sm:w-auto sm:flex-2 min-h-11 py-3 bg-[var(--theme-primary)] hover:opacity-90 disabled:opacity-40 text-[var(--theme-primary-text)] rounded-2xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs active:scale-[0.98] transition-all cursor-pointer touch-manipulation border border-transparent tracking-tight"
+                        className="pos-terminal-control w-full sm:w-auto sm:flex-2 min-h-11 py-3 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer touch-manipulation border border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)]"
                     >
                         <DollarSign size={15} />
                         <span>{isSubmitting ? t('pos.starting') : `${t('pos.startCounter', { counter: selectedCounter })} (${CURRENCY_SYMBOL} ${floatNum.toLocaleString()})`}</span>

@@ -65,7 +65,6 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                 }}
                                 disabled={product.stock <= 0}
                                 aria-label={`${product.name}, ${product.stock <= 0 ? t('common.outOfStock') : `${CURRENCY_SYMBOL} ${formatPriceValue(product.isOnSale && product.salePrice ? product.salePrice : product.price)}`}. Add to cart`}
-                                aria-pressed={Boolean(inCartItem)}
                                 className={`pos-terminal-product text-left rounded-[20px] p-3 sm:p-4 transition-colors duration-200 group relative overflow-hidden flex flex-col h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)] select-none ${
                                     product.stock <= 0
                                         ? 'bg-[var(--theme-bg-disabled)] cursor-not-allowed'
