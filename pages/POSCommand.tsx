@@ -1,4 +1,5 @@
 import { dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
+import '../styles/pos-command.css';
 import { posCommandSurfaceClass } from '../components/pos-command/presentation';
 import { PosManagerReview } from '../components/pos-command/review/PosManagerReview';
 import { CounterReviewPanel } from '../components/pos-command/layout/CounterReviewPanel';
@@ -69,7 +70,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
   // Lock screen for the active POS session
   if (isLocked) {
     return (
-      <div className="min-h-screen w-full flex items-center justify-center p-4 relative bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] transition-colors duration-300">
+      <div data-pos-command className="min-h-screen w-full flex items-center justify-center p-4 relative bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] transition-colors duration-300">
         <div className="max-w-[400px] w-full bg-[var(--theme-bg-panel)] rounded-3xl p-8 sm:p-10 relative z-10 shadow-[var(--shadow-modal)] flex flex-col items-center">
           {/* Logo */}
           <div className="relative mb-6 select-none flex flex-col items-center gap-4">
@@ -79,7 +80,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
             </div>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-[var(--theme-text-primary)] mb-1">{t('pos.sessionLocked')}</h2>
-          <p className="text-xs text-[var(--theme-text-secondary)] uppercase tracking-[0.2em] font-bold mb-8">{t('pos.enterPinToResume')}</p>
+          <p className="text-sm text-[var(--theme-text-secondary)] mb-8">{t('pos.enterPinToResume')}</p>
           <PinPad pin={pin} setPin={setPin} onEnter={handleUnlock} />
           {pinError && <p role="alert" className="text-[var(--theme-status-danger-text)] text-sm mt-4 font-semibold">{pinError}</p>}
         </div>
@@ -88,7 +89,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
   }
 
   return (
-    <div className="min-h-full w-full relative bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] transition-colors duration-300">
+    <div data-pos-command className="min-h-full w-full relative bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] transition-colors duration-300">
       <div className={dashboardWorkspaceClass}>
 
         {/* ===== TWO-TIER REORGANIZED HEADER & COMMAND TOOLBAR ===== */}
@@ -107,7 +108,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
 
         {/* Dashboard section switcher + Manager Review */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div role="group" aria-label="POS command panels" className="flex w-full sm:w-auto items-center p-1 rounded-2xl bg-[var(--theme-bg-subtle)] gap-1.5 overflow-x-auto max-w-full no-scrollbar touch-manipulation">
+          <div role="group" aria-label="POS command panels" className="ui-segmented w-full sm:w-auto max-w-full no-scrollbar touch-manipulation">
             {[
               { id: 'overview', label: t('posCommand.tabOverview'), icon: ReceiptText },
               { id: 'audit', label: t('posCommand.tabAudit'), icon: ShieldCheck },
@@ -119,13 +120,9 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
                 type="button"
                 onClick={() => setActiveTab(tab.id as 'overview' | 'audit' | 'roster' | 'all')}
                 aria-pressed={activeTab === tab.id}
-                className={`min-h-11 px-4 py-2 rounded-xl text-sm font-semibold transition-colors flex flex-1 sm:flex-initial justify-center items-center gap-2 whitespace-nowrap touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                  activeTab === tab.id
-                    ? 'bg-[var(--theme-bg-panel)] text-[var(--theme-text-primary)] shadow-2xs'
-                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
-                }`}
+                className="ui-segment flex-1 sm:flex-initial touch-manipulation"
               >
-                <tab.icon size={14} aria-hidden="true" className={activeTab === tab.id ? 'text-[var(--theme-accent)]' : ''} />
+                <tab.icon size={16} aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             ))}
@@ -140,7 +137,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
           <div className="space-y-6">
             {activeTab === 'all' && (
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-text-secondary)]">
-                <ReceiptText size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
+                <ReceiptText size={16} aria-hidden="true" className="text-[var(--theme-text-secondary)]" />
                 <span>{t('posCommand.tabOverviewHeader')}</span>
               </div>
             )}
@@ -156,7 +153,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
           <div className="space-y-6">
             {activeTab === 'all' && (
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-text-secondary)]">
-                <ShieldCheck size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
+                <ShieldCheck size={16} aria-hidden="true" className="text-[var(--theme-text-secondary)]" />
                 <span>{t('posCommand.tabAuditHeader')}</span>
               </div>
             )}
@@ -177,7 +174,7 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
           <div className="space-y-6">
             {activeTab === 'all' && (
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-text-secondary)]">
-                <Users2 size={13} aria-hidden="true" className="text-[var(--theme-accent)]" />
+                <Users2 size={16} aria-hidden="true" className="text-[var(--theme-text-secondary)]" />
                 <span>{t('posCommand.tabRosterHeader')}</span>
               </div>
             )}

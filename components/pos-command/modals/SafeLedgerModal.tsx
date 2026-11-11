@@ -92,14 +92,14 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
             mobileFullScreen={true}
             surfaceStyle="soft"
         >
-            <div className="space-y-4">
+            <div className="pos-command-modal space-y-4">
                 {/* Header Action & Site Indicator */}
                 <div className="flex items-center justify-between gap-3 pb-1">
                     <div className="flex items-center gap-2">
                         <span className="text-xs font-semibold text-[var(--theme-text-primary)]">
                             {activeSite?.name || 'Store Location'}
                         </span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] font-medium">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] font-medium">
                             {countryCode}
                         </span>
                     </div>
@@ -109,7 +109,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                         disabled={isLoading}
                         title="Refresh Safe Ledger"
                         aria-label="Refresh Safe Ledger"
-                        className="p-1.5 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-all cursor-pointer flex items-center gap-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="min-h-11 px-3 rounded-xl border border-[var(--theme-border-strong)] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-all cursor-pointer flex items-center gap-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
                         <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
                         <span>{t('common.refresh') || 'Refresh'}</span>
@@ -118,22 +118,22 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
 
                 {/* Summary Card */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.totalInSafe')}</span>
-                        <p className="text-xl font-mono font-bold text-[var(--theme-text-primary)]">
+                    <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl">
+                        <span className="text-xs font-bold  text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.totalInSafe')}</span>
+                        <p className="text-xl font-semibold tabular-nums text-[var(--theme-text-primary)]">
                             {currency} {totalInSafe.toLocaleString()}
                         </p>
                     </div>
-                    <div className="p-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.sealedBags')}</span>
-                        <p className="text-xl font-mono font-bold text-[var(--theme-text-primary)]">
+                    <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl">
+                        <span className="text-xs font-bold  text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.sealedBags')}</span>
+                        <p className="text-xl font-semibold tabular-nums text-[var(--theme-text-primary)]">
                             {activeSafeDrops.length}
                         </p>
                     </div>
-                    <div className="p-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl flex items-center justify-between">
+                    <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center justify-between">
                         <div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.selectedForTransit')}</span>
-                            <p className="text-lg font-mono font-bold text-[var(--theme-primary)]">
+                            <span className="text-xs font-bold  text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.selectedForTransit')}</span>
+                            <p className="text-lg font-semibold tabular-nums text-[var(--theme-primary)]">
                                 {selectedDrops.length} bags
                             </p>
                         </div>
@@ -141,7 +141,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                             <button
                                 type="button"
                                 onClick={() => setIsTransferModalOpen(true)}
-                                className="px-3 py-1.5 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                className="min-h-11 px-3 py-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl text-sm font-semibold flex items-center gap-1.5 cursor-pointer  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                             >
                                 <Truck size={13} className="text-[var(--theme-primary-text)] opacity-90" />
                                 {t('posCommand.transitBtn')}
@@ -151,10 +151,10 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                 </div>
 
                 {/* Drops Table */}
-                <div className="overflow-x-auto rounded-xl border border-[var(--theme-border)] isolate">
-                    <table className="w-full text-left text-xs">
+                <div className="overflow-x-auto isolate">
+                    <table className="w-full text-left text-sm">
                         <thead>
-                            <tr className="border-b border-[var(--theme-border)] text-[10px] uppercase font-bold tracking-wider text-[var(--theme-thead-text)] bg-[var(--theme-bg-subtle)]">
+                            <tr className="border-b border-[var(--theme-border)] text-xs font-semibold tracking-wider text-[var(--theme-thead-text)] bg-[var(--theme-bg-subtle)]">
                                 <th className="py-2 px-3">
                                     <input
                                         type="checkbox"
@@ -171,7 +171,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                                 <th className="py-2 px-3 text-right">{t('posCommand.thStartTime') || 'Timestamp'}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--theme-border)] font-mono">
+                        <tbody className="divide-y divide-[var(--theme-border)]">
                             {isLoading && drops.length === 0 ? (
                                 <tr>
                                     <td colSpan={7} className="py-12 text-center text-[var(--theme-text-muted)] font-sans text-xs">
@@ -226,7 +226,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                                                 {drop.currency || currency} {Number(drop.amount || 0).toLocaleString()}
                                             </td>
                                             <td className="py-2 px-3 text-center">
-                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold font-sans uppercase border ${
+                                                <span className={`px-2 py-0.5 rounded-full text-xs font-semibold font-sans border ${
                                                     drop.status === 'deposited_in_safe'
                                                         ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
                                                         : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
@@ -234,7 +234,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                                                     {drop.status === 'deposited_in_safe' ? t('posCommand.inSafeStatus') : t('posCommand.transferredToBankStatus')}
                                                 </span>
                                             </td>
-                                            <td className="py-2 px-3 text-right text-[var(--theme-text-muted)] text-[11px]">
+                                            <td className="py-2 px-3 text-right text-[var(--theme-text-muted)] text-xs">
                                                 {timeLabel}
                                             </td>
                                         </tr>
@@ -248,12 +248,12 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                 {/* Transfer Modal Inner */}
                 {isTransferModalOpen && (
                     <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-2xl space-y-4 animate-in fade-in">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--theme-text-primary)]">
+                        <div className="flex items-center gap-2 text-xs font-bold  text-[var(--theme-text-primary)]">
                             <Truck size={16} className="text-[var(--theme-primary)]" />
                             <span>{t('posCommand.armoredCarrierHandshake')}</span>
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[10px] font-bold uppercase text-[var(--theme-text-secondary)]">{t('posCommand.carrierManifestRef')}</label>
+                            <label className="text-xs font-semibold text-[var(--theme-text-secondary)]">{t('posCommand.carrierManifestRef')}</label>
                             <input
                                 type="text"
                                 value={armoredManifest}
@@ -265,7 +265,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                             <button
                                 type="button"
                                 onClick={() => setIsTransferModalOpen(false)}
-                                className="flex-1 py-2.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs"
+                                className="flex-1 min-h-11 py-2.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl text-sm font-semibold cursor-pointer"
                             >
                                 {t('common.back') || 'Back'}
                             </button>
@@ -273,7 +273,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                                 type="button"
                                 onClick={handleConfirmTransfer}
                                 disabled={isTransferring || !armoredManifest.trim()}
-                                className="flex-2 py-2.5 bg-[var(--theme-primary)] hover:opacity-90 disabled:opacity-40 text-[var(--theme-primary-text)] rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-all"
+                                className="flex-2 min-h-11 py-2.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl text-sm font-semibold cursor-pointer transition-all"
                             >
                                 {t('posCommand.signManifestBtn')}
                             </button>

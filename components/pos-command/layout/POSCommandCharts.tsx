@@ -40,8 +40,8 @@ export const POSCommandCharts: React.FC = () => {
             {/* Hourly Orders Chart */}
             <div className={`${cardClass} relative overflow-hidden`}>
                 <div className="flex items-center justify-between mb-4 sm:mb-6">
-                    <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2.5 select-none">
-                        <div className="w-9 h-9 rounded-2xl bg-[var(--chart-series-1)]/10 text-[var(--chart-series-1)] flex items-center justify-center shrink-0">
+                    <h3 className="text-base font-semibold text-[var(--theme-text-primary)] flex items-center gap-2.5 select-none">
+                        <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                             <TrendingUp size={17} />
                         </div>
                         <span>{t('posCommand.hourlyPerformance')}</span>
@@ -67,8 +67,8 @@ export const POSCommandCharts: React.FC = () => {
                                 content={({ active, payload }) => {
                                     if (active && payload && payload.length) {
                                         return (
-                                            <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] p-2.5 rounded-xl shadow-md text-[var(--theme-text-primary)] text-xs">
-                                                <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-0.5">{payload[0].payload.hour}</p>
+                                            <div className="bg-[var(--theme-input-bg)] border border-[var(--theme-border-strong)] p-3 rounded-xl text-[var(--theme-text-primary)] text-sm">
+                                                <p className="text-xs text-[var(--theme-text-secondary)] font-medium mb-0.5">{payload[0].payload.hour}</p>
                                                 <p className="font-semibold">{payload[0].value} Transactions</p>
                                             </div>
                                         );
@@ -85,8 +85,8 @@ export const POSCommandCharts: React.FC = () => {
             {/* Payment Methods (Managers) / Shift Integrity (Cashiers) */}
             <div className={`${cardClass} relative overflow-hidden`}>
                 <div className="flex items-center justify-between mb-4 sm:mb-6">
-                    <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2.5 select-none">
-                        <div className="w-9 h-9 rounded-2xl bg-[var(--chart-series-2)]/10 text-[var(--chart-series-2)] flex items-center justify-center shrink-0">
+                    <h3 className="text-base font-semibold text-[var(--theme-text-primary)] flex items-center gap-2.5 select-none">
+                        <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                             <PieChartIcon size={17} />
                         </div>
                         <span>{isCentralHQ ? t('posCommand.paymentMethods') : t('posCommand.shiftIntegrityAndSecurity')}</span>
@@ -115,8 +115,8 @@ export const POSCommandCharts: React.FC = () => {
                                         content={({ active, payload }) => {
                                             if (active && payload && payload.length) {
                                                 return (
-                                                    <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] p-2.5 rounded-xl shadow-md text-[var(--theme-text-primary)] text-xs">
-                                                        <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-0.5">{payload[0].name}</p>
+                                                    <div className="bg-[var(--theme-input-bg)] border border-[var(--theme-border-strong)] p-3 rounded-xl text-[var(--theme-text-primary)] text-sm">
+                                                        <p className="text-xs text-[var(--theme-text-secondary)] font-medium mb-0.5">{payload[0].name}</p>
                                                         <p className="font-semibold">{payload[0].value}%</p>
                                                     </div>
                                                 );
@@ -138,7 +138,7 @@ export const POSCommandCharts: React.FC = () => {
                                             <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: dotColor }} />
                                             <span className="text-xs text-[var(--theme-text-secondary)] font-medium truncate">{entry.name}</span>
                                         </div>
-                                        <span className="text-sm text-[var(--theme-text-primary)] font-semibold font-mono tabular-nums shrink-0">{entry.value}%</span>
+                                        <span className="text-sm text-[var(--theme-text-primary)] font-semibold tabular-nums shrink-0">{entry.value}%</span>
                                     </div>
                                 );
                             })}

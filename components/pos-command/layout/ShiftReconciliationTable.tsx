@@ -68,14 +68,14 @@ export const ShiftReconciliationTable: React.FC = () => {
             {/* Compact Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-2.5">
                 <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                         <ShieldCheck size={16} />
                     </div>
                     <div>
-                        <h3 className="text-xs sm:text-sm font-bold text-[var(--theme-text-primary)] uppercase tracking-tight">
+                        <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
                             {t('posCommand.reconciliationTableTitle')}
                         </h3>
-                        <p className="text-[11px] text-[var(--theme-text-secondary)]">
+                        <p className="text-xs text-[var(--theme-text-secondary)]">
                             {t('posCommand.reconciliationTableSubtitle')}
                         </p>
                     </div>
@@ -83,8 +83,8 @@ export const ShiftReconciliationTable: React.FC = () => {
 
                 {/* Filters */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                    <div className="flex flex-1 items-center bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-border)] rounded-2xl px-3 py-1.5 focus-within:border-[var(--theme-primary)] focus-within:ring-2 focus-within:ring-[var(--theme-primary)]/15 focus-within:bg-[var(--theme-bg-card)] transition-all group shadow-2xs">
-                        <div className="w-5 h-5 rounded-md bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0 group-focus-within:bg-[var(--theme-primary)] group-focus-within:text-[var(--theme-primary-text)] transition-all">
+                    <div className="flex flex-1 min-h-11 items-center bg-[var(--theme-input-bg)] border border-[var(--theme-input-border)] rounded-xl px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--theme-border-focus)] transition-colors group">
+                        <div className="w-5 h-5 text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                             <Search size={12} />
                         </div>
                         <input
@@ -92,13 +92,13 @@ export const ShiftReconciliationTable: React.FC = () => {
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder={t('posCommand.searchCashierOrId') || "Search cashier or ID..."}
-                            className="bg-transparent border-none ml-2 text-xs text-[var(--theme-text-primary)] font-mono outline-none placeholder-[var(--theme-text-muted)] w-full sm:w-48"
+                            className="bg-transparent border-none ml-2 text-sm text-[var(--theme-text-primary)] outline-none placeholder-[var(--theme-text-muted)] w-full sm:w-48"
                         />
                         {searchTerm ? (
                             <button
                                 type="button"
                                 onClick={() => setSearchTerm('')}
-                                className="w-5 h-5 rounded-full bg-[var(--theme-bg-panel)] hover:bg-[var(--theme-bg-panel-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] flex items-center justify-center transition-all cursor-pointer active:scale-90 touch-manipulation"
+                                className="min-w-11 min-h-11 rounded-xl hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] flex items-center justify-center transition-all cursor-pointer active:scale-90 touch-manipulation"
                                 aria-label="Clear search"
                             >
                                 <X size={10} />
@@ -109,7 +109,7 @@ export const ShiftReconciliationTable: React.FC = () => {
                     <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value as any)}
-                        className="min-h-11 sm:min-h-0 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-border)] rounded-2xl px-3 py-1.5 text-xs text-[var(--theme-text-primary)] font-semibold outline-none cursor-pointer transition-colors shadow-2xs touch-manipulation"
+                        className="min-h-11 bg-[var(--theme-input-bg)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-input-border)] rounded-xl px-3 py-1.5 text-sm text-[var(--theme-text-primary)] font-medium cursor-pointer transition-colors touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)]"
                     >
                         <option value="All">{t('posCommand.filterAllShifts')}</option>
                         <option value="Open">{t('posCommand.filterOpenShifts')}</option>
@@ -123,7 +123,7 @@ export const ShiftReconciliationTable: React.FC = () => {
             {/* Mobile Shift Cards View (Small screens) */}
             <div className="block md:hidden space-y-3">
                 {filteredShifts.length === 0 ? (
-                    <div className="p-8 text-center text-[var(--theme-text-muted)] font-sans text-xs bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)]">
+                    <div className="p-8 text-center text-[var(--theme-text-secondary)] text-sm">
                         {t('posCommand.noShiftsMatching')}
                     </div>
                 ) : (
@@ -134,54 +134,54 @@ export const ShiftReconciliationTable: React.FC = () => {
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 shrink-0">
+                                            <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded-md bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] shrink-0">
                                                 {shift.cashierCode || shift.cashier_code || 'STAFF'}
                                             </span>
                                             <span className="font-semibold text-xs text-[var(--theme-text-primary)]">{shift.cashierName}</span>
                                         </div>
-                                        <div className="text-[11px] text-[var(--theme-text-secondary)] font-mono mt-0.5">
+                                        <div className="text-xs text-[var(--theme-text-secondary)] font-mono mt-0.5">
                                             {shift.counterNumber || shift.counter_number || 'Counter 1'}
                                             {shift.startTime ? ` • ${formatDateTime(shift.startTime)}` : ''}
                                         </div>
                                     </div>
                                     <div>
                                         {shift.status === 'Open' ? (
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20">
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)]">
                                                 <Clock size={10} /> {t('posCommand.statusOpen')}
                                             </span>
                                         ) : shift.status === 'Audited' ? (
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                                                 <CheckCircle size={10} /> {t('posCommand.statusAudited')}
                                             </span>
                                         ) : shift.status === 'Flagged' ? (
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]">
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]">
                                                 <AlertTriangle size={10} /> {t('posCommand.statusFlagged')}
                                             </span>
                                         ) : (
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                                 <Clock size={10} /> {t('posCommand.statusAwaitingHQ')}
                                             </span>
                                         )}
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-2 text-xs font-mono bg-[var(--theme-bg-card)] p-2.5 rounded-xl border border-[var(--theme-border-subtle)]">
+                                <div className="grid grid-cols-2 gap-2 text-sm tabular-nums p-2.5 border-t border-[var(--theme-border)]">
                                     <div>
-                                        <span className="text-[10px] font-sans text-[var(--theme-text-muted)] uppercase block">{t('posCommand.thExpected')}</span>
+                                        <span className="text-xs font-sans text-[var(--theme-text-secondary)] block">{t('posCommand.thExpected')}</span>
                                         <span className="font-semibold text-[var(--theme-text-secondary)]">{currency} {(shift.expectedCash || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="text-[10px] font-sans text-[var(--theme-text-muted)] uppercase block">{t('posCommand.thActualCount')}</span>
+                                        <span className="text-xs font-sans text-[var(--theme-text-secondary)] block">{t('posCommand.thActualCount')}</span>
                                         <span className="font-bold text-[var(--theme-text-primary)]">
                                             {shift.status === 'Open' ? (t('posCommand.statusActive') || 'Active...') : `${currency} ${(shift.actualCash || 0).toLocaleString()}`}
                                         </span>
                                     </div>
                                     <div>
-                                        <span className="text-[10px] font-sans text-[var(--theme-text-muted)] uppercase block">{t('posCommand.thCashSales')}</span>
+                                        <span className="text-xs font-sans text-[var(--theme-text-secondary)] block">{t('posCommand.thCashSales')}</span>
                                         <span className="font-semibold text-[var(--theme-text-primary)]">{currency} {(shift.cashSales || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="text-[10px] font-sans text-[var(--theme-text-muted)] uppercase block">{t('posCommand.thVariance')}</span>
+                                        <span className="text-xs font-sans text-[var(--theme-text-secondary)] block">{t('posCommand.thVariance')}</span>
                                         <span className={`font-bold ${hasVariance ? 'text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-text-primary)]'}`}>
                                             {shift.status === 'Open' ? '-' : `${(shift.variance || 0) > 0 ? '+' : ''}${(shift.variance || 0).toLocaleString()}`}
                                         </span>
@@ -193,7 +193,7 @@ export const ShiftReconciliationTable: React.FC = () => {
                                         <button
                                             type="button"
                                             onClick={() => handlePrintShiftZReport(shift)}
-                                            className="flex-1 min-h-11 px-3 py-2 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-98 shadow-2xs touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                            className="flex-1 min-h-11 px-3 py-2 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                         >
                                             <Printer size={13} className="text-[var(--theme-accent)]" />
                                             <span>{t('posCommand.zReportBtn')}</span>
@@ -204,21 +204,21 @@ export const ShiftReconciliationTable: React.FC = () => {
                                             <button
                                                 onClick={() => handleReconcile(shift.id, 'Reconciled')}
                                                 disabled={reconcilingId === shift.id}
-                                                className="flex-1 min-h-11 px-3 py-2 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] text-xs font-semibold rounded-xl transition-all cursor-pointer shadow-2xs active:scale-98 disabled:opacity-50 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                                className="flex-1 min-h-11 px-3 py-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] text-xs font-semibold rounded-xl transition-all cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                             >
                                                 {t('posCommand.signOff')}
                                             </button>
                                             <button
                                                 onClick={() => handleReconcile(shift.id, 'Discrepancy_Flagged')}
                                                 disabled={reconcilingId === shift.id}
-                                                className="flex-1 min-h-11 px-3 py-2 bg-[var(--theme-status-danger)] hover:opacity-90 text-[var(--theme-status-danger-text)] text-xs font-semibold rounded-xl transition-all cursor-pointer shadow-2xs active:scale-98 disabled:opacity-50 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
+                                                className="flex-1 min-h-11 px-3 py-2 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] text-xs font-semibold rounded-xl transition-all cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
                                             >
                                                 {t('posCommand.flagDiscrepancy')}
                                             </button>
                                         </>
                                     )}
                                     {shift.reconciledBy && (
-                                        <div className="w-full text-[11px] text-[var(--theme-text-muted)] flex items-center gap-1 font-sans">
+                                        <div className="w-full text-xs text-[var(--theme-text-muted)] flex items-center gap-1 font-sans">
                                             <CheckCircle size={12} className="text-[var(--theme-status-success)] shrink-0" />
                                             <span>{shift.reconciledBy}</span>
                                         </div>
@@ -231,10 +231,10 @@ export const ShiftReconciliationTable: React.FC = () => {
             </div>
 
             {/* Desktop Shift List Table */}
-            <div className="hidden md:block overflow-x-auto border border-[var(--theme-border)] rounded-xl isolate">
-                <table className="w-full text-left text-xs">
+            <div className="hidden md:block overflow-x-auto isolate">
+                <table className="w-full text-left text-sm">
                     <thead>
-                        <tr className="border-b border-[var(--theme-border)] text-[10px] uppercase font-semibold tracking-wider text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)]/70">
+                        <tr className="border-b border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)]/70">
                             <th className="py-2.5 px-3">{t('posCommand.thStatus')}</th>
                             <th className="py-2.5 px-3">{t('posCommand.thCashierCounter')}</th>
                             <th className="py-2.5 px-3">{t('posCommand.thStartTime')}</th>
@@ -246,7 +246,7 @@ export const ShiftReconciliationTable: React.FC = () => {
                             <th className="py-2.5 px-3 text-center">{t('posCommand.thAuditAction')}</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--theme-border)] font-mono">
+                    <tbody className="divide-y divide-[var(--theme-border)]">
                         {filteredShifts.length === 0 ? (
                             <tr>
                                 <td colSpan={9} className="py-8 text-center text-[var(--theme-text-muted)] font-sans text-xs">
@@ -261,19 +261,19 @@ export const ShiftReconciliationTable: React.FC = () => {
                                         {/* Status Badge */}
                                         <td className="py-2 px-3 font-sans">
                                             {shift.status === 'Open' ? (
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20">
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)]">
                                                     <Clock size={10} /> {t('posCommand.statusOpen')}
                                                 </span>
                                             ) : shift.status === 'Audited' ? (
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                                                     <CheckCircle size={10} /> {t('posCommand.statusAudited')}
                                                 </span>
                                             ) : shift.status === 'Flagged' ? (
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]">
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]">
                                                     <AlertTriangle size={10} /> {t('posCommand.statusFlagged')}
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                                     <Clock size={10} /> {t('posCommand.statusAwaitingHQ')}
                                                 </span>
                                             )}
@@ -282,19 +282,19 @@ export const ShiftReconciliationTable: React.FC = () => {
                                         {/* Cashier & Counter */}
                                         <td className="py-2 px-3 font-sans">
                                             <div className="flex items-center gap-2">
-                                                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 shrink-0">
+                                                <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded-md bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] shrink-0">
                                                     {shift.cashierCode || shift.cashier_code || 'STAFF'}
                                                 </span>
                                                 <span className="font-semibold text-[var(--theme-text-primary)] break-words leading-tight max-w-[160px] text-xs">{shift.cashierName}</span>
                                             </div>
-                                            <div className="text-[10px] text-[var(--theme-text-secondary)] font-mono mt-0.5 font-medium">
+                                            <div className="text-xs text-[var(--theme-text-secondary)] font-mono mt-0.5 font-medium">
                                                 {shift.counterNumber || shift.counter_number || 'Counter 1'}
                                             </div>
-                                            {shift.terminalId && <div className="text-[9px] text-[var(--theme-text-muted)] font-mono mt-0.5">{t('posCommand.counterIdentifier')}: {shift.terminalId}</div>}
+                                            {shift.terminalId && <div className="text-xs text-[var(--theme-text-muted)] font-mono mt-0.5">{t('posCommand.counterIdentifier')}: {shift.terminalId}</div>}
                                         </td>
 
                                         {/* Start Time */}
-                                        <td className="py-2 px-3 text-[11px] text-[var(--theme-text-secondary)]">
+                                        <td className="py-2 px-3 text-xs text-[var(--theme-text-secondary)]">
                                             {shift.startTime ? formatDateTime(shift.startTime) : 'N/A'}
                                         </td>
 
@@ -337,7 +337,7 @@ export const ShiftReconciliationTable: React.FC = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => handlePrintShiftZReport(shift)}
-                                                        className="px-2.5 py-1 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl transition-all flex items-center gap-1 text-[10px] font-semibold cursor-pointer active:scale-95 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                                        className="min-h-11 px-3 py-2 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] border border-[var(--theme-border-strong)] rounded-xl transition-colors flex items-center gap-1.5 text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]"
                                                         title="Print Z-Report Slip"
                                                     >
                                                         <Printer size={11} className="text-[var(--theme-accent)]" />
@@ -350,20 +350,20 @@ export const ShiftReconciliationTable: React.FC = () => {
                                                         <button
                                                             onClick={() => handleReconcile(shift.id, 'Reconciled')}
                                                             disabled={reconcilingId === shift.id}
-                                                            className="px-2.5 py-1 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] text-[10px] font-semibold rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                                            className="min-h-11 px-3 py-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] text-sm font-semibold rounded-xl transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]"
                                                         >
                                                             {t('posCommand.signOff')}
                                                         </button>
                                                         <button
                                                             onClick={() => handleReconcile(shift.id, 'Discrepancy_Flagged')}
                                                             disabled={reconcilingId === shift.id}
-                                                            className="px-2.5 py-1 bg-[var(--theme-status-danger)] hover:opacity-90 text-[var(--theme-status-danger-text)] text-[10px] font-semibold rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
+                                                            className="min-h-11 px-3 py-2 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] text-sm font-semibold rounded-xl transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]"
                                                         >
                                                             {t('posCommand.flagDiscrepancy')}
                                                         </button>
                                                     </>
                                                 ) : shift.reconciledBy ? (
-                                                    <span className="text-[10px] text-[var(--theme-text-muted)] font-sans inline-flex items-center gap-1" title={`Reconciled at ${shift.reconciledAt}`}>
+                                                    <span className="text-xs text-[var(--theme-text-muted)] font-sans inline-flex items-center gap-1" title={`Reconciled at ${shift.reconciledAt}`}>
                                                         <CheckCircle size={10} className="text-[var(--theme-status-success)] shrink-0" />
                                                         <span>{shift.reconciledBy}</span>
                                                     </span>

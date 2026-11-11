@@ -8,7 +8,7 @@ import {
     Target, Lock, Play
 } from 'lucide-react';
 import { CURRENCY_SYMBOL } from '../../../constants';
-import { posCommandSurfaceClass } from '../presentation';
+import { posCommandSurfaceBaseClass } from '../presentation';
 
 export const DashboardKPIs: React.FC = () => {
     const { t } = useLanguage();
@@ -55,13 +55,13 @@ export const DashboardKPIs: React.FC = () => {
         ? Math.min((metricValue / metricTarget) * 100, 100)
         : null;
 
-    const kpiCardClass = `${posCommandSurfaceClass} min-h-44 flex flex-col justify-between`;
+    const kpiCardClass = 'pos-command-metric flex flex-col justify-between';
 
     return (
         <div className="space-y-4 sm:space-y-5">
             {/* Drawer Inactive Zero-State Banner for Cashiers */}
             {!activeShift && !isCentralHQ && (
-                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-status-warning-border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
+                <div className={`${posCommandSurfaceBaseClass} p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4`}>
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-2xl bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] flex items-center justify-center shrink-0">
                             <Lock size={16} />
@@ -78,7 +78,7 @@ export const DashboardKPIs: React.FC = () => {
                     <button
                         type="button"
                         onClick={() => setIsStartShiftModalOpen(true)}
-                        className="w-full sm:w-auto min-h-11 justify-center px-4 py-2 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] text-sm font-semibold rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shrink-0 shadow-2xs touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="w-full sm:w-auto min-h-11 justify-center px-4 py-2 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] text-sm font-semibold rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
                         <Play size={14} className="fill-current" />
                         <span>{t('posCommand.startDailyShift')}</span>
@@ -87,15 +87,15 @@ export const DashboardKPIs: React.FC = () => {
             )}
 
             {/* Operating metrics */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className={`${posCommandSurfaceBaseClass} pos-command-metrics overflow-hidden`}>
                 {/* Card 1: Shift Progress & Target */}
                 <div className={kpiCardClass}>
                     <div>
                         <div className="flex justify-between items-center mb-3">
-                            <div className="w-9 h-9 rounded-2xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                                 <Target size={16} />
                             </div>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20">
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] tabular-nums">
                                 {progressPercent === null ? '—' : `${progressPercent.toFixed(1)}%`}
                             </span>
                         </div>
@@ -103,12 +103,12 @@ export const DashboardKPIs: React.FC = () => {
                             {isCentralHQ ? t('posCommand.shiftTarget') || 'Shift Target' : t('posCommand.ordersAndTarget')}
                         </h3>
                         <div className="flex flex-wrap items-baseline gap-1">
-                            <span className="text-2xl font-bold font-mono tracking-tight tabular-nums text-[var(--theme-text-primary)]">
+                            <span className="text-2xl font-semibold tabular-nums tracking-tight text-[var(--theme-text-primary)]">
                                 {isCentralHQ
                                     ? `${CURRENCY_SYMBOL} ${totalRevenue.toLocaleString()}`
                                     : shiftTxCount}
                             </span>
-                            <span className="text-xs text-[var(--theme-text-secondary)] font-mono font-medium">
+                            <span className="text-xs text-[var(--theme-text-secondary)] tabular-nums font-medium">
                                 / {isCentralHQ
                                     ? periodRevenueTarget === null
                                         ? t('posCommand.targetNotSet')
@@ -117,7 +117,7 @@ export const DashboardKPIs: React.FC = () => {
                             </span>
                         </div>
                     </div>
-                    <div className="mt-2 pt-2 border-t border-[var(--theme-border)]">
+                    <div className="mt-3 pt-2">
                         <div className="relative h-1 bg-[var(--theme-bg-subtle)] rounded-full overflow-hidden mb-1.5">
                             <div
                                 role="progressbar"
@@ -130,7 +130,7 @@ export const DashboardKPIs: React.FC = () => {
                                 style={{ width: `${progressPercent ?? 0}%` }}
                             />
                         </div>
-                        <div className="flex items-center justify-between text-[10px] text-[var(--theme-text-secondary)] gap-1">
+                        <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)] gap-1">
                             <span className="flex items-center gap-1 truncate">
                                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${activeShift ? 'bg-[var(--theme-status-success)]' : 'bg-[var(--theme-text-muted)]'}`} />
                                 <span className="truncate">
@@ -139,7 +139,7 @@ export const DashboardKPIs: React.FC = () => {
                                         : activeShift ? t('posCommand.shiftOpen') : t('posCommand.noActiveShift')}
                                 </span>
                             </span>
-                            <span className="font-mono text-[10px] shrink-0">{dateRange}</span>
+                            <span className="tabular-nums text-xs shrink-0">{dateRange}</span>
                         </div>
                     </div>
                 </div>
@@ -148,7 +148,7 @@ export const DashboardKPIs: React.FC = () => {
                 <div className={kpiCardClass}>
                     <div>
                         <div className="flex justify-between items-center mb-3">
-                            <div className="w-9 h-9 rounded-2xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                                 <ShieldCheck size={16} />
                             </div>
                             <div className="flex items-center gap-1">
@@ -164,7 +164,7 @@ export const DashboardKPIs: React.FC = () => {
                                         {isRevealed ? <EyeOff size={12} /> : <Eye size={12} />}
                                     </button>
                                 )}
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                                     {isCentralHQ && isRevealed && cashSummaryAvailable ? t('posCommand.visibleToHQ') : t('posCommand.blindView')}
                                 </span>
                             </div>
@@ -172,13 +172,13 @@ export const DashboardKPIs: React.FC = () => {
                         <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {t('pos.cashInDrawer') || 'Cash Drawer'}
                         </h3>
-                        <p className="text-2xl font-bold font-mono tracking-tight tabular-nums text-[var(--theme-text-primary)]">
+                        <p className="text-2xl font-semibold tabular-nums tracking-tight text-[var(--theme-text-primary)]">
                             {isCentralHQ && isRevealed && cashSummaryAvailable
                                 ? `${CURRENCY_SYMBOL} ${cashInDrawer.toLocaleString()}`
                                 : t('posCommand.protectedBlind')}
                         </p>
                     </div>
-                    <div className="mt-2 pt-2 border-t border-[var(--theme-border)] flex items-center justify-between text-[10px] text-[var(--theme-text-secondary)]">
+                    <div className="mt-3 pt-2 flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
                         <span>{t('posCommand.cashVisibility')}</span>
                         <span className="font-medium text-[var(--theme-text-primary)]">
                             {isCentralHQ && isRevealed && cashSummaryAvailable ? t('posCommand.revealed') : t('posCommand.hidden')}
@@ -190,20 +190,20 @@ export const DashboardKPIs: React.FC = () => {
                 <div className={kpiCardClass}>
                     <div>
                         <div className="flex justify-between items-center mb-3">
-                            <div className="w-9 h-9 rounded-2xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                                 <Activity size={16} />
                             </div>
                         </div>
                         <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {t('pos.transactions') || 'Completed Orders'}
                         </h3>
-                        <p className="text-2xl font-bold font-mono tracking-tight tabular-nums text-[var(--theme-text-primary)]">
+                        <p className="text-2xl font-semibold tabular-nums tracking-tight text-[var(--theme-text-primary)]">
                             {txCount.toLocaleString()}
                         </p>
                     </div>
-                    <div className="mt-2 pt-2 border-t border-[var(--theme-border)] flex items-center justify-between text-[10px] text-[var(--theme-text-secondary)]">
+                    <div className="mt-3 pt-2 flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
                         <span>{dateRange}</span>
-                        <span className="font-mono">{shiftTxCount} {t('posCommand.inShift')}</span>
+                        <span className="tabular-nums">{shiftTxCount} {t('posCommand.inShift')}</span>
                     </div>
                 </div>
 
@@ -211,22 +211,18 @@ export const DashboardKPIs: React.FC = () => {
                 <div className={kpiCardClass}>
                     <div>
                         <div className="flex justify-between items-center mb-3">
-                            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${
-                                returnCount > 0
-                                    ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)]'
-                                    : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]'
-                            }`}>
+                            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)]">
                                 <RefreshCw size={16} />
                             </div>
                         </div>
                         <h3 className="text-sm font-medium text-[var(--theme-text-secondary)] mb-1">
                             {t('pos.returns') || 'Refunded Orders'}
                         </h3>
-                        <p className="text-2xl font-bold font-mono tracking-tight tabular-nums text-[var(--theme-text-primary)]">
+                        <p className="text-2xl font-semibold tabular-nums tracking-tight text-[var(--theme-text-primary)]">
                             {returnCount}
                         </p>
                     </div>
-                    <div className="mt-2 pt-2 border-t border-[var(--theme-border)] flex items-center justify-between text-[10px] text-[var(--theme-text-secondary)]">
+                    <div className="mt-3 pt-2 flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
                         <span>{dateRange}</span>
                         <span>{t('posCommand.refundedOrPartial')}</span>
                     </div>

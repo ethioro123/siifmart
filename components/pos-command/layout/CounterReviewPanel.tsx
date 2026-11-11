@@ -46,7 +46,7 @@ export function CounterReviewPanel({ onBusyChange, surface = true }: { onBusyCha
                     type="button"
                     onClick={() => void query.refetch()}
                     disabled={query.isFetching || mutation.isPending}
-                    className="min-h-11 px-3 rounded-xl bg-[var(--theme-bg-subtle)]/70 hover:bg-[var(--theme-bg-card-hover)] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] disabled:opacity-50"
+                    className="ui-action ui-action--secondary pos-command-review-control"
                 >
                     {t('pos.counterRefresh')}
                 </button>
@@ -57,36 +57,36 @@ export function CounterReviewPanel({ onBusyChange, surface = true }: { onBusyCha
                 <p className="text-[var(--theme-text-secondary)]">{t('pos.counterReviewEmpty')}</p>
             )}
             {shifts.map(row => (
-                <article key={row.id} className="p-4 rounded-2xl bg-[var(--theme-bg-subtle)]/65 space-y-3">
-                    <p className="font-mono font-semibold">{row.counter_number} · {row.cashier_name} · {currencySymbol} {Number(row.variance).toLocaleString()}</p>
+                <article key={row.id} className="py-4 border-t border-[var(--theme-border)] space-y-3">
+                    <p className="font-semibold tabular-nums">{row.counter_number} · {row.cashier_name} · {currencySymbol} {Number(row.variance).toLocaleString()}</p>
                     {row.ledger_version === 0 && <p role="status" className="text-[var(--theme-text-secondary)]">{t('pos.counterLegacyReview')}</p>}
-                    <label className="block text-xs">
+                    <label className="block text-sm">
                         {t('pos.counterReviewNotes')}
                         <textarea
                             maxLength={2000}
                             value={notes[row.id] || ''}
                             onChange={event => setNotes({ ...notes, [row.id]: event.target.value })}
-                            className="mt-1 block min-h-20 w-full resize-y p-3 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                            className="ui-input mt-1 block w-full"
                         />
                     </label>
                     <button
                         type="button"
                         disabled={mutation.isPending || saved.includes(row.id) || (notes[row.id] || '').trim().length < 5}
                         onClick={() => void decide({ id: row.id, type: 'shift', notes: notes[row.id] })}
-                        className="min-h-11 px-4 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] disabled:opacity-50"
+                        className="ui-action ui-action--primary pos-command-review-control"
                     >
                         {saved.includes(row.id) ? t('common.completed') : t('pos.counterReviewSubmit')}
                     </button>
                 </article>
             ))}
             {drops.map(row => (
-                <article key={row.id} className="p-4 rounded-2xl bg-[var(--theme-bg-subtle)]/65 flex flex-wrap items-center justify-between gap-3">
-                    <p className="font-mono font-semibold">{row.cashier_name} · {row.currency} {Number(row.amount).toLocaleString()} · {row.safe_bag_number}</p>
+                <article key={row.id} className="py-4 border-t border-[var(--theme-border)] flex flex-wrap items-center justify-between gap-3">
+                    <p className="font-semibold tabular-nums">{row.cashier_name} · {row.currency} {Number(row.amount).toLocaleString()} · {row.safe_bag_number}</p>
                     <button
                         type="button"
                         disabled={mutation.isPending || saved.includes(row.id)}
                         onClick={() => void decide({ id: row.id, type: 'drop', notes: '' })}
-                        className="min-h-11 px-4 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] disabled:opacity-50"
+                        className="ui-action ui-action--primary pos-command-review-control"
                     >
                         {saved.includes(row.id) ? t('common.completed') : t('pos.counterDropApprove')}
                     </button>

@@ -24,6 +24,8 @@
   --theme-bg-app: #181818;
   --theme-bg-panel: #202020;
   --theme-bg-card: #202020;
+  --theme-bg-overlay: #242424;
+  --theme-bg-disabled: #262626;
   --theme-bg-card-hover: #303030;
   --theme-bg-subtle: #262626;
 
@@ -78,7 +80,7 @@
   --theme-text-primary: #F2F2F2;
   --theme-text-secondary: #B8B8B8;
   --theme-text-muted: #A3A3A3;
-
+  --theme-text-disabled: #A3A3A3;
   /* Calm but Clear Status Palette (Dark Mode) */
   --theme-status-success: #91D5A6;
   --theme-status-success-bg: #1D3024;
@@ -185,6 +187,8 @@
   --theme-bg-app: #FAF9F7;
   --theme-bg-panel: #FFFFFF;
   --theme-bg-card: #FFFFFF;
+  --theme-bg-overlay: #FFFFFF;
+  --theme-bg-disabled: #F1F0ED;
   --theme-bg-card-hover: #E9E8E4;
   --theme-bg-subtle: #F5F4F1;
 
@@ -239,7 +243,7 @@
   --theme-text-primary: #202020;
   --theme-text-secondary: #595959;
   --theme-text-muted: #666666;
-
+  --theme-text-disabled: #666666;
   /* Calm but Clear Status Palette (Light Mode) */
   --theme-status-success: #17653A;
   --theme-status-success-bg: #EDF8F0;
