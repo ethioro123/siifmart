@@ -106,7 +106,7 @@ export default function Logo({
   const [imgError, setImgError] = useState(false);
 
   const effectiveLogoUrl =
-    propLogoUrl !== undefined ? propLogoUrl : settings?.logoUrl || settings?.posReceiptLogo;
+    propLogoUrl !== undefined ? propLogoUrl : settings?.logoUrl;
   const effectiveStoreName = propStoreName || settings?.storeName || 'SIIFMART';
 
   // Balanced proportional typography matching the compact emblem height
@@ -114,6 +114,35 @@ export default function Logo({
 
   const hasDisplayOverride = /\b(hidden|block|inline-block|flex|inline-flex)\b/.test(className);
   const containerClass = `${hasDisplayOverride ? '' : 'inline-flex '}items-center select-none ${className}`.trim();
+
+  // Stacked variant: Centered refined emblem + wordmark + SINCE 2026 (login, lock screen, splash)
+  if (variant === 'stacked') {
+    const stackedEmblemSize = Math.round(size * 1.35);
+    const stackedTitleSize = `${Math.max(16, Math.round(size * 0.65))}px`;
+    return (
+      <div className={`inline-flex flex-col items-center gap-3 select-none ${className}`.trim()}>
+        {effectiveLogoUrl && !imgError ? (
+          <img
+            src={effectiveLogoUrl}
+            alt={effectiveStoreName}
+            style={{ height: `${stackedEmblemSize}px` }}
+            className="object-contain grayscale contrast-125 shrink-0"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <SiifGroceryEmblem size={stackedEmblemSize} />
+        )}
+        {showText && (
+          <SiifWordmark
+            fontSize={stackedTitleSize}
+            storeName={effectiveStoreName}
+            showSince={showTagline}
+            centered={true}
+          />
+        )}
+      </div>
+    );
+  }
 
   // Wordmark-only variant: brand name without the emblem
   if (variant === 'wordmark') {
@@ -148,23 +177,6 @@ export default function Logo({
             centered={false}
           />
         )}
-      </div>
-    );
-  }
-
-  // Stacked variant: Centered refined emblem + wordmark + SINCE 2026 (login, lock screen, splash)
-  if (variant === 'stacked') {
-    const stackedEmblemSize = Math.round(size * 1.35);
-    const stackedTitleSize = `${Math.max(14, Math.round(size * 0.65))}px`;
-    return (
-      <div className={`inline-flex flex-col items-center gap-2 select-none ${className}`.trim()}>
-        <SiifGroceryEmblem size={stackedEmblemSize} />
-        <SiifWordmark
-          fontSize={stackedTitleSize}
-          storeName={effectiveStoreName}
-          showSince={showTagline}
-          centered={true}
-        />
       </div>
     );
   }

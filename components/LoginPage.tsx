@@ -93,7 +93,7 @@ export default function LoginPage() {
 
   return (
     <div
-      className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-[var(--theme-bg-app)] transition-colors duration-300"
+      className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-[var(--theme-bg-app)] transition-colors duration-300 animate-in fade-in duration-200"
       style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 1rem)' }}
     >
 
@@ -118,12 +118,12 @@ export default function LoginPage() {
         )}
 
         {/* Center: Main Login Card */}
-        <div className="max-w-[440px] w-full shrink-0 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-3xl p-8 sm:p-10 relative z-10 shadow-2xl transition-all duration-300">
+        <div className="max-w-[440px] w-full shrink-0 ui-panel p-8 sm:p-10 relative z-10 shadow-2xl transition-all duration-300">
 
           {/* Header Branding section */}
           <div className="flex flex-col items-center justify-center mb-6">
             <div className="mb-2 select-none flex flex-col items-center">
-              <Logo variant="stacked" size={32} className="justify-center" />
+              <Logo variant="stacked" size={38} className="justify-center" />
             </div>
             <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase tracking-[0.25em] font-bold mt-1 select-none text-center px-4">
               {mode === 'login' ? (settings?.slogan || 'Operations Access Portal') : 'Security Recovery'}

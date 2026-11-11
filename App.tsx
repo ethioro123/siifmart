@@ -31,46 +31,6 @@ const LocationSelect = lazy(() => import('./pages/LocationSelect'));
 const Profile = lazy(() => import('./pages/Profile'));
 const MigrationPanel = lazy(() => import('./pages/MigrationPanel'));
 
-/**
- * Minimal Apple boot-style progress indicator.
- * Progressively and smoothly advances forward, syncing with real data hydration.
- */
-function AppleBootProgress({ realProgress }: { realProgress: number }) {
-  const [progress, setProgress] = React.useState(8);
-
-  React.useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress(prev => {
-        // If real data progress is higher, smoothly catch up towards it
-        if (realProgress > 0 && realProgress > prev) {
-          return Math.min(100, prev + Math.max(2, (realProgress - prev) * 0.35));
-        }
-        // Continuous organic Apple startup pacing
-        if (prev < 35) return prev + 2.5;
-        if (prev < 65) return prev + 1.8;
-        if (prev < 85) return prev + 1.0;
-        if (prev < 95) return prev + 0.3;
-        return prev;
-      });
-    }, 70);
-
-    return () => clearInterval(timer);
-  }, [realProgress]);
-
-  const activePercent = Math.min(100, Math.max(progress, realProgress || 0));
-
-  return (
-    <div className="w-48 sm:w-56 mt-10">
-      <div className="w-full h-[3px] bg-[color-mix(in_srgb,var(--theme-overlay)_10%,transparent)] rounded-full overflow-hidden">
-        <div
-          style={{ width: `${activePercent}%` }}
-          className="h-full bg-[var(--theme-primary)] rounded-full transition-all duration-200 ease-out"
-        />
-      </div>
-    </div>
-  );
-}
-
 // Fallback loader for code splitting
 function ModuleLoader() {
   return (
@@ -96,11 +56,17 @@ import { systemConfigService } from './services/supabase.service';
 import { initializeAvatarsBucket } from './services/imageStorage.service';
 import StagingEnvironmentBanner from './components/StagingEnvironmentBanner';
 import Logo from './components/Logo';
+import AppleBootProgress from './components/AppleBootProgress';
 
 export default function App() {
   useCapacitor();
   const { user, loading } = useStore();
   const { activeSite, cleanupAdminProducts, isDataInitialLoading, loadError, loadingProgress, settings } = useData();
+
+  const [bootFinished, setBootFinished] = React.useState(false);
+  const [bootFading, setBootFading] = React.useState(false);
+
+  const isDataReady = !loading && (!user || !isDataInitialLoading);
 
   React.useEffect(() => {
     const isStaging = import.meta.env.MODE === 'staging';
@@ -166,30 +132,42 @@ export default function App() {
       document.removeEventListener('wheel', preventWheelZoom);
     };
   }, []);
-  // Initial Auth/Data Loading State
-  if (loading || (user && isDataInitialLoading)) {
-    // Calculate progress based on entities loaded
+  // Initial Auth/Data Startup Screen
+  if (!bootFinished) {
     const progressPercent = loadingProgress?.total > 0
       ? Math.round((loadingProgress.loaded / loadingProgress.total) * 100)
       : 0;
 
     return (
-      <div className="min-h-screen bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] flex flex-col items-center justify-center p-6 select-none transition-colors duration-200">
-        {/* Brand Display — Pure, Simple, Elegant Apple Presentation */}
+      <div
+        className={`min-h-screen bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] flex flex-col items-center justify-center p-6 select-none transition-all duration-200 ${
+          bootFading ? 'opacity-0 scale-[0.99] pointer-events-none' : 'opacity-100 scale-100'
+        }`}
+      >
+        {/* Brand Display — Pure, Simple, Elegant Presentation */}
         <div className="flex flex-col items-center text-center">
-          <Logo variant="stacked" size={36} />
+          <Logo variant="stacked" size={56} />
         </div>
 
-        {/* Minimal Apple Precision Progress Bar */}
-        <AppleBootProgress realProgress={progressPercent} />
+        {/* Minimal Precision Progress Bar */}
+        <AppleBootProgress
+          isReady={isDataReady && !loadError}
+          realProgress={progressPercent}
+          hasError={Boolean(loadError)}
+          onComplete={() => {
+            setBootFading(true);
+            setTimeout(() => setBootFinished(true), 220);
+          }}
+        />
 
         {/* Error Display with Retry */}
         {loadError && (
-          <div className="mt-8 p-4 border border-[var(--theme-status-danger-border)] rounded-2xl max-w-sm w-full text-center">
-            <p className="text-xs text-[var(--theme-status-danger-text)] mb-2">{loadError}</p>
+          <div className="mt-8 p-4 border border-[var(--theme-status-danger-border)] rounded-2xl max-w-sm w-full text-center bg-[var(--theme-status-danger-bg)] animate-in fade-in">
+            <p className="text-xs text-[var(--theme-status-danger-text)] mb-3 leading-relaxed">{loadError}</p>
             <button
+              type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-1.5 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-xs font-semibold rounded-lg transition-opacity hover:bg-[var(--theme-primary-hover)] active:scale-95 cursor-pointer"
+              className="px-4 py-1.5 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-xs font-semibold rounded-xl transition-all hover:bg-[var(--theme-primary-hover)] active:scale-95 cursor-pointer shadow-xs"
             >
               Retry
             </button>
