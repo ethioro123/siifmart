@@ -11,6 +11,7 @@ import { useData } from '../../../contexts/DataContext';
 import { resolveReceivingPolicy } from '../../../utils/receivingPolicy';
 import { canDeleteTransferManifest, isTransferManager } from '../../../utils/transferGovernance';
 import { TransferLineItemRow } from './TransferLineItemRow';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface TransferJobDetailsProps {
     selectedJob: WMSJob | null;
@@ -52,8 +53,10 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
     const isBlindReceiving = resolveReceivingPolicy(settings, effectiveCountry).blind;
     const approval = useApproveTransferPicking();
     const [loading, setLoading] = useState<'approve' | 'reject' | 'delete' | null>(null);
+    const isVisible = Boolean(selectedJob && isDetailsOpen && !['PICK', 'PACK', 'DISPATCH'].includes(selectedJob.type));
+    const dialogRef = useFulfillmentDialogFocus(isVisible, () => setSelectedJob(null), !loading);
 
-    if (!selectedJob || !isDetailsOpen || ['PICK', 'PACK', 'DISPATCH'].includes(selectedJob.type)) return null;
+    if (!selectedJob || !isVisible) return null;
 
     const isManager = isTransferManager(user);
     const transferStatus = selectedJob.transferStatus || selectedJob.status || 'Requested';
@@ -128,8 +131,8 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_80%,transparent)] animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-xl flex flex-col overflow-hidden relative">
+        <div className="workspace-modal fixed inset-0 z-[150] flex items-center justify-center p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)]">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.transferDetails')} className="ui-dialog w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden relative">
                 {/* Header */}
                 <div className="px-5 sm:px-6 py-4 border-b border-[var(--theme-border)] bg-[var(--theme-bg-card)] shrink-0 z-10">
                     <div className="flex justify-between items-center gap-3">
@@ -148,7 +151,7 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-[var(--theme-text-secondary)] font-medium">
                                     <span className="flex items-center gap-1.5 text-[var(--theme-text-primary)] font-semibold">
-                                        <span className={`w-2 h-2 rounded-full ${transferStatus === 'Received' ? 'bg-[var(--theme-status-success-bg)]' : 'bg-[var(--theme-status-warning-bg)]'}`} />
+                                        <span className={`w-2 h-2 rounded-full ${transferStatus === 'Received' ? 'bg-[var(--theme-status-success)]' : 'bg-[var(--theme-status-warning)]'}`} />
                                         {getLocalizedStatus(transferStatus)}
                                     </span>
                                     <span>•</span>
@@ -181,7 +184,7 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
                         <button
                             onClick={() => setSelectedJob(null)}
                             aria-label={t('warehouse.dismiss')}
-                            className="p-2 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0"
+                            className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                         >
                             <X size={18} />
                         </button>

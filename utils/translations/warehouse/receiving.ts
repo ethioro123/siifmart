@@ -137,6 +137,7 @@ export const receiving: TranslationBlock = {
     totalReceived: { en: 'Total Received', am: 'ጠቅላላ የተቀበለ', or: 'Waliigala Fudhatame' },
     discrepancyDetected: { en: 'Discrepancy Detected', am: 'ልዩነት ተገኝቷል', or: 'Baqiyyaan Argameera' },
     missingItems: { en: 'missing items', am: 'የጎደሉ ዕቃዎች', or: 'meeshalee hir\'atan' },
+    finalizingPartialReceipt: { en: 'Finalizing with {count} missing items. This will be recorded as a partial receipt.', am: '{count} የጎደሉ ዕቃዎች ቢኖሩም ማጠናቀቅ። ይህ እንደ ከፊል ቅበላ ይመዘገባል።', or: 'Meeshalee {count} hir’atan waliin xumuruu. Kun akka fudhannaa gartokkeetti galmaa’a.' },
     partialReceipt: { en: 'Partial Receipt', am: 'ከፊል ቅበላ', or: 'Fudhannaa Gariixee' },
     productAttributes: { en: 'Product Attributes', am: 'የምርት መገለጫዎች', or: 'Amaloota Oomishaa' },
     req: { en: 'Req', am: 'የሚፈለግ', or: 'Kan Barbaadamu' },

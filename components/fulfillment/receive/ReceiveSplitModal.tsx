@@ -18,6 +18,7 @@ import { Step2ReceiveQualityBatch } from './steps/Step2ReceiveQualityBatch';
 import { Step3ReceiveHandover } from './steps/Step3ReceiveHandover';
 import { SplitVariant } from './ReceiveSplitCard';
 import { useReceiveBarcodeCheck } from './hooks/useReceiveBarcodeCheck';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface ReceiveSplitModalProps {
     splitReceivingItem: any;
@@ -233,10 +234,11 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
         setSplitReceivingPO(null);
         setSplitVariants([]);
     };
+    const dialogRef = useFulfillmentDialogFocus(true, handleClose, !isSubmitting && !localSubmitting);
 
     return (
-        <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-x-hidden animate-in fade-in duration-200">
-            <div role="dialog" aria-modal="true" aria-labelledby="receive-item-title" className="w-full max-w-3xl h-[92dvh] md:h-[88vh] rounded-3xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-2xl relative overflow-hidden flex flex-col">
+        <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-x-hidden">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="receive-item-title" className="ui-dialog w-full max-w-3xl h-[92dvh] md:h-[88vh] relative overflow-hidden flex flex-col">
                 {/* Header */}
                 <div className="p-4 sm:p-5 border-b border-[var(--theme-border)] bg-[var(--theme-bg-card)] shrink-0 z-10 flex justify-between items-start">
                     <div className="min-w-0 pr-3">
@@ -247,7 +249,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                     <button
                         type="button"
                         onClick={handleClose}
-                        className="min-w-[44px] min-h-[44px] rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors shrink-0"
+                        className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                         aria-label={t('warehouse.dismiss')}
                     >
                         <X size={18} />

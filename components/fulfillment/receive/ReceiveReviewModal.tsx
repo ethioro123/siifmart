@@ -6,6 +6,7 @@ import { convertToSellableUnits } from '../useReceiving';
 import { formatPackBadge, formatPOItemDescription } from '../../procurement/utils';
 import { buildPOJobsReceivedMap, resolvePOLineItemProgress } from './receiveQuantityResolver';
 import { ItemAttributeBadges } from '../ItemAttributeBadges';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface ReceiveReviewModalProps {
     po: PurchaseOrder;
@@ -25,6 +26,7 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
     t
 }) => {
     const { allProducts } = useFulfillment();
+    const dialogRef = useFulfillmentDialogFocus(true, onClose, !isSubmitting);
 
     // Calculate stats
     const stats = useMemo(() => {
@@ -58,8 +60,8 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
     const isFullyReceived = stats.totalReceivedSellable >= stats.totalExpectedSellable;
 
     return (
-        <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center p-2 sm:p-4 z-[150] overflow-x-hidden animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] relative shadow-2xl">
+        <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center p-2 sm:p-4 z-[150] overflow-x-hidden">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.finalizeManifest')} className="ui-dialog w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] relative">
                 {/* Header */}
                 <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-subtle)]">
                     <div>
@@ -67,14 +69,14 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
                             <FileText className="text-[var(--theme-text-primary)]" size={20} />
                             {t('warehouse.finalizeManifest')}
                         </h3>
-                        <p className="text-[11px] text-[var(--theme-text-secondary)] font-medium mt-1.5 font-mono">
-                            Manifest #{po.poNumber} • <span className="text-[var(--theme-text-primary)] font-semibold">{po.supplierName}</span>
+                        <p className="text-sm text-[var(--theme-text-secondary)] font-medium mt-1.5 font-mono">
+                            {t('warehouse.poNumber')}: {po.poNumber} • <span className="text-[var(--theme-text-primary)] font-semibold">{po.supplierName}</span>
                         </p>
                     </div>
                     <button
                         onClick={onClose}
                         className="p-2.5 rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation cursor-pointer"
-                        aria-label="Close"
+                        aria-label={t('warehouse.dismiss')}
                     >
                         <X size={20} />
                     </button>
@@ -85,8 +87,8 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
 
                     {/* Summary Stats */}
                     <div className="grid grid-cols-2 gap-3 md:gap-4">
-                        <div className="p-4 md:p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-center shadow-sm">
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1.5">{t('warehouse.totalOrdered')}</p>
+                        <div className="ui-card p-4 md:p-5 text-center">
+                            <p className="text-sm text-[var(--theme-text-secondary)] font-medium mb-1.5">{t('warehouse.totalOrdered')}</p>
                             <p className="text-xl md:text-2xl font-bold text-[var(--theme-text-primary)] tabular-nums font-mono leading-none">
                                 {stats.totalExpectedSellable} <span className="text-xs text-[var(--theme-text-secondary)] font-normal">{t('warehouse.unitsLabel')}</span>
                             </p>
@@ -96,8 +98,8 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
                                 </p>
                             )}
                         </div>
-                        <div className={`p-4 md:p-5 rounded-2xl border text-center transition-all shadow-sm ${isFullyReceived ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] text-[var(--theme-text-primary)]'}`}>
-                            <p className="text-[11px] uppercase font-semibold tracking-wider mb-1.5 text-[var(--theme-text-secondary)]">{t('warehouse.totalReceived')}</p>
+                        <div className={`ui-card p-4 md:p-5 text-center ${isFullyReceived ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]' : ''}`}>
+                            <p className="text-sm font-medium mb-1.5 text-[var(--theme-text-secondary)]">{t('warehouse.totalReceived')}</p>
                             <p className="text-xl md:text-2xl font-bold tabular-nums font-mono leading-none">
                                 {stats.totalReceivedSellable} <span className="text-xs opacity-75 font-normal">{t('warehouse.unitsLabel')}</span>
                             </p>
@@ -105,21 +107,20 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
                     </div>
 
                     {!isFullyReceived && (
-                        <div className="p-4 md:p-5 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl flex gap-3 shadow-sm border-l-4 border-l-[var(--theme-status-warning-border)]">
-                            <AlertTriangle className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] shrink-0" size={20} />
+                        <div className="p-4 md:p-5 bg-[var(--theme-status-warning-bg)] rounded-2xl flex gap-3">
+                            <AlertTriangle className="text-[var(--theme-status-warning-text)] shrink-0" size={20} />
                             <div>
-                                <h4 className="text-sm font-semibold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] tracking-tight">{t('warehouse.discrepancyDetected')}</h4>
-                                <p className="text-[11px] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] mt-1 font-medium leading-relaxed">
-                                    Finalizing with {stats.totalExpectedSellable - stats.totalReceivedSellable} {t('warehouse.missingItems')}.
-                                    Marked as <span className="font-semibold underline decoration-[color-mix(in_srgb,var(--theme-status-warning-text)_30%,transparent)]">{t('warehouse.partialReceipt')}</span>.
+                                <h4 className="text-sm font-semibold text-[var(--theme-status-warning-text)] tracking-tight">{t('warehouse.discrepancyDetected')}</h4>
+                                <p className="text-sm text-[var(--theme-status-warning-text)] mt-1 leading-relaxed">
+                                    {t('warehouse.finalizingPartialReceipt').replace('{count}', String(stats.totalExpectedSellable - stats.totalReceivedSellable))}
                                 </p>
                             </div>
                         </div>
                     )}
 
-                    <div className="rounded-2xl border border-[var(--theme-border)] overflow-hidden bg-[var(--theme-bg-card)] shadow-sm relative">
+                    <div className="ui-card overflow-hidden relative">
                         <table className="w-full text-sm text-left">
-                            <thead className="bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider text-[11px] border-b border-[var(--theme-border)]">
+                            <thead className="bg-[var(--theme-thead-bg)] text-[var(--theme-text-secondary)] font-semibold text-sm border-b border-[var(--theme-border-subtle)]">
                                 <tr>
                                     <th className="p-3 md:p-4">{t('warehouse.productAttributes')}</th>
                                     <th className="p-3 md:p-4 text-center">{t('warehouse.req')}</th>
@@ -177,7 +178,7 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
                 <div className="p-4 md:p-6 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex flex-col md:flex-row gap-3 justify-end shrink-0">
                     <button
                         onClick={onClose}
-                        className="w-full md:w-auto px-8 py-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] text-xs uppercase tracking-wider font-semibold min-h-[44px] transition-colors order-2 md:order-1 touch-manipulation cursor-pointer"
+                        className="ui-action ui-action--secondary w-full md:w-auto min-h-11 order-2 md:order-1 touch-manipulation cursor-pointer"
                         disabled={isSubmitting}
                     >
                         {t('warehouse.dismiss')}
@@ -185,7 +186,7 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
                     <button
                         onClick={onFinalize}
                         disabled={isSubmitting}
-                        className="w-full md:w-auto px-8 py-3 rounded-xl bg-[var(--theme-accent)] hover:opacity-90 border border-[var(--theme-accent-subtle-border)] active:scale-95 text-[var(--theme-accent-text,var(--theme-text-primary))] font-semibold text-xs uppercase tracking-wider min-h-[44px] flex items-center justify-center gap-2 transition-all order-1 md:order-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm touch-manipulation cursor-pointer"
+                        className="ui-action ui-action--primary w-full md:w-auto min-h-11 order-1 md:order-2 touch-manipulation cursor-pointer"
                     >
                         {isSubmitting ? (
                             <>

@@ -7,6 +7,7 @@ import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useStore } from '../../../contexts/CentralStore';
 import { ItemAttributeBadges } from '../ItemAttributeBadges';
 import { resolveFulfillmentWorker } from '../../../utils/fulfillmentUserResolver';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface PutawayDetailsModalProps {
     selectedItem: WMSJob;
@@ -28,6 +29,7 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
     onDeleteJob
 }) => {
     const { user } = useStore();
+    const dialogRef = useFulfillmentDialogFocus(true, onClose);
     const { allProducts } = useFulfillment();
     const canDelete = ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
 
@@ -76,8 +78,8 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl w-full max-w-2xl shadow-2xl flex flex-col h-full max-h-[90vh] overflow-hidden relative">
+        <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-y-auto">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-2xl flex flex-col h-full max-h-[90vh] overflow-hidden relative">
                 {/* Header */}
                 <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-subtle)] relative z-10">
                     <div className="flex gap-4">
@@ -86,13 +88,13 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                         </div>
                         <div>
                             <div className="flex items-center gap-2.5 mb-1.5">
-                                <h3 className="text-lg md:text-xl font-bold text-[var(--theme-text-primary)] tracking-tight font-mono leading-none">#{data.reference}</h3>
+                                <h3 className="text-lg md:text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight font-mono leading-none">#{data.reference}</h3>
                                 <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border ${data.status === 'Completed' ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] text-[var(--theme-text-secondary)]'}`}>
                                     {data.status === 'Completed' ? t('warehouse.completed') : data.status === 'Pending' ? t('warehouse.pending') : t('warehouse.inProgress')}
                                 </span>
                             </div>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)]" />
+                            <p className="text-sm text-[var(--theme-text-secondary)] font-medium flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success)]" />
                                 {data.title}
                             </p>
                         </div>

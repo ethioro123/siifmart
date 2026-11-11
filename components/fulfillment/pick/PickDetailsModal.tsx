@@ -9,6 +9,7 @@ import { formatProductSize, formatPackagingDescription, getSellUnit } from '../.
 import { PickAmendModal } from './PickAmendModal';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { resolveFulfillmentWorker } from '../../../utils/fulfillmentUserResolver';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface PickDetailsModalProps {
     selectedItem: WMSJob;
@@ -32,6 +33,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
     onDeleteJob
 }) => {
     const { t } = useLanguage();
+    const dialogRef = useFulfillmentDialogFocus(true, onClose);
     const { user, jobs, wmsJobsService, addNotification, refreshData } = useFulfillment();
     const [amendModalOpen, setAmendModalOpen] = useState(false);
 
@@ -104,17 +106,17 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
 
     return (
         <>
-        <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl w-full max-w-4xl shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden animate-in zoom-in-95 duration-200 relative">
+        <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-y-auto">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-4xl flex flex-col max-h-[92dvh] overflow-hidden relative">
                 {/* Header */}
                 <div className="p-4 sm:p-6 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-card)] shrink-0 z-10">
                     <div className="flex gap-4 items-start">
-                        <div className="p-3 rounded-2xl border border-[var(--theme-accent)]/20 bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] shrink-0">
+                        <div className="p-3 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] shrink-0">
                             <Package size={24} strokeWidth={1.75} />
                         </div>
                         <div>
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                <h3 className="text-xl font-bold text-[var(--theme-text-primary)] uppercase tracking-tight font-mono">{data.reference}</h3>
+                                <h3 className="text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight font-mono">{data.reference}</h3>
                                 <div className="flex gap-2">
                                     <span className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border ${
                                         isCompleted ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-status-danger-bg)] border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)]'
@@ -128,7 +130,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                                     )}
                                 </div>
                             </div>
-                            <p className="text-[var(--theme-accent)] text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                            <p className="text-sm text-[var(--theme-text-secondary)] font-medium flex items-center gap-1.5">
                                 <Box size={13} />
                                 {data.title}
                             </p>

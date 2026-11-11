@@ -11,6 +11,7 @@ import {
     PickAmendReasonCode
 } from '../../../services/pick-amendment.service';
 import { fetchLoginLocation } from '../../../utils/geolocationHelper';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface AmendLine {
     index: number;
@@ -50,6 +51,7 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
     const [reasonNotes, setReasonNotes] = useState('');
     const [gpsLocation, setGpsLocation] = useState<string>('Fetching GPS...');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const dialogRef = useFulfillmentDialogFocus(isOpen, onClose, !isSubmitting);
     const [step, setStep] = useState<'EDIT' | 'CONFIRM'>('EDIT');
 
     // Populate line items and capture GPS on open
@@ -155,8 +157,8 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] flex items-center justify-center z-[300] p-2 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden animate-in zoom-in-95 duration-200 relative">
+        <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[300] p-2 sm:p-4 overflow-y-auto">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.picking.amendPickQuantities')} className="ui-dialog w-full max-w-2xl flex flex-col max-h-[92dvh] overflow-hidden relative">
                 {/* Header */}
                 <div className="p-4 sm:p-6 border-b border-[var(--theme-border)] bg-[var(--theme-bg-card)] flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
@@ -165,12 +167,9 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h3 className="text-sm font-bold text-[var(--theme-text-primary)] uppercase tracking-wider">
+                                <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
                                     {t('warehouse.picking.amendPickQuantities')}
                                 </h3>
-                                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
-                                    Zero-Trust
-                                </span>
                             </div>
                             <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[var(--theme-text-secondary)] font-mono">
                                 <span>{formatJobId(job)}</span>
@@ -183,7 +182,7 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="w-10 h-10 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors shrink-0"
+                        className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                         aria-label={t('warehouse.dismiss')}
                     >
                         <X size={18} />
