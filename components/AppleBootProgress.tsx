@@ -1,4 +1,5 @@
 import React from 'react';
+import './AppleBootProgress.css';
 
 export interface AppleBootProgressProps {
   realProgress?: number;
@@ -24,6 +25,7 @@ export default function AppleBootProgress({
   }, [isReady, hasError]);
 
   const progress = isReady ? 100 : Math.max(0, Math.min(100, Number.isFinite(realProgress) ? realProgress : 0));
+  const indeterminate = progress === 0 && !isReady;
   return (
     <div
       role="progressbar"
@@ -35,8 +37,12 @@ export default function AppleBootProgress({
     >
       <div className="w-full h-1 bg-[var(--theme-border-subtle)] rounded-full overflow-hidden">
         <div
-          style={{ width: progress > 0 ? `${progress}%` : '33%' }}
-          className={`h-full bg-[var(--theme-primary)] rounded-full ${progress === 0 && !hasError ? 'motion-safe:animate-pulse' : ''}`}
+          style={{
+            width: indeterminate ? '33%' : '100%',
+            transform: indeterminate ? undefined : `scaleX(${progress / 100})`,
+            animationPlayState: hasError ? 'paused' : undefined,
+          }}
+          className={`h-full bg-[var(--theme-primary)] rounded-full ${indeterminate ? 'boot-progress-glide' : 'boot-progress-value'}`}
         />
       </div>
     </div>

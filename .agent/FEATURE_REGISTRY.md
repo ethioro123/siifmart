@@ -1,3 +1,4 @@
+- 2026-11-12: Smoothed boot indicator with a continuous transform-based glide while progress is unknown and eased scale updates for reported progress. Readiness still opens the app immediately; reduced motion disables animation and error state pauses the glide. Files: `components/AppleBootProgress.tsx`, `components/AppleBootProgress.css`.
 - 2026-11-12: First-page startup no longer waits for operational working sets:
   - App shell opens after session restoration; the boot bar completes on readiness without simulated progress, timeout bypass or completion hold/fade.
   - Operational queries and legacy multi-site batches wait for mounted screen demand. Territorial dashboards defer their embedded operational screen until primary summaries finish and its section approaches the viewport; store dashboards remain immediate.
