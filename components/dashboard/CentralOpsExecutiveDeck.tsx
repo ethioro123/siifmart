@@ -7,8 +7,9 @@ import {
     ShieldAlert, Building2, Layers, Truck, ArrowRightLeft
 } from 'lucide-react';
 import {
-    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip
 } from 'recharts';
+import { MeasuredChart } from './shared/MeasuredChart';
 import { GlassKPICard } from './widgets/GlassKPICard';
 import { DashboardMetrics } from '../../utils/metrics';
 import { SitePerformance } from './types';
@@ -149,7 +150,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                     </div>
 
                     <div className="h-[240px] sm:h-[280px] w-full min-w-0 relative overflow-hidden">
-                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                        <MeasuredChart>
                             <AreaChart data={revenueBySiteData}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                 <XAxis
@@ -198,7 +199,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                     fill="var(--chart-series-1)"
                                 />
                             </AreaChart>
-                        </ResponsiveContainer>
+                        </MeasuredChart>
                     </div>
                 </div>
 

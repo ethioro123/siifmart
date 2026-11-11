@@ -2,8 +2,9 @@ import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React from 'react';
 import { DollarSign, Award, TrendingUp, Package, Activity, Layers } from 'lucide-react';
 import {
-    AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+    AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip
 } from 'recharts';
+import { MeasuredChart } from '../shared/MeasuredChart';
 import { GlassKPICard } from '../widgets/GlassKPICard';
 import { DashboardSection } from '../widgets/DashboardSection';
 import { EmptyState } from '../widgets/EmptyState';
@@ -54,7 +55,7 @@ export const FinancialSection = ({
                         <span className="text-xs font-mono text-[var(--theme-text-secondary)]">Portfolio Distribution</span>
                     </div>
                     <div className="w-full h-[260px]">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <MeasuredChart>
                             <BarChart data={revenueByCategory} layout="vertical">
                                 <XAxis type="number" hide />
                                 <YAxis dataKey="name" type="category" width={110} tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -74,7 +75,7 @@ export const FinancialSection = ({
                                 />
                                 <Bar dataKey="value" fill="var(--chart-series-2)" barSize={14} radius={[0, 6, 6, 0]} />
                             </BarChart>
-                        </ResponsiveContainer>
+                        </MeasuredChart>
                     </div>
                 </WidgetErrorBoundary>
             </div>
@@ -132,7 +133,7 @@ export const FinancialSection = ({
                                 Revenue Velocity <span className="text-xs font-normal text-[var(--theme-text-muted)] ml-2">(Top 10 Sites)</span>
                             </h3>
                         </div>
-                        <ResponsiveContainer width="100%" height={280}>
+                        <MeasuredChart height={280}>
                             <AreaChart data={revenueBySiteData}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                 <XAxis dataKey="name" stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false} />
@@ -151,7 +152,7 @@ export const FinancialSection = ({
                                 />
                                 <Area type="monotone" dataKey="revenue" stroke="var(--chart-series-1)" strokeWidth={2} fillOpacity={0.12} fill="var(--chart-series-1)" />
                             </AreaChart>
-                        </ResponsiveContainer>
+                        </MeasuredChart>
                     </WidgetErrorBoundary>
                 </div>
 
@@ -163,7 +164,7 @@ export const FinancialSection = ({
                             Category Sales
                         </h3>
                         <div className="flex-1 w-full min-h-0">
-                            <ResponsiveContainer width="100%" height={300}>
+                            <MeasuredChart height={300}>
                                 <BarChart data={revenueByCategory} layout="vertical">
                                     <XAxis type="number" hide />
                                     <YAxis dataKey="name" type="category" width={80} tick={{ fill: 'var(--theme-text-secondary)', fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -182,7 +183,7 @@ export const FinancialSection = ({
                                     />
                                     <Bar dataKey="value" fill="var(--chart-series-2)" barSize={12} radius={[0, 4, 4, 0]} />
                                 </BarChart>
-                            </ResponsiveContainer>
+                            </MeasuredChart>
                         </div>
                     </WidgetErrorBoundary>
                 </div>

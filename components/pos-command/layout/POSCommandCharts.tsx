@@ -5,9 +5,10 @@ import { useStore } from '../../../contexts/CentralStore';
 import { posCommandSurfaceClass } from '../presentation';
 import { TrendingUp, PieChart as PieChartIcon, ShieldCheck } from 'lucide-react';
 import {
-    BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
+    BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
     PieChart, Pie, Cell
 } from 'recharts';
+import { MeasuredChart } from '../../dashboard/shared/MeasuredChart';
 
 export const POSCommandCharts: React.FC = () => {
     const { t } = useLanguage();
@@ -48,7 +49,7 @@ export const POSCommandCharts: React.FC = () => {
                 </div>
 
                 <div className="h-[240px] sm:h-[280px] w-full relative overflow-hidden flex items-center justify-center">
-                    <ResponsiveContainer width="100%" height="100%" minWidth={100} minHeight={200}>
+                    <MeasuredChart>
                         <BarChart data={hourlyData} barGap={0} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
                             <XAxis
@@ -77,7 +78,7 @@ export const POSCommandCharts: React.FC = () => {
                             />
                             <Bar dataKey="count" fill="var(--chart-series-1)" radius={[3, 3, 0, 0]} maxBarSize={22} />
                         </BarChart>
-                    </ResponsiveContainer>
+                    </MeasuredChart>
                 </div>
             </div>
 
@@ -95,7 +96,7 @@ export const POSCommandCharts: React.FC = () => {
                 {isCentralHQ ? (
                     <div className="h-[220px] sm:h-[260px] w-full flex items-center justify-center gap-6">
                         <div className="w-[150px] h-[150px] sm:w-[208px] sm:h-[208px] relative overflow-hidden shrink-0 flex items-center justify-center">
-                            <ResponsiveContainer width="100%" height="100%" minWidth={96} minHeight={96}>
+                            <MeasuredChart>
                                 <PieChart>
                                     <Pie
                                         data={paymentChartData}
@@ -124,7 +125,7 @@ export const POSCommandCharts: React.FC = () => {
                                         }}
                                     />
                                 </PieChart>
-                            </ResponsiveContainer>
+                            </MeasuredChart>
                         </div>
 
                         {/* Compact Side Legend */}
