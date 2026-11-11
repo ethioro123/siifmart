@@ -33,18 +33,18 @@ export default function AppleBootProgress({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={progress > 0 ? progress : undefined}
-      className="w-48 sm:w-56 mt-8"
+      className="mt-8"
+      data-paused={hasError || undefined}
     >
-      <div className="w-full h-1 bg-[var(--theme-border-subtle)] rounded-full overflow-hidden">
-        <div
-          style={{
-            width: indeterminate ? '33%' : '100%',
-            transform: indeterminate ? undefined : `scaleX(${progress / 100})`,
-            animationPlayState: hasError ? 'paused' : undefined,
-          }}
-          className={`h-full bg-[var(--theme-primary)] rounded-full ${indeterminate ? 'boot-progress-glide' : 'boot-progress-value'}`}
-        />
-      </div>
+      <svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true"
+        className={`boot-loader-ring ${indeterminate ? 'boot-loader-spin' : ''}`}>
+        <circle cx="24" cy="24" r="20" stroke="var(--theme-border-subtle)" strokeWidth="2.5" />
+        <circle cx="24" cy="24" r="20" pathLength="100"
+          stroke="var(--theme-primary)" strokeWidth="2.5" strokeLinecap="round"
+          strokeDasharray={indeterminate ? '25 100' : '100 100'}
+          strokeDashoffset={indeterminate ? 0 : 100 - progress}
+          className={indeterminate ? 'boot-loader-arc' : 'boot-loader-value'} />
+      </svg>
     </div>
   );
 }
