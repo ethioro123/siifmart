@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { Supplier, Site } from '../../types';
-import { Truck, MapPin, ChevronDown, ChevronUp, Check, Info, AlertTriangle, X, Layers } from 'lucide-react';
+import { Truck, MapPin, ChevronDown, ChevronUp, Info, AlertTriangle, X, Layers } from 'lucide-react';
 import { formatDisplaySiteId } from '../../utils/siteIdGenerator';
 import { parseShelfLifeDays } from '../../utils/poDeliveryRequirements';
 import { getPOReceivingRegionLabel } from '../../utils/poReceivingSelection';
@@ -80,7 +80,7 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
         }
     };
 
-    const cardBase = "bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl p-6 shadow-sm transition-all";
+    const cardBase = 'ui-card p-6';
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-4 sm:gap-6">
@@ -97,29 +97,31 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
 
                 <div className="space-y-4">
                     {/* Toggle Supplier Type */}
-                    <div className="flex bg-[var(--theme-bg-subtle)] p-1 rounded-full border border-[var(--theme-border)]">
+                    <div role="group" aria-label="Supplier type" className="ui-segmented">
                         <button
                             type="button"
                             onClick={() => setIsManualVendor(false)}
-                            className={`flex-1 py-2 text-xs font-semibold rounded-full transition-all cursor-pointer ${!isManualVendor ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-sm' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
+                            aria-pressed={!isManualVendor}
+                            className="ui-segment flex-1 cursor-pointer"
                         >
-                            REGISTERED VENDOR
+                            Registered vendor
                         </button>
                         <button
                             type="button"
                             onClick={() => setIsManualVendor(true)}
-                            className={`flex-1 py-2 text-xs font-semibold rounded-full transition-all cursor-pointer ${isManualVendor ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-sm' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
+                            aria-pressed={isManualVendor}
+                            className="ui-segment flex-1 cursor-pointer"
                         >
-                            ONE-OFF / EXTERNAL
+                            One-off / external
                         </button>
                     </div>
 
                     {!isManualVendor ? (
                         <div className="space-y-1.5">
-                            <label className="text-[10px] text-[var(--theme-text-primary)] uppercase font-semibold tracking-wider block ml-1">Select Supplier</label>
+                            <label className="ui-label mb-0.5">Select Supplier</label>
                             <div className="relative">
                                 <select
-                                    className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl px-4 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none transition-all appearance-none cursor-pointer font-semibold"
+                                    className="ui-input w-full appearance-none cursor-pointer"
                                     value={newPOSupplier}
                                     onChange={(e) => handleSupplierSelect(e.target.value)}
                                     id="po-supplier" title="Select Supplier"
@@ -136,11 +138,12 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                         </div>
                     ) : (
                         <div className="space-y-1.5">
-                            <label className="text-[10px] text-[var(--theme-text-primary)] uppercase font-semibold tracking-wider block ml-1">Vendor Name</label>
+                            <label className="ui-label mb-0.5">Vendor Name</label>
                             <input
                                 type="text"
+                                aria-label="External vendor name"
                                 id="po-vendor-name" placeholder="Enter external vendor name..."
-                                className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl px-4 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-muted)] font-semibold"
+                                className="ui-input w-full"
                                 value={manualVendorName}
                                 onChange={(e) => setManualVendorName(e.target.value)}
                             />
@@ -193,7 +196,7 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                     {/* Destination Dropdown */}
                     <div className="space-y-1.5 relative" ref={siteDropdownRef}>
                         <div className="flex flex-col items-start gap-1 xl:flex-row xl:items-center xl:justify-between ml-1">
-                            <label className="text-[10px] text-[var(--theme-text-primary)] uppercase font-semibold tracking-wider block">
+                            <label className="ui-label mb-0.5">
                                 Receiving Facility <span className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-bold">(Warehouse / DC Only)</span>
                             </label>
                             <span className="text-[9px] text-[var(--theme-text-secondary)] italic font-medium">
@@ -201,13 +204,15 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                             </span>
                         </div>
 
-                        <div
-                            className={`w-full h-11 bg-[var(--theme-bg-subtle)] border rounded-2xl px-4 text-xs text-[var(--theme-text-primary)] flex justify-between items-center transition-all ${
-                                isEditMode ? 'opacity-75 cursor-not-allowed border-[var(--theme-border)]' : isSiteDropdownOpen ? 'border-[var(--theme-accent)] cursor-pointer' : 'border-[var(--theme-border)] cursor-pointer'
-                            }`}
-                            id="po-receiving" role="button" tabIndex={0}
-                            onKeyDown={event => { if (!isEditMode && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setIsSiteDropdownOpen(!isSiteDropdownOpen); } }}
-                            onClick={() => { if (!isEditMode) setIsSiteDropdownOpen(!isSiteDropdownOpen); }}
+                        <button
+                            type="button"
+                            className="ui-input flex w-full items-center justify-between px-4 text-left cursor-pointer disabled:cursor-not-allowed disabled:opacity-75"
+                            id="po-receiving"
+                            aria-label="Receiving facility"
+                            aria-expanded={isSiteDropdownOpen && !isEditMode}
+                            aria-controls="po-receiving-options"
+                            disabled={isEditMode}
+                            onClick={() => setIsSiteDropdownOpen(!isSiteDropdownOpen)}
                         >
                             <span className={destinationSiteIds.length === 0 ? 'text-[var(--theme-text-secondary)] text-xs font-medium' : 'font-bold text-[var(--theme-text-primary)]'}>
                                 {destinationSiteIds.length === 0
@@ -215,13 +220,13 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                     : `${destinationSiteIds.length} storage hub(s) assigned`}
                             </span>
                             {!isEditMode && (isSiteDropdownOpen ? <ChevronUp size={14} className="text-[var(--theme-accent)]" /> : <ChevronDown size={14} className="text-[var(--theme-text-secondary)]" />)}
-                        </div>
+                        </button>
 
                         {/* Dropdown Menu */}
                         {isSiteDropdownOpen && !isEditMode && (
-                            <div className="absolute z-50 w-full mt-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl shadow-xl p-2 max-h-56 overflow-y-auto">
-                                <div className="flex justify-between items-center px-2 py-1 border-b border-[var(--theme-border-subtle)] mb-1.5">
-                                    <span className="text-[10px] text-[var(--theme-text-secondary)] font-bold uppercase">
+                            <div id="po-receiving-options" className="ui-popover absolute z-50 mt-2 max-h-56 w-full overflow-y-auto p-2">
+                                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--theme-border-subtle)] px-2">
+                                    <span className="text-xs font-semibold text-[var(--theme-text-secondary)]">
                                         Storage Hubs & DCs {receivingRegionLabel && `(${receivingRegionLabel})`}
                                     </span>
                                     <div className="flex gap-2">
@@ -233,61 +238,59 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                                     .map(s => s.id);
                                                 setDestinationSiteIds(receivingIds);
                                             }}
-                                            className="text-[10px] text-[var(--theme-accent)] font-bold hover:underline cursor-pointer"
+                                            className="ui-action ui-action--ghost px-2 cursor-pointer"
                                         >
-                                            Select All Hubs
+                                            Select all hubs
                                         </button>
-                                        <span className="text-[var(--theme-text-secondary)]">|</span>
                                         <button
                                             type="button"
                                             onClick={() => setDestinationSiteIds([])}
-                                            className="text-[10px] text-[var(--theme-status-danger-text)] font-bold hover:underline cursor-pointer"
+                                            className="ui-action ui-action--ghost px-2 cursor-pointer"
                                         >
                                             Clear
                                         </button>
                                     </div>
                                 </div>
                                 {sites.length === 0 ? (
-                                    <div className="p-4 text-center text-xs text-[var(--theme-text-secondary)]">
+                                    <div className="p-4 text-center text-sm text-[var(--theme-text-secondary)]">
                                         No active Warehouses or Distribution Centers available in your authorized scope.
                                     </div>
                                 ) : (
                                     sites.map(s => (
-                                        <div
+                                        <label
                                             key={s.id}
-                                            onClick={() => {
-                                                setDestinationSiteIds(prev =>
-                                                    prev.includes(s.id)
-                                                        ? prev.filter(id => id !== s.id)
-                                                        : [...prev, s.id]
-                                                );
-                                            }}
-                                            className={`flex items-center gap-2.5 p-2.5 rounded-xl cursor-pointer transition-colors ${destinationSiteIds.includes(s.id)
-                                                ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-bold border border-[var(--theme-status-success-border)]'
-                                                : 'hover:bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] border border-transparent'
+                                            className={`flex min-h-11 items-center gap-2.5 rounded-xl p-2.5 cursor-pointer transition-colors ${destinationSiteIds.includes(s.id)
+                                                ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)]'
+                                                : 'hover:bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)]'
                                             }`}
                                         >
-                                            <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${destinationSiteIds.includes(s.id)
-                                                ? 'bg-[var(--theme-primary)] border-[var(--theme-primary)] text-[var(--theme-primary-text)]'
-                                                : 'border-[var(--theme-border)]'
-                                            }`}>
-                                                {destinationSiteIds.includes(s.id) && <Check size={10} />}
-                                            </div>
+                                            <input
+                                                type="checkbox"
+                                                checked={destinationSiteIds.includes(s.id)}
+                                                onChange={() => {
+                                                    setDestinationSiteIds(prev =>
+                                                        prev.includes(s.id)
+                                                            ? prev.filter(id => id !== s.id)
+                                                            : [...prev, s.id]
+                                                    );
+                                                }}
+                                                className="h-5 w-5 shrink-0 accent-[var(--theme-accent)]"
+                                            />
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-1.5 min-w-0">
-                                                    <span className="text-[11px] sm:text-xs font-bold text-[var(--theme-text-primary)] break-words leading-tight">{s.name}</span>
-                                                    <span className="text-[9px] px-1 py-0.5 rounded font-mono font-bold uppercase bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                                                    <span className="break-words text-sm font-semibold text-[var(--theme-text-primary)]">{s.name}</span>
+                                                    <span className="text-xs text-[var(--theme-text-secondary)]">
                                                         {s.type === 'Distribution Center' ? 'DC' : 'Warehouse'}
                                                     </span>
                                                 </div>
-                                                <p className="text-[10px] text-[var(--theme-text-secondary)] font-mono mt-0.5">
+                                                <p className="mt-0.5 text-xs text-[var(--theme-text-secondary)]">
                                                     <span className="font-bold text-[var(--theme-text-primary)]">{formatDisplaySiteId(s)}</span> • {s.address || 'Central Storage'}
                                                 </p>
                                             </div>
-                                            <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${s.country === 'KE' ? 'text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)]' : 'text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)] bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)]'}`}>
+                                            <span className="ui-badge border-[var(--theme-status-neutral-border)] bg-[var(--theme-status-neutral-bg)] font-mono text-[var(--theme-status-neutral-text)]">
                                                 {s.country === 'KE' ? 'KE' : 'ET'}
                                             </span>
-                                        </div>
+                                        </label>
                                     ))
                                 )}
                             </div>
@@ -299,21 +302,19 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                 {destinationSiteIds.map(id => {
                                     const site = sites.find(s => s.id === id);
                                     return (
-                                        <span key={id} className="text-xs bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] px-3 py-1.5 rounded-xl flex items-center gap-2 font-bold shadow-sm backdrop-blur-sm">
-                                            <span className="font-mono text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-bold">{formatDisplaySiteId(site)}</span>
-                                            <span className="text-[11px] sm:text-xs text-[var(--theme-text-primary)] font-bold break-words leading-tight">{site?.name}</span>
-                                            <span className="text-[10px] uppercase font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                                        <span key={id} className="inline-flex items-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] px-3 text-sm text-[var(--theme-text-primary)]">
+                                            <span className="font-mono text-xs">{formatDisplaySiteId(site)}</span>
+                                            <span className="break-words font-medium">{site?.name}</span>
+                                            <span className="text-xs text-[var(--theme-text-secondary)]">
                                                 [{site?.type === 'Distribution Center' ? 'DC' : 'WH'}]
                                             </span>
                                             {!isEditMode && (
-                                                <X
-                                                    size={13}
-                                                    className="cursor-pointer text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] transition-colors ml-0.5"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setDestinationSiteIds(prev => prev.filter(sid => sid !== id));
-                                                    }}
-                                                />
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Remove ${site?.name || 'facility'}`}
+                                                    className="ui-action ui-action--ghost min-w-11 p-2 cursor-pointer"
+                                                    onClick={() => setDestinationSiteIds(prev => prev.filter(sid => sid !== id))}
+                                                ><X size={16} /></button>
                                             )}
                                         </span>
                                     );
@@ -330,30 +331,24 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                         Multi-Hub Quantity Allocation ({destinationSiteIds.length} Hubs)
                                     </span>
                                 </div>
-                                <div className="grid grid-cols-2 gap-2">
+                                <div role="group" aria-label="Quantity allocation" className="ui-segmented grid grid-cols-2">
                                     <button
                                         type="button"
                                         onClick={() => setQuantityDistribution('per-store')}
-                                        className={`px-3 py-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer border text-left ${
-                                            quantityDistribution === 'per-store'
-                                                ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] border-[var(--theme-primary)] shadow-sm'
-                                                : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border-[var(--theme-border)] hover:text-[var(--theme-text-primary)]'
-                                        }`}
+                                        aria-pressed={quantityDistribution === 'per-store'}
+                                        className="ui-segment min-w-0 flex-col items-start whitespace-normal text-left cursor-pointer"
                                     >
                                         <div>Full Qty Per Hub</div>
-                                        <div className="text-[9px] font-normal opacity-80">Each hub gets 100% of line qty</div>
+                                        <div className="text-xs font-normal text-[var(--theme-text-secondary)]">Each hub gets 100% of line qty</div>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setQuantityDistribution('split')}
-                                        className={`px-3 py-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer border text-left ${
-                                            quantityDistribution === 'split'
-                                                ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] border-[var(--theme-primary)] shadow-sm'
-                                                : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border-[var(--theme-border)] hover:text-[var(--theme-text-primary)]'
-                                        }`}
+                                        aria-pressed={quantityDistribution === 'split'}
+                                        className="ui-segment min-w-0 flex-col items-start whitespace-normal text-left cursor-pointer"
                                     >
                                         <div>Split Across Hubs</div>
-                                        <div className="text-[9px] font-normal opacity-80">Divide total qty & shipping</div>
+                                        <div className="text-xs font-normal text-[var(--theme-text-secondary)]">Divide total qty & shipping</div>
                                     </button>
                                 </div>
                             </div>
@@ -363,21 +358,21 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                     {/* Date & Priority */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] text-[var(--theme-text-primary)] uppercase font-semibold tracking-wider block ml-1">Expected Delivery</label>
+                            <label className="ui-label mb-0.5">Expected Delivery</label>
                             <input
                                 type="date"
                                 min={isEditMode ? undefined : todayIso}
-                                className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none font-semibold"
+                                className="ui-input w-full"
                                 value={expectedDate}
                                 onChange={(e) => setExpectedDate(e.target.value)}
                                 title="Expected Delivery Date"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] text-[var(--theme-text-primary)] uppercase font-semibold tracking-wider block ml-1">Order Priority</label>
+                            <label className="ui-label mb-0.5">Order Priority</label>
                             <div className="relative">
                                 <select
-                                    className="w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl px-3.5 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none appearance-none font-semibold cursor-pointer"
+                                    className="ui-input w-full appearance-none cursor-pointer"
                                     value={poPriority}
                                     onChange={(e) => setPoPriority(e.target.value as any)}
                                     title="Priority"
@@ -393,10 +388,11 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                     </div>
                     <div className="grid gap-3 sm:grid-cols-3">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] text-[var(--theme-text-primary)] uppercase font-semibold tracking-wider block ml-1">Required temperature</label>
+                            <label className="ui-label mb-0.5">Required temperature</label>
                             <select
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none"
+                                className="ui-input w-full"
                                 id="po-temperature" value={poDelivery.tempReq}
+                                aria-label="Required temperature"
                                 onChange={e => setPoDelivery(prev => ({ ...prev, tempReq: e.target.value as typeof prev.tempReq }))}
                             >
                                 <option value="Ambient">Ambient</option>
@@ -405,20 +401,20 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                             </select>
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] text-[var(--theme-text-primary)] uppercase font-semibold tracking-wider block ml-1">Minimum remaining days at delivery</label>
+                            <label className="ui-label mb-0.5">Minimum remaining days at delivery</label>
                             <input
                                 type="number"
                                 id="po-shelf-life" placeholder="e.g. 7"
                                 min="1" step="1" aria-label="Minimum remaining shelf life at delivery (days)"
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none"
+                                className="ui-input w-full"
                                 value={parseShelfLifeDays(poDelivery.shelfLife) ?? poDelivery.shelfLife}
                                 onChange={e => setPoDelivery(prev => ({ ...prev, shelfLife: e.target.value }))}
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] text-[var(--theme-text-primary)] uppercase font-semibold tracking-wider block ml-1">Dock slot</label>
+                            <label className="ui-label mb-0.5">Dock slot</label>
                             <select
-                                className="w-full h-10 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none"
+                                className="ui-input w-full"
                                 value={poDelivery.dockSlot}
                                 onChange={e => setPoDelivery(prev => ({ ...prev, dockSlot: e.target.value }))}
                                 title="Inbound Dock Slot"

@@ -131,6 +131,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Colorway / Pattern</label>
                         <input
                             type="text"
+                            aria-label="Colorway or pattern"
                             className="ui-input w-full"
                             placeholder="e.g. Jet Black, Heather Grey, Navy"
                             value={customAttributes.physical?.color || ''}
@@ -143,6 +144,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Fiber / Material</label>
                         <input
                             type="text"
+                            aria-label="Fiber or material"
                             className="ui-input w-full"
                             placeholder="e.g. 100% Combed Cotton, Denim, Linen"
                             value={customAttributes.categorySpecific?.fabricMaterial || customAttributes.physical?.form || ''}
@@ -167,14 +169,14 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">
                             Net Volume <span className="text-[var(--theme-status-danger-text)]">*</span>
                         </label>
-                        <div className="flex gap-1">
+                        <div className="flex">
                             <input
                                 type="number"
                                 min="0"
                                 step="any"
                                 title="Net Liquid Volume"
                                 placeholder="e.g. 500"
-                                className="ui-input ui-input--joined-start w-full font-mono"
+                                className="ui-input ui-input--joined-start min-w-0 w-full font-mono"
                                 aria-invalid={Boolean(errors.size)}
                                 aria-describedby={errors.size ? 'po-size-error' : undefined}
                                 data-po-field="size" value={customItemSize}
@@ -229,6 +231,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Gross Wt (kg)</label>
                         <input
                             type="number"
+                            aria-label="Gross packed weight in kilograms"
                             min="0"
                             step="any"
                             className="ui-input w-full font-mono"
@@ -243,6 +246,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Height (cm)</label>
                         <input
                             type="text"
+                            aria-label="Bottle height in centimetres"
                             className="ui-input w-full font-mono"
                             placeholder="e.g. 22.5"
                             value={customAttributes.physical?.dims || ''}
@@ -260,6 +264,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Device Dimensions (L×W×H cm)</label>
                         <input
                             type="text"
+                            aria-label="Device dimensions"
                             className="ui-input w-full font-mono"
                             placeholder="e.g. 14.6 × 7.0 × 0.8"
                             value={customAttributes.physical?.dims || ''}
@@ -270,14 +275,14 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                     {/* Unit Net Weight */}
                     <div className="col-span-2 sm:col-span-2 min-w-0 space-y-1">
                         <label className="ui-label mb-1">Device Weight</label>
-                        <div className="flex gap-1">
+                        <div className="flex">
                             <input
                                 type="number"
                                 min="0"
                                 step="any"
                                 title="Device Weight"
                                 placeholder="e.g. 172"
-                                className="ui-input w-full ui-input--joined-start font-mono"
+                                className="ui-input ui-input--joined-start min-w-0 w-full font-mono"
                                 data-po-field="size" value={customItemSize}
                                 onChange={e => handleNetWeightChange(e.target.value)}
                             />
@@ -302,6 +307,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Colorway / Finish</label>
                         <input
                             type="text"
+                            aria-label="Colorway or finish"
                             className="ui-input w-full"
                             placeholder="e.g. Space Gray, Titanium, Midnight"
                             value={customAttributes.physical?.color || ''}
@@ -319,6 +325,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Dimensions (L×W×H cm / Dia)</label>
                         <input
                             type="text"
+                            aria-label="Item dimensions"
                             className="ui-input w-full font-mono"
                             placeholder="e.g. 28 × 28 × 12 cm, 28cm Dia"
                             value={customAttributes.physical?.dims || ''}
@@ -331,6 +338,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Capacity / Size</label>
                         <input
                             type="text"
+                            aria-label="Capacity or size"
                             className="ui-input w-full"
                             placeholder="e.g. 5 Litre Pot, 500ml Container"
                             value={customAttributes.categorySpecific?.capacitySize || customAttributes.physical?.netWeight || ''}
@@ -380,14 +388,14 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">
                             Net Content / Weight {isConsumable ? <span className="text-[var(--theme-status-danger-text)]">*</span> : <span className="text-[9px] text-[var(--theme-text-secondary)] font-normal normal-case">(e.g. 500g, 1kg)</span>}
                         </label>
-                        <div className="flex gap-1">
+                        <div className="flex">
                             <input
                                 type="number"
                                 min="0"
                                 step="any"
                                 title="Net Content Value"
                                 placeholder="e.g. 500"
-                                className="ui-input ui-input--joined-start w-full font-mono"
+                                className="ui-input ui-input--joined-start min-w-0 w-full font-mono"
                                 aria-invalid={Boolean(errors.size)}
                                 aria-describedby={errors.size ? 'po-size-error' : undefined}
                                 data-po-field="size" value={customItemSize}
@@ -419,6 +427,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Gross Wt (kg)</label>
                         <input
                             type="number"
+                            aria-label="Gross weight in kilograms"
                             min="0"
                             step="any"
                             className="ui-input w-full font-mono"
@@ -433,6 +442,7 @@ export const DynamicPhysicalAttributesSection: React.FC<DynamicPhysicalAttribute
                         <label className="ui-label mb-1">Dimensions (L×W×H cm)</label>
                         <input
                             type="text"
+                            aria-label="Dimensions in centimetres"
                             className="ui-input w-full font-mono"
                             placeholder="e.g. 18.0 × 12.0 × 5.0"
                             value={customAttributes.physical?.dims || ''}

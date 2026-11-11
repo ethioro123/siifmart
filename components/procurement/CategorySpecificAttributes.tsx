@@ -171,6 +171,7 @@ export const CategorySpecificAttributes: React.FC<CategorySpecificAttributesProp
                         ''
                     );
 
+                    const errorId = `po-category-${field.key}-error`;
                     return (
                         <div key={field.key} className={`${colSpanClass} space-y-1`}>
                             <label className="ui-label mb-1">
@@ -182,7 +183,10 @@ export const CategorySpecificAttributes: React.FC<CategorySpecificAttributesProp
                                 <div className="relative">
                                     <select
                                         title={field.label}
-                                        className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors[field.key] ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none appearance-none font-semibold cursor-pointer`}
+                                        className="ui-input w-full appearance-none cursor-pointer"
+                                        aria-label={field.label}
+                                        aria-invalid={Boolean(errors[field.key])}
+                                        aria-describedby={errors[field.key] ? errorId : undefined}
                                         value={currentValue}
                                         onChange={e => handleValueChange(field, e.target.value)}
                                     >
@@ -200,14 +204,17 @@ export const CategorySpecificAttributes: React.FC<CategorySpecificAttributesProp
                             ) : (
                                 <input
                                     type={field.type === 'number' ? 'number' : 'text'}
-                                    className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors[field.key] ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70 font-semibold`}
+                                    className="ui-input w-full"
+                                    aria-label={field.label}
+                                    aria-invalid={Boolean(errors[field.key])}
+                                    aria-describedby={errors[field.key] ? errorId : undefined}
                                     placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
                                     value={currentValue}
                                     onChange={e => handleValueChange(field, e.target.value)}
                                 />
                             )}
                             {errors[field.key] && (
-                                <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors[field.key]}</span>
+                                <span id={errorId} className="ui-field-error">{errors[field.key]}</span>
                             )}
                         </div>
                     );

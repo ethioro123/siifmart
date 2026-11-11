@@ -149,7 +149,7 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
                 </span>
             </div>
 
-            <div className="rounded-2xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] p-5 space-y-5 shadow-sm">
+            <div className="ui-panel space-y-5 p-5">
 
                 {/* ── 1. ITEM IDENTITY & MERCHANDISING HIERARCHY ── */}
                 <div className="space-y-3">
@@ -163,7 +163,9 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
                             <label className="ui-label mb-1">Brand { !customAttributes.identity?.unbranded && <span className="text-[var(--theme-status-danger-text)]">*</span> }</label>
                             <input
                                 type="text"
-                                className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.brand ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70 font-semibold`}
+                                className="ui-input w-full"
+                                aria-invalid={Boolean(errors.brand)}
+                                aria-describedby={errors.brand ? 'po-brand-error' : undefined}
                                 placeholder="e.g. Amazon, Samsung, Brookside"
                                 aria-label="Brand"
                                 disabled={Boolean(customAttributes.identity?.unbranded)}
@@ -176,19 +178,21 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
                                 setCustomAttributes((previous: POItemFormDraft['customAttributes']) => ({ ...previous, identity: { ...previous.identity, unbranded } }));
                                 setErrors(previous => ({ ...previous, brand: '' }));
                             }} />Unbranded product</label>
-                            {errors.brand && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.brand}</span>}
+                            {errors.brand && <span id="po-brand-error" className="ui-field-error">{errors.brand}</span>}
                         </div>
                         <div className="col-span-full sm:col-span-4 space-y-1">
                             <label className="ui-label mb-1">Product Name / Consumer Description <span className="text-[var(--theme-status-danger-text)]">*</span></label>
                             <input
                                 type="text"
-                                className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.name ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-semibold focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70`}
+                                className="ui-input w-full"
+                                aria-invalid={Boolean(errors.name)}
+                                aria-describedby={errors.name ? 'po-product-name-error' : undefined}
                                 aria-label="Product name"
                                 placeholder="e.g. Kindle Paperwhite 16GB, Basmati Rice 5kg"
                                 value={customItemName}
                                 onChange={e => { setCustomItemName(e.target.value); setCustomAttributes((previous: POItemFormDraft['customAttributes']) => ({ ...previous, storage: { ...previous.storage, requirementsConfirmed: false } })); if (errors.name) setErrors(p => ({ ...p, name: '' })); }}
                             />
-                            {errors.name && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.name}</span>}
+                            {errors.name && <span id="po-product-name-error" className="ui-field-error">{errors.name}</span>}
                         </div>
                     </div>
 
@@ -198,7 +202,9 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
                             <div className="relative">
                                 <select
                                     title="Category"
-                                    className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.category ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none appearance-none font-semibold cursor-pointer`}
+                                    className="ui-input w-full appearance-none cursor-pointer"
+                                    aria-invalid={Boolean(errors.category)}
+                                    aria-describedby={errors.category ? 'po-category-error' : undefined}
                                     value={selectedMainCategory}
                                     onChange={e => handleCategoryChange(e.target.value)}
                                 >
@@ -211,12 +217,13 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
                                 </select>
                                 <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] pointer-events-none" />
                             </div>
-                            {errors.category && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.category}</span>}
+                            {errors.category && <span id="po-category-error" className="ui-field-error">{errors.category}</span>}
                         </div>
                         <div className="col-span-full sm:col-span-2 space-y-1">
                             <label className="ui-label mb-1">Subcategory</label>
                             <input
                                 type="text"
+                                aria-label="Subcategory"
                                 className="ui-input w-full"
                                 placeholder="e.g. E-Readers, Groceries"
                                 value={customAttributes.identity?.subcategory || ''}
@@ -227,6 +234,7 @@ export const BuyingAttributes: React.FC<BuyingAttributesProps> = ({
                             <label className="ui-label mb-1">Variant / Style</label>
                             <input
                                 type="text"
+                                aria-label="Variant or style"
                                 className="ui-input w-full"
                                 placeholder="e.g. Black, 16GB"
                                 value={customAttributes.identity?.variant || ''}

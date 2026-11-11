@@ -106,7 +106,9 @@ export const DynamicStorageHandlingSection: React.FC<DynamicStorageHandlingSecti
                         type="number"
                         aria-label="Total product shelf life (days)"
                         min="1" step="1"
-                        className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.shelfLifeDays ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-bold focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70`}
+                        className="ui-input w-full font-mono"
+                        aria-invalid={Boolean(errors.shelfLifeDays)}
+                        aria-describedby={errors.shelfLifeDays ? 'po-shelf-life-error' : undefined}
                         placeholder={storageConfig.defaultShelfLife ? `e.g. ${storageConfig.defaultShelfLife}` : 'Leave blank if durable'}
                         value={customAttributes.storage?.shelfLifeDays || ''}
                         onChange={e => {
@@ -124,7 +126,7 @@ export const DynamicStorageHandlingSection: React.FC<DynamicStorageHandlingSecti
                             }));
                         }}
                     />
-                    {errors.shelfLifeDays && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.shelfLifeDays}</span>}
+                    {errors.shelfLifeDays && <span id="po-shelf-life-error" className="ui-field-error">{errors.shelfLifeDays}</span>}
                 </div>
 
                 {/* Max Stack Limit */}
@@ -132,7 +134,7 @@ export const DynamicStorageHandlingSection: React.FC<DynamicStorageHandlingSecti
                     <label className="ui-label mb-1">Max Stack Limit</label>
                     <input
                         type="number"
-                        aria-label="Total product shelf life (days)"
+                        aria-label="Max stack limit"
                         min="1"
                         className="ui-input w-full font-mono"
                         placeholder="e.g. 5 cartons high"

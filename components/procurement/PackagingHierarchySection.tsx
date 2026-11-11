@@ -116,8 +116,11 @@ export const PackagingHierarchySection: React.FC<PackagingHierarchySectionProps>
                         </label>
                         <input
                             type="number"
+                            aria-label="Quantity per package"
                             min="2"
-                            className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.packQty ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-bold focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70`}
+                            className="ui-input w-full font-mono"
+                            aria-invalid={Boolean(errors.packQty)}
+                            aria-describedby={errors.packQty ? 'po-pack-qty-error' : undefined}
                             placeholder="e.g. 12 or 24"
                             data-po-field="packQty" value={customAttributes.packaging?.packQty || ''}
                             onChange={e => {
@@ -125,7 +128,7 @@ export const PackagingHierarchySection: React.FC<PackagingHierarchySectionProps>
                                 setCustomAttributes((p: any) => ({ ...p, packaging: { ...p.packaging, packQty: e.target.value } }));
                             }}
                         />
-                        {errors.packQty && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.packQty}</span>}
+                        {errors.packQty && <span id="po-pack-qty-error" className="ui-field-error">{errors.packQty}</span>}
                     </div>
                 )}
 
@@ -136,8 +139,11 @@ export const PackagingHierarchySection: React.FC<PackagingHierarchySectionProps>
                         </label>
                         <input
                             type="number"
+                            aria-label="Inner packages per case"
                             min="1"
-                            className={`w-full h-10 bg-[var(--theme-bg-subtle)] border ${errors.caseSize ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-3 text-xs text-[var(--theme-text-primary)] font-mono font-bold focus:border-[var(--theme-accent)] outline-none transition-all placeholder:text-[var(--theme-text-secondary)]/70`}
+                            className="ui-input w-full font-mono"
+                            aria-invalid={Boolean(errors.caseSize)}
+                            aria-describedby={errors.caseSize ? 'po-case-size-error' : undefined}
                             placeholder="e.g. 4"
                             data-po-field="caseSize" value={customAttributes.packaging?.caseSize || ''}
                             onChange={e => {
@@ -145,7 +151,7 @@ export const PackagingHierarchySection: React.FC<PackagingHierarchySectionProps>
                                 setCustomAttributes((p: any) => ({ ...p, packaging: { ...p.packaging, caseSize: e.target.value } }));
                             }}
                         />
-                        {errors.caseSize && <span className="text-[9px] text-[var(--theme-status-danger-text)] ml-1 font-semibold">{errors.caseSize}</span>}
+                        {errors.caseSize && <span id="po-case-size-error" className="ui-field-error">{errors.caseSize}</span>}
                     </div>
                 )}
 
