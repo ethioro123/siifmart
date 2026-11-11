@@ -6,7 +6,7 @@ import { useLabelPrintJob } from '../hooks/useLabelPrintJob';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useData } from '../contexts/DataContext';
 import { generateUnifiedBatchLabelsHTML } from '../utils/labels/ProductLabelGenerator';
-import { usePOSModalDesign } from './Modal';
+import { useWorkspaceModalDesign } from './Modal';
 
 type LabelSize = 'small' | 'medium' | 'large';
 
@@ -35,7 +35,7 @@ const LABEL_SIZES = {
 };
 
 export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surfaceStyle }: LabelPrintModalProps) {
-    const isPOSModal = usePOSModalDesign();
+    const isWorkspaceModal = useWorkspaceModalDesign();
     const { products, activeSite, effectiveCountry, settings, allProducts, addNotification } = useData();
     const { t } = useLanguage();
     const printJob = useLabelPrintJob((type, message) => addNotification(type === 'alert' ? 'alert' : 'info', message));
@@ -167,7 +167,7 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
         <>
             {/* Modal Overlay */}
             <div className="fixed inset-0 bg-[var(--theme-overlay)] z-[9999] flex items-center justify-center p-3 sm:p-4">
-                <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('posCommand.printLabels')} tabIndex={-1} className={`ui-dialog ${isPOSModal ? 'pos-modal-workspace' : ''} ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} max-w-4xl w-full max-h-[calc(100dvh-2rem)] overflow-hidden flex flex-col`}>
+                <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('posCommand.printLabels')} tabIndex={-1} className={`ui-dialog ${isWorkspaceModal ? 'workspace-modal' : ''} ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} max-w-4xl w-full max-h-[calc(100dvh-2rem)] overflow-hidden flex flex-col`}>
                     {/* Header */}
                     <div className="p-4 sm:p-5 border-b border-[var(--theme-border-subtle)] flex flex-wrap justify-between items-center gap-3 bg-[var(--theme-bg-panel)]">
                         <div>

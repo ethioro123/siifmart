@@ -1,7 +1,7 @@
 import { ZoneCategoryAssignments } from './ZoneCategoryAssignments';
 import { ZoneSpecializationFields } from './ZoneSpecializationFields';
 import React, { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import Modal from '../../Modal';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface ZoneCreateModalProps {
@@ -81,23 +81,13 @@ export const ZoneCreateModal: React.FC<ZoneCreateModalProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-0 sm:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] backdrop-blur-xs">
-            <form onSubmit={handleSubmit} className="relative w-full h-full sm:h-auto sm:max-w-lg rounded-none sm:rounded-3xl bg-[var(--theme-bg-card)] border-0 sm:border border-[var(--theme-border)] shadow-xl p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-none sm:max-h-[90dvh] overflow-y-auto">
-                <div className="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
-                    <h3 className="text-base font-bold text-[var(--theme-text-primary)] uppercase tracking-wider flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 flex items-center justify-center shrink-0">
-                            <Plus size={16} />
-                        </div>
-                        <span>Create Storage Zone</span>
-                    </h3>
-                    <button type="button" onClick={onClose} title="Close" aria-label="Close" className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 flex items-center justify-center p-1.5 rounded-lg hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-muted)] cursor-pointer transition-colors touch-manipulation"><X size={18} /></button>
-                </div>
-
+        <Modal isOpen={isOpen} onClose={onClose} title={t('inventory.createStorageZone')} size="md" mobileFullScreen>
+            <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-4 text-left">
                     <ZoneCategoryAssignments accepted={acceptedCategories} aisles={aisleCategories} maxAisles={maxAisles} onChange={(accepted, aisles) => { setAcceptedCategories(accepted); setAisleCategories(aisles); }} />
                     <ZoneSpecializationFields maxAisles={maxAisles} specialization={specialization} aisles={aisleSpecializations} onSpecialization={setSpecialization} onAisles={setAisleSpecializations} />
                     <div className="space-y-1.5">
-                        <label htmlFor="create-zone-name" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Zone Name</label>
+                        <label htmlFor="create-zone-name" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Zone Name</label>
                         <input
                             type="text"
                             id="create-zone-name"
@@ -112,7 +102,7 @@ export const ZoneCreateModal: React.FC<ZoneCreateModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label htmlFor="create-storage-class" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Storage Class</label>
+                            <label htmlFor="create-storage-class" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Storage Class</label>
                             <select
                                 id="create-storage-class"
                                 title="Storage Class"
@@ -127,7 +117,7 @@ export const ZoneCreateModal: React.FC<ZoneCreateModalProps> = ({
                             </select>
                         </div>
                         <div className="space-y-1.5">
-                            <label htmlFor="create-zone-subtype" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Zone Type</label>
+                            <label htmlFor="create-zone-subtype" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Zone Type</label>
                             <input
                                 type="text"
                                 id="create-zone-subtype"
@@ -143,7 +133,7 @@ export const ZoneCreateModal: React.FC<ZoneCreateModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label htmlFor="create-capacity" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Item Capacity (Max)</label>
+                            <label htmlFor="create-capacity" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Item Capacity (Max)</label>
                             <input
                                 type="number"
                                 id="create-capacity"
@@ -157,7 +147,7 @@ export const ZoneCreateModal: React.FC<ZoneCreateModalProps> = ({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label htmlFor="create-temperature" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Target Temp (Cold only)</label>
+                            <label htmlFor="create-temperature" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Target Temp (Cold only)</label>
                             <input
                                 type="text"
                                 id="create-temperature"
@@ -166,14 +156,14 @@ export const ZoneCreateModal: React.FC<ZoneCreateModalProps> = ({
                                 value={temperature}
                                 onChange={(e) => setTemperature(e.target.value)}
                                 placeholder="e.g. 4°C or -18°C"
-                                className="w-full bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-text-primary)] disabled:opacity-30 focus:outline-none focus:border-[var(--theme-accent)] font-medium"
+                                className="w-full bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] font-medium"
                             />
                         </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label htmlFor="create-picking-priority" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Picking Priority (1-20)</label>
+                            <label htmlFor="create-picking-priority" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Picking Priority (1-20)</label>
                             <input
                                 type="number"
                                 id="create-picking-priority"
@@ -214,20 +204,20 @@ export const ZoneCreateModal: React.FC<ZoneCreateModalProps> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="min-h-11 px-4 py-2 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] font-semibold text-xs rounded-xl border border-[var(--theme-border)] transition-colors uppercase tracking-wider cursor-pointer shadow-xs flex items-center justify-center touch-manipulation"
+                        className="ui-action ui-action--secondary cursor-pointer"
                     >
-                        Cancel
+                        {t('common.cancel')}
                     </button>
                     <button
                         type="submit"
                         disabled={isLoading}
-                        className="min-h-11 px-4 py-2 bg-[var(--theme-accent)] text-[var(--theme-text-primary)] font-semibold text-xs rounded-xl hover:opacity-90 active:scale-[0.98] transition-all shadow-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 flex items-center justify-center touch-manipulation"
+                        className="ui-action ui-action--primary cursor-pointer"
                     >
-                        {isLoading ? 'Creating...' : 'Create Zone'}
+                        {isLoading ? t('inventory.creatingZone') : t('inventory.createZone')}
                     </button>
                 </div>
             </form>
-        </div>
+        </Modal>
     );
 };
 export default ZoneCreateModal;

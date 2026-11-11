@@ -4,9 +4,11 @@ import { ChevronDown, X } from 'lucide-react';
 import type { Product } from '../../../types';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { InventoryLocationRows } from './InventoryProductLocations';
+import { useWorkspaceModalDesign } from '../../Modal';
 
 /** A body-level panel avoids clipping inside the scrollable inventory table. */
 export function InventoryLocationDropdown({ product }: { product: Product }) {
+    const isWorkspaceModal = useWorkspaceModalDesign();
     const { t, country } = useLanguage();
     const id = useId();
     const trigger = useRef<HTMLButtonElement>(null);
@@ -63,7 +65,7 @@ export function InventoryLocationDropdown({ product }: { product: Product }) {
         </button>
         {open && createPortal(<section ref={panel} id={id} role="dialog" aria-label={t('inventory.stockLocations')} tabIndex={-1}
             style={{ ...position, visibility: position ? 'visible' : 'hidden' }}
-            className="fixed z-[100] overflow-y-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-4 text-[var(--theme-text-primary)] shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
+            className={`ui-popover fixed z-[100] overflow-y-auto p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] ${isWorkspaceModal ? 'workspace-modal' : ''}`}
             onClick={event => event.stopPropagation()}>
             <header className="flex items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-2">
                 <h3 className="text-sm font-semibold">{t('inventory.stockLocations')}</h3>

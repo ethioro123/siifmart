@@ -1,0 +1,52 @@
+.workspace-modal :is(button, input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']), select, textarea) {
+  min-height: 44px;
+}
+
+.workspace-modal :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.workspace-modal button {
+  box-shadow: none;
+  min-width: 44px;
+}
+
+.workspace-modal button.text-xs {
+  font-size: 14px;
+}
+
+.workspace-modal button[class*='bg-[var(--theme-primary)]']:hover:not(:disabled) {
+  background: var(--theme-primary-hover);
+}
+
+.workspace-modal button:disabled {
+  opacity: 1;
+  background: var(--theme-bg-disabled);
+  color: var(--theme-text-disabled);
+  border-color: var(--theme-border-strong);
+  cursor: not-allowed;
+}
+
+.workspace-modal button:active {
+  transform: none;
+}
+
+.workspace-modal :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']), select, textarea):is(.text-xs, .text-sm) {
+  font-size: 16px;
+}
+
+.workspace-modal label {
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-modal *,
+  .workspace-modal *::before,
+  .workspace-modal *::after {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}

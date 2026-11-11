@@ -22,6 +22,7 @@ import { UnitTab, UnitConfig } from '../merchandising/product-control/UnitTab';
 import { PricingTab, PricingConfig } from '../merchandising/product-control/PricingTab';
 import { StockTab, StockConfig } from '../merchandising/product-control/StockTab';
 import { getCountryProfile } from '../../utils/localization';
+import { useWorkspaceModalDesign } from '../Modal';
 
 export type ProductWorkspaceTab = 'overview' | 'profile' | 'unit' | 'pricing' | 'stock' | 'history';
 type ModalTab = ProductWorkspaceTab;
@@ -37,6 +38,7 @@ interface Props {
 }
 
 export const ProductWorkspace: React.FC<Props> = ({ product: selectedProduct, isOpen, onClose, onSaved, currencySymbol, initialTab = 'pricing', readOnly = false }) => {
+    const isWorkspaceModal = useWorkspaceModalDesign();
     const { user } = useStore();
     const { sites, allProducts, effectiveCountry, settings } = useData();
     const activeCountry = (effectiveCountry || settings?.country || 'ET') as any;
@@ -117,7 +119,7 @@ export const ProductWorkspace: React.FC<Props> = ({ product: selectedProduct, is
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-y-auto"
+            className={`fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-y-auto ${isWorkspaceModal ? 'workspace-modal' : ''}`}
             style={{
                 paddingTop: 'max(1rem, calc(var(--app-top-inset, 0px) + env(safe-area-inset-top, 0px) + 1rem))',
                 paddingBottom: 'max(1rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))',
@@ -129,9 +131,9 @@ export const ProductWorkspace: React.FC<Props> = ({ product: selectedProduct, is
             aria-labelledby={titleId}
             ref={dialogRef}
         >
-            <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_40%,transparent)] backdrop-blur-md" onClick={onClose} />
+            <div className={`absolute inset-0 ${isWorkspaceModal ? 'bg-[var(--theme-overlay)]' : 'bg-[color-mix(in_srgb,var(--theme-overlay)_40%,transparent)] backdrop-blur-md'}`} onClick={onClose} />
             <div
-                className="relative bg-[var(--theme-bg-card)] rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-5xl flex flex-col border border-[var(--theme-border)] overflow-hidden my-auto"
+                className={`relative w-full max-w-5xl flex flex-col overflow-hidden my-auto ${isWorkspaceModal ? 'ui-dialog' : 'bg-[var(--theme-bg-card)] rounded-2xl sm:rounded-3xl shadow-2xl border border-[var(--theme-border)]'}`}
                 style={{
                     maxHeight: 'calc(100dvh - var(--app-top-inset, 0px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem)'
                 }}

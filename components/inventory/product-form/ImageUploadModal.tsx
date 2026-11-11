@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Modal from '../../Modal';
 import ImageUpload from '../../ImageUpload';
 import { Camera } from 'lucide-react';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface ImageUploadModalProps {
     isOpen: boolean;
@@ -16,6 +17,7 @@ export const ImageUploadModal: React.FC<ImageUploadModalProps> = ({
     currentImage,
     onSaveImage
 }) => {
+    const { t } = useLanguage();
     const [selectedImage, setSelectedImage] = useState<string>(currentImage || '');
 
     React.useEffect(() => {
@@ -31,26 +33,26 @@ export const ImageUploadModal: React.FC<ImageUploadModalProps> = ({
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title="Update Product Image"
+            title={t('inventory.updateProductImage')}
             size="md"
             mobileFullScreen
         >
-            <div className="p-4 space-y-6 text-[var(--theme-text-primary)]">
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-panel)] flex items-center justify-center shrink-0 border border-[var(--theme-border)]">
+            <div className="space-y-5 text-[var(--theme-text-primary)]">
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--theme-bg-subtle)]">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-panel)] flex items-center justify-center shrink-0">
                         <Camera size={20} className="text-[var(--theme-accent)]" />
                     </div>
                     <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[var(--theme-text-primary)]">High-Fidelity Photo</p>
-                        <p className="text-[11px] text-[var(--theme-text-secondary)] font-medium">Upload, capture via camera, or enter asset URL</p>
+                        <p className="text-sm font-semibold text-[var(--theme-text-primary)]">{t('inventory.productPhoto')}</p>
+                        <p className="text-sm text-[var(--theme-text-secondary)]">{t('inventory.productPhotoHint')}</p>
                     </div>
                 </div>
 
-                <div className="flex justify-center p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-xs">
+                <div className="flex justify-center p-4 rounded-2xl bg-[var(--theme-bg-subtle)]">
                     <ImageUpload
                         value={selectedImage}
                         onChange={(val) => setSelectedImage(val)}
-                        placeholder="Drag & drop or upload photo"
+                        placeholder={t('inventory.uploadPhoto')}
                         size="lg"
                     />
                 </div>
@@ -59,16 +61,16 @@ export const ImageUploadModal: React.FC<ImageUploadModalProps> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="min-h-11 px-4 py-2 text-xs font-semibold rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] transition-all cursor-pointer flex items-center justify-center touch-manipulation"
+                        className="ui-action ui-action--secondary cursor-pointer"
                     >
-                        Cancel
+                        {t('common.cancel')}
                     </button>
                     <button
                         type="button"
                         onClick={handleApply}
-                        className="min-h-11 px-5 py-2 text-xs font-bold uppercase tracking-wider rounded-xl bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:opacity-95 active:scale-[0.98] shadow-xs transition-all cursor-pointer flex items-center justify-center touch-manipulation"
+                        className="ui-action ui-action--primary cursor-pointer"
                     >
-                        Apply Photo
+                        {t('inventory.applyPhoto')}
                     </button>
                 </div>
             </div>

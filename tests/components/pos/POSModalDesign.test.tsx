@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import Modal, { POSModalDesignProvider } from '../../../components/Modal';
+import Modal, { WorkspaceModalDesignProvider } from '../../../components/Modal';
 
 afterEach(cleanup);
 
@@ -12,17 +12,17 @@ describe('POS modal workspace', () => {
     const closeChild = vi.fn();
 
     render(
-      <POSModalDesignProvider value={true}>
+      <WorkspaceModalDesignProvider value={true}>
         <Modal isOpen onClose={closeParent} title="Stock lookup">
           <button type="button">Parent action</button>
         </Modal>
         <Modal isOpen onClose={closeChild} title="Print labels">
           <button type="button">Child action</button>
         </Modal>
-      </POSModalDesignProvider>
+      </WorkspaceModalDesignProvider>
     );
 
-    expect(document.querySelectorAll('[role="dialog"].pos-modal-workspace')).toHaveLength(2);
+    expect(document.querySelectorAll('[role="dialog"].workspace-modal')).toHaveLength(2);
     const childAction = Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Child action');
     expect(childAction).toBeDefined();
     childAction!.focus();

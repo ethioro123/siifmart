@@ -44,7 +44,7 @@ export const InventoryRequestDetailsModal: React.FC<InventoryRequestDetailsModal
             mobileFullScreen
         >
             <div className="space-y-5">
-                <div className="flex items-center justify-between p-4 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-xs">
+                <div className="flex items-center justify-between p-4 bg-[var(--theme-bg-subtle)] rounded-2xl">
                     <div className="flex items-center gap-3">
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
                             requestForDetails?.changeType === 'edit'
@@ -62,12 +62,12 @@ export const InventoryRequestDetailsModal: React.FC<InventoryRequestDetailsModal
                         </div>
                         <div>
                             <h4 className="text-[var(--theme-text-primary)] font-semibold text-sm tracking-tight">{requestForDetails?.productName}</h4>
-                            <p className="text-[var(--theme-text-secondary)] text-[12px] font-mono tabular-nums">SKU: {requestForDetails?.productSku}</p>
+                            <p className="text-[var(--theme-text-secondary)] text-xs font-mono tabular-nums">SKU: {requestForDetails?.productSku}</p>
                         </div>
                     </div>
                     <div className="text-right">
-                        <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">Requested By</p>
-                        <p className="text-[var(--theme-text-primary)] text-[13px] font-semibold mt-0.5">{requestForDetails?.requestedBy}</p>
+                        <p className="text-xs text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">Requested By</p>
+                        <p className="text-[var(--theme-text-primary)] text-sm font-semibold mt-0.5">{requestForDetails?.requestedBy}</p>
                     </div>
                 </div>
 
@@ -84,7 +84,7 @@ export const InventoryRequestDetailsModal: React.FC<InventoryRequestDetailsModal
                                     ? 'Zero-Trust Price Governance — Finance Co-Approval Mandatory'
                                     : 'Merchandising Price Governance'}
                             </p>
-                            <p className="text-[11px] opacity-90 mt-0.5">
+                            <p className="text-xs opacity-90 mt-0.5">
                                 {requiresFinanceCoApproval(requestForDetails)
                                     ? 'SOP-MER-037: This proposed price falls below the 15% gross margin floor. Country Finance Director or CEO co-approval is required before activation.'
                                     : 'SOP-MER-037: Standard price modification request. Proposed within authorized margin threshold.'}
@@ -104,7 +104,7 @@ export const InventoryRequestDetailsModal: React.FC<InventoryRequestDetailsModal
                             <span>Approved by {requestForDetails.approvedBy || 'Regional Operations Manager'}</span>
                         </div>
                         {requestForDetails.approvedAt && (
-                            <span className="text-[var(--theme-text-secondary)] font-mono text-[11px]">
+                            <span className="text-[var(--theme-text-secondary)] font-mono text-xs">
                                 {new Date(requestForDetails.approvedAt).toLocaleString()}
                             </span>
                         )}
@@ -118,13 +118,13 @@ export const InventoryRequestDetailsModal: React.FC<InventoryRequestDetailsModal
                                 <XCircle size={15} /> Rejected by {requestForDetails.rejectedBy || 'Manager'}
                             </span>
                             {requestForDetails.rejectedAt && (
-                                <span className="text-[var(--theme-text-secondary)] font-mono text-[11px]">
+                                <span className="text-[var(--theme-text-secondary)] font-mono text-xs">
                                     {new Date(requestForDetails.rejectedAt).toLocaleString()}
                                 </span>
                             )}
                         </div>
                         {requestForDetails.rejectionReason && (
-                            <p className="text-[var(--theme-text-secondary)] mt-1 text-[11px]">
+                            <p className="text-[var(--theme-text-secondary)] mt-1 text-xs">
                                 Reason: {requestForDetails.rejectionReason}
                             </p>
                         )}
@@ -148,7 +148,7 @@ export const InventoryRequestDetailsModal: React.FC<InventoryRequestDetailsModal
                                             }
                                         }
                                     }}
-                                    className="flex-1 min-h-11 h-11 px-4 rounded-xl font-semibold text-[13px] bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] hover:opacity-95 shadow-xs transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer touch-manipulation"
+                                    className="ui-action ui-action--success flex-1 cursor-pointer"
                                 >
                                     <CheckCircle size={16} />
                                     <span>Approve Request</span>
@@ -167,14 +167,14 @@ export const InventoryRequestDetailsModal: React.FC<InventoryRequestDetailsModal
                                             setIsApprovalModalOpen(true);
                                         }
                                     }}
-                                    className="flex-1 min-h-11 h-11 px-4 rounded-xl font-semibold text-[13px] bg-[var(--theme-status-danger-bg)] hover:bg-[var(--theme-status-danger-bg)]/15 text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] shadow-xs transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer touch-manipulation"
+                                    className="ui-action ui-action--danger flex-1 cursor-pointer"
                                 >
                                     <XCircle size={16} />
                                     <span>Reject Request</span>
                                 </button>
                             </>
                         ) : (
-                            <div className="flex-1 text-center py-2.5 px-4 rounded-xl bg-[var(--theme-status-warning-bg)]/10 border border-[var(--theme-status-warning-border)]/20 text-[var(--theme-status-warning-text)] text-[12px] font-semibold">
+                            <div className="flex-1 text-center py-2.5 px-4 rounded-xl bg-[var(--theme-status-warning-bg)]/10 border border-[var(--theme-status-warning-border)]/20 text-[var(--theme-status-warning-text)] text-xs font-semibold">
                                 {requestForDetails ? getAwaitingLabel(requestForDetails) : 'Awaiting Approval'}
                             </div>
                         )}

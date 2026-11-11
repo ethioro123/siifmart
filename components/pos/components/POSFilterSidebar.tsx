@@ -88,7 +88,7 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
     ] as const;
 
     return (
-        <div ref={dialogRef} className="pos-modal-workspace fixed inset-0 z-50 overflow-hidden flex justify-end" role="dialog" aria-modal="true" aria-label={t('pos.filtersAndSort')}>
+        <div ref={dialogRef} className="workspace-modal fixed inset-0 z-50 overflow-hidden flex justify-end" role="dialog" aria-modal="true" aria-label={t('pos.filtersAndSort')}>
             {/* Backdrop */}
             <div
                 className="absolute inset-0 bg-[var(--theme-overlay)] transition-opacity duration-200 animate-in fade-in"

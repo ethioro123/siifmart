@@ -1,7 +1,9 @@
 import { ZoneCategoryAssignments } from './ZoneCategoryAssignments';
 import { ZoneSpecializationFields } from './ZoneSpecializationFields';
 import React, { useState, useEffect } from 'react';
-import { Settings2, X, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
+import Modal from '../../Modal';
+import { useLanguage } from '../../../contexts/LanguageContext';
 import { WarehouseZone, Product } from '../../../types';
 
 interface ZoneWithProducts extends WarehouseZone {
@@ -40,6 +42,7 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
     onSubmit,
     isLoading
 }) => {
+    const { t } = useLanguage();
     const [acceptedCategories, setAcceptedCategories] = useState<string[]>([]);
     const [aisleCategories, setAisleCategories] = useState<Record<string, string[]>>({});
     const [specialization, setSpecialization] = useState('');
@@ -97,23 +100,13 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-0 sm:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] backdrop-blur-xs">
-            <form onSubmit={handleSubmit} className="relative w-full h-full sm:h-auto sm:max-w-lg rounded-none sm:rounded-3xl bg-[var(--theme-bg-card)] border-0 sm:border border-[var(--theme-border)] shadow-xl p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-none sm:max-h-[90dvh] overflow-y-auto">
-                <div className="flex items-center justify-between border-b border-[var(--theme-border)] pb-3">
-                    <h3 className="text-base font-bold text-[var(--theme-text-primary)] uppercase tracking-wider flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 flex items-center justify-center shrink-0">
-                            <Settings2 size={16} />
-                        </div>
-                        <span>Configure Zone: {zone.name}</span>
-                    </h3>
-                    <button type="button" onClick={onClose} title="Close" aria-label="Close" className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 flex items-center justify-center p-1.5 rounded-lg hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-muted)] cursor-pointer transition-colors touch-manipulation"><X size={18} /></button>
-                </div>
-
+        <Modal isOpen={isOpen} onClose={onClose} title={t('inventory.configureZone', { name: zone.name })} size="md" mobileFullScreen>
+            <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-4 text-left">
                     <ZoneCategoryAssignments accepted={acceptedCategories} aisles={aisleCategories} maxAisles={maxAisles} onChange={(accepted, aisles) => { setAcceptedCategories(accepted); setAisleCategories(aisles); }} />
                     <ZoneSpecializationFields maxAisles={maxAisles} specialization={specialization} aisles={aisleSpecializations} onSpecialization={setSpecialization} onAisles={setAisleSpecializations} />
                     <div className="space-y-1.5">
-                        <label htmlFor="edit-zone-name" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Zone Name</label>
+                        <label htmlFor="edit-zone-name" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Zone Name</label>
                         <input
                             type="text"
                             id="edit-zone-name"
@@ -128,7 +121,7 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label htmlFor="edit-storage-class" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Storage Class</label>
+                            <label htmlFor="edit-storage-class" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Storage Class</label>
                             <select
                                 id="edit-storage-class"
                                 title="Storage Class"
@@ -143,7 +136,7 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
                             </select>
                         </div>
                         <div className="space-y-1.5">
-                            <label htmlFor="edit-zone-subtype" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Zone Type</label>
+                            <label htmlFor="edit-zone-subtype" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Zone Type</label>
                             <input
                                 type="text"
                                 id="edit-zone-subtype"
@@ -159,7 +152,7 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label htmlFor="edit-capacity" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Item Capacity</label>
+                            <label htmlFor="edit-capacity" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Item Capacity</label>
                             <input
                                 type="number"
                                 id="edit-capacity"
@@ -173,7 +166,7 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label htmlFor="edit-temperature" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Target Temp</label>
+                            <label htmlFor="edit-temperature" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Target Temp</label>
                             <input
                                 type="text"
                                 id="edit-temperature"
@@ -182,13 +175,13 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
                                 disabled={zoneType !== 'Cold'}
                                 value={temperature}
                                 onChange={(e) => setTemperature(e.target.value)}
-                                className="w-full bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-text-primary)] disabled:opacity-30 focus:outline-none focus:border-[var(--theme-accent)] font-medium"
+                                className="w-full bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] font-medium"
                             />
                         </div>
                     </div>
 
                     <div className="space-y-1.5">
-                        <label htmlFor="edit-picking-priority" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Picking Priority (1-20)</label>
+                        <label htmlFor="edit-picking-priority" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Picking Priority (1-20)</label>
                         <input
                             type="number"
                             id="edit-picking-priority"
@@ -205,7 +198,7 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
 
                     {/* Operational Flow Controls (Picking & Putaway) */}
                     <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl border border-[var(--theme-border)] space-y-2.5">
-                        <div className="text-[11px] font-bold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                        <div className="text-xs font-bold text-[var(--theme-text-secondary)] uppercase tracking-wider">
                             Operational Flow Permissions
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -224,13 +217,13 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
                                 <div className="space-y-0.5">
                                     <div className="flex items-center gap-1.5 font-bold text-xs">
                                         <span>Allow Picking</span>
-                                        <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono uppercase ${
+                                        <span className={`text-xs px-1.5 py-0.2 rounded font-mono uppercase ${
                                             allowPicking ? 'bg-[var(--theme-accent)]/15 text-[var(--theme-accent)]' : 'bg-[var(--theme-status-danger)]/15 text-[var(--theme-status-danger-text)]'
                                         }`}>
                                             {allowPicking ? 'Enabled' : 'Disabled'}
                                         </span>
                                     </div>
-                                    <p className="text-[10px] text-[var(--theme-text-secondary)] leading-tight">
+                                    <p className="text-xs text-[var(--theme-text-secondary)] leading-tight">
                                         Permit wave pickers, store replenishment, and dispatch pulls.
                                     </p>
                                 </div>
@@ -251,13 +244,13 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
                                 <div className="space-y-0.5">
                                     <div className="flex items-center gap-1.5 font-bold text-xs">
                                         <span>Allow Putaway</span>
-                                        <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono uppercase ${
+                                        <span className={`text-xs px-1.5 py-0.2 rounded font-mono uppercase ${
                                             allowPutaway ? 'bg-[var(--theme-status-success)]/15 text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-status-warning)]/15 text-[var(--theme-status-warning-text)]'
                                         }`}>
                                             {allowPutaway ? 'Enabled' : 'Disabled'}
                                         </span>
                                     </div>
-                                    <p className="text-[10px] text-[var(--theme-text-secondary)] leading-tight">
+                                    <p className="text-xs text-[var(--theme-text-secondary)] leading-tight">
                                         Permit inbound receivers, warehouse transfers, and putaways.
                                     </p>
                                 </div>
@@ -287,7 +280,7 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
                         </div>
                         {isLocked && (
                             <div className="space-y-1.5 animate-in fade-in duration-200">
-                                <label htmlFor="edit-lock-reason" className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Lock Reason</label>
+                                <label htmlFor="edit-lock-reason" className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">Lock Reason</label>
                                 <input
                                     type="text"
                                     id="edit-lock-reason"
@@ -307,20 +300,20 @@ export const ZoneEditModal: React.FC<ZoneEditModalProps> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="min-h-11 px-4 py-2 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] font-semibold text-xs rounded-xl border border-[var(--theme-border)] transition-colors uppercase tracking-wider cursor-pointer shadow-xs flex items-center justify-center touch-manipulation"
+                        className="ui-action ui-action--secondary cursor-pointer"
                     >
-                        Cancel
+                        {t('common.cancel')}
                     </button>
                     <button
                         type="submit"
                         disabled={isLoading}
-                        className="min-h-11 px-4 py-2 bg-[var(--theme-accent)] text-[var(--theme-text-primary)] font-semibold text-xs rounded-xl hover:opacity-90 active:scale-[0.98] transition-all shadow-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 flex items-center justify-center touch-manipulation"
+                        className="ui-action ui-action--primary cursor-pointer"
                     >
-                        {isLoading ? 'Saving...' : 'Save Changes'}
+                        {isLoading ? t('inventory.savingChanges') : t('inventory.saveChanges')}
                     </button>
                 </div>
             </form>
-        </div>
+        </Modal>
     );
 };
 export default ZoneEditModal;

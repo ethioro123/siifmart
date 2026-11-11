@@ -75,7 +75,7 @@ export const InventoryProductModal: React.FC<InventoryProductModalProps> = ({
             size="xl"
             mobileFullScreen
         >
-            <div className="max-h-[85vh] overflow-y-auto custom-scrollbar p-1">
+            <div className="space-y-4">
                 {!editingProduct && (
                     <p className="mb-4 text-sm text-[var(--theme-text-secondary)]">
                         Check Stock List for an existing product before creating one. To receive an existing product,

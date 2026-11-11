@@ -41,6 +41,8 @@ import { getCountryProfile, Country } from '../utils/localization';
 // Constants
 import { CURRENCY_SYMBOL } from '../constants';
 import { logger } from '../utils/logger';
+import { WorkspaceModalDesignProvider } from '../components/Modal';
+import '../styles/workspace-modals.css';
 
 type Tab = 'overview' | 'stock' | 'zones' | 'movements' | 'pending' | 'barcode_audit';
 
@@ -300,6 +302,7 @@ export default function Inventory() {
     };
 
     return (
+      <WorkspaceModalDesignProvider value={true}>
         <div className="flex flex-col min-h-screen bg-transparent text-[var(--theme-text-primary)] transition-colors duration-300">
             {/* --- HEADER --- */}
             <InventoryHeader
@@ -432,5 +435,6 @@ export default function Inventory() {
 
             <LabelPrintModal isOpen={isPrintHubOpen} onClose={() => setIsPrintHubOpen(false)} labels={labelsToPrint} onPrint={() => { setIsPrintHubOpen(false); setSelectedIds(new Set()); }} />
         </div>
+      </WorkspaceModalDesignProvider>
     );
 }
