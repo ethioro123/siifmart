@@ -23,7 +23,7 @@ export const SalesTable: React.FC<SalesTableProps> = ({
     return (
         <table className="w-full text-left">
             <thead>
-                <tr className="bg-[var(--theme-thead-bg)] border-b border-[var(--theme-border)] text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider sticky top-0 z-10">
+                <tr className="bg-[var(--theme-thead-bg)] border-b border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-secondary)] sticky top-0 z-10">
                     <th className="py-3.5 px-4">Receipt ID</th>
                     <th className="py-3.5 px-4">Date & Time</th>
                     <th className="py-3.5 px-4">Store</th>
@@ -52,39 +52,39 @@ export const SalesTable: React.FC<SalesTableProps> = ({
                     >
                         <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2.5">
-                                <div className="w-7 h-7 rounded-lg bg-[var(--theme-bg-subtle)] group-hover:bg-[var(--theme-status-info-bg)] text-[var(--theme-text-secondary)] group-hover:text-[var(--theme-accent)] flex items-center justify-center shrink-0 transition-colors">
+                                <div className="w-7 h-7 rounded-lg bg-[var(--theme-bg-subtle)] group-hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] group-hover:text-[var(--theme-text-primary)] flex items-center justify-center shrink-0 transition-colors">
                                     <Receipt size={14} />
                                 </div>
-                                <span className="text-xs sm:text-sm font-mono tabular-nums text-[var(--theme-text-primary)] font-semibold group-hover:text-[var(--theme-accent)] transition-colors">
+                                <span className="text-sm tabular-nums text-[var(--theme-text-primary)] font-semibold">
                                     {sale.receiptNumber || `S${sale.id.substring(0, 8).replace(/-/g, '').toUpperCase()}`}
                                 </span>
                             </div>
                         </td>
                         <td className="py-3.5 px-4">
-                            <div className="text-xs text-[var(--theme-text-primary)] font-medium">
+                            <div className="text-sm text-[var(--theme-text-primary)] font-medium">
                                 {formatDateTime(sale.date, { showTime: true }).split(', ')[0]}
                             </div>
-                            <div className="text-[11px] text-[var(--theme-text-secondary)] font-mono tabular-nums">
+                            <div className="text-sm text-[var(--theme-text-secondary)] tabular-nums">
                                 {formatDateTime(sale.date, { showTime: true }).split(', ')[1] || ''}
                             </div>
                         </td>
                         <td className="py-3.5 px-4">
-                            <span className="text-xs text-[var(--theme-text-primary)] font-medium">
+                            <span className="text-sm text-[var(--theme-text-primary)] font-medium">
                                 {sites.find(s => s.id === sale.siteId)?.name || 'Primary Store'}
                             </span>
                         </td>
                         <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[11px] font-semibold text-[var(--theme-text-primary)]">
+                                <div className="w-6 h-6 rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-xs font-semibold text-[var(--theme-text-primary)]">
                                     {sale.cashierName?.charAt(0) || 'C'}
                                 </div>
-                                <span className="text-xs text-[var(--theme-text-primary)] font-medium">
+                                <span className="text-sm text-[var(--theme-text-primary)] font-medium">
                                     {sale.cashierName || 'Cashier'}
                                 </span>
                             </div>
                         </td>
                         <td className="py-3.5 px-4">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--theme-bg-subtle)] text-xs text-[var(--theme-text-secondary)] font-medium">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--theme-bg-subtle)] text-sm text-[var(--theme-text-secondary)] font-medium">
                                 {sale.method === 'Cash' ? (
                                     <Banknote size={12} className="text-[var(--theme-text-secondary)]" />
                                 ) : sale.method === 'Card' ? (
@@ -95,14 +95,14 @@ export const SalesTable: React.FC<SalesTableProps> = ({
                                 <span>{sale.method}</span>
                             </span>
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-mono tabular-nums text-[var(--theme-text-secondary)] text-right font-medium">
+                        <td className="py-3.5 px-4 text-sm tabular-nums text-[var(--theme-text-secondary)] text-right font-medium">
                             {sale.itemCount ?? sale.items?.length ?? 0}
                         </td>
-                        <td className="py-3.5 px-4 text-sm font-mono tabular-nums text-[var(--theme-text-primary)] font-semibold text-right">
+                        <td className="py-3.5 px-4 text-sm tabular-nums text-[var(--theme-text-primary)] font-semibold text-right">
                             {currencySymbol} {(sale.total ?? 0).toLocaleString()}
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                                 sale.status === 'Completed'
                                     ? 'text-[var(--theme-status-success-text)] bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)]'
                                     : sale.status === 'Pending'
@@ -113,7 +113,7 @@ export const SalesTable: React.FC<SalesTableProps> = ({
                             </span>
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                            <ChevronRight size={15} className="text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-primary)] group-hover:translate-x-0.5 transition-all" />
+                            <ChevronRight size={15} className="text-[var(--theme-text-muted)] group-hover:text-[var(--theme-text-primary)] transition-colors" />
                         </td>
                     </tr>
                 ))}
@@ -127,7 +127,7 @@ export const SalesTable: React.FC<SalesTableProps> = ({
                                 <p className="text-sm font-semibold text-[var(--theme-text-primary)]">
                                     No sales match this view
                                 </p>
-                                <p className="text-xs text-[var(--theme-text-secondary)] mt-1 max-w-sm">
+                                <p className="text-sm text-[var(--theme-text-secondary)] mt-1 max-w-sm">
                                     Try changing the date range, search, or filters to see other transactions.
                                 </p>
                             </div>

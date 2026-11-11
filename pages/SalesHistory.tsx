@@ -255,33 +255,31 @@ export default function SalesHistory() {
    };
 
    return (
-      <div className="space-y-5 sm:space-y-6">
-         {/* Apple Section Header */}
+      <div className="min-w-0 space-y-5 sm:space-y-6">
          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-               <div className="w-10 h-10 rounded-2xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+               <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                   <Receipt size={20} />
                </div>
                <div>
                   <h2 className="text-2xl font-bold tracking-tight text-[var(--theme-text-primary)]">
                      Sales History
                   </h2>
-                  <p className="text-xs sm:text-sm text-[var(--theme-text-secondary)] font-normal mt-0.5">
+                  <p className="text-sm text-[var(--theme-text-secondary)] font-normal mt-0.5">
                      Audit, inspect, and export verified store transaction records.
                   </p>
                </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
-               {/* Apple Sync Status Pill */}
-               <div role="status" aria-live="polite" className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+            <div className="flex flex-wrap items-center gap-2.5">
+               <div role="status" aria-live="polite" className={`inline-flex min-h-11 items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium border transition-colors ${
                   posSyncStatus === 'offline'
                      ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]'
                      : posSyncStatus === 'syncing'
                         ? 'bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border-[var(--theme-status-info-border)]'
                         : (posPendingSyncCount || 0) > 0
                            ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
-                           : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
+                           : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]'
                   }`}>
                   {posSyncStatus === 'syncing' ? (
                      <RefreshCw size={13} className="animate-spin" />
@@ -305,7 +303,7 @@ export default function SalesHistory() {
                   <button
                      type="button"
                      onClick={handleExportCSV}
-                     className="min-h-11 px-4 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-panel-hover)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                     className="ui-action ui-action--secondary"
                   >
                      <Download size={14} />
                      <span>Export CSV</span>
@@ -335,11 +333,11 @@ export default function SalesHistory() {
          />
 
          {/* --- DATA GRID & MOBILE CARDS --- */}
-         <div aria-busy={loading} className="ui-card isolate overflow-hidden shadow-[var(--shadow-sm)] flex flex-col min-h-[500px]">
+         <div aria-busy={loading} className="ui-panel isolate overflow-hidden flex flex-col min-h-[500px]">
             <div className="flex-1 relative">
                {loading && (
-                  <div role="status" className="absolute inset-0 bg-[var(--theme-bg-card)]/85 z-20 flex items-center justify-center gap-2">
-                     <Loader className="w-7 h-7 text-[var(--theme-accent)] animate-spin" aria-hidden="true" />
+                  <div role="status" className="absolute inset-0 bg-[var(--theme-bg-panel)]/85 z-20 flex items-center justify-center gap-2">
+                     <Loader className="w-7 h-7 text-[var(--theme-text-secondary)] animate-spin" aria-hidden="true" />
                      <span className="sr-only">Loading sales records</span>
                   </div>
                )}
@@ -367,30 +365,29 @@ export default function SalesHistory() {
                </div>
             </div>
 
-            {/* Apple Pagination Footer */}
-            <div className="h-14 px-4 sm:px-6 border-t border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-card)]">
-               <p className="text-xs text-[var(--theme-text-secondary)]">
-                  Showing <span className="text-[var(--theme-text-primary)] font-semibold font-mono tabular-nums">{totalCount > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0}</span> to <span className="text-[var(--theme-text-primary)] font-semibold font-mono tabular-nums">{Math.min(currentPage * ITEMS_PER_PAGE, totalCount)}</span> of <span className="text-[var(--theme-text-primary)] font-semibold font-mono tabular-nums">{totalCount}</span> entries
+            <div className="min-h-16 px-4 sm:px-6 py-2 border-t border-[var(--theme-border)] flex flex-wrap justify-between items-center gap-2 bg-[var(--theme-bg-panel)]">
+               <p className="text-sm text-[var(--theme-text-secondary)]">
+                  Showing <span className="text-[var(--theme-text-primary)] font-semibold tabular-nums">{totalCount > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0}</span> to <span className="text-[var(--theme-text-primary)] font-semibold tabular-nums">{Math.min(currentPage * ITEMS_PER_PAGE, totalCount)}</span> of <span className="text-[var(--theme-text-primary)] font-semibold tabular-nums">{totalCount}</span> entries
                </p>
                <div className="flex items-center gap-2">
                   <button
                      type="button"
                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                      disabled={currentPage === 1 || loading}
-                     className="min-h-11 px-3 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-panel-hover)] border border-[var(--theme-border)] disabled:opacity-30 disabled:pointer-events-none text-[var(--theme-text-primary)] text-xs font-medium flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                     className="ui-action ui-action--secondary px-3"
                      aria-label="Previous Page"
                   >
                      <ChevronLeft size={14} />
                      <span className="hidden sm:inline">Previous</span>
                   </button>
-                  <span className="text-xs text-[var(--theme-text-secondary)] px-2 font-mono tabular-nums">
+                  <span className="text-sm text-[var(--theme-text-secondary)] px-2 tabular-nums">
                      {currentPage} / {Math.max(totalPages, 1)}
                   </span>
                   <button
                      type="button"
                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                      disabled={currentPage >= totalPages || totalPages === 0 || loading}
-                     className="min-h-11 px-3 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-panel-hover)] border border-[var(--theme-border)] disabled:opacity-30 disabled:pointer-events-none text-[var(--theme-text-primary)] text-xs font-medium flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                     className="ui-action ui-action--secondary px-3"
                      aria-label="Next Page"
                   >
                      <span className="hidden sm:inline">Next</span>

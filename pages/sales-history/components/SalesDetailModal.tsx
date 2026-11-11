@@ -8,6 +8,7 @@ import { formatDateTime, formatPriceValue, maskPhoneNumber } from '../../../util
 import { CURRENCY_SYMBOL } from '../../../constants';
 import { SaleRecord, Site } from '../../../types';
 import { useStore } from '../../../contexts/CentralStore';
+import { useLanguage } from '../../../contexts/LanguageContext';
 import { isAdmin } from '../../../utils/permissions';
 
 interface SalesDetailModalProps {
@@ -36,6 +37,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
     currencySymbol = CURRENCY_SYMBOL
 }) => {
     const { user } = useStore();
+    const { t } = useLanguage();
     const canViewFullCustomerPII = isAdmin(user?.role) || user?.role === 'country_finance_director';
 
     return (
@@ -47,59 +49,51 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
         >
             {selectedSale && (
                 <div className="flex flex-col text-[var(--theme-text-primary)]">
-                    {/* Modal Header Card */}
-                    <div className="flex items-center justify-between mb-5 bg-[var(--theme-bg-card)] p-4 sm:p-5 rounded-2xl border border-[var(--theme-border)] shadow-[var(--shadow-sm)]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-5 bg-[var(--theme-bg-subtle)] p-4 sm:p-5 rounded-2xl">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-accent)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                                 <Receipt size={18} />
                             </div>
                             <div>
-                                <h3 className="text-base sm:text-lg font-semibold text-[var(--theme-text-primary)] font-mono tabular-nums tracking-tight">
+                                <h3 className="text-base sm:text-lg font-semibold text-[var(--theme-text-primary)] tabular-nums tracking-tight">
                                     {selectedSale.receiptNumber || `S${selectedSale.id.substring(0, 8).replace(/-/g, '').toUpperCase()}`}
                                 </h3>
-                                <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+                                <p className="text-sm text-[var(--theme-text-secondary)] mt-0.5">
                                     {formatDateTime(selectedSale.date, { showTime: true })}
                                 </p>
                             </div>
                         </div>
                         <div className="text-right">
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">
+                            <p className="text-sm text-[var(--theme-text-secondary)] font-medium">
                                 Total Amount
                             </p>
-                            <p className="text-xl sm:text-2xl font-mono tabular-nums text-[var(--theme-text-primary)] font-bold tracking-tight">
+                            <p className="text-xl sm:text-2xl tabular-nums text-[var(--theme-text-primary)] font-semibold tracking-tight">
                                 {currencySymbol} {selectedSale.total.toLocaleString()}
                             </p>
                         </div>
                     </div>
 
-                    {/* Apple Segmented Control for Tabs */}
-                    <div className="p-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl inline-flex gap-1 mb-5 self-start select-none">
+                    <div role="group" aria-label="Transaction details view" className="ui-segmented mb-5 self-start select-none">
                         <button
                             type="button"
                             onClick={() => setDetailTab('receipt')}
-                            className={`px-4 py-1.5 text-xs rounded-lg transition-all cursor-pointer ${
-                                detailTab === 'receipt'
-                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs font-semibold'
-                                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-medium'
-                            }`}
+                            aria-pressed={detailTab === 'receipt'}
+                            className="ui-segment"
                         >
                             Digital Receipt
                         </button>
                         <button
                             type="button"
                             onClick={() => setDetailTab('audit')}
-                            className={`px-4 py-1.5 text-xs rounded-lg transition-all cursor-pointer ${
-                                detailTab === 'audit'
-                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs font-semibold'
-                                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-medium'
-                            }`}
+                            aria-pressed={detailTab === 'audit'}
+                            className="ui-segment"
                         >
                             Audit Log
                         </button>
                     </div>
 
                     {/* Content Area */}
-                    <div className="h-[420px] overflow-y-auto custom-scrollbar bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] p-4 sm:p-6">
+                    <div className="min-h-[280px] max-h-[min(56dvh,540px)] overflow-y-auto custom-scrollbar bg-[var(--theme-bg-subtle)] rounded-2xl p-4 sm:p-6">
                         {/* TAB 1: RECEIPT VIEW — locked to physical thermal receipt paper */}
                         {detailTab === 'receipt' && (
                             <div
@@ -219,19 +213,19 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                             <div className="space-y-5 relative text-[var(--theme-text-primary)] pl-2">
                                 <div className="absolute left-6 top-3 bottom-3 w-px bg-[var(--theme-border)]" />
 
-                                {/* Event 1: Completed */}
+                                {/* Sale state */}
                                 <div className="flex gap-4 relative items-start">
-                                    <div className="w-8 h-8 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] flex items-center justify-center shrink-0 z-10">
-                                        <CheckCircle size={15} />
+                                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 z-10 ${selectedSale.status === 'Completed' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]' : selectedSale.status === 'Pending' ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]' : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)]'}`}>
+                                        {selectedSale.status === 'Completed' ? <CheckCircle size={15} /> : <Receipt size={15} />}
                                     </div>
                                     <div>
-                                        <p className="text-sm font-semibold text-[var(--theme-text-primary)]">Transaction Settled</p>
+                                        <p className="text-sm font-semibold text-[var(--theme-text-primary)]">{t(`pos.salesHistoryStatus${selectedSale.status === 'Completed' || selectedSale.status === 'Pending' || selectedSale.status === 'Refunded' ? selectedSale.status : 'Recorded'}`)}</p>
                                         <p className="text-xs text-[var(--theme-text-secondary)] font-mono tabular-nums mt-0.5">
                                             {formatDateTime(selectedSale.date, { showTime: true })}
                                         </p>
                                         <p className="text-xs text-[var(--theme-text-secondary)] mt-1 font-normal">
-                                            Payment verified via {selectedSale.mobilePaymentChannel || selectedSale.method}
-                                            {selectedSale.mobileTransactionRef ? ` (Ref: ${selectedSale.mobileTransactionRef})` : ''} gateway.
+                                            {t('pos.salesHistoryPaymentMethod', { method: selectedSale.mobilePaymentChannel || selectedSale.method })}
+                                            {selectedSale.mobileTransactionRef ? ` · ${selectedSale.mobileTransactionRef}` : ''}
                                         </p>
                                     </div>
                                 </div>
@@ -240,7 +234,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                 {auditLogs.length > 0 ? (
                                     auditLogs.map(log => (
                                         <div key={log.id} className="flex gap-4 relative items-start">
-                                            <div className="w-8 h-8 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-accent)] dark:text-[var(--theme-accent)] border border-[var(--theme-status-info-border)] flex items-center justify-center shrink-0 z-10">
+                                            <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0 z-10">
                                                 <Shield size={15} />
                                             </div>
                                             <div>
@@ -258,13 +252,13 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                     ))
                                 ) : (
                                     <div className="flex gap-4 relative items-start">
-                                        <div className="w-8 h-8 rounded-xl bg-[color-mix(in_srgb,var(--theme-bg-card-hover)_10%,transparent)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)] flex items-center justify-center shrink-0 z-10">
+                                        <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0 z-10">
                                             <User size={15} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-semibold text-[var(--theme-text-primary)]">Zero-Trust Telemetry</p>
+                                            <p className="text-sm font-semibold text-[var(--theme-text-primary)]">{t('pos.salesHistoryStockMovements')}</p>
                                             <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                                                Audit log synced via Supabase edge transaction journal.
+                                                {t('pos.salesHistoryNoStockMovements')}
                                             </p>
                                         </div>
                                     </div>
@@ -272,7 +266,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
 
                                 {/* Cashier & Terminal attribution */}
                                 <div className="flex gap-4 relative items-start">
-                                    <div className="w-8 h-8 rounded-xl bg-[color-mix(in_srgb,var(--theme-bg-card-hover)_10%,transparent)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)] flex items-center justify-center shrink-0 z-10">
+                                    <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0 z-10">
                                         <User size={15} />
                                     </div>
                                     <div>
@@ -294,7 +288,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                         <button
                             type="button"
                             onClick={handleReprint}
-                            className="flex-1 h-11 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-panel-hover)] border border-[var(--theme-border)] rounded-xl text-[var(--theme-text-primary)] font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+                            className="ui-action ui-action--secondary flex-1"
                         >
                             <Printer size={16} /> Reprint Receipt
                         </button>
@@ -302,7 +296,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                             <button
                                 type="button"
                                 onClick={onIssueReturn}
-                                className="flex-1 h-11 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+                                className="ui-action ui-action--danger flex-1"
                             >
                             <RotateCcw size={16} /> Continue return in POS
                             </button>

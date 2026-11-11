@@ -54,18 +54,17 @@ export const SalesToolbar: React.FC<SalesToolbarProps> = ({
    };
 
    return (
-      <div className="ui-card p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]">
+      <div className="ui-panel p-4 sm:p-5 space-y-4">
          {/* Top Row: Search & Date Range */}
-         <div className="flex flex-col md:flex-row gap-3 sm:gap-4">
-            {/* Apple Search Field */}
-            <div className="flex-1 relative flex items-center min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 focus-within:border-[var(--theme-border-strong)] focus-within:ring-2 focus-within:ring-[var(--theme-accent)]/25 transition-colors">
-               <div className="w-7 h-7 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+         <div className="flex flex-col lg:flex-row gap-3 sm:gap-4">
+            <div className="ui-input flex-1 relative flex items-center min-w-0 px-3">
+               <div className="w-7 h-7 text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                   <Search size={14} aria-hidden="true" />
                </div>
                <input
                   type="text"
                   placeholder="Search receipt ID, cashier name..."
-                  className="bg-transparent border-none ml-2.5 flex-1 text-[var(--theme-text-primary)] text-sm outline-none placeholder-[var(--theme-text-muted)] font-normal"
+                  className="bg-transparent border-none ml-2.5 flex-1 min-w-0 text-[var(--theme-text-primary)] text-sm outline-none placeholder-[var(--theme-text-muted)] font-normal"
                   value={searchTerm}
                   onChange={(e) => handleFilterChange(setSearchTerm, e.target.value)}
                   aria-label="Search transactions"
@@ -83,21 +82,21 @@ export const SalesToolbar: React.FC<SalesToolbarProps> = ({
             </div>
 
             {/* Date Range Picker */}
-            <div className="flex items-center min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 gap-2 text-[var(--theme-text-primary)] shrink-0">
-               <div className="w-7 h-7 rounded-lg bg-[color-mix(in_srgb,var(--theme-bg-card-hover)_10%,transparent)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
+            <div className="ui-input grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center w-full lg:w-auto px-3 gap-2 min-w-0">
+               <div className="w-7 h-7 text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                   <Calendar size={14} />
                </div>
                <input
                   type="date"
-                  className="bg-transparent border-none text-[var(--theme-text-primary)] text-xs font-medium outline-none focus:ring-0 cursor-pointer"
+                  className="bg-transparent border-none text-[var(--theme-text-primary)] text-sm font-medium outline-none cursor-pointer min-w-0 w-full"
                   value={dateRange.start}
                   onChange={e => handleFilterChange(setDateRange, { ...dateRange, start: e.target.value })}
                   aria-label="Start Date"
                />
-               <span className="text-[var(--theme-text-muted)] text-xs font-medium">to</span>
+               <span className="text-[var(--theme-text-muted)] text-sm font-medium">to</span>
                <input
                   type="date"
-                  className="bg-transparent border-none text-[var(--theme-text-primary)] text-xs font-medium outline-none focus:ring-0 cursor-pointer"
+                  className="bg-transparent border-none text-[var(--theme-text-primary)] text-sm font-medium outline-none cursor-pointer min-w-0 w-full"
                   value={dateRange.end}
                   onChange={e => handleFilterChange(setDateRange, { ...dateRange, end: e.target.value })}
                   aria-label="End Date"
@@ -106,9 +105,8 @@ export const SalesToolbar: React.FC<SalesToolbarProps> = ({
          </div>
 
          {/* Bottom Row: Segmented Status Controls + Method & Store Dropdowns */}
-         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[var(--theme-border-subtle)]">
-            {/* Apple Segmented Control: Status */}
-            <div role="group" aria-label="Filter by transaction status" className="p-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl inline-flex items-center gap-1 select-none overflow-x-auto max-w-full">
+         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--theme-border-subtle)]">
+            <div role="group" aria-label="Filter by transaction status" className="ui-segmented select-none">
                {(['All', 'Completed', 'Pending', 'Refunded'] as const).map((status) => {
                   const isActive = statusFilter === status;
                   return (
@@ -117,11 +115,7 @@ export const SalesToolbar: React.FC<SalesToolbarProps> = ({
                         type="button"
                         onClick={() => handleFilterChange(setStatusFilter, status)}
                         aria-pressed={isActive}
-                        className={`min-h-11 px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                           isActive
-                              ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs font-semibold'
-                              : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-                        }`}
+                        className="ui-segment"
                      >
                         {status === 'All' ? 'All Status' : status}
                      </button>
@@ -130,11 +124,11 @@ export const SalesToolbar: React.FC<SalesToolbarProps> = ({
             </div>
 
             {/* Select Controls & Reset Action */}
-            <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex items-center gap-2.5 flex-wrap min-w-0">
                {/* Payment Method Select */}
                <div className="relative">
                   <select
-                     className="appearance-none min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl pl-8 pr-8 text-xs font-medium text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] hover:bg-[var(--theme-bg-panel-hover)] transition-colors"
+                     className="ui-input appearance-none pl-8 pr-8 text-sm font-medium cursor-pointer"
                      value={methodFilter}
                      onChange={(e) => handleFilterChange(setMethodFilter, e.target.value)}
                      aria-label="Filter by Payment Method"
@@ -152,7 +146,7 @@ export const SalesToolbar: React.FC<SalesToolbarProps> = ({
                {!restricted && (
                   <div className="relative">
                      <select
-                        className="appearance-none min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl pl-8 pr-8 text-xs font-medium text-[var(--theme-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] hover:bg-[var(--theme-bg-panel-hover)] transition-colors"
+                        className="ui-input appearance-none pl-8 pr-8 text-sm font-medium cursor-pointer"
                         value={storeFilter}
                         onChange={(e) => handleFilterChange(setStoreFilter, e.target.value)}
                         aria-label="Filter by Store"
@@ -174,7 +168,7 @@ export const SalesToolbar: React.FC<SalesToolbarProps> = ({
                   <button
                      type="button"
                      onClick={handleResetFilters}
-                     className="min-h-11 px-3 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-panel-hover)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] text-xs font-medium flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                     className="ui-action ui-action--secondary px-3"
                      title="Reset all filters"
                   >
                      <RotateCcw size={12} />

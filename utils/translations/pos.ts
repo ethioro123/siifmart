@@ -5,6 +5,13 @@ import { TranslationBlock } from './types';
 import { manualPayments } from './manualPayments';
 
 export const pos: TranslationBlock = {
+    salesHistoryStatusCompleted: { en: 'Sale completed', am: 'ሽያጩ ተጠናቋል', or: 'Gurgurtaan xumurameera' },
+    salesHistoryStatusPending: { en: 'Sale pending', am: 'ሽያጩ በመጠባበቅ ላይ ነው', or: 'Gurgurtaan eegamaa jira' },
+    salesHistoryStatusRefunded: { en: 'Sale refunded', am: 'የሽያጩ ገንዘብ ተመልሷል', or: 'Maallaqni gurgurtaa deebi’eera' },
+    salesHistoryStatusRecorded: { en: 'Sale recorded', am: 'ሽያጩ ተመዝግቧል', or: 'Gurgurtaan galmaa’eera' },
+    salesHistoryPaymentMethod: { en: 'Payment method: {method}', am: 'የክፍያ ዘዴ፦ {method}', or: 'Mala kaffaltii: {method}' },
+    salesHistoryStockMovements: { en: 'Stock movements', am: 'የክምችት እንቅስቃሴዎች', or: 'Sochiiwwan kuusaa' },
+    salesHistoryNoStockMovements: { en: 'No linked stock movements are available for this sale.', am: 'ከዚህ ሽያጭ ጋር የተያያዙ የክምችት እንቅስቃሴዎች አይገኙም።', or: 'Sochiin kuusaa gurgurtaa kanaan walqabatu hin jiru.' },
     ...manualPayments,
     ...barcodeResolution,
     printPreparing: { en: 'Preparing print…', am: 'ህትመት በማዘጋጀት ላይ…', or: 'Maxxansa qopheessaa jira…' },

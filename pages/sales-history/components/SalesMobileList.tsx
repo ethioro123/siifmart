@@ -30,7 +30,7 @@ export const SalesMobileList: React.FC<SalesMobileListProps> = ({
                 <p className="text-sm font-semibold text-[var(--theme-text-primary)]">
                     No sales match this view
                 </p>
-                <p className="text-xs text-[var(--theme-text-secondary)] mt-1 max-w-xs mx-auto">
+                <p className="text-sm text-[var(--theme-text-secondary)] mt-1 max-w-xs mx-auto">
                     Try changing the date range, search, or filters to see other transactions.
                 </p>
             </div>
@@ -58,26 +58,26 @@ export const SalesMobileList: React.FC<SalesMobileListProps> = ({
                                 onOpenSaleDetail(sale);
                             }
                         }}
-                        className="p-4 space-y-3 cursor-pointer hover:bg-[var(--theme-table-row-hover)] active:bg-[var(--theme-bg-card-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--theme-accent)]"
+                        className="p-4 space-y-3 cursor-pointer hover:bg-[var(--theme-table-row-hover)] active:bg-[var(--theme-bg-card-hover)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent)]"
                     >
                         {/* Top: Receipt Number & Status Pill */}
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                                <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                                     <Receipt size={16} />
                                 </div>
                                 <div className="min-w-0">
-                                    <span className="font-mono text-xs font-bold text-[var(--theme-text-primary)] tracking-tight truncate block">
+                                    <span className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight truncate block">
                                         {receiptNum}
                                     </span>
-                                    <span className="text-[11px] text-[var(--theme-text-secondary)] font-mono flex items-center gap-1 mt-0.5">
+                                    <span className="text-xs text-[var(--theme-text-secondary)] flex items-center gap-1 mt-0.5">
                                         <Clock size={11} className="shrink-0" />
                                         {formattedDate}
                                     </span>
                                 </div>
                             </div>
 
-                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${
                                 sale.status === 'Completed'
                                     ? 'text-[var(--theme-status-success-text)] bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)]'
                                     : sale.status === 'Pending'
@@ -92,23 +92,23 @@ export const SalesMobileList: React.FC<SalesMobileListProps> = ({
                         </div>
 
                         {/* Middle: Store and Cashier Info */}
-                        <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)] pt-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--theme-text-secondary)] pt-1">
                             <span className="flex items-center gap-1.5 truncate max-w-[55%]">
                                 <StoreIcon size={13} className="shrink-0 text-[var(--theme-text-muted)]" />
                                 <span className="truncate font-medium">{storeName}</span>
                             </span>
-                            <span className="flex items-center gap-1.5 shrink-0">
-                                <span className="w-5 h-5 rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[10px] font-semibold text-[var(--theme-text-primary)]">
+                            <span className="flex items-center gap-1.5 min-w-0">
+                                <span className="w-5 h-5 shrink-0 rounded-full bg-[var(--theme-bg-subtle)] flex items-center justify-center text-xs font-semibold text-[var(--theme-text-primary)]">
                                     {sale.cashierName?.charAt(0) || 'C'}
                                 </span>
-                                <span className="font-medium text-[var(--theme-text-primary)]">{sale.cashierName || 'Cashier'}</span>
+                                <span className="font-medium text-[var(--theme-text-primary)] truncate">{sale.cashierName || 'Cashier'}</span>
                             </span>
                         </div>
 
                         {/* Bottom: Payment, Items count, and Total */}
-                        <div className="flex items-center justify-between pt-2 border-t border-[var(--theme-border-subtle)]">
-                            <div className="flex items-center gap-2">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--theme-bg-subtle)] text-[11px] text-[var(--theme-text-secondary)] font-medium">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--theme-border-subtle)]">
+                            <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--theme-bg-subtle)] text-sm text-[var(--theme-text-secondary)] font-medium">
                                     {sale.method === 'Cash' ? (
                                         <Banknote size={12} className="text-[var(--theme-text-secondary)]" />
                                     ) : sale.method === 'Card' ? (
@@ -119,13 +119,13 @@ export const SalesMobileList: React.FC<SalesMobileListProps> = ({
                                     <span>{sale.method}</span>
                                 </span>
 
-                                <span className="text-[11px] font-mono text-[var(--theme-text-muted)]">
+                                <span className="text-xs text-[var(--theme-text-muted)]">
                                     {itemsCount} {itemsCount === 1 ? 'item' : 'items'}
                                 </span>
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <span className="text-sm font-mono font-bold text-[var(--theme-text-primary)] tabular-nums">
+                                <span className="text-sm font-semibold text-[var(--theme-text-primary)] tabular-nums">
                                     {currencySymbol} {(sale.total ?? 0).toLocaleString()}
                                 </span>
                                 <ChevronRight size={15} className="text-[var(--theme-text-muted)] shrink-0" />
