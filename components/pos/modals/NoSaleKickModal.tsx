@@ -90,7 +90,7 @@ export const NoSaleKickModal: React.FC<NoSaleKickModalProps> = ({ isOpen, onClos
                 <div className="p-4 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl flex items-start gap-3">
                     <ShieldAlert size={20} className="text-[var(--theme-status-warning)] shrink-0 mt-0.5" />
                     <div className="space-y-1">
-                        <h4 className="text-xs font-bold text-[var(--theme-text-primary)] uppercase tracking-wider">
+                        <h4 className="text-xs font-bold text-[var(--theme-text-primary)]">
                             {t('pos.antiSkimmingProtocol')}
                         </h4>
                         <p className="text-xs font-medium text-[var(--theme-status-warning-text)] leading-relaxed">
@@ -100,7 +100,7 @@ export const NoSaleKickModal: React.FC<NoSaleKickModalProps> = ({ isOpen, onClos
                 </div>
 
                 <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase text-[var(--theme-text-secondary)] tracking-wider">
+                    <label className="text-xs font-bold text-[var(--theme-text-secondary)]">
                         {t('pos.operationalReason')}
                     </label>
                     <select
@@ -116,13 +116,13 @@ export const NoSaleKickModal: React.FC<NoSaleKickModalProps> = ({ isOpen, onClos
                 </div>
 
                 {pinError && (
-                    <div className="p-3 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] text-xs font-bold text-center rounded-xl animate-shake">
+                    <div className="p-3 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] text-xs font-bold text-center rounded-xl">
                         {pinError}
                     </div>
                 )}
 
                 <div className="flex flex-col items-center">
-                    <p className="text-xs text-[var(--theme-text-secondary)] uppercase tracking-wider font-bold mb-2">{t('pos.supervisorEnterPin')}</p>
+                    <p className="text-xs text-[var(--theme-text-secondary)] font-bold mb-2">{t('pos.supervisorEnterPin')}</p>
                     <PinPad pin={supervisorPin} setPin={setSupervisorPin} onEnter={handleConfirmKick} />
                 </div>
 
@@ -130,7 +130,7 @@ export const NoSaleKickModal: React.FC<NoSaleKickModalProps> = ({ isOpen, onClos
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 min-h-11 py-3 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl font-bold text-xs uppercase tracking-wider cursor-pointer shadow-xs transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="flex-1 min-h-11 py-3 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl font-bold text-xs cursor-pointer transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
                         {t('common.cancel')}
                     </button>
@@ -138,7 +138,7 @@ export const NoSaleKickModal: React.FC<NoSaleKickModalProps> = ({ isOpen, onClos
                         type="button"
                         onClick={handleConfirmKick}
                         disabled={supervisorPin.length < 4 || isSubmitting}
-                        className="flex-2 min-h-11 py-3 bg-[var(--theme-primary)] hover:opacity-90 disabled:opacity-40 text-[var(--theme-primary-text)] rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="flex-2 min-h-11 py-3 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
                         {isSubmitting ? <Loader2 className="animate-spin" size={16} /> : <KeyRound size={16} />}
                         {t('pos.authorizeDrawerKick')}

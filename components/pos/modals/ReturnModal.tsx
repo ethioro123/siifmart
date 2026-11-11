@@ -135,7 +135,7 @@ export const ReturnModal: React.FC = () => {
                         <div className="p-4 rounded-2xl bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] flex items-start gap-3">
                             <ShieldAlert className="text-[var(--theme-status-danger-text)] shrink-0 mt-0.5" size={22} />
                             <div className="space-y-1">
-                                <h4 className="text-sm font-black text-[var(--theme-status-danger-text)] uppercase tracking-wider">
+                                <h4 className="text-sm font-semibold text-[var(--theme-status-danger-text)]">
                                     Central HQ Authorization OTP Required
                                 </h4>
                                 <p className="text-xs text-[var(--theme-status-danger-text)] leading-relaxed">
@@ -145,17 +145,17 @@ export const ReturnModal: React.FC = () => {
                         </div>
 
                         <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl p-4 text-center">
-                            <span className="text-xs font-bold text-[var(--theme-text-secondary)] uppercase tracking-wider block mb-1">{t('pos.receiptReference')}</span>
-                            <span className="text-sm font-black text-[var(--theme-text-primary)] font-mono block truncate">
+                            <span className="text-xs font-bold text-[var(--theme-text-secondary)] block mb-1">{t('pos.receiptReference')}</span>
+                            <span className="text-sm font-semibold text-[var(--theme-text-primary)] font-mono block truncate">
                                 {foundSaleForReturn?.receiptNumber || `TX-${foundSaleForReturn?.id}`}
                             </span>
-                            <span className="text-lg font-mono text-[var(--theme-status-danger-text)] font-black block mt-1 tabular-nums">
+                            <span className="text-lg font-mono text-[var(--theme-status-danger-text)] font-semibold block mt-1 tabular-nums">
                                 {t('pos.cashPayout')}: {CURRENCY_SYMBOL} {totalRefundAmount.toLocaleString()}
                             </span>
                         </div>
 
                         {pinError && (
-                            <div className="p-3 rounded-xl bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] text-xs font-bold text-center animate-shake">
+                            <div className="p-3 rounded-xl bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] text-xs font-bold text-center">
                                 {pinError}
                             </div>
                         )}
@@ -187,7 +187,7 @@ export const ReturnModal: React.FC = () => {
                                 type="button"
                                 onClick={handleVerifyHqOtp}
                                 disabled={(refundMethod === 'CASH' ? hqOtp.length !== 6 : hqOtp.length < 4) || isProcessing}
-                                className="w-full sm:w-auto min-h-11 px-6 py-2.5 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] hover:opacity-90 font-bold rounded-xl disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer touch-manipulation text-xs uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
+                                className="w-full sm:w-auto min-h-11 px-6 py-2.5 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] font-bold rounded-xl disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all cursor-pointer touch-manipulation text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
                             >
                                 {isProcessing ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />}
                                 {t('pos.verifyHqOtpAndDispense')}
@@ -219,7 +219,7 @@ export const ReturnModal: React.FC = () => {
                             />
                             <Button
                                 onClick={handleSearchForReturn}
-                                className="bg-[var(--theme-primary)] text-[var(--theme-primary-text)] px-6 rounded-xl font-bold hover:opacity-90 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
+                                className="bg-[var(--theme-primary)] text-[var(--theme-primary-text)] px-6 rounded-xl font-bold transition-all cursor-pointer"
                             >
                                 {t('pos.lookup')}
                             </Button>
@@ -233,7 +233,7 @@ export const ReturnModal: React.FC = () => {
                     <div className="space-y-6 animate-in fade-in">
                         <div className="flex items-center justify-between bg-[var(--theme-bg-subtle)] p-4 rounded-xl border border-[var(--theme-border)]">
                             <div>
-                                <p className="text-xs text-[var(--theme-text-secondary)] uppercase font-mono">{t('pos.transactionId')}</p>
+                                <p className="text-xs text-[var(--theme-text-secondary)] font-mono">{t('pos.transactionId')}</p>
                                 <p className="text-[var(--theme-text-primary)] font-mono font-bold">{foundSaleForReturn.receiptNumber || `SALE-${foundSaleForReturn.id.substring(0, 8).toUpperCase()}`}</p>
                                 <p className="text-xs text-[var(--theme-text-secondary)]">{foundSaleForReturn.date}</p>
                             </div>
@@ -308,7 +308,7 @@ export const ReturnModal: React.FC = () => {
                         <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl p-4 space-y-4">
                             {/* Refund Tender Method Selector */}
                             <div className="space-y-2">
-                                <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-bold tracking-wider block">
+                                <label className="text-xs text-[var(--theme-text-secondary)] font-bold block">
                                     Select Refund Tender (Zero-Trust Policy)
                                 </label>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -316,7 +316,7 @@ export const ReturnModal: React.FC = () => {
                                         type="button"
                                         onClick={() => setRefundMethod('STORE_CREDIT')}
                                         className={`min-h-11 p-2.5 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer touch-manipulation flex items-center justify-center ${refundMethod === 'STORE_CREDIT'
-                                            ? 'bg-[var(--theme-text-primary)] text-[var(--theme-bg-app)] border-[var(--theme-text-primary)] shadow-xs'
+                                            ? 'bg-[var(--theme-text-primary)] text-[var(--theme-bg-app)] border-[var(--theme-text-primary)] '
                                             : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border-[var(--theme-border)] hover:border-[var(--theme-border-strong)]'
                                             }`}
                                     >
@@ -327,7 +327,7 @@ export const ReturnModal: React.FC = () => {
                                             type="button"
                                             onClick={() => setRefundMethod('M_PESA')}
                                             className={`min-h-11 p-2.5 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer touch-manipulation flex items-center justify-center ${refundMethod === 'M_PESA'
-                                                ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] border-[var(--theme-status-success-border)] shadow-xs'
+                                                ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] border-[var(--theme-status-success-border)] '
                                                 : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border-[var(--theme-status-success-border)]'
                                                 }`}
                                         >
@@ -339,7 +339,7 @@ export const ReturnModal: React.FC = () => {
                                                 type="button"
                                                 onClick={() => setRefundMethod('TELEBIRR')}
                                                 className={`min-h-11 p-2.5 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer touch-manipulation flex items-center justify-center ${refundMethod === 'TELEBIRR'
-                                                    ? 'bg-[var(--theme-status-info-bg)] text-[var(--theme-text-primary)] border-[var(--theme-status-info-border)] shadow-xs'
+                                                    ? 'bg-[var(--theme-status-info-bg)] text-[var(--theme-text-primary)] border-[var(--theme-status-info-border)] '
                                                     : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border-[var(--theme-status-info-border)]'
                                                     }`}
                                             >
@@ -349,7 +349,7 @@ export const ReturnModal: React.FC = () => {
                                                 type="button"
                                                 onClick={() => setRefundMethod('CBE_BIRR')}
                                                 className={`min-h-11 p-2.5 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer touch-manipulation flex items-center justify-center ${refundMethod === 'CBE_BIRR'
-                                                    ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-text-primary)] border-[var(--theme-border-accent)] shadow-xs'
+                                                    ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-text-primary)] border-[var(--theme-border-accent)] '
                                                     : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border-[var(--theme-border)] hover:border-[var(--theme-border-accent)]'
                                                     }`}
                                             >
@@ -361,7 +361,7 @@ export const ReturnModal: React.FC = () => {
                                         type="button"
                                         onClick={() => setRefundMethod('CASH')}
                                         className={`min-h-11 p-2.5 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer touch-manipulation flex items-center justify-center ${refundMethod === 'CASH'
-                                            ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-primary)] border-[var(--theme-status-danger-border)] shadow-xs'
+                                            ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-primary)] border-[var(--theme-status-danger-border)] '
                                             : 'bg-[var(--theme-bg-card)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]'
                                             }`}
                                     >
@@ -373,7 +373,7 @@ export const ReturnModal: React.FC = () => {
                             {/* Customer Phone Input for Digital / Store Credit */}
                             {refundMethod !== 'CASH' && (
                                 <div className="space-y-1">
-                                    <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-bold tracking-wider block">
+                                    <label className="text-xs text-[var(--theme-text-secondary)] font-bold block">
                                         Customer Mobile Number (For Credit / Digital Reversal)
                                     </label>
                                     <input
@@ -413,7 +413,7 @@ export const ReturnModal: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={() => setFoundSaleForReturn(null)}
-                                    className="min-h-11 flex-1 py-3 bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl hover:bg-[var(--theme-bg-card-hover)] transition-colors font-bold text-xs uppercase tracking-wider cursor-pointer touch-manipulation flex items-center justify-center"
+                                    className="min-h-11 flex-1 py-3 bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl hover:bg-[var(--theme-bg-card-hover)] transition-colors font-bold text-xs cursor-pointer touch-manipulation flex items-center justify-center"
                                 >
                                     Cancel
                                 </button>
@@ -421,9 +421,9 @@ export const ReturnModal: React.FC = () => {
                                     type="button"
                                     onClick={handleInitiateRefund}
                                     disabled={totalRefundAmount === 0 || isProcessing || (refundMethod !== 'CASH' && !customerPhone.trim())}
-                                    className={`min-h-11 flex-1 py-3 text-[var(--theme-text-primary)] font-bold rounded-xl flex items-center justify-center gap-2 disabled:opacity-40 border border-transparent disabled:cursor-not-allowed hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shadow-xs disabled:shadow-none text-xs uppercase tracking-wider touch-manipulation ${refundMethod === 'CASH'
+                                    className={`min-h-11 flex-1 py-3 text-[var(--theme-text-primary)] font-bold rounded-xl flex items-center justify-center gap-2 border border-transparent disabled:cursor-not-allowed transition-all cursor-pointer disabled:shadow-none text-xs touch-manipulation ${refundMethod === 'CASH'
                                         ? 'bg-[var(--theme-status-danger-bg)]'
-                                        : 'bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)]'
+                                        : 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]'
                                         }`}
                                 >
                                     {isProcessing ? <Loader2 className="animate-spin" size={16} /> : refundMethod === 'CASH' ? <Lock size={16} /> : <RotateCcw size={16} />}

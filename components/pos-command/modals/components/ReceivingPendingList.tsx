@@ -81,13 +81,13 @@ export const ReceivingPendingList: React.FC = () => {
             {/* Order Ref Scanner */}
             <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl p-4 mb-2">
                 <div className="flex items-center justify-between mb-3">
-                    <label className="text-xs font-bold text-[var(--theme-text-primary)] uppercase flex items-center gap-2">
+                    <label className="text-xs font-bold text-[var(--theme-text-primary)] flex items-center gap-2">
                         <div className="w-5 h-5 rounded-md bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] flex items-center justify-center shrink-0">
                             <Scan size={13} />
                         </div>
                         {t('posCommand.quickScanHandover')}
                     </label>
-                    <span className="text-[10px] text-[var(--theme-text-secondary)] italic">{t('posCommand.scanPackingLabel')}</span>
+                    <span className="text-xs text-[var(--theme-text-secondary)] italic">{t('posCommand.scanPackingLabel')}</span>
                 </div>
                 <div className="relative flex items-center">
                     <input
@@ -99,11 +99,11 @@ export const ReceivingPendingList: React.FC = () => {
                             if (e.key === 'Enter') handleScanOrderRef(orderRefScanInput);
                         }}
                         placeholder={t('posCommand.scanBarcodePlaceholder')}
-                        className="w-full bg-[var(--theme-input-bg)] border border-[var(--theme-border)] rounded-2xl px-4 py-3 pr-24 text-[var(--theme-text-primary)] font-mono text-xs outline-none transition-all placeholder:text-[var(--theme-text-muted)] focus:border-[var(--theme-border-focus)] shadow-2xs"
+                        className="w-full bg-[var(--theme-input-bg)] border border-[var(--theme-border)] rounded-2xl px-4 py-3 pr-24 text-[var(--theme-text-primary)] font-mono text-xs outline-none transition-all placeholder:text-[var(--theme-text-muted)] focus:border-[var(--theme-border-focus)]"
                     />
                     <button
                         onClick={() => handleScanOrderRef(orderRefScanInput)}
-                        className="absolute right-2 px-4 py-1.5 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:opacity-90 font-semibold rounded-xl text-xs transition-all active:scale-95 cursor-pointer shadow-xs"
+                        className="absolute right-2 px-4 py-1.5 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold rounded-xl text-xs transition-all cursor-pointer"
                     >
                         {t('common.verify') || 'Verify'}
                     </button>
@@ -112,7 +112,7 @@ export const ReceivingPendingList: React.FC = () => {
 
             {/* Inbound Shipment List */}
             <div className="space-y-3">
-                <h3 className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider pl-1">{t('posCommand.inboundShipments')}</h3>
+                <h3 className="text-xs font-semibold text-[var(--theme-text-secondary)] pl-1">{t('posCommand.inboundShipments')}</h3>
 
                 {pendingItems.length === 0 ? (
                     <div className="text-center py-12 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl">
@@ -140,10 +140,10 @@ export const ReceivingPendingList: React.FC = () => {
                                     <div className="p-4 flex flex-wrap items-center justify-between gap-4">
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2 mb-1">
-                                                <span className="font-mono font-bold text-sm text-[var(--theme-text-primary)] uppercase tracking-tight">
+                                                <span className="font-mono font-bold text-sm text-[var(--theme-text-primary)] tracking-tight">
                                                     {formatJobId({ ...item, type: 'TRANSFER' } as any)}
                                                 </span>
-                                                <span className="px-2.5 py-0.5 bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] rounded-full text-[9px] font-semibold uppercase tracking-wider">
+                                                <span className="px-2.5 py-0.5 bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] rounded-full text-xs font-semibold">
                                                     {(() => {
                                                         const stat = ((item as any).transferStatus || item.status || '').toLowerCase();
                                                         return stat === 'in_transit' || stat === 'dispatched' ? t('posCommand.inTransit') : t('posCommand.pending');
@@ -162,26 +162,26 @@ export const ReceivingPendingList: React.FC = () => {
                                                     if (!isExt) {
                                                         if (!isDone) {
                                                             return (
-                                                                <span className="px-2.5 py-0.5 bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] rounded-full text-[9px] font-semibold uppercase tracking-wider">
+                                                                <span className="px-2.5 py-0.5 bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] rounded-full text-xs font-semibold">
                                                                     {t('posCommand.driverInTransitAwaiting')}
                                                                 </span>
                                                             );
                                                         }
                                                         return (
-                                                            <span className="px-2.5 py-0.5 bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] rounded-full text-[9px] font-semibold uppercase tracking-wider">
+                                                            <span className="px-2.5 py-0.5 bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] rounded-full text-xs font-semibold">
                                                                     {t('posCommand.driverDeliveredReady')}
                                                             </span>
                                                         );
                                                     } else {
                                                         if (!isDeparted) {
                                                             return (
-                                                                <span className="px-2.5 py-0.5 bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] rounded-full text-[9px] font-semibold uppercase tracking-wider">
+                                                                <span className="px-2.5 py-0.5 bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] rounded-full text-xs font-semibold">
                                                                     {t('posCommand.extCarrierAwaitingDeparture')}
                                                                 </span>
                                                             );
                                                         }
                                                         return (
-                                                            <span className="px-2.5 py-0.5 bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] rounded-full text-[9px] font-semibold uppercase tracking-wider">
+                                                            <span className="px-2.5 py-0.5 bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] rounded-full text-xs font-semibold">
                                                                 {t('posCommand.extCarrierDepartureConfirmed')}
                                                             </span>
                                                         );
@@ -227,7 +227,7 @@ export const ReceivingPendingList: React.FC = () => {
                                                     return (
                                                         <button
                                                             onClick={() => handleSelectTransferForReceiving(item.id)}
-                                                            className="px-4 py-2 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)] hover:opacity-90 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                                            className="px-4 py-2 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                                             title="Internal driver must mark delivery complete before POS can start receiving"
                                                         >
                                                             <Clock size={13} />
@@ -241,7 +241,7 @@ export const ReceivingPendingList: React.FC = () => {
                                                         return (
                                                             <button
                                                                 onClick={() => handleSelectTransferForReceiving(item.id)}
-                                                                className="px-4 py-2 bg-[var(--theme-status-warning-bg)] hover:opacity-90 border border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                                                className="px-4 py-2 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                                                 title="Warehouse authority: Click to confirm external carrier departure & start receiving"
                                                             >
                                                                 <Truck size={14} />
@@ -252,7 +252,7 @@ export const ReceivingPendingList: React.FC = () => {
                                                     return (
                                                         <button
                                                             onClick={() => handleSelectTransferForReceiving(item.id)}
-                                                            className="px-4 py-2 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)] hover:opacity-90 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                                            className="px-4 py-2 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                                             title="Warehouse authority must confirm departure before external receiving can begin"
                                                         >
                                                             <Clock size={13} />
@@ -264,7 +264,7 @@ export const ReceivingPendingList: React.FC = () => {
                                                 return (
                                                     <button
                                                         onClick={() => handleSelectTransferForReceiving(item.id)}
-                                                        className="px-4 py-2 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:opacity-90 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                                        className="px-4 py-2 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                                     >
                                                         {t('posCommand.startReceiving')}
                                                         <ChevronRight size={14} />
@@ -277,13 +277,13 @@ export const ReceivingPendingList: React.FC = () => {
                                     {/* Expanded Line Items Detail */}
                                     {isExpanded && (
                                         <div className="bg-[var(--theme-bg-subtle)] border-t border-[var(--theme-border)] p-4">
-                                            <p className="text-[10px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-2 pl-0.5">{t('posCommand.manifestItems')} ({(item as any).items?.length || 0})</p>
+                                            <p className="text-xs font-semibold text-[var(--theme-text-secondary)] mb-2 pl-0.5">{t('posCommand.manifestItems')} ({(item as any).items?.length || 0})</p>
                                             <div className="max-h-[220px] overflow-y-auto custom-scrollbar border border-[var(--theme-border)] rounded-xl bg-[var(--theme-bg-card)] divide-y divide-[var(--theme-border)]">
                                                 {((item as any).items || []).map((lineItem: any, idx: number) => (
                                                     <div key={idx} className="p-2.5 flex justify-between items-center text-xs font-medium hover:bg-[var(--theme-bg-card-hover)] transition-colors">
                                                         <div className="min-w-0 flex-1 pr-3">
                                                             <p className="text-xs text-[var(--theme-text-primary)] font-semibold leading-snug break-words">{lineItem.name}</p>
-                                                            <p className="text-[10px] text-[var(--theme-text-secondary)] font-mono mt-0.5">SKU: {lineItem.sku}</p>
+                                                            <p className="text-xs text-[var(--theme-text-secondary)] font-mono mt-0.5">SKU: {lineItem.sku}</p>
                                                         </div>
                                                         <span className="text-[var(--theme-text-secondary)] font-mono pl-3 shrink-0 text-xs">
                                                             {['group_ceo','country_operations_director','regional_operations_manager'].includes(user?.role||'') ? (lineItem.expectedQty || lineItem.quantity || 0) : t('posCommand.blindCount')}

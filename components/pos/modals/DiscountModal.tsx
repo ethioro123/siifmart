@@ -54,7 +54,7 @@ export const DiscountModal: React.FC = () => {
                         <button
                             type="button"
                             onClick={handleRemoveDiscount}
-                            className="w-full mt-3 min-h-11 py-2.5 text-[var(--theme-status-danger-text)] text-xs font-semibold border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] rounded-xl transition-all cursor-pointer active:scale-95 touch-manipulation tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
+                            className="w-full mt-3 min-h-11 py-2.5 text-[var(--theme-status-danger-text)] text-xs font-semibold border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] rounded-xl transition-all cursor-pointer touch-manipulation tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
                         >
                             {t('pos.removeDiscount')}
                         </button>
@@ -65,7 +65,7 @@ export const DiscountModal: React.FC = () => {
                 {!appliedDiscountCodeDetails && (
                     <>
                         <div className="text-center">
-                            <div className="w-14 h-14 mx-auto mb-3 bg-[var(--theme-accent-muted)] rounded-2xl flex items-center justify-center border border-[var(--theme-border-accent)] text-[var(--theme-accent)] shadow-xs">
+                            <div className="w-14 h-14 mx-auto mb-3 bg-[var(--theme-accent-muted)] rounded-2xl flex items-center justify-center border border-[var(--theme-border-accent)] text-[var(--theme-accent)]">
                                 <Tag className="w-7 h-7" />
                             </div>
                             <p className="text-[var(--theme-text-secondary)] text-xs font-medium">
@@ -75,7 +75,7 @@ export const DiscountModal: React.FC = () => {
 
                         <div className="space-y-3">
                             <div>
-                                <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-semibold mb-1.5 block tracking-wider">
+                                <label className="text-xs text-[var(--theme-text-secondary)] font-semibold mb-1.5 block">
                                     {t('pos.discountCode')}
                                 </label>
                                 <input
@@ -89,7 +89,7 @@ export const DiscountModal: React.FC = () => {
                                         if (e.key === 'Enter') handleValidateDiscountCode();
                                     }}
                                     placeholder="Enter code (e.g., SAVE10)"
-                                    className={`w-full bg-[var(--theme-bg-subtle)] border ${discountCodeError ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-2xl px-4 py-3 text-[var(--theme-text-primary)] text-center text-base font-mono tracking-wider uppercase focus:border-[var(--theme-border-focus)] focus:ring-1 focus:ring-[var(--theme-border-focus)] transition-all`}
+                                    className={`w-full bg-[var(--theme-bg-subtle)] border ${discountCodeError ? 'border-[var(--theme-status-danger-border)]' : 'border-[var(--theme-border)]'} rounded-2xl px-4 py-3 text-[var(--theme-text-primary)] text-center text-base font-mono focus:border-[var(--theme-border-focus)] focus:ring-1 focus:ring-[var(--theme-border-focus)] transition-all`}
                                     autoFocus
                                 />
                                 {discountCodeError && (
@@ -104,7 +104,7 @@ export const DiscountModal: React.FC = () => {
                                 type="button"
                                 onClick={handleValidateDiscountCode}
                                 disabled={!discountCodeInput.trim() || isValidatingCode}
-                                className="w-full min-h-11 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] py-3 rounded-2xl font-semibold flex items-center justify-center gap-2 disabled:opacity-30 border border-transparent disabled:cursor-not-allowed hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shadow-xs text-xs tracking-tight uppercase touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                className="w-full min-h-11 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] py-3 rounded-2xl font-semibold flex items-center justify-center gap-2 border border-transparent disabled:cursor-not-allowed transition-all cursor-pointer text-xs tracking-tight touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                             >
                                 {isValidatingCode ? (
                                     <>
@@ -135,7 +135,7 @@ export const DiscountModal: React.FC = () => {
 
                         {/* Cart Summary */}
                         <div className="flex justify-between items-baseline text-xs text-[var(--theme-text-secondary)] pt-2 border-t border-[var(--theme-border-subtle)]">
-                            <span className="font-semibold uppercase tracking-wider">{t('pos.cartSubtotal')}:</span>
+                            <span className="font-semibold">{t('pos.cartSubtotal')}:</span>
                             <span className="text-[var(--theme-text-primary)] font-bold font-mono tabular-nums text-sm">{formatCompactNumber(subtotal, { currency: CURRENCY_SYMBOL })}</span>
                         </div>
                     </>

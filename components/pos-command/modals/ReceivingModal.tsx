@@ -41,26 +41,20 @@ export const ReceivingModal: React.FC = () => {
             <div className="space-y-4 p-1 bg-transparent">
                 {/* Tabs */}
                 {!receivingSummary && !selectedTransferForReceiving && (
-                    <div className="flex p-1 bg-[var(--theme-bg-subtle)] rounded-2xl mb-4 border border-[var(--theme-border)] touch-manipulation">
+                    <div role="group" aria-label={t('posCommand.receivingModalTitle')} className="ui-segmented mb-4 touch-manipulation">
                         <button
                             type="button"
                             onClick={() => setActiveTab2('pending')}
-                            className={`flex-1 min-h-11 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                                activeTab === 'pending'
-                                    ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
-                                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
-                            }`}
+                            aria-pressed={activeTab === 'pending'}
+                            className="ui-segment flex-1 touch-manipulation"
                         >
                             {t('posCommand.pendingTab')}{activeSite?.name ? ` (${activeSite.name.trim()})` : ''}
                         </button>
                         <button
                             type="button"
                             onClick={() => setActiveTab2('history')}
-                            className={`flex-1 min-h-11 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                                activeTab === 'history'
-                                    ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
-                                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
-                            }`}
+                            aria-pressed={activeTab === 'history'}
+                            className="ui-segment flex-1 touch-manipulation"
                         >
                             {t('posCommand.historyTab')}
                         </button>

@@ -77,13 +77,13 @@ export const ReceivingForm: React.FC = () => {
                     onClick={() => handleCloseReceivingModal()}
                     title={t('common.back') || 'Back'}
                     aria-label={t('common.back') || 'Back'}
-                    className="p-2 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-all active:scale-95 border border-[var(--theme-border)] cursor-pointer"
+                    className="p-2 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-all border border-[var(--theme-border)] cursor-pointer"
                 >
                     <Clock size={16} />
                 </button>
                 <div>
                     <h3 className="text-lg font-bold text-[var(--theme-text-primary)] tracking-tight">{t('posCommand.receivingShipment')}</h3>
-                    <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase tracking-widest font-bold">
+                    <p className="text-xs text-[var(--theme-text-secondary)] font-bold">
                         {t('posCommand.ref')}: {(() => {
                             const matchedJob = jobs.find(j => j.id === selectedTransferForReceiving || j.orderRef === selectedTransferForReceiving);
                             return matchedJob ? formatJobId(matchedJob) : selectedTransferForReceiving.substring(0, 8);
@@ -99,31 +99,31 @@ export const ReceivingForm: React.FC = () => {
             </div>
 
             {/* Quick Hardware Scanner Only Input - Sticky on mobile so it is never hidden */}
-            <div className="sticky top-0 z-20 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl p-3 sm:p-4 shadow-xs">
+            <div className="sticky top-0 z-20 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl p-3 sm:p-4">
                 {/* Pinned Store Receiving Location */}
                 <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-xs mb-2.5">
                     <div className="flex items-center gap-1.5 min-w-0">
                         <MapPin size={13} className="text-[var(--theme-accent)] shrink-0" />
-                        <span className="font-semibold text-[var(--theme-text-secondary)] uppercase text-[10px] tracking-wider shrink-0">
+                        <span className="font-semibold text-[var(--theme-text-secondary)] text-xs shrink-0">
                             {t('posCommand.receivingAt') || 'Receiving At'}:
                         </span>
                         <span className="font-bold text-[var(--theme-text-primary)] truncate font-mono text-xs">
                             {activeSite?.name || 'Store'}
                         </span>
                     </div>
-                    <span className="font-mono text-[10px] text-[var(--theme-text-secondary)] shrink-0 px-1.5 py-0.5 rounded bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">
+                    <span className="font-mono text-xs text-[var(--theme-text-secondary)] shrink-0 px-1.5 py-0.5 rounded bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">
                         {activeSite?.code || 'STORE'}
                     </span>
                 </div>
 
                 <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-bold text-[var(--theme-text-primary)] uppercase tracking-wider flex items-center gap-2">
+                    <label className="text-xs font-bold text-[var(--theme-text-primary)] flex items-center gap-2">
                         <div className="w-5 h-5 rounded-md bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                             <Scan size={13} />
                         </div>
                         {t('posCommand.scanNextItem')}
                     </label>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] text-[9px] font-semibold uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] text-xs font-semibold">
                         {t('posCommand.hardwareScannerActive')}
                     </span>
                 </div>
@@ -142,7 +142,7 @@ export const ReceivingForm: React.FC = () => {
                             }, 150);
                         }}
                         placeholder={t('posCommand.scanHardwareScannerPrompt')}
-                        className="w-full bg-[var(--theme-input-bg)] border border-[var(--theme-border)] rounded-2xl px-4 py-3 text-[var(--theme-text-primary)] font-mono text-xs outline-none transition-all placeholder:text-[var(--theme-text-muted)] focus:border-[var(--theme-border-focus)] shadow-2xs scroll-mt-20 scroll-mb-20 min-h-[44px]"
+                        className="w-full bg-[var(--theme-input-bg)] border border-[var(--theme-border)] rounded-2xl px-4 py-3 text-[var(--theme-text-primary)] font-mono text-xs outline-none transition-all placeholder:text-[var(--theme-text-muted)] focus:border-[var(--theme-border-focus)] scroll-mt-20 scroll-mb-20 min-h-[44px]"
                     />
                 </div>
             </div>
@@ -153,12 +153,12 @@ export const ReceivingForm: React.FC = () => {
                     <table className="w-full text-left">
                         <thead className="bg-[var(--theme-bg-subtle)] sticky top-0 z-10 border-b border-[var(--theme-border)]">
                             <tr>
-                                <th className="p-3 text-[10px] text-[var(--theme-thead-text)] uppercase font-bold tracking-wider">{t('posCommand.itemDetails')}</th>
-                                <th className="p-3 text-[10px] text-[var(--theme-thead-text)] uppercase font-bold tracking-wider text-center">
+                                <th className="p-3 text-xs text-[var(--theme-thead-text)] font-bold">{t('posCommand.itemDetails')}</th>
+                                <th className="p-3 text-xs text-[var(--theme-thead-text)] font-bold text-center">
                                     {isManagerOrHQ ? t('posCommand.expected') : t('posCommand.protectedBlind')}
                                 </th>
-                                <th className="p-3 text-[10px] text-[var(--theme-thead-text)] uppercase font-bold tracking-wider text-center">{t('posCommand.received')}</th>
-                                <th className="p-3 text-[10px] text-[var(--theme-thead-text)] uppercase font-bold tracking-wider">{t('posCommand.condition')}</th>
+                                <th className="p-3 text-xs text-[var(--theme-thead-text)] font-bold text-center">{t('posCommand.received')}</th>
+                                <th className="p-3 text-xs text-[var(--theme-thead-text)] font-bold">{t('posCommand.condition')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-[var(--theme-border)] bg-transparent">
@@ -176,7 +176,7 @@ export const ReceivingForm: React.FC = () => {
                                     <tr key={index} className={`transition-colors ${isFullyReceived ? 'bg-[var(--theme-status-success-bg)]/20' : 'hover:bg-[var(--theme-bg-card-hover)]'}`}>
                                         <td className="p-3">
                                             <p className="text-xs font-semibold text-[var(--theme-text-primary)] leading-snug break-words mb-0.5">{item.name}</p>
-                                            <p className="text-[11px] font-mono text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)] px-2 py-0.5 rounded-md border border-[var(--theme-border)] inline-block">SKU: {item.sku}</p>
+                                            <p className="text-xs font-mono text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)] px-2 py-0.5 rounded-md border border-[var(--theme-border)] inline-block">SKU: {item.sku}</p>
                                         </td>
                                         <td className="p-3 text-center">
                                             {isCentralHQOnly ? (
@@ -187,10 +187,10 @@ export const ReceivingForm: React.FC = () => {
                                                         casesExpected
                                                     )}
                                                     {' '}
-                                                    {unit ? <span className="text-[10px] text-[var(--theme-text-secondary)] uppercase">{unit}</span> : ''}
+                                                    {unit ? <span className="text-xs text-[var(--theme-text-secondary)]">{unit}</span> : ''}
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[10px] font-bold text-[var(--theme-text-secondary)] font-mono" title="Blind audit: Count units accurately">
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-xs font-bold text-[var(--theme-text-secondary)] font-mono" title="Blind audit: Count units accurately">
                                                     <Lock size={10} className="shrink-0" />
                                                     <span>{t('posCommand.blindCount')}</span>
                                                 </span>
@@ -200,7 +200,7 @@ export const ReceivingForm: React.FC = () => {
                                             <div className="flex items-center justify-center gap-2">
                                                 <button
                                                     onClick={() => handleUpdateTransferItem(index, 'receivedQty', Math.max(0, item.receivedQty - (isWeightVol ? sizeNum : 1)))}
-                                                    className="w-7 h-7 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-primary)] hover:text-[var(--theme-status-danger-text)] rounded-xl flex items-center justify-center transition-all active:scale-95 border border-[var(--theme-border)] hover:border-[var(--theme-status-danger-border)] cursor-pointer text-xs font-bold"
+                                                    className="w-7 h-7 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-primary)] hover:text-[var(--theme-status-danger-text)] rounded-xl flex items-center justify-center transition-all border border-[var(--theme-border)] hover:border-[var(--theme-status-danger-border)] cursor-pointer text-xs font-bold"
                                                 >-</button>
                                                 <ReceivingItemQtyInput
                                                     title={t('posCommand.receivedQty') || "Received Quantity"}
@@ -214,16 +214,16 @@ export const ReceivingForm: React.FC = () => {
                                                 />
                                                 <button
                                                     onClick={() => handleUpdateTransferItem(index, 'receivedQty', item.receivedQty + (isWeightVol ? sizeNum : 1))}
-                                                    className="w-7 h-7 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] hover:text-[var(--theme-status-success-text)] rounded-xl flex items-center justify-center transition-all active:scale-95 border border-[var(--theme-border)] hover:border-[var(--theme-status-success-border)] cursor-pointer text-xs font-bold"
+                                                    className="w-7 h-7 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] hover:text-[var(--theme-status-success-text)] rounded-xl flex items-center justify-center transition-all border border-[var(--theme-border)] hover:border-[var(--theme-status-success-border)] cursor-pointer text-xs font-bold"
                                                 >+</button>
                                                 {isWeightVol ? (
-                                                    <span className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-bold ml-1">x {sizeNum} {unit}</span>
+                                                    <span className="text-xs text-[var(--theme-text-secondary)] font-bold ml-1">x {sizeNum} {unit}</span>
                                                 ) : (
-                                                    unit && <span className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-bold ml-1">{unit}</span>
+                                                    unit && <span className="text-xs text-[var(--theme-text-secondary)] font-bold ml-1">{unit}</span>
                                                 )}
                                             </div>
                                             {isOverReceived && isCentralHQOnly && (
-                                                <p className="text-[9px] text-[var(--theme-status-warning-text)] text-center mt-1 font-bold uppercase tracking-wider">{t('posCommand.overageDetected')}</p>
+                                                <p className="text-xs text-[var(--theme-status-warning-text)] text-center mt-1 font-bold">{t('posCommand.overageDetected')}</p>
                                             )}
                                         </td>
                                         <td className="p-3">
@@ -257,7 +257,7 @@ export const ReceivingForm: React.FC = () => {
                     <div className="flex gap-6 flex-wrap font-mono">
                         {isManagerOrHQ ? (
                             <div>
-                                <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">{t('posCommand.totalExpected')}</p>
+                                <p className="text-xs text-[var(--theme-text-secondary)] font-semibold">{t('posCommand.totalExpected')}</p>
                                 <div className="text-lg text-[var(--theme-text-primary)] font-bold">
                                     {transferReceivingItems.map((item, idx) => {
                                         const unit = item.unit || '';
@@ -273,7 +273,7 @@ export const ReceivingForm: React.FC = () => {
                                             <span key={idx}>
                                                 {idx > 0 && <span className="text-[var(--theme-text-secondary)] mx-1">·</span>}
                                                 {formatted}
-                                                {unit && <span className="text-[10px] text-[var(--theme-text-secondary)] uppercase ml-0.5">{unit}</span>}
+                                                {unit && <span className="text-xs text-[var(--theme-text-secondary)] ml-0.5">{unit}</span>}
                                             </span>
                                         );
                                     })}
@@ -288,7 +288,7 @@ export const ReceivingForm: React.FC = () => {
                             </div>
                         )}
                         <div>
-                            <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">{t('posCommand.totalScanned')}</p>
+                            <p className="text-xs text-[var(--theme-text-secondary)] font-semibold">{t('posCommand.totalScanned')}</p>
                             <div className={`text-lg font-bold ${
                                 transferReceivingItems.every(item => {
                                     const sizeNum = item.productSize || 0;
@@ -311,7 +311,7 @@ export const ReceivingForm: React.FC = () => {
                                         <span key={idx}>
                                             {idx > 0 && <span className="text-[var(--theme-text-secondary)] mx-1">·</span>}
                                             {formatted}
-                                            {unit && <span className="text-[10px] text-[var(--theme-text-secondary)] uppercase ml-0.5">{unit}</span>}
+                                            {unit && <span className="text-xs text-[var(--theme-text-secondary)] ml-0.5">{unit}</span>}
                                         </span>
                                     );
                                 })}
@@ -321,7 +321,7 @@ export const ReceivingForm: React.FC = () => {
                     <button
                         onClick={handleConfirmTransferReceiving}
                         disabled={isConfirmingReceive || transferReceivingItems.length === 0}
-                        className="px-6 py-2.5 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--theme-primary-text)] font-bold flex items-center gap-2 rounded-xl transition-all active:scale-95 hover:opacity-90 bg-[var(--theme-primary)] shadow-xs cursor-pointer text-xs uppercase tracking-wider"
+                        className="px-6 py-2.5 disabled:cursor-not-allowed text-[var(--theme-primary-text)] font-bold flex items-center gap-2 rounded-xl transition-all bg-[var(--theme-primary)] cursor-pointer text-xs"
                     >
                         {isConfirmingReceive ? (
                             <span className="flex items-center gap-2"><div className="w-4 h-4 border-2 border-[color-mix(in_srgb,var(--theme-border)_20%,transparent)] border-t-[var(--theme-border)] rounded-full animate-spin" /> {t('common.processing')}...</span>

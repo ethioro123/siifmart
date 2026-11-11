@@ -155,12 +155,12 @@ export const ReceivingHistory: React.FC = () => {
                     >
                         <div>
                             <p className="font-mono font-bold text-[var(--theme-text-primary)] text-xs">{formatJobId({ ...item, type: 'TRANSFER' } as any)}</p>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
+                            <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
                                 {(item as any).items?.length || 0} {t('posCommand.productsLabel')} • {formatDateTime((item as any).receivedAt || (item as any).updatedAt)}
                             </p>
                         </div>
                         <div className="text-right">
-                            <span className="px-2.5 py-0.5 bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] rounded-full text-[10px] font-bold uppercase">
+                            <span className="px-2.5 py-0.5 bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] rounded-full text-xs font-bold">
                                 {t('posCommand.received').toUpperCase()}
                             </span>
                         </div>

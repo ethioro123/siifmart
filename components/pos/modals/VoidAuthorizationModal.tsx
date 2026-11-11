@@ -101,7 +101,7 @@ export const VoidAuthorizationModal: React.FC<VoidAuthorizationModalProps> = ({
                 <div className="p-4 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] rounded-2xl flex items-start gap-3">
                     <ShieldAlert size={20} className="text-[var(--theme-status-danger)] shrink-0 mt-0.5" />
                     <div className="space-y-1">
-                        <h4 className="text-xs font-bold text-[var(--theme-text-primary)] uppercase tracking-wider">
+                        <h4 className="text-xs font-bold text-[var(--theme-text-primary)]">
                             {t('pos.supervisoryApprovalRequired')}
                         </h4>
                         <p className="text-xs font-medium text-[var(--theme-status-danger-text)] leading-relaxed">
@@ -112,7 +112,7 @@ export const VoidAuthorizationModal: React.FC<VoidAuthorizationModalProps> = ({
 
                 {/* Reason Code Dropdown */}
                 <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase text-[var(--theme-text-secondary)] tracking-wider">
+                    <label className="text-xs font-bold text-[var(--theme-text-secondary)]">
                         {t('pos.mandatoryReasonCode')}
                     </label>
                     <select
@@ -127,14 +127,14 @@ export const VoidAuthorizationModal: React.FC<VoidAuthorizationModalProps> = ({
                 </div>
 
                 {pinError && (
-                    <div className="p-3 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] text-xs font-bold text-center rounded-xl animate-shake">
+                    <div className="p-3 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] text-xs font-bold text-center rounded-xl">
                         {pinError}
                     </div>
                 )}
 
                 {/* Pin Pad */}
                 <div className="flex flex-col items-center">
-                    <p className="text-xs text-[var(--theme-text-secondary)] uppercase tracking-wider font-bold mb-2">{t('pos.supervisorEnterPin')}</p>
+                    <p className="text-xs text-[var(--theme-text-secondary)] font-bold mb-2">{t('pos.supervisorEnterPin')}</p>
                     <PinPad pin={supervisorPin} setPin={setSupervisorPin} onEnter={handleConfirmVoid} />
                 </div>
 
@@ -142,7 +142,7 @@ export const VoidAuthorizationModal: React.FC<VoidAuthorizationModalProps> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="min-h-11 flex-1 py-2.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl font-bold text-xs uppercase tracking-wider cursor-pointer shadow-xs transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="min-h-11 flex-1 py-2.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl font-bold text-xs cursor-pointer transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
                         {t('common.cancel')}
                     </button>
@@ -150,7 +150,7 @@ export const VoidAuthorizationModal: React.FC<VoidAuthorizationModalProps> = ({
                         type="button"
                         onClick={handleConfirmVoid}
                         disabled={supervisorPin.length < 4 || isSubmitting}
-                        className="min-h-11 flex-2 py-2.5 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] hover:opacity-90 disabled:opacity-40 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
+                        className="min-h-11 flex-2 py-2.5 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-status-danger)]"
                     >
                         {isSubmitting ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />}
                         {t('pos.authorizeAndVoid')}

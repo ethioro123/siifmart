@@ -99,6 +99,7 @@ export const StockListModal: React.FC = () => {
     const hasActiveFilters = activeFilter !== 'ALL' || selectedCategory !== 'ALL_CATEGORIES' || Boolean(stockSearch);
 
     return (
+        <>
         <Modal isOpen={isStockListOpen} onClose={() => setIsStockListOpen(false)} title={`${t('posCommand.stockLookupHeader')} — ${activeSite?.name || t('posCommand.currentLocation')}`} size="3xl" mobileFullScreen={true} surfaceStyle="soft">
             <div className="space-y-4">
                 {/* Primary Search & Control Toolbar */}
@@ -153,7 +154,7 @@ export const StockListModal: React.FC = () => {
 
                 {/* Streamlined Filter Strip & Inline Unseen Actions */}
                 <div className="flex items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-3">
-                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                    <div role="group" aria-label={t('posCommand.stockLookupHeader')} className="ui-segmented overflow-x-auto no-scrollbar">
                         {filterTabs.map(tab => {
                             const isActive = activeFilter === tab.id;
                             const isZero = tab.count === 0 && !isActive;
@@ -165,15 +166,11 @@ export const StockListModal: React.FC = () => {
                                     title={tab.label}
                                     aria-label={`${tab.label} (${tab.count})`}
                                     aria-pressed={isActive}
-                                    className={`min-h-10 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 shrink-0 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                                        isActive
-                                            ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]'
-                                            : `bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] border border-[var(--theme-border)] ${isZero ? 'opacity-50' : ''}`
-                                    }`}
+                                    className="ui-segment touch-manipulation"
                                 >
                                     {tab.dotColor && !isActive && <span className={`w-2 h-2 rounded-full ${tab.dotColor} shrink-0`} />}
                                     <span>{tab.label}</span>
-                                    <span className={`text-xs font-mono tabular-nums ${isActive ? 'opacity-85' : 'text-[var(--theme-text-muted)]'}`}>
+                                    <span className={`text-xs tabular-nums ${isZero ? 'text-[var(--theme-text-muted)]' : ''}`}>
                                         {tab.count}
                                     </span>
                                 </button>
@@ -217,12 +214,12 @@ export const StockListModal: React.FC = () => {
                                                 {formatProductDisplayName(product) || product.name}
                                             </span>
                                             {isPendingApproval && (
-                                                <span className="px-1.5 py-0.5 rounded-md bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] text-[10px] font-medium shrink-0">
+                                                <span className="px-1.5 py-0.5 rounded-md bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] text-xs font-medium shrink-0">
                                                     {t('posCommand.pendingApproval')}
                                                 </span>
                                             )}
                                         </div>
-                                        <span className="block mt-0.5 text-[11px] font-mono text-[var(--theme-text-secondary)]">
+                                        <span className="block mt-0.5 text-xs font-mono text-[var(--theme-text-secondary)]">
                                             {product.sku}{product.category ? ` · ${product.category}` : ''}
                                         </span>
                                     </button>
@@ -236,7 +233,7 @@ export const StockListModal: React.FC = () => {
                                             {formatStockDisplay(stock, product)}
                                         </span>
                                         {stockLabel && (
-                                            <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${
                                                 stock <= 0
                                                     ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]'
                                                     : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
@@ -273,10 +270,10 @@ export const StockListModal: React.FC = () => {
                     <table className="w-full text-sm">
                         <thead className="text-[var(--theme-thead-text)] bg-[var(--theme-bg-subtle)] border-b border-[var(--theme-border)]">
                             <tr>
-                                <th className="text-left py-3 px-4 font-semibold text-xs uppercase tracking-wider">{t('inventory.product')}</th>
-                                <th className="text-right py-3 px-4 font-semibold text-xs uppercase tracking-wider">{t('inventory.price')}</th>
-                                <th className="text-right py-3 px-4 font-semibold text-xs uppercase tracking-wider">{t('inventory.stock')}</th>
-                                <th className="text-right py-3 px-4 font-semibold text-xs uppercase tracking-wider">{t('common.actions')}</th>
+                                <th className="text-left py-3 px-4 font-semibold text-xs">{t('inventory.product')}</th>
+                                <th className="text-right py-3 px-4 font-semibold text-xs">{t('inventory.price')}</th>
+                                <th className="text-right py-3 px-4 font-semibold text-xs">{t('inventory.stock')}</th>
+                                <th className="text-right py-3 px-4 font-semibold text-xs">{t('common.actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-[var(--theme-border)]">
@@ -292,7 +289,7 @@ export const StockListModal: React.FC = () => {
                                                 <span className="flex items-center gap-2 font-medium text-[var(--theme-text-primary)]">
                                                     <span className="break-words text-sm font-semibold leading-snug line-clamp-2">{formatProductDisplayName(product) || product.name}</span>
                                                     {isPendingApproval && (
-                                                        <span className="px-2 py-0.5 rounded-md bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] text-[11px] font-medium shrink-0">
+                                                        <span className="px-2 py-0.5 rounded-md bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] text-xs font-medium shrink-0">
                                                             {t('posCommand.pendingApproval')}
                                                         </span>
                                                     )}
@@ -361,7 +358,7 @@ export const StockListModal: React.FC = () => {
                                 disabled={currentPage <= 1}
                                 title={t('common.previous')}
                                 aria-label={t('common.previous')}
-                                className="min-h-10 px-4 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs sm:text-sm font-semibold rounded-xl border border-[var(--theme-border)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                className="min-h-10 px-4 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs sm:text-sm font-semibold rounded-xl border border-[var(--theme-border)] disabled:cursor-not-allowed transition-colors cursor-pointer"
                             >
                                 {t('common.previous')}
                             </button>
@@ -371,7 +368,7 @@ export const StockListModal: React.FC = () => {
                                 disabled={currentPage >= totalPages}
                                 title={t('common.next')}
                                 aria-label={t('common.next')}
-                                className="min-h-10 px-4 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs sm:text-sm font-semibold rounded-xl border border-[var(--theme-border)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                className="min-h-10 px-4 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] text-xs sm:text-sm font-semibold rounded-xl border border-[var(--theme-border)] disabled:cursor-not-allowed transition-colors cursor-pointer"
                             >
                                 {t('common.next')}
                             </button>
@@ -381,7 +378,8 @@ export const StockListModal: React.FC = () => {
             </div>
 
             <ProductDetailsModal product={selectedProduct} isOpen={!!selectedProduct} onClose={() => setSelectedProduct(null)} />
-            <LabelPrintModal isOpen={isPrintHubOpen} onClose={() => setIsPrintHubOpen(false)} labels={labelsToPrint} onPrint={() => setIsPrintHubOpen(false)} />
         </Modal>
+        <LabelPrintModal isOpen={isPrintHubOpen} onClose={() => setIsPrintHubOpen(false)} labels={labelsToPrint} onPrint={() => setIsPrintHubOpen(false)} />
+        </>
     );
 };

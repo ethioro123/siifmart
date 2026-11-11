@@ -49,7 +49,7 @@ export const CustomerSelectionModal: React.FC = () => {
                                 setIsCustomerModalOpen(false);
                                 addNotification('info', 'Customer set to Walk-in');
                             }}
-                            className={`w-full min-h-11 text-left p-3 rounded-xl border transition-all flex items-center justify-between cursor-pointer active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${!selectedCustomer
+                            className={`w-full min-h-11 text-left p-3 rounded-xl border transition-all flex items-center justify-between cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${!selectedCustomer
                                 ? 'bg-[var(--theme-bg-card)] border-[var(--theme-border-strong)] text-[var(--theme-text-primary)] ring-1 ring-[var(--theme-border-strong)]'
                                 : 'bg-[var(--theme-bg-panel)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-bg-panel-hover)]'
                             }`}
@@ -69,7 +69,7 @@ export const CustomerSelectionModal: React.FC = () => {
                                     key={customer.id}
                                     type="button"
                                     onClick={() => handleSelectCustomer(customer)}
-                                    className={`w-full min-h-11 text-left p-3 rounded-xl border transition-all cursor-pointer active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${isSelected
+                                    className={`w-full min-h-11 text-left p-3 rounded-xl border transition-all cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${isSelected
                                         ? 'bg-[var(--theme-bg-card)] border-[var(--theme-border-strong)] text-[var(--theme-text-primary)] ring-1 ring-[var(--theme-border-strong)]'
                                         : 'bg-[var(--theme-bg-panel)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-bg-panel-hover)]'
                                     }`}
@@ -143,7 +143,7 @@ export const CustomerSelectionModal: React.FC = () => {
                     <button
                         type="button"
                         onClick={() => setIsCustomerModalOpen(false)}
-                        className="px-6 py-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-panel-hover)] text-[var(--theme-text-primary)] rounded-xl transition-all font-bold text-sm cursor-pointer active:scale-[0.98]"
+                        className="px-6 py-2 bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-panel-hover)] text-[var(--theme-text-primary)] rounded-xl transition-all font-bold text-sm cursor-pointer"
                     >
                         {t('common.cancel')}
                     </button>

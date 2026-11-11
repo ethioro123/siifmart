@@ -5,6 +5,18 @@ import { TranslationBlock } from './types';
 import { manualPayments } from './manualPayments';
 
 export const pos: TranslationBlock = {
+    labelSize: { en: 'Label size', am: 'የመለያ መጠን', or: 'Hanga asxaa' },
+    labelSizeSmall: { en: 'Small', am: 'ትንሽ', or: 'Xiqqaa' },
+    labelSizeMedium: { en: 'Medium', am: 'መካከለኛ', or: 'Giddu galeessa' },
+    labelSizeLarge: { en: 'Large', am: 'ትልቅ', or: 'Guddaa' },
+    labelQueueCount: { en: '{count} labels ready to print', am: '{count} መለያዎች ለህትመት ዝግጁ ናቸው', or: 'Asxaawwan {count} maxxansaaf qophaa’aniiru' },
+    labelDimensions: { en: 'Label dimensions: {dimensions}', am: 'የመለያ መጠን፦ {dimensions}', or: 'Safara asxaa: {dimensions}' },
+    labelClearSearch: { en: 'Clear product search', am: 'የምርት ፍለጋን አጽዳ', or: 'Barbaacha oomishaa haqi' },
+    labelDecreaseCopies: { en: 'Decrease copies', am: 'ቅጂዎችን ቀንስ', or: 'Baay’ina waraabbii hir’isi' },
+    labelIncreaseCopies: { en: 'Increase copies', am: 'ቅጂዎችን ጨምር', or: 'Baay’ina waraabbii dabali' },
+    labelRemove: { en: 'Remove label', am: 'መለያን አስወግድ', or: 'Asxaa haqi' },
+    labelQueueEmpty: { en: 'No labels in the print queue', am: 'በህትመት ወረፋ ውስጥ መለያ የለም', or: 'Tarree maxxansaa keessa asxaan hin jiru' },
+    labelQueueHint: { en: 'Search above to add products to print.', am: 'ለህትመት ምርቶችን ለመጨመር ከላይ ፈልግ።', or: 'Oomisha maxxansuuf armaan ol barbaadi.' },
     salesHistoryStatusCompleted: { en: 'Sale completed', am: 'ሽያጩ ተጠናቋል', or: 'Gurgurtaan xumurameera' },
     salesHistoryStatusPending: { en: 'Sale pending', am: 'ሽያጩ በመጠባበቅ ላይ ነው', or: 'Gurgurtaan eegamaa jira' },
     salesHistoryStatusRefunded: { en: 'Sale refunded', am: 'የሽያጩ ገንዘብ ተመልሷል', or: 'Maallaqni gurgurtaa deebi’eera' },

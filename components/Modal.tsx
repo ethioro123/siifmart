@@ -2,6 +2,11 @@ import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
+const POSModalDesignContext = React.createContext(false);
+
+export const POSModalDesignProvider = POSModalDesignContext.Provider;
+export const usePOSModalDesign = () => React.useContext(POSModalDesignContext);
+
 let openDialogCount = 0;
 let bodyOverflowBeforeDialogs = '';
 
@@ -34,6 +39,7 @@ export default function Modal({
   closeOnEscape = true,
   surfaceStyle = 'default'
 }: ModalProps) {
+  const isPOSModal = usePOSModalDesign();
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -60,6 +66,7 @@ export default function Modal({
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (!dialogRef.current?.contains(document.activeElement)) return;
       if (event.key === 'Escape' && closeOnEscape) {
         event.preventDefault();
         onCloseRef.current();
@@ -128,7 +135,7 @@ export default function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`ui-dialog ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} relative w-full overflow-hidden ${isSide ? 'h-full max-w-md rounded-l-3xl rounded-r-none animate-in slide-in-from-right duration-300' : `${sizeClasses[size]} ${mobileFullScreen ? 'h-[100dvh] sm:h-auto rounded-none sm:rounded-3xl' : ''} animate-in fade-in zoom-in duration-200`} transform transition-all flex flex-col my-auto print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-none print:rounded-none print:bg-[var(--theme-bg-card)]`}
+        className={`ui-dialog ${isPOSModal ? 'pos-modal-workspace' : ''} ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} relative w-full overflow-hidden ${isSide ? 'h-full max-w-md rounded-l-3xl rounded-r-none animate-in slide-in-from-right duration-300' : `${sizeClasses[size]} ${mobileFullScreen ? 'h-[100dvh] sm:h-auto rounded-none sm:rounded-3xl' : ''} animate-in fade-in zoom-in duration-200`} transform transition-all flex flex-col my-auto print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-none print:rounded-none print:bg-[var(--theme-bg-card)]`}
       >
 
         {/* Header */}

@@ -46,7 +46,7 @@ export const RecallOrderModal: React.FC = () => {
             <Modal isOpen={isOverwriteCartModalOpen} onClose={() => setIsOverwriteCartModalOpen(false)} title={t('pos.overwriteCartTitle')} size="sm">
                 <div className="space-y-4">
                     <div className="flex items-center gap-3.5 p-4 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-xl">
-                        <div className="p-2.5 bg-[var(--theme-bg-card)] rounded-xl text-[var(--theme-status-warning)] shrink-0 shadow-2xs">
+                        <div className="p-2.5 bg-[var(--theme-bg-card)] rounded-xl text-[var(--theme-status-warning)] shrink-0">
                             <AlertTriangle className="w-6 h-6" />
                         </div>
                         <div>
@@ -65,7 +65,7 @@ export const RecallOrderModal: React.FC = () => {
                         <button
                             type="button"
                             onClick={handleConfirmOverwriteCart}
-                            className="min-h-11 px-6 py-2 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:opacity-90 font-bold rounded-xl shadow-xs transition-transform active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                            className="min-h-11 px-6 py-2 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-bold rounded-xl transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                         >
                             {t('pos.overwrite')}
                         </button>

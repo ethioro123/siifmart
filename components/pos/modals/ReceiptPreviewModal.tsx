@@ -23,7 +23,7 @@ export const ReceiptPreviewModal: React.FC = () => {
             mobileFullScreen={true}
         >
             <div className="space-y-4">
-                <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] p-3 sm:p-5 rounded-2xl flex flex-col items-center justify-center">
+                <div className="bg-[var(--theme-bg-subtle)] p-3 sm:p-5 rounded-2xl flex flex-col items-center justify-center">
                     {/* Realistic Thermal Paper Roll Container — locked to physical white paper */}
                     <div
                         style={{
@@ -62,14 +62,14 @@ export const ReceiptPreviewModal: React.FC = () => {
                     <button
                         type="button"
                         onClick={() => setIsReceiptPreviewOpen(false)}
-                        className="w-full sm:w-auto min-h-11 px-4 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] rounded-xl transition-colors font-bold text-xs cursor-pointer shadow-xs touch-manipulation flex items-center justify-center"
+                        className="ui-action ui-action--secondary w-full sm:w-auto cursor-pointer touch-manipulation"
                     >
                         {t('common.cancel')}
                     </button>
                     <button
                         type="button"
                         onClick={handleConfirmPrint}
-                        className="w-full sm:w-auto min-h-11 px-5 py-2 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:opacity-90 font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-xs text-xs cursor-pointer touch-manipulation"
+                        className="ui-action ui-action--primary w-full sm:w-auto cursor-pointer touch-manipulation"
                     >
                         <Printer size={16} />
                         {t('pos.printReceipt')}

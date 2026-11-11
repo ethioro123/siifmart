@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import '../styles/pos-terminal.css';
+import '../styles/pos-modals.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useData } from '../contexts/DataContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -9,6 +10,7 @@ import { POSCartPanel } from '../components/pos/POSCartPanel';
 import { POSModals } from '../components/pos/POSModals';
 import { Store } from 'lucide-react';
 import Logo from '../components/Logo';
+import { POSModalDesignProvider } from '../components/Modal';
 
 const POSTerminalContent: React.FC = () => {
   const { needsStoreSelection, setReturnSearchId, setIsReturnModalOpen } = usePOS();
@@ -71,7 +73,9 @@ const POSTerminalContent: React.FC = () => {
 export default function POSTerminal() {
   return (
     <POSProvider>
-      <POSTerminalContent />
+      <POSModalDesignProvider value={true}>
+        <POSTerminalContent />
+      </POSModalDesignProvider>
     </POSProvider>
   );
 }

@@ -17,7 +17,7 @@ export const MiscItemModal: React.FC = () => {
         <Modal isOpen={isMiscItemModalOpen} onClose={() => setIsMiscItemModalOpen(false)} title={t('pos.miscItemTitle')} size="sm" mobileFullScreen={true}>
             <div className="space-y-4">
                 <div>
-                    <label htmlFor="misc-desc" className="text-xs text-[var(--theme-text-secondary)] uppercase font-bold tracking-wider mb-1.5 block">{t('pos.description')}</label>
+                    <label htmlFor="misc-desc" className="text-xs text-[var(--theme-text-secondary)] font-bold mb-1.5 block">{t('pos.description')}</label>
                     <input
                         id="misc-desc"
                         value={miscItem.name}
@@ -26,7 +26,7 @@ export const MiscItemModal: React.FC = () => {
                     />
                 </div>
                 <div>
-                    <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-bold tracking-wider mb-1.5 block">{t('common.price')}</label>
+                    <label className="text-xs text-[var(--theme-text-secondary)] font-bold mb-1.5 block">{t('common.price')}</label>
                     <input
                         type="number"
                         value={miscItem.price}
@@ -40,7 +40,7 @@ export const MiscItemModal: React.FC = () => {
                     type="button"
                     onClick={addMiscItem}
                     disabled={!miscItem.price}
-                    className="w-full min-h-11 py-3 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] font-bold rounded-xl shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer touch-manipulation text-xs uppercase tracking-wider flex items-center justify-center"
+                    className="w-full min-h-11 py-3 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-bold rounded-xl disabled:cursor-not-allowed transition-all cursor-pointer touch-manipulation text-xs flex items-center justify-center"
                 >
                     {t('pos.addToCart')}
                 </button>

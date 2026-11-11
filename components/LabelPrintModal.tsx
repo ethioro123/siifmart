@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Printer, Package, Settings, Search, Plus, Minus, Trash2 } from 'lucide-react';
 import Barcode from 'react-barcode';
 import { Product } from '../types';
@@ -6,6 +6,7 @@ import { useLabelPrintJob } from '../hooks/useLabelPrintJob';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useData } from '../contexts/DataContext';
 import { generateUnifiedBatchLabelsHTML } from '../utils/labels/ProductLabelGenerator';
+import { usePOSModalDesign } from './Modal';
 
 type LabelSize = 'small' | 'medium' | 'large';
 
@@ -34,6 +35,7 @@ const LABEL_SIZES = {
 };
 
 export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surfaceStyle }: LabelPrintModalProps) {
+    const isPOSModal = usePOSModalDesign();
     const { products, activeSite, effectiveCountry, settings, allProducts, addNotification } = useData();
     const { t } = useLanguage();
     const printJob = useLabelPrintJob((type, message) => addNotification(type === 'alert' ? 'alert' : 'info', message));
@@ -41,6 +43,9 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
     const [labelSize, setLabelSize] = useState<LabelSize>('medium');
     const [activeLabels, setActiveLabels] = useState<LabelData[]>(labels || []);
     const [searchQuery, setSearchQuery] = useState('');
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
 
     useEffect(() => {
         if (isOpen) {
@@ -48,6 +53,40 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
             setSearchQuery('');
         }
     }, [labels, isOpen, activeSite?.id]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        const hasParentDialog = Boolean(dialogRef.current?.parentElement?.closest('[role="dialog"]'));
+        const previousOverflow = document.body.style.overflow;
+        if (!hasParentDialog) document.body.style.overflow = 'hidden';
+        const focusable = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        const focusFrame = window.requestAnimationFrame(() => dialogRef.current?.querySelector<HTMLElement>(focusable)?.focus());
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                onCloseRef.current();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            event.stopPropagation();
+            const items = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusable) || []);
+            if (!items.length) { event.preventDefault(); dialogRef.current?.focus(); return; }
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            else if (!dialogRef.current?.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+        };
+        document.addEventListener('keydown', handleKeyDown, true);
+        return () => {
+            window.cancelAnimationFrame(focusFrame);
+            document.removeEventListener('keydown', handleKeyDown, true);
+            if (!hasParentDialog) document.body.style.overflow = previousOverflow;
+            previousFocus?.focus();
+        };
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
@@ -127,35 +166,34 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
     return (
         <>
             {/* Modal Overlay */}
-            <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_40%,transparent)] backdrop-blur-md z-[9999] flex items-center justify-center p-4">
-                <div className={`ui-dialog ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col`}>
+            <div className="fixed inset-0 bg-[var(--theme-overlay)] z-[9999] flex items-center justify-center p-3 sm:p-4">
+                <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('posCommand.printLabels')} tabIndex={-1} className={`ui-dialog ${isPOSModal ? 'pos-modal-workspace' : ''} ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} max-w-4xl w-full max-h-[calc(100dvh-2rem)] overflow-hidden flex flex-col`}>
                     {/* Header */}
-                    <div className="p-5 border-b border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-card)]">
+                    <div className="p-4 sm:p-5 border-b border-[var(--theme-border-subtle)] flex flex-wrap justify-between items-center gap-3 bg-[var(--theme-bg-panel)]">
                         <div>
                             <h2 className="text-xl font-bold text-[var(--theme-text-primary)] flex items-center gap-2.5">
                                 <Package className="text-[var(--theme-accent)]" size={24} />
-                                Print Product Labels
+                                {t('posCommand.printLabels')}
                             </h2>
-                            <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                                {totalLabels} label{totalLabels !== 1 ? 's' : ''} ready to print
+                            <p className="text-sm text-[var(--theme-text-secondary)] mt-0.5">
+                                {t('pos.labelQueueCount', { count: totalLabels })}
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                             {/* Size Selector */}
-                            <div className="flex items-center gap-2 bg-[var(--theme-bg-subtle)] p-1 rounded-xl border border-[var(--theme-border)]">
+                            <div className="flex items-center gap-2 bg-[var(--theme-bg-subtle)] p-1 rounded-xl">
                                 <Settings size={14} className="text-[var(--theme-text-secondary)] ml-1.5" />
-                                <span className="text-[11px] text-[var(--theme-text-muted)] font-bold uppercase tracking-wider mr-1">Size</span>
-                                <div className="flex bg-[var(--theme-bg-app)] rounded-lg p-0.5">
+                                <span className="text-sm text-[var(--theme-text-secondary)] font-medium mr-1">{t('pos.labelSize')}</span>
+                                <div role="group" aria-label={t('pos.labelSize')} className="ui-segmented">
                                     {(['small', 'medium', 'large'] as LabelSize[]).map((size) => (
                                         <button
                                             key={size}
+                                            type="button"
                                             onClick={() => setLabelSize(size)}
-                                            className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${labelSize === size
-                                                ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs'
-                                                : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
-                                                }`}
+                                            aria-pressed={labelSize === size}
+                                            className="ui-segment cursor-pointer"
                                         >
-                                            {size.charAt(0).toUpperCase() + size.slice(1)}
+                                            {t(`pos.labelSize${size.charAt(0).toUpperCase() + size.slice(1)}`)}
                                         </button>
                                     ))}
                                 </div>
@@ -164,8 +202,8 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                             <button
                                 onClick={onClose}
                                 className="text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors p-2 hover:bg-[var(--theme-bg-card-hover)] rounded-xl cursor-pointer"
-                                aria-label="Close Modal"
-                                title="Close"
+                                aria-label={t('common.close')}
+                                title={t('common.close')}
                             >
                                 <X size={20} />
                             </button>
@@ -173,7 +211,7 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                     </div>
 
                     {/* Label Preview Area */}
-                    <div className="flex-1 overflow-y-auto p-6 bg-[var(--theme-bg-app)] space-y-4">
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[var(--theme-bg-panel)] space-y-4">
                         {/* Product Search & Add Bar */}
                         <div className="relative">
                             <div className="flex items-center bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 focus-within:border-[var(--theme-accent)] focus-within:ring-1 focus-within:ring-[var(--theme-accent)]/30 transition-all">
@@ -182,16 +220,17 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                                     type="text"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search products by Name, SKU or Barcode to add to print queue..."
-                                    className="w-full bg-transparent text-[var(--theme-text-primary)] placeholder-[var(--theme-text-muted)] text-xs focus:outline-none"
+                                    placeholder={t('pos.searchProducts')}
+                                    aria-label={t('pos.searchProducts')}
+                                    className="w-full bg-transparent text-[var(--theme-text-primary)] placeholder-[var(--theme-text-muted)] text-base focus:outline-none"
                                 />
                                 {searchQuery && (
                                     <button
                                         type="button"
                                         onClick={() => setSearchQuery('')}
                                         className="text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] p-1 cursor-pointer"
-                                        aria-label="Clear search"
-                                        title="Clear search"
+                                        aria-label={t('pos.labelClearSearch')}
+                                        title={t('pos.labelClearSearch')}
                                     >
                                         <X size={14} />
                                     </button>
@@ -200,7 +239,7 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
 
                             {/* Dropdown Results */}
                             {searchResults.length > 0 && (
-                                <div className="absolute top-full left-0 right-0 mt-1.5 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl shadow-2xl z-50 overflow-hidden divide-y divide-[var(--theme-border)] max-h-60 overflow-y-auto">
+                                <div className="ui-popover absolute top-full left-0 right-0 mt-1.5 z-50 overflow-hidden divide-y divide-[var(--theme-border-subtle)] max-h-60 overflow-y-auto">
                                     {searchResults.map((product: Product) => (
                                         <button
                                             key={product.id}
@@ -217,8 +256,8 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                                                     )}
                                                 </div>
                                                 <div>
-                                                    <p className="font-semibold text-[var(--theme-text-primary)] text-xs truncate max-w-xs">{product.name}</p>
-                                                    <p className="text-[11px] font-mono text-[var(--theme-text-secondary)]">SKU: {product.sku} {product.barcode ? `| ${product.barcode}` : ''}</p>
+                                                    <p className="font-semibold text-[var(--theme-text-primary)] text-sm truncate max-w-xs">{product.name}</p>
+                                                    <p className="text-xs font-mono text-[var(--theme-text-secondary)]">SKU: {product.sku} {product.barcode ? `| ${product.barcode}` : ''}</p>
                                                 </div>
                                             </div>
                                             <span className="text-xs font-semibold text-[var(--theme-accent)] bg-[var(--theme-accent)]/10 border border-[var(--theme-accent)]/20 px-2.5 py-1 rounded-lg group-hover:bg-[var(--theme-accent)] group-hover:text-[var(--theme-text-primary)] transition-all flex items-center gap-1">
@@ -230,13 +269,13 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                             )}
                         </div>
 
-                        <div className="p-3 bg-[var(--theme-accent)]/10 border border-[var(--theme-accent)]/20 rounded-xl text-xs text-[var(--theme-text-primary)] flex items-center gap-2 font-medium">
-                            <strong className="text-[var(--theme-accent)]">Tip:</strong> Label size: {activeSizeConfig.label}
+                        <div className="p-3 bg-[var(--theme-bg-subtle)] rounded-xl text-sm text-[var(--theme-text-secondary)] flex items-center gap-2">
+                            {t('pos.labelDimensions', { dimensions: activeSizeConfig.label })}
                         </div>
 
                         <div className="space-y-3">
                             {activeLabels.map((labelData, index) => (
-                                <div key={index} className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4 flex gap-4 hover:border-[var(--theme-accent)]/40 transition-colors items-center shadow-xs">
+                                <div key={index} className="bg-[var(--theme-bg-card)] rounded-2xl p-4 flex gap-4 hover:bg-[var(--theme-bg-card-hover)] transition-colors items-center">
                                     {/* Product Info */}
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-3.5">
@@ -254,10 +293,10 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                                             <div className="min-w-0">
                                                 <h4 className="font-bold text-[var(--theme-text-primary)] text-sm truncate">{labelData.product.name}</h4>
                                                 <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                                    <span className="text-[11px] font-mono text-[var(--theme-accent)] bg-[var(--theme-accent)]/10 px-2 py-0.5 rounded-md border border-[var(--theme-accent)]/20">
+                                                    <span className="text-xs font-mono text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)] px-2 py-0.5 rounded-md">
                                                         {labelData.product.sku || 'NO SKU'}
                                                     </span>
-                                                    <span className="text-[11px] text-[var(--theme-text-secondary)] font-mono">
+                                                    <span className="text-xs text-[var(--theme-text-secondary)] font-mono">
                                                         {labelData.product.barcode || 'No Barcode'}
                                                     </span>
                                                 </div>
@@ -313,7 +352,8 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                                                 type="button"
                                                 onClick={() => handleUpdateQuantity(index, -1)}
                                                 className="p-1.5 rounded-lg text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] transition-colors cursor-pointer"
-                                                title="Decrease copies"
+                                                title={t('pos.labelDecreaseCopies')}
+                                                aria-label={t('pos.labelDecreaseCopies')}
                                             >
                                                 <Minus size={14} />
                                             </button>
@@ -322,7 +362,8 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                                                 type="button"
                                                 onClick={() => handleUpdateQuantity(index, 1)}
                                                 className="p-1.5 rounded-lg text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] transition-colors cursor-pointer"
-                                                title="Increase copies"
+                                                title={t('pos.labelIncreaseCopies')}
+                                                aria-label={t('pos.labelIncreaseCopies')}
                                             >
                                                 <Plus size={14} />
                                             </button>
@@ -330,8 +371,9 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                                         <button
                                             type="button"
                                             onClick={() => handleRemoveLabel(index)}
-                                            className="p-2 text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] bg-[var(--theme-status-danger-bg)] rounded-xl transition-colors cursor-pointer"
-                                            title="Remove label"
+                                            className="p-2 text-[var(--theme-status-danger-text)] bg-[var(--theme-status-danger-bg)] rounded-xl transition-colors cursor-pointer"
+                                            title={t('pos.labelRemove')}
+                                            aria-label={t('pos.labelRemove')}
                                         >
                                             <Trash2 size={16} />
                                         </button>
@@ -340,27 +382,27 @@ export default function LabelPrintModal({ isOpen, onClose, labels, onPrint, surf
                             ))}
 
                             {activeLabels.length === 0 && (
-                                <div className="p-12 text-center border-2 border-dashed border-[var(--theme-border)] rounded-2xl bg-[var(--theme-bg-card)]">
+                                <div className="p-12 text-center rounded-2xl bg-[var(--theme-bg-subtle)]">
                                     <Package size={36} className="mx-auto text-[var(--theme-text-muted)] mb-3 opacity-60" />
-                                    <p className="text-[var(--theme-text-primary)] font-bold text-sm">No labels in print queue</p>
-                                    <p className="text-[var(--theme-text-secondary)] text-xs mt-1">Use the search bar above to find and add products to print.</p>
+                                    <p className="text-[var(--theme-text-primary)] font-semibold text-sm">{t('pos.labelQueueEmpty')}</p>
+                                    <p className="text-[var(--theme-text-secondary)] text-sm mt-1">{t('pos.labelQueueHint')}</p>
                                 </div>
                             )}
                         </div>
                     </div>
 
                     {/* Footer */}
-                    <div className="p-5 border-t border-[var(--theme-border)] flex gap-3 bg-[var(--theme-bg-card)]">
+                    <div className="p-4 sm:p-5 border-t border-[var(--theme-border-subtle)] flex gap-3 bg-[var(--theme-bg-panel)]">
                         <button
                             onClick={onClose}
-                            className="flex-1 py-2.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] font-semibold text-xs transition-colors cursor-pointer"
+                            className="ui-action ui-action--secondary flex-1 cursor-pointer"
                         >
-                            Cancel
+                            {t('common.cancel')}
                         </button>
                         <button
                             onClick={handlePrint}
                             disabled={totalLabels === 0 || printJob.isPrinting}
-                            className="flex-[2] py-2.5 bg-[var(--theme-accent)] hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed text-[var(--theme-text-primary)] font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-[0.98]"
+                            className="ui-action ui-action--primary flex-[2] cursor-pointer"
                         >
                             <Printer size={16} />
                             <span>{printJob.isPrinting ? t('pos.printPreparing') : t('pos.printLabelCount', { count: totalLabels })} ({labelSize.toUpperCase()})</span>

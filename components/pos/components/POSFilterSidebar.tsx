@@ -32,13 +32,24 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
     } = usePOS();
 
     const closeButtonRef = React.useRef<HTMLButtonElement>(null);
+    const dialogRef = React.useRef<HTMLDivElement>(null);
 
     React.useEffect(() => {
         if (!isOpen) return;
+        const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 e.preventDefault();
                 onClose();
+            } else if (e.key === 'Tab' && dialogRef.current) {
+                const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+                if (!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
             }
         };
         window.addEventListener('keydown', handleKeyDown);
@@ -46,6 +57,8 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
             clearTimeout(timer);
+            document.body.style.overflow = previousOverflow;
+            previousFocus?.focus();
         };
     }, [isOpen, onClose]);
 
@@ -75,7 +88,7 @@ export const POSFilterSidebar: React.FC<POSFilterSidebarProps> = ({
     ] as const;
 
     return (
-        <div className="fixed inset-0 z-50 overflow-hidden flex justify-end" role="dialog" aria-modal="true" aria-label={t('pos.filtersAndSort')}>
+        <div ref={dialogRef} className="pos-modal-workspace fixed inset-0 z-50 overflow-hidden flex justify-end" role="dialog" aria-modal="true" aria-label={t('pos.filtersAndSort')}>
             {/* Backdrop */}
             <div
                 className="absolute inset-0 bg-[var(--theme-overlay)] transition-opacity duration-200 animate-in fade-in"

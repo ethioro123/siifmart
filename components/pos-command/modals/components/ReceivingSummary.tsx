@@ -30,7 +30,7 @@ export const ReceivingSummary: React.FC = () => {
             </div>
 
             <div className="border border-[var(--theme-border)] rounded-2xl overflow-hidden bg-[var(--theme-bg-card)]">
-                <div className="bg-[var(--theme-bg-subtle)] p-3 flex items-center justify-between text-xs font-bold text-[var(--theme-text-secondary)] uppercase tracking-wider border-b border-[var(--theme-border)]">
+                <div className="bg-[var(--theme-bg-subtle)] p-3 flex items-center justify-between text-xs font-bold text-[var(--theme-text-secondary)] border-b border-[var(--theme-border)]">
                     <span>{t('posCommand.shipmentDetails')}</span>
                     <span>{formatDateTime(receivingSummary.timestamp, { showTime: true })}</span>
                 </div>
@@ -49,7 +49,7 @@ export const ReceivingSummary: React.FC = () => {
                             <div key={idx} className="p-2.5 flex items-center justify-between hover:bg-[var(--theme-bg-card-hover)] transition-colors">
                                 <div className="flex-1 min-w-0 pr-3">
                                     <p className="text-xs font-semibold text-[var(--theme-text-primary)] leading-snug break-words">{item.name}</p>
-                                    <p className="text-[11px] text-[var(--theme-text-muted)] font-mono mt-0.5">SKU: {item.sku}</p>
+                                    <p className="text-xs text-[var(--theme-text-muted)] font-mono mt-0.5">SKU: {item.sku}</p>
                                 </div>
                                 <div className="flex flex-col items-end shrink-0">
                                     <div className="flex items-center gap-2">
@@ -57,7 +57,7 @@ export const ReceivingSummary: React.FC = () => {
                                             {t('posCommand.received')} {formattedReceived}
                                         </span>
                                     </div>
-                                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full mt-1 border ${
+                                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full mt-1 border ${
                                         item.condition === 'Good'
                                             ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
                                             : item.condition === 'Damaged'
@@ -80,14 +80,14 @@ export const ReceivingSummary: React.FC = () => {
                     <AlertTriangle className="text-[var(--theme-status-warning-text)] flex-shrink-0" size={18} />
                     <div>
                         <p className="text-xs font-bold text-[var(--theme-status-warning-text)]">{t('posCommand.discrepanciesReported')}</p>
-                        <p className="text-[11px] text-[var(--theme-status-warning-text)]/90">{t('posCommand.varianceRecordedAgainstManifest')}</p>
+                        <p className="text-xs text-[var(--theme-status-warning-text)]/90">{t('posCommand.varianceRecordedAgainstManifest')}</p>
                     </div>
                 </div>
             )}
 
             <button
                 onClick={handleCloseReceivingModal}
-                className="w-full min-h-11 py-2.5 text-[var(--theme-primary-text)] font-bold rounded-xl shadow-xs transition-all hover:opacity-90 active:scale-[0.98] flex items-center justify-center gap-2 bg-[var(--theme-primary)] text-xs uppercase tracking-wider cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                className="w-full min-h-11 py-2.5 text-[var(--theme-primary-text)] font-bold rounded-xl transition-all flex items-center justify-center gap-2 bg-[var(--theme-primary)] text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
             >
                 {t('posCommand.closeSummary')}
             </button>

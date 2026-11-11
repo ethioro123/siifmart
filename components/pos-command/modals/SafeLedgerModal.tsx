@@ -119,20 +119,20 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                 {/* Summary Card */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl">
-                        <span className="text-xs font-bold  text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.totalInSafe')}</span>
+                        <span className="text-xs font-bold text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.totalInSafe')}</span>
                         <p className="text-xl font-semibold tabular-nums text-[var(--theme-text-primary)]">
                             {currency} {totalInSafe.toLocaleString()}
                         </p>
                     </div>
                     <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl">
-                        <span className="text-xs font-bold  text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.sealedBags')}</span>
+                        <span className="text-xs font-bold text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.sealedBags')}</span>
                         <p className="text-xl font-semibold tabular-nums text-[var(--theme-text-primary)]">
                             {activeSafeDrops.length}
                         </p>
                     </div>
                     <div className="p-3.5 bg-[var(--theme-bg-subtle)] rounded-2xl flex items-center justify-between">
                         <div>
-                            <span className="text-xs font-bold  text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.selectedForTransit')}</span>
+                            <span className="text-xs font-bold text-[var(--theme-text-secondary)] block mb-1">{t('posCommand.selectedForTransit')}</span>
                             <p className="text-lg font-semibold tabular-nums text-[var(--theme-primary)]">
                                 {selectedDrops.length} bags
                             </p>
@@ -141,7 +141,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                             <button
                                 type="button"
                                 onClick={() => setIsTransferModalOpen(true)}
-                                className="min-h-11 px-3 py-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl text-sm font-semibold flex items-center gap-1.5 cursor-pointer  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                className="min-h-11 px-3 py-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl text-sm font-semibold flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                             >
                                 <Truck size={13} className="text-[var(--theme-primary-text)] opacity-90" />
                                 {t('posCommand.transitBtn')}
@@ -154,7 +154,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                 <div className="overflow-x-auto isolate">
                     <table className="w-full text-left text-sm">
                         <thead>
-                            <tr className="border-b border-[var(--theme-border)] text-xs font-semibold tracking-wider text-[var(--theme-thead-text)] bg-[var(--theme-bg-subtle)]">
+                            <tr className="border-b border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-thead-text)] bg-[var(--theme-bg-subtle)]">
                                 <th className="py-2 px-3">
                                     <input
                                         type="checkbox"
@@ -248,7 +248,7 @@ export const SafeLedgerModal: React.FC<SafeLedgerModalProps> = ({ isOpen, onClos
                 {/* Transfer Modal Inner */}
                 {isTransferModalOpen && (
                     <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-2xl space-y-4 animate-in fade-in">
-                        <div className="flex items-center gap-2 text-xs font-bold  text-[var(--theme-text-primary)]">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[var(--theme-text-primary)]">
                             <Truck size={16} className="text-[var(--theme-primary)]" />
                             <span>{t('posCommand.armoredCarrierHandshake')}</span>
                         </div>

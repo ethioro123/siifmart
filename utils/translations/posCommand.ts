@@ -3,6 +3,15 @@ import { counterControl } from './counterControl';
 import { TranslationBlock } from './types';
 
 export const posCommand: TranslationBlock = {
+    adjustPhoto: { en: 'Adjust profile photo', am: 'የመገለጫ ፎቶ አስተካክል', or: 'Suuraa piroofaayilii sirreessi' },
+    adjustPhotoDesc: { en: 'Resize, rotate, and adjust your photo', am: 'ፎቶውን አሳንስ፣ አዙር እና አስተካክል', or: 'Suuraa kee guddina jijjiiri, marsi, sirreessi' },
+    resizeCrop: { en: 'Resize and crop', am: 'መጠን ቀይር እና ቁረጥ', or: 'Guddina jijjiiri fi muri' },
+    adjustments: { en: 'Adjustments', am: 'ማስተካከያዎች', or: 'Sirreeffamoota' },
+    zoom: { en: 'Zoom', am: 'አጉላ', or: 'Dhiheessi' },
+    rotation: { en: 'Rotation', am: 'ማዞር', or: 'Marsaa' },
+    brightness: { en: 'Brightness', am: 'ብሩህነት', or: 'Ifa' },
+    contrast: { en: 'Contrast', am: 'ንፅፅር', or: 'Garaagarummaa ifaa' },
+    saveApply: { en: 'Save and apply', am: 'አስቀምጥ እና ተግብር', or: 'Olkaa’i fi hojiirra oolchi' },
     operationsControls: { en: 'Store controls', am: 'የመደብር ቁጥጥሮች', or: 'To’annoo suuqii' },
     loadingControls: { en: 'Loading store controls…', am: 'የመደብር ቁጥጥሮችን በመጫን ላይ…', or: 'To’annoo suuqii fe’aa jira…' },
     ...counterControl,

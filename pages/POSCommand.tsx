@@ -1,5 +1,6 @@
 import { dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
 import '../styles/pos-command.css';
+import '../styles/pos-modals.css';
 import { posCommandSurfaceClass } from '../components/pos-command/presentation';
 import { PosManagerReview } from '../components/pos-command/review/PosManagerReview';
 import { CounterReviewPanel } from '../components/pos-command/layout/CounterReviewPanel';
@@ -24,6 +25,7 @@ import { OverrideVelocityWidget } from '../components/pos-command/layout/Overrid
 import { SafeLedgerModal } from '../components/pos-command/modals/SafeLedgerModal';
 import { POSCommandCharts } from '../components/pos-command/layout/POSCommandCharts';
 import { RecentTransactions } from '../components/pos-command/layout/RecentTransactions';
+import { POSModalDesignProvider } from '../components/Modal';
 
 // External Existing Components Used inside the layout
 import SiteRoster from '../components/SiteRoster';
@@ -216,7 +218,9 @@ export const POSCommand: React.FC<StoreControlsProps> = ({ embedded = false }) =
   return (
     <Protected permission="VIEW_POS_DASHBOARD">
       <POSCommandProvider>
-        <POSCommandContent embedded={embedded} />
+        <POSModalDesignProvider value={true}>
+          <POSCommandContent embedded={embedded} />
+        </POSModalDesignProvider>
       </POSCommandProvider>
     </Protected>
   );

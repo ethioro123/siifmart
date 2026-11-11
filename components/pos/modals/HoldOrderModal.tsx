@@ -36,7 +36,7 @@ export const HoldOrderModal: React.FC = () => {
                     <button
                         type="button"
                         onClick={handleConfirmHoldOrder}
-                        className="w-full sm:w-auto min-h-11 px-6 py-2 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:opacity-90 font-bold rounded-xl shadow-xs transition-transform active:scale-[0.98] touch-manipulation flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="w-full sm:w-auto min-h-11 px-6 py-2 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-bold rounded-xl transition-transform touch-manipulation flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
                         {t('pos.holdOrder')}
                     </button>

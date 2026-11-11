@@ -1,7 +1,10 @@
 import React, { useState, useCallback } from 'react';
 import Cropper from 'react-easy-crop';
-import { X, Sliders, RefreshCw, ZoomIn, Sun, Contrast, Check } from 'lucide-react';
+import { Sliders, RefreshCw, ZoomIn, Sun, Contrast, Check } from 'lucide-react';
 import { getCroppedImg } from '../utils/imageCropHelper';
+import Modal from './Modal';
+import { useLanguage } from '../contexts/LanguageContext';
+import { logger } from '../utils/logger';
 
 interface ImageEditorModalProps {
   isOpen: boolean;
@@ -16,6 +19,7 @@ export default function ImageEditorModal({
   onClose,
   onSave
 }: ImageEditorModalProps) {
+  const { t } = useLanguage();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -43,59 +47,41 @@ export default function ImageEditorModal({
       onSave(croppedImage);
       onClose();
     } catch (e) {
-      console.error('[ImageEditorModal] Error cropping image:', e);
+      logger.error('ImageEditorModal', 'Error cropping image', { error: String(e) });
     } finally {
       setIsSaving(false);
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] backdrop-blur-sm flex items-center justify-center p-4 z-[999] animate-in fade-in duration-200">
-      <div className="bg-[var(--theme-bg-app)] dark:bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] border-[var(--theme-status-success-border)] rounded-3xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] relative shadow-2xl">
-
-        {/* Header */}
-        <div className="p-5 border-b border-[var(--theme-border)]/60 border-[color-mix(in_srgb,var(--theme-border)_6%,transparent)] flex justify-between items-center bg-[var(--theme-bg-app)]/30 dark:bg-[var(--theme-bg-card)]/30 backdrop-blur-sm">
-          <div>
-            <h3 className="text-lg font-black text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] uppercase tracking-tight">Adjust Profile Photo</h3>
-            <p className="text-[10px] text-[var(--theme-text-secondary)] text-[var(--theme-text-secondary)] font-bold uppercase tracking-widest mt-1">Resize, rotate, and adjust your photo</p>
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-[var(--theme-bg-subtle)] hover:bg-[color-mix(in_srgb,var(--theme-bg-card)_10%,transparent)] rounded-xl text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] hover:text-[var(--theme-text-primary)] transition-colors" aria-label="Close">
-            <X size={18} />
-          </button>
-        </div>
+    <Modal isOpen={isOpen} onClose={onClose} title={t('posCommand.adjustPhoto')} size="md" mobileFullScreen>
+      <div className="space-y-5">
+        <p className="text-sm text-[var(--theme-text-secondary)]">{t('posCommand.adjustPhotoDesc')}</p>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-[var(--theme-border)]/60 border-[color-mix(in_srgb,var(--theme-border)_6%,transparent)] bg-[var(--theme-bg-subtle)] bg-[color-mix(in_srgb,var(--theme-overlay)_10%,transparent)]">
+        <div role="group" aria-label={t('posCommand.adjustPhoto')} className="ui-segmented">
           <button
             type="button"
             onClick={() => setActiveTab('crop')}
-            className={`flex-1 py-3 text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-2 border-b-2 cursor-pointer ${
-              activeTab === 'crop'
-                ? 'border-[var(--theme-border)] text-[var(--theme-primary)] dark:text-[var(--theme-text-secondary)] dark:border-[var(--theme-border)]'
-                : 'border-transparent text-[var(--theme-text-secondary)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:text-[var(--theme-text-muted)]'
-            }`}
+            aria-pressed={activeTab === 'crop'}
+            className="ui-segment flex-1 cursor-pointer"
           >
-            <ZoomIn size={14} /> Resize & Crop
+            <ZoomIn size={14} /> {t('posCommand.resizeCrop')}
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('adjust')}
-            className={`flex-1 py-3 text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-2 border-b-2 cursor-pointer ${
-              activeTab === 'adjust'
-                ? 'border-[var(--theme-border)] text-[var(--theme-primary)] dark:text-[var(--theme-text-secondary)] dark:border-[var(--theme-border)]'
-                : 'border-transparent text-[var(--theme-text-secondary)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:text-[var(--theme-text-muted)]'
-            }`}
+            aria-pressed={activeTab === 'adjust'}
+            className="ui-segment flex-1 cursor-pointer"
           >
-            <Sliders size={14} /> Adjustments
+            <Sliders size={14} /> {t('posCommand.adjustments')}
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 p-5 space-y-5 overflow-y-auto">
+        <div className="space-y-5">
           {/* Crop Container */}
-          <div className="relative w-full h-72 bg-[var(--theme-bg-app)] rounded-2xl overflow-hidden shadow-inner border border-[var(--theme-border-subtle)] border-[var(--theme-border)]">
+          <div className="relative w-full h-72 bg-[var(--theme-bg-subtle)] rounded-2xl overflow-hidden">
             <Cropper
               image={imageSrc}
               crop={crop}
@@ -121,8 +107,8 @@ export default function ImageEditorModal({
               <>
                 {/* Zoom Control */}
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-[var(--theme-text-secondary)] text-[var(--theme-text-muted)]">
-                    <span className="flex items-center gap-1.5"><ZoomIn size={12} /> Zoom</span>
+                  <div className="flex justify-between text-sm font-medium text-[var(--theme-text-secondary)]">
+                    <span className="flex items-center gap-1.5"><ZoomIn size={12} /> {t('posCommand.zoom')}</span>
                     <span>{Math.round(zoom * 100)}%</span>
                   </div>
                   <input
@@ -131,7 +117,7 @@ export default function ImageEditorModal({
                     max={3}
                     step={0.05}
                     value={zoom}
-                    title="Zoom Level"
+                    title={t('posCommand.zoom')}
                     placeholder="1.0"
                     onChange={(e) => setZoom(parseFloat(e.target.value))}
                     className="w-full accent-[var(--theme-accent)] h-1.5 bg-[var(--theme-bg-subtle)] rounded-lg appearance-none cursor-pointer"
@@ -140,8 +126,8 @@ export default function ImageEditorModal({
 
                 {/* Rotation Control */}
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-[var(--theme-text-secondary)] text-[var(--theme-text-muted)]">
-                    <span className="flex items-center gap-1.5"><RefreshCw size={12} /> Rotation</span>
+                  <div className="flex justify-between text-sm font-medium text-[var(--theme-text-secondary)]">
+                    <span className="flex items-center gap-1.5"><RefreshCw size={12} /> {t('posCommand.rotation')}</span>
                     <span>{rotation}°</span>
                   </div>
                   <input
@@ -150,7 +136,7 @@ export default function ImageEditorModal({
                     max={360}
                     step={1}
                     value={rotation}
-                    title="Rotation Degree"
+                    title={t('posCommand.rotation')}
                     placeholder="0"
                     onChange={(e) => setRotation(parseInt(e.target.value))}
                     className="w-full accent-[var(--theme-accent)] h-1.5 bg-[var(--theme-bg-subtle)] rounded-lg appearance-none cursor-pointer"
@@ -161,8 +147,8 @@ export default function ImageEditorModal({
               <>
                 {/* Brightness Control */}
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-[var(--theme-text-secondary)] text-[var(--theme-text-muted)]">
-                    <span className="flex items-center gap-1.5"><Sun size={12} /> Brightness</span>
+                  <div className="flex justify-between text-sm font-medium text-[var(--theme-text-secondary)]">
+                    <span className="flex items-center gap-1.5"><Sun size={12} /> {t('posCommand.brightness')}</span>
                     <span>{brightness}%</span>
                   </div>
                   <input
@@ -171,7 +157,7 @@ export default function ImageEditorModal({
                     max={150}
                     step={1}
                     value={brightness}
-                    title="Brightness Percentage"
+                    title={t('posCommand.brightness')}
                     placeholder="100"
                     onChange={(e) => setBrightness(parseInt(e.target.value))}
                     className="w-full accent-[var(--theme-accent)] h-1.5 bg-[var(--theme-bg-subtle)] rounded-lg appearance-none cursor-pointer"
@@ -180,8 +166,8 @@ export default function ImageEditorModal({
 
                 {/* Contrast Control */}
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-[var(--theme-text-secondary)] text-[var(--theme-text-muted)]">
-                    <span className="flex items-center gap-1.5"><Contrast size={12} /> Contrast</span>
+                  <div className="flex justify-between text-sm font-medium text-[var(--theme-text-secondary)]">
+                    <span className="flex items-center gap-1.5"><Contrast size={12} /> {t('posCommand.contrast')}</span>
                     <span>{contrast}%</span>
                   </div>
                   <input
@@ -190,7 +176,7 @@ export default function ImageEditorModal({
                     max={150}
                     step={1}
                     value={contrast}
-                    title="Contrast Percentage"
+                    title={t('posCommand.contrast')}
                     placeholder="100"
                     onChange={(e) => setContrast(parseInt(e.target.value))}
                     className="w-full accent-[var(--theme-accent)] h-1.5 bg-[var(--theme-bg-subtle)] rounded-lg appearance-none cursor-pointer"
@@ -202,35 +188,35 @@ export default function ImageEditorModal({
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t border-[var(--theme-border)]/60 border-[color-mix(in_srgb,var(--theme-border)_6%,transparent)] flex items-center justify-end gap-3 bg-[var(--theme-bg-subtle)] bg-[color-mix(in_srgb,var(--theme-overlay)_10%,transparent)]">
+        <div className="pt-4 border-t border-[var(--theme-border-subtle)] flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="px-4 py-2.5 text-xs font-black uppercase tracking-widest border border-[var(--theme-border-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] text-[var(--theme-text-muted)] hover:bg-[var(--theme-bg-subtle)] hover:bg-[color-mix(in_srgb,var(--theme-bg-card)_5%,transparent)] rounded-xl transition-all disabled:opacity-50 cursor-pointer"
+            className="ui-action ui-action--secondary cursor-pointer"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-5 py-2.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary)] dark:bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] dark:text-[var(--theme-text-primary)] text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+            className="ui-action ui-action--primary cursor-pointer"
           >
             {isSaving ? (
               <>
                 <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                Processing...
+                {t('common.processing')}
               </>
             ) : (
               <>
-                <Check size={14} /> Save & Apply
+                <Check size={14} /> {t('posCommand.saveApply')}
               </>
             )}
           </button>
         </div>
 
       </div>
-    </div>
+    </Modal>
   );
 }
