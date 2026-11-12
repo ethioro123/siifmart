@@ -180,3 +180,54 @@ for (const language of ['en', 'am', 'or']) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     });
 }
+
+for (const language of ['en', 'am', 'or']) {
+    for (const width of [320, 390]) {
+        for (const view of ['waste-log', 'waste-history']) {
+            test(`${view} fits ${width}px at 200% text in ${language}`, async ({ page }) => {
+                await page.setViewportSize({ width, height: 844 });
+                await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
+                await page.goto(`/tests/e2e/fulfillment-mobile-harness.html?view=${view}`);
+                await expect(page.locator('main')).toBeVisible();
+                await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+                expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+            });
+        }
+    }
+}
+
+test('waste basket shows a translated reason and country currency', async ({ page }) => {
+    await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=waste-log');
+    await page.getByRole('combobox', { name: 'Product' }).selectOption('product-1');
+    await page.getByRole('spinbutton').fill('2');
+    await page.getByRole('button', { name: 'Add to Basket' }).click();
+    await expect(page.getByText('Expired · 2 units')).toBeVisible();
+    await expect(page.getByText(/ETB.*2,400/).first()).toBeVisible();
+});
+
+test('waste history opens from the keyboard', async ({ page }) => {
+    await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=waste-history');
+    const row = page.getByRole('button', { name: /Extra Long Baby Formula Product Name/ });
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-opened-waste-movement]')).toHaveText('movement-very-long-2026-001');
+});
+
+for (const language of ['en', 'am', 'or']) {
+    for (const width of [320, 390]) {
+        test(`labels product and bay modes fit ${width}px at 200% text in ${language}`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 844 });
+            await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
+            await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=labels');
+            const productMode = page.getByRole('button', { name: language === 'en' ? 'Products' : /ምርቶች|Oomishoota/ });
+            await expect(productMode).toHaveAttribute('aria-pressed', 'true');
+            await page.getByRole('textbox').fill('ET-VERY-LONG-BABY-FORMULA-SKU-2026-001');
+            await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+            const bayMode = page.getByRole('button', { name: language === 'en' ? 'Bays' : /ቦታዎች|Iddoo Kuusaa/ });
+            await bayMode.click();
+            await expect(bayMode).toHaveAttribute('aria-pressed', 'true');
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        });
+    }
+}

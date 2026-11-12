@@ -55,6 +55,9 @@ export interface SaleRecord {
   customerPhone?: string;
   countryCode?: string;
   country_code?: string;
+  terminalId?: string;
+  clientVersion?: string;
+  syncOrigin?: 'online' | 'offline_queue' | 'retry';
 }
 
 export type ReturnReason = 'Defective' | 'Expired' | 'Customer Changed Mind' | 'Wrong Item';

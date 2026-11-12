@@ -81,7 +81,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
     const locationBarcode = zoneLetters.includes(bayConfig.zone) ? getBarcode(bayConfig.zone, bayConfig.aisle, bayConfig.bay) : '';
 
     const buildLocationLabel = useCallback(async () => {
-        if (!zoneLetters.includes(bayConfig.zone) || !activeSite?.id || !/^[A-Z]$/.test(bayConfig.zone) || !locationBarcode || !/^\d{15}$/.test(locationBarcode)) throw new Error('Select a valid configured storage bay.');
+        if (!zoneLetters.includes(bayConfig.zone) || !activeSite?.id || !/^[A-Z]$/.test(bayConfig.zone) || !locationBarcode || !/^\d{15}$/.test(locationBarcode)) throw new Error(t('warehouse.selectConfiguredBayError'));
         const labelHTML = await generateLocationLabelHTML([{
             ...specialization,
             humanLabel: humanLocationLabel,
@@ -102,15 +102,15 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
     }, [specialization.zoneSpecialization, specialization.aisleSpecialization, t, zoneLetters, bayConfig.zone, bayConfig.aisle, bayConfig.bay, activeSite?.id, activeSite?.name, activeSite?.code, labelSize, labelFormat, humanLocationLabel, locationBarcode, aislePad, bayPad]);
 
     const buildProductLabel = useCallback(async () => {
-        if (!matchedProduct || !activeSite?.id) throw new Error('Select one product at this facility using its SKU or barcode.');
-        if (!validLabelCopies(printQty)) throw new Error(`Choose 1–${MAX_LABEL_COPIES} whole label copies.`);
+        if (!matchedProduct || !activeSite?.id) throw new Error(t('warehouse.selectFacilityProductError'));
+        if (!validLabelCopies(printQty)) throw new Error(t('warehouse.validLabelCopiesError', { max: MAX_LABEL_COPIES }));
         const canonicalCode = (matchedProduct?.sku || searchSku).trim();
         const labelHTML = await generateUnifiedBatchLabelsHTML([{
             value: canonicalCode,
             sku: matchedProduct?.sku || searchSku.trim(),
             barcode: matchedProduct?.barcode,
             barcodeType: matchedProduct?.barcodeType,
-            label: matchedProduct?.name || 'Manual Product Entry',
+            label: matchedProduct.name,
             quantity: printQty,
             price: matchedProduct?.price?.toString(),
             currency: activeCurrency,
@@ -124,7 +124,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
         });
 
         return labelHTML;
-    }, [matchedProduct, activeSite?.id, printQty, searchSku, labelSize, labelFormat, activeCurrency]);
+    }, [matchedProduct, activeSite?.id, printQty, searchSku, labelSize, labelFormat, activeCurrency, t]);
 
     const buildPreviewOutput = useCallback(
         () => labelMode === 'PRODUCT' ? buildProductLabel() : buildLocationLabel(),
@@ -139,7 +139,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
 
     const activePreviewData = labelMode === 'PRODUCT' ? {
         type: 'PRODUCT' as const,
-        title: matchedProduct?.name || (searchSku.trim() ? 'Manual Product Entry' : 'Awaiting SKU'),
+        title: matchedProduct?.name || (searchSku.trim() ? t('warehouse.noUniqueProductMatch') : t('warehouse.awaitingSkuLabel')),
         code: (matchedProduct?.sku || searchSku).trim(),
         format: labelFormat,
         size: labelSize,
@@ -161,60 +161,24 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
     };
 
     return (
-        <div className="pb-12 space-y-3 sm:space-y-6">
+        <div className="min-w-0 space-y-4 pb-12">
             {/* LEFT PANEL: PRINTING HUB */}
-            <div className="ui-card overflow-hidden relative">
-                <div className="p-3 sm:p-6">
-                    {/* Mobile compact header */}
-                    <div className="flex sm:hidden items-center justify-between gap-2 w-full mb-3">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                            <Printer size={15} className="text-[var(--theme-accent)] shrink-0" />
-                            <span className="text-xs font-bold text-[var(--theme-text-primary)] truncate">{t('warehouse.labels')}</span>
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 shrink-0">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
-                                {labelMode === 'PRODUCT' ? t('warehouse.productsMode') : t('warehouse.baysMode')}
-                            </span>
-                        </div>
-                        <div className="flex bg-[var(--theme-bg-subtle)] p-0.5 rounded-lg border border-[var(--theme-border)] shrink-0">
-                            <button
-                                onClick={() => { setLabelMode('PRODUCT'); setLabelSize('MEDIUM'); }}
-                                className={`px-2.5 py-1 min-h-[44px] rounded-md text-[11px] font-semibold transition-colors touch-manipulation flex items-center justify-center ${labelMode === 'PRODUCT' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)]'}`}
-                            >
-                                {t('warehouse.productsMode')}
-                            </button>
-                            <button
-                                onClick={() => { setLabelMode('BAY'); setLabelSize('MEDIUM'); }}
-                                className={`px-2.5 py-1 min-h-[44px] rounded-md text-[11px] font-semibold transition-colors touch-manipulation flex items-center justify-center ${labelMode === 'BAY' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)]'}`}
-                            >
-                                {t('warehouse.baysMode')}
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Desktop header */}
-                    <div className="hidden sm:flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                        <div>
-                            <h3 className="text-lg sm:text-xl font-bold text-[var(--theme-text-primary)] flex items-center gap-2.5 sm:gap-3">
-                                <div className="p-2 bg-[var(--theme-accent)]/10 rounded-xl shrink-0">
-                                    <Printer size={20} className="text-[var(--theme-accent)]" />
-                                </div>
-                                <span className="truncate">{t('warehouse.labelPrintingHub')}</span>
+            <div className="ui-panel relative min-w-0 overflow-hidden">
+                <div className="p-4 sm:p-6">
+                    <div className="mb-5 flex min-w-0 flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                            <h3 className="flex min-w-0 items-center gap-2 break-words text-lg font-semibold text-[var(--theme-text-primary)]">
+                                <Printer size={20} className="shrink-0 text-[var(--theme-text-secondary)]" aria-hidden="true" />
+                                {t('warehouse.labelPrintingHub')}
                             </h3>
-                            <p className="text-xs text-[var(--theme-text-secondary)] mt-1 ml-10 sm:ml-11">{t('warehouse.managementAndIdentitySystems')}</p>
+                            <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">{t('warehouse.managementAndIdentitySystems')}</p>
                         </div>
-                        <div className="flex bg-[var(--theme-bg-subtle)] p-1 rounded-xl border border-[var(--theme-border)] w-full sm:w-auto">
-                            <button
-                                onClick={() => { setLabelMode('PRODUCT'); setLabelSize('MEDIUM'); }}
-                                className={`flex-1 sm:flex-initial px-4 py-2 min-h-[44px] rounded-lg text-xs font-semibold transition-colors touch-manipulation flex items-center justify-center ${labelMode === 'PRODUCT' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
-                            >
-                                <Package size={14} className="inline mr-2 shrink-0" /> {t('warehouse.productsMode')}
-                            </button>
-                            <button
-                                onClick={() => { setLabelMode('BAY'); setLabelSize('MEDIUM'); }}
-                                className={`flex-1 sm:flex-initial px-4 py-2 min-h-[44px] rounded-lg text-xs font-semibold transition-colors touch-manipulation flex items-center justify-center ${labelMode === 'BAY' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
-                            >
-                                <Layout size={14} className="inline mr-2 shrink-0" /> {t('warehouse.baysMode')}
-                            </button>
+                        <div className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-xl bg-[var(--theme-bg-subtle)] p-1 sm:w-auto">
+                            {(['PRODUCT', 'BAY'] as const).map(mode => <button key={mode} type="button" aria-pressed={labelMode === mode}
+                                onClick={() => { setLabelMode(mode); setLabelSize('MEDIUM'); }}
+                                className={`min-h-11 min-w-0 rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] ${labelMode === mode ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-secondary)]'}`}>
+                                {mode === 'PRODUCT' ? t('warehouse.productsMode') : t('warehouse.baysMode')}
+                            </button>)}
                         </div>
                     </div>
 
@@ -222,36 +186,39 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                         {/* Format & Size Selection */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-xs uppercase tracking-wider font-semibold text-[var(--theme-text-secondary)] flex items-center gap-2">
+                                <label className="flex items-center gap-2 text-sm font-medium text-[var(--theme-text-secondary)]">
                                     <Layers size={14} className="text-[var(--theme-accent)]" /> {t('warehouse.formatLabel')}
                                 </label>
-                                <div className="flex bg-[var(--theme-bg-subtle)] p-1 rounded-xl border border-[var(--theme-border)]">
+                                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--theme-bg-subtle)] p-1">
                                     <button
+                                        type="button" aria-pressed={labelFormat === 'BARCODE'}
                                         onClick={() => setLabelFormat('BARCODE')}
-                                        className={`flex-1 py-2 min-h-[44px] rounded-lg text-xs font-semibold transition-colors touch-manipulation ${labelFormat === 'BARCODE' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
+                                        className={`min-h-11 min-w-0 rounded-lg px-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] ${labelFormat === 'BARCODE' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-secondary)]'}`}
                                     >
                                         {t('warehouse.barcodeFormat')}
                                     </button>
                                     <button
+                                        type="button" aria-pressed={labelFormat === 'QR'}
                                         onClick={() => setLabelFormat('QR')}
-                                        className={`flex-1 py-2 min-h-[44px] rounded-lg text-xs font-semibold transition-colors touch-manipulation ${labelFormat === 'QR' ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
+                                        className={`min-h-11 min-w-0 rounded-lg px-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] ${labelFormat === 'QR' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)]' : 'text-[var(--theme-text-secondary)]'}`}
                                     >
                                         {t('warehouse.qrCodeFormat')}
                                     </button>
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs uppercase tracking-wider font-semibold text-[var(--theme-text-secondary)] flex items-center gap-2">
+                                <label className="flex items-center gap-2 text-sm font-medium text-[var(--theme-text-secondary)]">
                                     <Layout size={14} className="text-[var(--theme-accent)]" /> {t('warehouse.sizeLabel')}
                                 </label>
                                 <select
-                                    title="Label Size"
-                                    className="w-full bg-[var(--theme-bg-app)] border border-[var(--theme-border)] rounded-xl px-4 py-2.5 text-[var(--theme-text-primary)] text-xs font-semibold min-h-[44px] outline-none"
+                                    title={t('warehouse.sizeLabel')}
+                                    aria-label={t('warehouse.sizeLabel')}
+                                    className="ui-input min-h-11 w-full min-w-0 text-sm"
                                     value={labelSize}
                                     onChange={(e) => setLabelSize(e.target.value as any)}
                                 >
                                     {Object.entries(LABEL_SIZES).map(([key, val]) => (
-                                        <option disabled={labelMode === 'BAY' && hasSpecialization && ['TINY', 'SMALL'].includes(key)} key={key} value={key} className="bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)]">{val.label} ({key})</option>
+                                        <option disabled={labelMode === 'BAY' && hasSpecialization && ['TINY', 'SMALL'].includes(key)} key={key} value={key}>{val.label}</option>
                                     ))}
                                 </select>
                             </div>
@@ -272,30 +239,28 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                 {!zoneLetters.length ? (
                                     <p role="status" className="text-sm text-[var(--theme-text-secondary)]">{t(zoneLoadState === 'error' ? 'warehouse.zoneLayoutLoadFailed' : zoneLoadState === 'loading' ? 'warehouse.zoneLayoutLoading' : 'warehouse.noConfiguredZonesAvailable')}</p>
                                 ) : (
-                                    <div className="flex items-center justify-between p-2.5 px-3 rounded-xl bg-[var(--theme-accent)]/5 border border-[var(--theme-accent)]/20 text-xs">
-                                        <div className="flex items-center gap-2">
-                                            <CheckCircle size={14} className="text-[var(--theme-accent)] shrink-0" />
-                                            <span className="text-[var(--theme-text-primary)] font-medium">
-                                                {t('warehouse.facilityLayoutConfigured', { count: zoneLetters.length, facility: activeSite?.name || 'Facility' })}
-                                            </span>
-                                        </div>
-                                        <span className="text-[10px] font-mono font-bold text-[var(--theme-accent)] bg-[var(--theme-accent)]/10 px-2 py-0.5 rounded-md">
-                                            Zones {zoneLetters[0]}–{zoneLetters[zoneLetters.length - 1]} Active
+                                    <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl bg-[var(--theme-bg-subtle)] p-3 text-sm">
+                                        <CheckCircle size={16} className="shrink-0 text-[var(--theme-status-success-text)]" aria-hidden="true" />
+                                        <span className="min-w-0 break-words text-[var(--theme-text-primary)]">
+                                            {t('warehouse.facilityLayoutConfigured', { count: zoneLetters.length, facility: activeSite.name })}
+                                        </span>
+                                        <span className="break-words text-xs text-[var(--theme-text-secondary)]">
+                                            {t('warehouse.configuredZoneRange', { first: zoneLetters[0], last: zoneLetters[zoneLetters.length - 1] })}
                                         </span>
                                     </div>
                                 )}
                                 {hasSpecialization && <p className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.specializationLabelSizeHelp')}</p>}
                                 {/* LIVE PREVIEW */}
-                                <div className="bg-[var(--theme-bg-subtle)] rounded-2xl border border-[var(--theme-border)] p-4 sm:p-5 relative overflow-hidden space-y-3">
+                                <div className="relative min-w-0 space-y-3 rounded-xl bg-[var(--theme-bg-subtle)] p-4 sm:p-5">
                                     <div className="flex flex-wrap items-center justify-between gap-3">
-                                        <div className="text-xs text-[var(--theme-text-muted)] uppercase font-semibold flex items-center gap-2">
+                                        <div className="flex items-center gap-2 text-sm font-medium text-[var(--theme-text-secondary)]">
                                             {t('warehouse.liveLocationPreview')}
-                                            <span className="text-[11px] text-[var(--theme-accent)] font-bold ">{t('warehouse.livePreviewStatus')}</span>
+                                            <span className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.livePreviewStatus')}</span>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => setIsPreviewOpen(true)}
-                                            className="text-xs font-semibold text-[var(--theme-accent)] hover:underline flex items-center gap-1.5 touch-manipulation"
+                                            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-medium text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
                                         >
                                             <Eye size={13} />
                                             <span>{t('warehouse.expandPreviewButton')}</span>
@@ -323,7 +288,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                     <button
                                         type="button"
                                         onClick={() => setIsPreviewOpen(true)}
-                                        className="px-5 py-3.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] font-semibold text-xs rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all touch-manipulation min-h-[44px]"
+                                        className="ui-btn ui-btn-secondary flex min-h-11 items-center justify-center gap-2 text-sm"
                                     >
                                         <Eye size={16} className="text-[var(--theme-accent)]" />
                                         <span>{t('warehouse.quickPreviewButton')}</span>
@@ -331,7 +296,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                     <button
                                         disabled={isPrinting || !zoneLetters.length}
                                         onClick={handlePrintLocation}
-                                        className="flex-1 min-h-[44px] py-3.5 bg-[var(--theme-accent)] text-[var(--theme-text-primary)] font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all touch-manipulation"
+                                        className="ui-btn ui-btn-primary flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 text-sm disabled:opacity-50"
                                     >
                                         <Printer size={18} />
                                         <span>{t('warehouse.generateLocationLabelButton')}</span>
@@ -343,8 +308,9 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                             <div className="space-y-4">
                                 <div className="relative">
                                     <input
-                                        title="Product SKU"
-                                        className="woody-input w-full rounded-2xl p-4 !pl-12 text-sm border border-[var(--theme-border)] bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] min-h-[44px]"
+                                        title={t('warehouse.searchProductOrScanSku')}
+                                        aria-label={t('warehouse.searchProductOrScanSku')}
+                                        className="ui-input min-h-11 w-full min-w-0 pl-12 pr-4 text-sm"
                                         placeholder={t('warehouse.searchProductOrScanSku')}
                                         value={searchSku}
                                         onChange={(e) => setSearchSku(e.target.value)}
@@ -361,16 +327,16 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                 {/* Matched Product Summary & Live Preview */}
                                 {searchSku.trim() && (
                                     <div className="space-y-3">
-                                        <div className={`p-4 rounded-2xl border transition-colors ${matchedProduct ? 'bg-[var(--theme-accent)]/5 border-[var(--theme-accent)]/20' : 'bg-[var(--theme-status-warning-bg)] border-[var(--theme-status-warning-border)]'}`}>
+                                        <div className={`min-w-0 rounded-xl p-4 ${matchedProduct ? 'bg-[var(--theme-bg-subtle)]' : 'bg-[var(--theme-status-warning-bg)]'}`}>
                                             <div className="flex flex-wrap gap-2 justify-between items-start">
                                                 <div>
                                                     <h4 className={`text-sm font-semibold mb-1 ${matchedProduct ? 'text-[var(--theme-text-primary)]' : 'text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]'}`}>
                                                         {matchedProduct ? matchedProduct.name : t('warehouse.noUniqueProductMatch')}
                                                     </h4>
-                                                    <div className="flex flex-wrap gap-3 break-all text-xs font-mono tabular-nums tracking-wider">
-                                                        <span className="text-[var(--theme-text-secondary)]">SKU: <span className="text-[var(--theme-text-primary)] font-bold">{matchedProduct ? matchedProduct.sku : searchSku}</span></span>
-                                                        {matchedProduct?.price && (
-                                                            <span className="text-[var(--theme-text-secondary)]">Price: <span className="text-[var(--theme-accent)] font-bold">{activeCurrency} {matchedProduct.price.toFixed(2)}</span></span>
+                                                    <div className="flex min-w-0 flex-wrap gap-3 break-all font-mono text-xs tabular-nums">
+                                                        <span className="text-[var(--theme-text-secondary)]">{t('warehouse.sku')}: <span className="font-semibold text-[var(--theme-text-primary)]">{matchedProduct ? matchedProduct.sku : searchSku}</span></span>
+                                                        {matchedProduct && Number.isFinite(matchedProduct.price) && (
+                                                            <span className="text-[var(--theme-text-secondary)]">{t('warehouse.retailPriceLabel')}: <span className="font-semibold text-[var(--theme-text-primary)]">{activeCurrency} {matchedProduct.price.toFixed(2)}</span></span>
                                                         )}
                                                     </div>
                                                 </div>
@@ -383,15 +349,15 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                         </div>
 
                                         {/* Inline Live Barcode Preview Card */}
-                                        <div className="bg-[var(--theme-bg-subtle)] p-3 sm:p-4 rounded-2xl border border-[var(--theme-border)] space-y-2">
+                                        <div className="min-w-0 space-y-2 rounded-xl bg-[var(--theme-bg-subtle)] p-4">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-bold uppercase tracking-wider text-[var(--theme-text-secondary)] flex items-center gap-1.5">
+                                                <span className="flex items-center gap-1.5 text-sm font-medium text-[var(--theme-text-secondary)]">
                                                     <Eye size={13} className="text-[var(--theme-accent)]" /> {t('warehouse.liveBarcodePreview')}
                                                 </span>
                                                 <button
                                                     type="button"
                                                     onClick={() => setIsPreviewOpen(true)}
-                                                    className="text-xs font-semibold text-[var(--theme-accent)] hover:underline flex items-center gap-1 touch-manipulation"
+                                                    className="flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-medium text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
                                                 >
                                                     <Eye size={12} />
                                                     <span>{t('warehouse.expandPreviewButton')}</span>
@@ -412,17 +378,18 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                 )}
 
                                 <div className="flex flex-col sm:flex-row gap-3">
-                                    <div className="w-full sm:w-1/3 flex flex-col justify-center bg-[var(--theme-bg-subtle)] rounded-2xl border border-[var(--theme-border)] relative overflow-hidden group">
-                                        <div className="text-center text-[11px] text-[var(--theme-text-muted)] font-semibold uppercase tracking-wider pt-2">{t('warehouse.printQtyHeader')}</div>
+                                    <div className="relative flex w-full flex-col justify-center rounded-xl bg-[var(--theme-bg-subtle)] sm:w-1/3">
+                                        <div className="pt-2 text-center text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.printQtyHeader')}</div>
                                         <div className="flex items-center justify-between px-3 py-2">
                                             <button
                                                 type="button"
                                                 onClick={() => changeCopies(printQty - 1)}
                                                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] rounded-xl transition-colors font-bold text-lg touch-manipulation"
-                                                aria-label="Decrease quantity"
+                                                aria-label={t('warehouse.decreaseQuantity')}
                                             >-</button>
                                             <input
-                                                title="Quantity"
+                                                title={t('warehouse.quantityLabel')}
+                                                aria-label={t('warehouse.quantityLabel')}
                                                 className="w-16 bg-transparent text-center text-[var(--theme-text-primary)] text-xl font-bold outline-none font-mono tabular-nums"
                                                 value={printQty}
                                                 type="number" min={1} max={MAX_LABEL_COPIES} step={1}
@@ -432,20 +399,17 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                                 type="button"
                                                 onClick={() => changeCopies(printQty + 1)}
                                                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] rounded-xl transition-colors font-bold text-lg touch-manipulation"
-                                                aria-label="Increase quantity"
+                                                aria-label={t('warehouse.increaseQuantity')}
                                             >+</button>
                                         </div>
                                     </div>
 
-                                    <div className="flex-1 flex gap-2 sm:gap-3">
+                                    <div className="flex min-w-0 flex-1 flex-wrap gap-2 sm:gap-3">
                                         <button
                                             type="button"
                                             disabled={!matchedProduct || isPrinting}
                                             onClick={() => setIsPreviewOpen(true)}
-                                            className={`px-4 sm:px-5 py-3.5 font-semibold rounded-2xl transition-all flex items-center justify-center gap-2 text-xs touch-manipulation min-h-[44px] ${searchSku.trim()
-                                                ? 'bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] active:scale-[0.98]'
-                                                : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-muted)] cursor-not-allowed border border-[var(--theme-border)] opacity-60'
-                                                }`}
+                                            className="ui-btn ui-btn-secondary flex min-h-11 min-w-0 w-full items-center justify-center gap-2 text-sm sm:w-auto disabled:opacity-50"
                                         >
                                             <Eye size={16} className={searchSku.trim() ? "text-[var(--theme-accent)]" : ""} />
                                             <span>{t('warehouse.quickPreviewButton')}</span>
@@ -453,10 +417,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                         <button
                                             disabled={!matchedProduct || isPrinting}
                                             onClick={handlePrintProduct}
-                                            className={`flex-1 min-h-[44px] py-3.5 font-semibold rounded-2xl transition-all flex items-center justify-center gap-2 text-xs touch-manipulation ${searchSku.trim()
-                                                ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:opacity-90 active:scale-[0.98]'
-                                                : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-muted)] cursor-not-allowed border border-[var(--theme-border)]'
-                                                }`}
+                                            className="ui-btn ui-btn-primary flex min-h-11 min-w-0 w-full flex-1 items-center justify-center gap-2 text-sm sm:w-auto disabled:opacity-50"
                                         >
                                             <Printer size={18} />
                                             <span>{t('warehouse.printProductBarcodeButton', { format: labelFormat === 'QR' ? t('warehouse.qrCodeFormat') : t('warehouse.barcodeFormat') })}</span>
@@ -464,11 +425,9 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                     </div>
                                 </div>
 
-                                <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-2xl border border-dashed border-[var(--theme-border)] flex items-center gap-4">
-                                    <div className="p-2 bg-[var(--theme-accent)]/10 rounded-xl">
-                                        <Info size={16} className="text-[var(--theme-accent)]" />
-                                    </div>
-                                    <p className="text-xs text-[var(--theme-text-secondary)] leading-relaxed">
+                                <div className="flex min-w-0 items-start gap-3 text-sm text-[var(--theme-text-secondary)]">
+                                    <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                                    <p className="min-w-0 break-words leading-relaxed">
                                         {t('warehouse.labelsTipsNotice')}
                                     </p>
                                 </div>

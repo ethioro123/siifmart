@@ -9,6 +9,7 @@ import WMSSettings from '../components/settings/WMSSettings';
 import POSSettings from '../components/settings/POSSettings';
 import FinanceSettings from '../components/settings/FinanceSettings';
 import InfrastructureSettings from '../components/settings/InfrastructureSettings';
+import { ReleaseControlPanel } from '../components/settings/ReleaseControlPanel';
 import IntegrationsSettings from '../components/settings/IntegrationsSettings';
 import SecuritySettings from '../components/settings/SecuritySettings';
 import NotificationSettings from '../components/settings/NotificationSettings';
@@ -159,6 +160,11 @@ export default function SettingsPage() {
                     {activeTab === 'infrastructure' && (
                         <Protected permission="EDIT_SYSTEM_SETTINGS">
                             <InfrastructureSettings />
+                        </Protected>
+                    )}
+                    {activeTab === 'releases' && (
+                        <Protected permission="EDIT_SYSTEM_SETTINGS">
+                            <ReleaseControlPanel />
                         </Protected>
                     )}
                     {activeTab === 'data' && (

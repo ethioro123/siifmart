@@ -1,6 +1,6 @@
 import { hasPermission, PERMISSIONS } from './permissions';
 
-export type SettingsTab = 'general' | 'inventory' | 'pos' | 'discounts' | 'finance' | 'hr' | 'roles' | 'locations' | 'regions' | 'infrastructure' | 'integrations' | 'security' | 'notifications' | 'data' | 'audit' | 'gamification';
+export type SettingsTab = 'general' | 'inventory' | 'pos' | 'discounts' | 'finance' | 'hr' | 'roles' | 'locations' | 'regions' | 'infrastructure' | 'releases' | 'integrations' | 'security' | 'notifications' | 'data' | 'audit' | 'gamification';
 type Group = 'Operations' | 'People' | 'Finance' | 'Technology' | 'Governance';
 interface SettingsSection {
     id: SettingsTab;
@@ -21,6 +21,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     { id: 'gamification', label: 'Warehouse Gamification', group: 'People', permission: 'MANAGE_WAREHOUSE', enterprise: true },
     { id: 'finance', label: 'Financial & Tax Policy', group: 'Finance', permission: 'ACCESS_FINANCE' },
     { id: 'infrastructure', label: 'Infrastructure & Devices', group: 'Technology', permission: 'EDIT_SYSTEM_SETTINGS', regional: true },
+    { id: 'releases', label: 'Releases & Terminals', group: 'Technology', permission: 'EDIT_SYSTEM_SETTINGS', regional: true },
     { id: 'integrations', label: 'API & Integrations', group: 'Technology', permission: 'EDIT_SYSTEM_SETTINGS', regional: true, enterprise: true },
     { id: 'data', label: 'Data Management', group: 'Technology', permission: 'EDIT_SYSTEM_SETTINGS', enterprise: true },
     { id: 'roles', label: 'Roles & Zero-Trust', group: 'Governance', permission: 'MANAGE_ROLES', enterprise: true },

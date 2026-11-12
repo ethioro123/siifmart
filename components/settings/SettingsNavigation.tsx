@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
     Search, Sliders, MapPin, Globe, Package, Monitor, Tag, Users,
     Award, Landmark, HardDrive, Network, Database, Key, ShieldCheck,
-    FileText, Bell
+    FileText, Bell, Activity
 } from 'lucide-react';
 import { useStore } from '../../contexts/CentralStore';
 import { visibleSettingsSections, type SettingsTab } from '../../utils/settingsNavigation';
@@ -25,6 +25,7 @@ const TAB_ICONS: Record<SettingsTab, React.ElementType> = {
     gamification: Award,
     finance: Landmark,
     infrastructure: HardDrive,
+    releases: Activity,
     integrations: Network,
     data: Database,
     roles: Key,

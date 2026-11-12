@@ -14,6 +14,7 @@ import { ReturnsIntakeForm } from '../../components/fulfillment/returns/ReturnsI
 import { WasteHeader } from '../../components/fulfillment/waste/WasteHeader';
 import { WasteLog } from '../../components/fulfillment/waste/WasteLog';
 import { WasteHistory } from '../../components/fulfillment/waste/WasteHistory';
+import { AssignLabelHub } from '../../components/fulfillment/assign/AssignLabelHub';
 import { AssignJobCard } from '../../components/fulfillment/assign/AssignJobCard';
 import { DockAssignModal } from '../../components/fulfillment/docks/components/DockAssignModal';
 import { LanguageProvider } from '../../contexts/LanguageContext';
@@ -112,6 +113,7 @@ function Harness() {
             {view === 'waste-header' && <WasteHeader wasteViewMode="Log" setWasteViewMode={() => undefined} />}
             {view === 'waste-log' && <QueryClientProvider client={new QueryClient()}><WasteLog products={[wasteProduct]} user={null} addNotification={() => undefined} /></QueryClientProvider>}
             {view === 'waste-history' && <><WasteHistory movements={[wasteMovement]} products={[wasteProduct]} setSelectedJob={item => setOpenedWasteMovement(item.id)} setIsDetailsOpen={() => undefined} /><output data-opened-waste-movement>{openedWasteMovement}</output></>}
+            {view === 'labels' && <AssignLabelHub filteredProducts={[wasteProduct]} addNotification={() => undefined} zones={[]} zoneLoadState="ready" onZoneUpdate={() => undefined} user={null} activeSite={sites[0]} />}
             {view === 'assign-card' && <AssignJobCard job={longJob} isAssigned={false} isSelected={false} setSelectedJob={() => undefined} setIsDetailsOpen={() => undefined} sites={sites} employees={[]} />}
             {view === 'dock-modal' && <DockAssignModal isOpen onClose={() => undefined} targetDock="OUTBOUND-VERY-LONG-DOCK-REFERENCE" stagingJobs={[longJob]} sites={sites} employees={[]} formatJobId={() => 'PICK-VERY-LONG-REFERENCE-ET-2026-001'} onAssignJobToDock={async () => undefined} />}
             {view === 'count-header' && <CountHeader countViewMode="Operations" setCountViewMode={() => undefined} countSessionStatus="Active" onCancelSession={() => undefined} isSubmitting={false} />}

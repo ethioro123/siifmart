@@ -4,6 +4,8 @@ import type { SaleRecord, FulfillmentPlan, CartItem, ReturnSubmissionOptions } f
 import { productsService } from './products.service';
 import { wmsJobsService, generateReadableJobNumber } from './wms-jobs.service';
 import { customersService } from './customers.service';
+import { getOrCreateTerminalKey } from '../utils/terminalIdentity';
+import { APP_VERSION } from '../lib/app-version';
 function mapSaleRow(s: any): any {
     const isCountAggregate = Array.isArray(s.sale_items) && s.sale_items[0]?.count !== undefined;
     const hasFullItems = Array.isArray(s.sale_items) && !isCountAggregate;
@@ -131,7 +133,10 @@ export const salesService = {
                 receipt_number: sale.receiptNumber,
                 offline_receipt_number: sale.offlineReceiptNumber || sale.offline_receipt_number,
                 mobile_payment_channel: sale.mobilePaymentChannel, mobile_transaction_ref: sale.mobileTransactionRef, customer_phone: sale.customerPhone,
-                discount_code_id: discountCodeId || null
+                discount_code_id: discountCodeId || null,
+                terminal_id: sale.terminalId || getOrCreateTerminalKey(),
+                client_version: sale.clientVersion || APP_VERSION,
+                sync_origin: sale.syncOrigin || 'online'
             },
             p_items: items.map(item => ({
                 product_id: item.productId || item.id,

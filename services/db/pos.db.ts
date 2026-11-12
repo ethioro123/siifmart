@@ -1,6 +1,8 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 import { SaleRecord } from '../../types';
 import type { HeldOrder } from '../../types';
+import { APP_VERSION } from '../../lib/app-version';
+import { getOrCreateTerminalKey } from '../../utils/terminalIdentity';
 
 // ⚠️ Set to true to completely disable IndexedDB (for debugging IDB issues)
 const DISABLE_IDB = false;
@@ -12,6 +14,10 @@ export interface SyncOperation {
     createdAt: string;
     status: 'PENDING' | 'SYNCING' | 'FAILED';
     retryCount: number;
+    schemaVersion?: number;
+    clientVersion?: string;
+    terminalKey?: string;
+    lastError?: string;
 }
 
 interface POSDB extends DBSchema {
@@ -278,7 +284,10 @@ class POSDBService {
                 payload,
                 createdAt: new Date().toISOString(),
                 status: 'PENDING',
-                retryCount: 0
+                retryCount: 0,
+                schemaVersion: DB_VERSION,
+                clientVersion: APP_VERSION,
+                terminalKey: getOrCreateTerminalKey()
             });
             return true;
         } catch (err) {
@@ -304,6 +313,22 @@ class POSDBService {
             await db.delete('sync_queue', id);
         } catch (err) {
             console.warn('POSDB: Gracefully skipping removeOperation due to DB error');
+        }
+    }
+
+    async markOperationError(id: number, errorMessage: string) {
+        if (DISABLE_IDB || this.disabled) return;
+        try {
+            const db = await this.getDB();
+            const existing = await db.get('sync_queue', id);
+            if (!existing) return;
+            await db.put('sync_queue', {
+                ...existing,
+                retryCount: (existing.retryCount || 0) + 1,
+                lastError: errorMessage.slice(0, 500)
+            });
+        } catch {
+            console.warn('POSDB: Gracefully skipping markOperationError due to DB error');
         }
     }
 

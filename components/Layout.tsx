@@ -1,4 +1,5 @@
 import { ApprovalInboxNotice } from './approvals/ApprovalInboxNotice';
+import { TerminalStatusNotice } from './TerminalStatusNotice';
 import React, { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
@@ -48,6 +49,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         <TopBar />
         <main className={`flex-1 min-w-0 overflow-y-auto ${isStoreDashboard ? 'p-2 sm:p-3 lg:p-4 pb-20 md:pb-4' : 'p-3 sm:p-4 lg:p-6 pb-20 md:pb-6'} scroll-smooth`}>
           <div className="w-full min-w-0 space-y-6">
+            <TerminalStatusNotice />
             <ApprovalInboxNotice />
             {children}
           </div>

@@ -62,9 +62,9 @@ export const labels: any = {
         or: 'Wiirtuu Maxxansa Mallattoo'
     },
     managementAndIdentitySystems: {
-        en: 'Management & Identity Systems',
-        am: 'የአስተዳደር እና የማንነት ስርዓቶች',
-        or: 'Sirna Hoggana fi Eenyummaa Meeshaa'
+        en: 'Print product and storage location labels',
+        am: 'የምርት እና የማከማቻ ቦታ መለያዎችን ያትሙ',
+        or: 'Mallattoo oomishaa fi iddoo kuusaa maxxansi'
     },
     productsMode: {
         en: 'Products',
@@ -130,15 +130,20 @@ export const labels: any = {
         am: 'የተቋሙ ክምችት አቀማመጥ ንቁ ነው ({count} ዞኖች ተዋቅረዋል)',
         or: 'Tartiibni kuusaa giddugalaa hojiirra jira (Zooniin {count} qophaa\'eera)'
     },
+    configuredZoneRange: { en: 'Zones {first}–{last}', am: 'ዞኖች {first}–{last}', or: 'Zoonii {first}–{last}' },
+    selectConfiguredBayError: { en: 'Select a configured storage bay.', am: 'የተዋቀረ የማከማቻ ቦታ ይምረጡ።', or: 'Bakka kuusaa qophaa\'e filadhu.' },
+    selectFacilityProductError: { en: 'Select a product at this facility by SKU or barcode.', am: 'በዚህ ተቋም ውስጥ ምርትን በSKU ወይም በባርኮድ ይምረጡ።', or: 'Giddugala kanatti oomisha SKU ykn baarkoodiin filadhu.' },
+    validLabelCopiesError: { en: 'Choose 1–{max} whole label copies.', am: 'ከ1–{max} ሙሉ የመለያ ቅጂዎችን ይምረጡ።', or: 'Koppii mallattoo guutuu 1–{max} filadhu.' },
+    awaitingSkuLabel: { en: 'Awaiting SKU', am: 'SKU በመጠባበቅ ላይ', or: 'SKU eeggachaa jira' },
     zonesAvailable: {
         en: 'Available',
         am: 'ይገኛሉ',
         or: 'Ni jiru'
     },
     generateLocationLabelButton: {
-        en: 'GENERATE LOCATION LABEL',
+        en: 'Generate location label',
         am: 'የቦታ መለያ ፍጠር',
-        or: 'MALLATTOO IDDOO UUMI'
+        or: 'Mallattoo iddoo uumi'
     },
 
     // Product Search & Matching

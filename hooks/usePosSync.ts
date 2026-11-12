@@ -7,6 +7,9 @@ import {
     releaseTransactionLock,
     setPendingSyncOperationCount,
 } from '../utils/updateSafety';
+import { recordSyncQueueTelemetry } from '../utils/terminalTelemetryState';
+import { getOrCreateTerminalKey } from '../utils/terminalIdentity';
+import { APP_VERSION } from '../lib/app-version';
 
 export type SyncStatus = 'synced' | 'syncing' | 'offline' | 'error' | 'pending';
 
@@ -67,8 +70,14 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
     const checkQueue = useCallback(async () => {
         try {
             const pending = await posDB.getPendingOperations();
+            const failedItems = pending.filter(op => (op.retryCount || 0) > 0 || Boolean(op.lastError));
             setPendingCount(pending.length);
             setPendingSyncOperationCount(pending.length);
+            recordSyncQueueTelemetry({
+                pendingCount: pending.length,
+                failedCount: failedItems.length,
+                lastSyncError: failedItems[0]?.lastError || null
+            });
 
             setSyncStatus(prev => {
                 if (pending.length > 0 && navigator.onLine && prev !== 'syncing') {
@@ -98,8 +107,14 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
             isSyncingRef.current = true;
             acquireTransactionLock('pos:sync-in-progress', 'Synchronizing pending store sales');
             const pending = await posDB.getPendingOperations();
+            const failedItems = pending.filter(op => (op.retryCount || 0) > 0 || Boolean(op.lastError));
             setPendingCount(pending.length);
             setPendingSyncOperationCount(pending.length);
+            recordSyncQueueTelemetry({
+                pendingCount: pending.length,
+                failedCount: failedItems.length,
+                lastSyncError: failedItems[0]?.lastError || null
+            });
 
             if (pending.length === 0) {
                 setSyncStatus('synced');
@@ -126,8 +141,17 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
                         const salePayload = op.payload;
                         const { items, loyaltyRate, enableLoyalty, discountCodeId, ...saleData } = salePayload;
 
-                        // 1. Send sale to Supabase
-                        const persistedSale = await salesService.create(saleData, items, discountCodeId);
+                        // 1. Send sale to Supabase with original queue attribution
+                        const persistedSale = await salesService.create(
+                            {
+                                ...saleData,
+                                terminalId: op.terminalKey || saleData.terminalId || getOrCreateTerminalKey(),
+                                clientVersion: op.clientVersion || saleData.clientVersion || APP_VERSION,
+                                syncOrigin: 'offline_queue'
+                            },
+                            items,
+                            discountCodeId
+                        );
                         if (typeof posDB.updateSale === 'function') {
                             await posDB.updateSale({ ...salePayload, ...persistedSale, items });
                         }
@@ -140,16 +164,28 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
                     if (op.id) await posDB.removeOperation(op.id);
                     successfulSyncs++;
 
-                } catch (err: any) {
+                } catch (err: unknown) {
+                    const errMsg = err instanceof Error ? err.message : String(err || 'Sync failed');
+                    if (op.id && typeof posDB.markOperationError === 'function') {
+                        await posDB.markOperationError(op.id, errMsg);
+                    }
                     logger.error('usePosSync', `POS operation ${op.id} remains queued after a failed save`, err);
                 }
             }
 
             // Re-check status
             const remaining = await posDB.getPendingOperations();
+            const remainingFailed = remaining.filter(op => (op.retryCount || 0) > 0 || Boolean(op.lastError));
             setPendingCount(remaining.length);
             setPendingSyncOperationCount(remaining.length);
             setSyncStatus(remaining.length === 0 ? 'synced' : 'error');
+            const nowIso = new Date().toISOString();
+            recordSyncQueueTelemetry({
+                pendingCount: remaining.length,
+                failedCount: remainingFailed.length,
+                lastSyncError: remainingFailed[0]?.lastError || null,
+                lastSyncedAtIso: successfulSyncs > 0 && remaining.length === 0 ? nowIso : undefined
+            });
             if (successfulSyncs > 0) setLastSyncedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
 
             if (successfulSyncs > 0 && remaining.length === 0 && onSyncCompleteRef.current) {
