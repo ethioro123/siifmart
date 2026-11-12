@@ -1,3 +1,4 @@
+- 2026-11-12: Shared segmented buttons use a flat soft tonal selection and stronger text, replacing the bright inset bottom stripe. Forced colors retain an explicit selected outline. The controls and theme-state chapters document the user-authorized selected-state direction.
 - Startup animation and deferred-loading changes are recorded in [November startup history](FEATURE_HISTORY_STARTUP_202611.md); the latest loader uses a smooth circular arc.
 - Older entries from October 2026 are preserved in [feature history archive](FEATURE_REGISTRY_ARCHIVE_202610.md).
 - 2026-11-10: Dashboard Graph Visual System Alignment & Compact Anti-Scroll POS Bento Layout (docs/design/06-data-and-analytics.md):
@@ -421,7 +422,6 @@
 - **Files Modified**: `components/fulfillment/transfer/`, `components/fulfillment/useJobCompletion.ts`, `services/wms-jobs.mapper.ts`, `types/product.ts`, `types/wms.ts`
 - **Database**: No schema change; transfer unit details remain in `wms_jobs.line_items` JSON.
 - **Regression Coverage**: `tests/utils/transferQuantity.test.ts`
-
 ### Sites Service - Allowlist Update Pattern
 - **Status**: ✅ FIXED (2026-07-09)
 - Rewrote `sitesService.update()` from dangerous `{ ...object }` spread + denylist to explicit allowlist
@@ -429,7 +429,6 @@
 - **Also Fixed**: `zoneCount`, `aisleCount`, `binCount` were silently dropped (deleted but never mapped to snake_case)
 - **Files Modified**: `services/sites.service.ts`
 - **Pattern**: All service update methods should follow this allowlist pattern (see RULES.md "Service Field Mapping")
-
 ### Gamification System - Premium Aesthetic Redesign
 - **Status**: Historical (2026-07-09); verify current implementation
 - Earlier redesign note. Its palette is superseded by the current semantic-token and accessibility standards in `docs/SIIFMART_DESIGN_STANDARD.md`.

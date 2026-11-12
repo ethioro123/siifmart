@@ -65,3 +65,9 @@ Do not add confirmations to ordinary reversible navigation, searching, opening r
 ## Component acceptance
 
 Check mouse, touch and keyboard operation; resting, hover, focus, active, selected, disabled, loading and error states; long translated labels; repeated activation; and server denial. A component is ready when its behavior is predictable under interruption and its visual hierarchy remains coherent in both themes. A screenshot of the resting state is only one piece of that evidence.
+
+## Soft selected controls — 12 November 2026
+
+Segmented buttons, view tabs and selectable filter buttons use a flat, softly rounded tonal selection. Use the shared selected fill (`--theme-pill-bg`) and foreground (`--theme-pill-text`): warm gray in Light and charcoal gray in Dark. Unselected labels use weight 500 and selected labels 600, retaining a visible distinction beyond hue. Do not add a white plate, raised shadow, inset bottom stripe, underline bar or sliding white backing beneath the selected control. Keep hover distinct from persistent selection and preserve the independent keyboard focus outline.
+
+Use `aria-pressed`, `aria-selected` or native checked semantics according to the interaction. Forced colors must expose selection through a system-color outline or equivalent visible indicator. This selected-state treatment supplements chapter 15 and supersedes earlier raised/underlined segmented-button examples; it does not alter the primary action palette or require removing white content surfaces.

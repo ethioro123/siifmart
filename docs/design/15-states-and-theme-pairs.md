@@ -70,7 +70,7 @@ The earlier reference checker and screenshots still describe the old board. They
 | Hover | Primary uses primary-hover; other controls use hover surface | No layout movement or exclusive information |
 | Keyboard focus | 2-pixel accent outline, offset 2 | `:focus-visible`; no outline suppression without replacement |
 | Pressed | Primary retains hover pair plus 1-pixel inset cue; secondary uses selected backing | No scale movement required; do not move a repeat-use target |
-| Selected | Selected surface, primary text, accent marker/check | Expose checked/selected/pressed state as appropriate |
+| Selected | Selected surface, primary text; segmented buttons use weight 600 without a bottom stripe, white plate or shadow | Expose checked/selected/pressed state; retain check/marker for checkbox and row selection |
 | Disabled | Surface backing, muted text, essential boundary; no global opacity reduction | Native disabled for unavailable submission, explanatory text adjacent |
 | Pending | Original action geometry; spinner/status replaces icon, not the whole label | Busy state; suppress duplicates; preserve safe cancel semantics |
 | Invalid | Danger boundary, textual error, primary input value | `aria-invalid`, description association; retain typed value |
