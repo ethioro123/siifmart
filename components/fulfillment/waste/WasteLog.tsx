@@ -27,6 +27,10 @@ export const WasteLog: React.FC<WasteLogProps> = ({
     const isBlindMode = resolveReceivingPolicy(settings, effectiveCountry).blind;
     const isManagerOrHQ = ['group_ceo', 'country_managing_director', 'regional_operations_manager', 'country_operations_director', 'country_supply_chain_director', 'warehouse_manager', 'store_manager', 'inventory_manager'].includes((user?.role || '').toLowerCase());
     const hideSystemStock = isBlindMode && !isManagerOrHQ;
+    const reasonLabels: Record<string, string> = {
+        Expired: 'warehouse.reasonExpired', Damaged: 'warehouse.reasonDamaged',
+        Spoiled: 'warehouse.reasonSpoiled', Theft: 'warehouse.reasonTheft', Other: 'warehouse.reasonOther',
+    };
 
     const createRequestMutation = useCreateInventoryRequestMutation();
     const [wasteBasket, setWasteBasket] = useState<{
@@ -154,40 +158,40 @@ export const WasteLog: React.FC<WasteLogProps> = ({
             </div>
 
             {/* Basket & Summary */}
-            <div className="lg:col-span-2 flex flex-col h-full">
-                <div className="bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] flex-1 flex flex-col overflow-hidden shadow-xs">
-                    <div className="p-4 border-b border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-subtle)]">
-                        <h4 className="font-bold text-[var(--theme-text-primary)] text-sm">
+            <div className="flex min-w-0 flex-col lg:col-span-2">
+                <div className="ui-panel flex min-w-0 flex-1 flex-col overflow-hidden">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--theme-border)] p-4 sm:p-5">
+                        <h4 className="min-w-0 break-words text-base font-semibold text-[var(--theme-text-primary)]">
                             {t('warehouse.wasteBasketTitle', { count: wasteBasket.length })}
                         </h4>
                         {wasteBasket.length > 0 && (
                             <button
                                 onClick={() => setWasteBasket([])}
-                                className="min-h-[36px] px-2.5 text-xs text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] font-semibold touch-manipulation transition-colors"
+                                className="min-h-11 rounded-xl px-3 text-sm font-medium text-[var(--theme-status-danger-text)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
                             >
                                 {t('warehouse.clearAll')}
                             </button>
                         )}
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-4 space-y-2.5 custom-scrollbar">
+                    <div className="min-w-0 flex-1 space-y-2 overflow-y-auto p-4 sm:p-5">
                         {wasteBasket.length === 0 ? (
-                            <div className="h-full flex flex-col items-center justify-center text-[var(--theme-text-secondary)] opacity-50 py-16">
-                                <Trash2 size={48} className="mb-2" />
-                                <p className="text-xs font-semibold">{t('warehouse.basketIsEmpty')}</p>
+                            <div className="py-12 text-center text-[var(--theme-text-secondary)]">
+                                <Trash2 size={24} className="mx-auto" aria-hidden="true" />
+                                <p className="mt-2 text-sm">{t('warehouse.basketIsEmpty')}</p>
                             </div>
                         ) : (
                             wasteBasket.map((item, idx) => {
                                 const product = products.find(p => p.id === item.productId);
                                 const cost = (product?.price || 0) * item.quantity;
                                 return (
-                                    <div key={idx} className="bg-[var(--theme-bg-subtle)] p-3.5 rounded-xl border border-[var(--theme-border)] flex flex-wrap justify-between items-center gap-3 min-w-0 group">
+                                    <div key={`${item.productId}-${idx}`} className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--theme-border)] py-3 last:border-b-0">
                                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                                            <div className="w-10 h-10 rounded-lg bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex items-center justify-center overflow-hidden shrink-0">
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--theme-bg-subtle)]">
                                                 {product?.image && !product.image.includes('placeholder.com') ? (
                                                     <img
                                                         src={product.image}
-                                                        alt={product?.name || 'Product'}
+                                                        alt=""
                                                         className="w-full h-full object-cover"
                                                         onError={(e) => {
                                                             e.currentTarget.style.display = 'none';
@@ -198,15 +202,15 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                                 )}
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="font-bold text-[var(--theme-text-primary)] text-sm break-words">{product?.name || t('warehouse.unknownItem')}</p>
-                                                <p className="text-[11px] text-[var(--theme-text-secondary)] break-words">{item.reason} • {item.quantity} {t('warehouse.unitsWord')}</p>
+                                                <p className="break-words text-sm font-semibold text-[var(--theme-text-primary)]">{product?.name || t('warehouse.unknownItem')}</p>
+                                                <p className="break-words text-xs text-[var(--theme-text-secondary)]">{t(reasonLabels[item.reason] || 'warehouse.reasonOther')} · {item.quantity} {t('warehouse.unitsWord')}</p>
                                             </div>
                                         </div>
-                                        <div className="flex flex-wrap items-center gap-4 min-w-0 ml-auto">
-                                            <p className="font-mono font-bold text-[var(--theme-text-primary)] text-sm tabular-nums break-all">{formatCompactNumber(cost, { currency: CURRENCY_SYMBOL })}</p>
+                                        <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
+                                            <p className="break-all font-mono text-sm font-semibold tabular-nums text-[var(--theme-text-primary)]">{formatCompactNumber(cost, { currency: currencySymbol })}</p>
                                             <button
                                                 onClick={() => setWasteBasket(prev => prev.filter((_, i) => i !== idx))}
-                                                className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] rounded-lg transition-colors touch-manipulation"
+                                                className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-[var(--theme-status-danger-text)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
                                                 aria-label={t('warehouse.removeItemAria')}
                                             >
                                                 <X size={16} />
@@ -218,16 +222,16 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                         )}
                     </div>
 
-                    <div className="p-4 bg-[var(--theme-bg-subtle)] border-t border-[var(--theme-border)]">
+                    <div className="border-t border-[var(--theme-border)] p-4 sm:p-5">
                         <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
-                            <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider break-words">
-                                {t('warehouse.totalValueLoss')}
+                            <span className="break-words text-sm font-medium text-[var(--theme-text-secondary)]">
+                                {t('warehouse.estimatedRetailWasteValue')}
                             </span>
                             <span className="text-xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums break-all">
                                 {formatCompactNumber(wasteBasket.reduce((sum, item) => {
                                     const product = products.find(p => p.id === item.productId);
                                     return sum + ((product?.price || 0) * item.quantity);
-                                }, 0), { currency: CURRENCY_SYMBOL })}
+                                }, 0), { currency: currencySymbol })}
                             </span>
                         </div>
                         <button
@@ -241,7 +245,7 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                 }, 0);
 
                                 if (totalValue > 100) {
-                                    if (!confirm(t('warehouse.highValueWasteConfirm', { formattedValue: `${CURRENCY_SYMBOL}${totalValue.toFixed(2)}` }))) return;
+                                    if (!confirm(t('warehouse.highValueWasteConfirm', { formattedValue: `${currencySymbol} ${totalValue.toFixed(2)}` }))) return;
                                 } else {
                                     if (!confirm(t('warehouse.confirmDisposalPrompt'))) return;
                                 }
@@ -276,10 +280,7 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                     setIsDisposingWaste(false);
                                 }
                             }}
-                            className={`w-full min-h-[44px] py-3 font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs touch-manipulation ${isDisposingWaste || wasteBasket.length === 0
-                                ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] opacity-50 cursor-not-allowed border border-[var(--theme-border)]'
-                                : 'bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-primary)] active:scale-[0.99] cursor-pointer'
-                                }`}
+                            className="ui-btn ui-btn-primary flex min-h-11 w-full items-center justify-center gap-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {isDisposingWaste ? (
                                 <>

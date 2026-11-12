@@ -54,6 +54,7 @@ export const waste: any = {
         am: 'ምርት ይምረጡ...',
         or: 'Oomisha Filadhu...'
     },
+    wasteStockOption: { en: 'Stock: {count}', am: 'ክምችት፡ {count}', or: 'Kuusaa: {count}' },
     quantityLabel: {
         en: 'Quantity',
         am: 'ብዛት',
@@ -128,6 +129,7 @@ export const waste: any = {
         am: 'አጠቃላይ የጠፋ ዋጋ',
         or: 'Gatii Waliigalaa Badde'
     },
+    estimatedRetailWasteValue: { en: 'Estimated retail value', am: 'የችርቻሮ ዋጋ ግምት', or: 'Tilmaama gatii gurgurtaa' },
     confirmDisposal: {
         en: 'Confirm Disposal',
         am: 'ማስወገድን አረጋግጥ',
