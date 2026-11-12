@@ -1,21 +1,33 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, AlertTriangle, CheckCircle } from 'lucide-react';
 import type { PendingInventoryChange, Product } from '../../../types';
+import { useStore } from '../../../contexts/CentralStore';
+import { canViewCostPrice } from '../../../utils/roles';
 import { checkRequiresFinanceSignoff, MARGIN_FLOOR_PCT } from '../../../utils/pricingGovernance';
 
 interface ProposalDiffViewProps {
   request: PendingInventoryChange;
   currentProduct?: Partial<Product> | null;
   currencySymbol?: string;
+  showCostPrice?: boolean;
 }
 
 export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
   request,
   currentProduct,
-  currencySymbol = 'ETB'
+  currencySymbol = 'ETB',
+  showCostPrice
 }) => {
+  const { user } = useStore();
+  const canSeeCost = showCostPrice ?? canViewCostPrice(user?.role);
   const [showRawJson, setShowRawJson] = useState(false);
   const proposed = request.proposedChanges || {};
+  const visibleProposed = canSeeCost
+    ? proposed
+    : (() => {
+        const { costPrice: _cp, cost_price: _cpSnake, ...safe } = proposed as Record<string, any>;
+        return safe;
+      })();
 
   const pricingAnalysis = checkRequiresFinanceSignoff(
     proposed,
@@ -55,7 +67,7 @@ export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
     addDiff('Shelf Position', baseline.shelfPosition, (proposed as any).shelfPosition ?? (proposed as any).shelf_position);
   }
 
-  const hasPricing = pricingAnalysis.effectiveSellingPrice !== null || pricingAnalysis.effectiveCostPrice !== null;
+  const hasPricing = pricingAnalysis.effectiveSellingPrice !== null || (canSeeCost && pricingAnalysis.effectiveCostPrice !== null);
 
   return (
     <div className="space-y-3 mt-3">
@@ -63,21 +75,23 @@ export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
       {hasPricing && (
         <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-3 text-xs space-y-2">
           <div className="flex items-center justify-between border-b border-[var(--theme-border)] pb-2">
-            <span className="font-semibold text-[var(--theme-text-primary)]">Pricing & Margin Impact</span>
-            {pricingAnalysis.requiresFinance ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
-                <AlertTriangle size={12} />
-                Below {MARGIN_FLOOR_PCT}% Floor · Finance Co-Approval Required
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
-                <CheckCircle size={12} />
-                Complies with Margin Floor
-              </span>
+            <span className="font-semibold text-[var(--theme-text-primary)]">{canSeeCost ? 'Pricing & Margin Impact' : 'Pricing Impact'}</span>
+            {canSeeCost && (
+              pricingAnalysis.requiresFinance ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                  <AlertTriangle size={12} />
+                  Below {MARGIN_FLOOR_PCT}% Floor · Finance Co-Approval Required
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                  <CheckCircle size={12} />
+                  Complies with Margin Floor
+                </span>
+              )
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <div className={`grid grid-cols-2 ${canSeeCost ? 'sm:grid-cols-4' : 'sm:grid-cols-2'} gap-2 pt-1`}>
             <div>
               <p className="text-[10px] text-[var(--theme-text-secondary)]">Current Selling Price</p>
               <p className="font-medium text-[var(--theme-text-primary)]">
@@ -90,23 +104,27 @@ export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
                 {currencySymbol} {pricingAnalysis.effectiveSellingPrice !== null ? pricingAnalysis.effectiveSellingPrice.toLocaleString() : '—'}
               </p>
             </div>
-            <div>
-              <p className="text-[10px] text-[var(--theme-text-secondary)]">Cost Price (Baseline)</p>
-              <p className="font-medium text-[var(--theme-text-primary)]">
-                {currencySymbol} {pricingAnalysis.effectiveCostPrice !== null ? pricingAnalysis.effectiveCostPrice.toLocaleString() : '—'}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] text-[var(--theme-text-secondary)]">Effective Gross Margin</p>
-              <p className={`font-bold ${pricingAnalysis.requiresFinance ? 'text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]' : 'text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]'}`}>
-                {pricingAnalysis.effectiveMarginPct !== null ? `${pricingAnalysis.effectiveMarginPct.toFixed(1)}%` : 'N/A'}
-                {pricingAnalysis.currentMarginPct !== null && (
-                  <span className="text-[10px] font-normal text-[var(--theme-text-secondary)] ml-1">
-                    (was {pricingAnalysis.currentMarginPct.toFixed(1)}%)
-                  </span>
-                )}
-              </p>
-            </div>
+            {canSeeCost && (
+              <>
+                <div>
+                  <p className="text-[10px] text-[var(--theme-text-secondary)]">Cost Price (Baseline)</p>
+                  <p className="font-medium text-[var(--theme-text-primary)]">
+                    {currencySymbol} {pricingAnalysis.effectiveCostPrice !== null ? pricingAnalysis.effectiveCostPrice.toLocaleString() : '—'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-[var(--theme-text-secondary)]">Effective Gross Margin</p>
+                  <p className={`font-bold ${pricingAnalysis.requiresFinance ? 'text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]' : 'text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]'}`}>
+                    {pricingAnalysis.effectiveMarginPct !== null ? `${Math.round(pricingAnalysis.effectiveMarginPct)}%` : 'N/A'}
+                    {pricingAnalysis.currentMarginPct !== null && (
+                      <span className="text-[10px] font-normal text-[var(--theme-text-secondary)] ml-1">
+                        (was {Math.round(pricingAnalysis.currentMarginPct)}%)
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -147,7 +165,7 @@ export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
         </button>
         {showRawJson && (
           <pre className="mt-1 p-2 rounded-lg bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] whitespace-pre-wrap break-words text-[11px] font-mono text-[var(--theme-text-secondary)]">
-            {JSON.stringify(proposed, null, 2)}
+            {JSON.stringify(visibleProposed, null, 2)}
           </pre>
         )}
       </div>

@@ -45,7 +45,6 @@ export default function POSSettings() {
         requireShiftClosure: boolean;
         posDailyRevenueTarget?: number;
         posDailyTxTarget?: number;
-        taxOnSelling: boolean;
     }>({
         posTerminalId: '',
         posRegisterMode: 'cashier',
@@ -54,7 +53,6 @@ export default function POSSettings() {
         requireShiftClosure: true,
         posDailyRevenueTarget: 50000,
         posDailyTxTarget: 50,
-        taxOnSelling: false,
     });
 
     const [payments, setPayments] = useState({
@@ -101,8 +99,7 @@ export default function POSSettings() {
                 posBlockNegativeStock: countryPartition?.posBlockNegativeStock ?? (isCountryActive ? settings.posBlockNegativeStock : undefined) ?? true,
                 requireShiftClosure: countryPartition?.requireShiftClosure ?? (isCountryActive ? settings.requireShiftClosure : undefined) ?? true,
                 posDailyRevenueTarget: countryPartition?.posDailyRevenueTarget ?? (isCountryActive ? settings.posDailyRevenueTarget : undefined) ?? 50000,
-                posDailyTxTarget: countryPartition?.posDailyTxTarget ?? (isCountryActive ? settings.posDailyTxTarget : undefined) ?? 50,
-                taxOnSelling: countryPartition?.taxOnSelling ?? (isCountryActive ? settings.taxOnSelling : undefined) ?? false
+                posDailyTxTarget: countryPartition?.posDailyTxTarget ?? (isCountryActive ? settings.posDailyTxTarget : undefined) ?? 50
             });
 
             setPayments({
@@ -222,6 +219,11 @@ export default function POSSettings() {
                         handleSaveSection={handleSaveSection}
                         currencySymbol={countryProfile.currencySymbol}
                         isHQAdmin={isHQAdmin}
+                        taxOnSellingEnabled={Boolean(
+                            settings?.countryConfigs?.[activeCountry]?.taxOnSelling ??
+                            (settings?.country === activeCountry ? settings?.taxOnSelling : undefined) ??
+                            false
+                        )}
                     />
                 )}
 

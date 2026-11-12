@@ -1,13 +1,20 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Clock, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import type { DesktopUpdateStatus } from '../types/electron';
 import { useSafeUpdateGuard } from '../hooks/useSafeUpdateGuard';
 import { markUserApprovedUpdate } from '../utils/updateSafety';
 import { useLanguage } from '../contexts/LanguageContext';
+import { getTerminalTelemetryState, subscribeSyncQueueTelemetry } from '../utils/terminalTelemetryState';
 
 export const DesktopUpdateBanner: React.FC = () => {
     const { t } = useLanguage();
     const safety = useSafeUpdateGuard();
+    const telemetry = useSyncExternalStore(
+        subscribeSyncQueueTelemetry,
+        getTerminalTelemetryState,
+        getTerminalTelemetryState
+    );
+    const rolloutPaused = Boolean(telemetry.policy?.rolloutPaused);
     const [updateState, setUpdateState] = useState<DesktopUpdateStatus | null>(null);
     const [dismissed, setDismissed] = useState(false);
     const [queuedForIdle, setQueuedForIdle] = useState(false);
@@ -107,12 +114,12 @@ export const DesktopUpdateBanner: React.FC = () => {
 
     // Automatically activate queued update once active transactions and offline syncs finish.
     useEffect(() => {
-        if (queuedForIdle && safety.safe && updateState?.status === 'downloaded') {
+        if (queuedForIdle && safety.safe && !rolloutPaused && updateState?.status === 'downloaded') {
             applyNow();
         }
-    }, [queuedForIdle, safety.safe, updateState?.status, applyNow]);
+    }, [queuedForIdle, safety.safe, rolloutPaused, updateState?.status, applyNow]);
 
-    if (!updateState || updateState.status !== 'downloaded' || dismissed) {
+    if (!updateState || updateState.status !== 'downloaded' || dismissed || rolloutPaused) {
         return null;
     }
 

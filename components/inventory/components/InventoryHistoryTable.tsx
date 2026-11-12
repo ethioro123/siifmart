@@ -4,6 +4,8 @@ import {
     CheckCircle2, XCircle, User, Calendar, Tag, Package
 } from 'lucide-react';
 import { PendingInventoryChange, Product } from '../../../types';
+import { useStore } from '../../../contexts/CentralStore';
+import { canViewCostPrice } from '../../../utils/roles';
 import { formatDateTime } from '../../../utils/formatting';
 import { renderChangeDiff } from './InventoryChangeDiff';
 
@@ -20,6 +22,8 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
     currencySymbol = 'KSh',
     onViewDetails
 }) => {
+    const { user } = useStore();
+    const showCostPrice = canViewCostPrice(user?.role);
     const [searchTerm, setSearchTerm] = useState('');
     const [typeFilter, setTypeFilter] = useState<'All' | 'edit' | 'stock_adjustment' | 'create' | 'delete'>('All');
     const [statusFilter, setStatusFilter] = useState<'All' | 'approved' | 'rejected'>('All');
@@ -165,7 +169,7 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
 
                                 {/* What changed preview */}
                                 <div className="text-xs text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)] p-2 rounded-xl">
-                                    {item.changeType === 'edit' && renderChangeDiff(item, allProducts)}
+                                    {item.changeType === 'edit' && renderChangeDiff(item, allProducts, showCostPrice)}
                                     {item.changeType === 'stock_adjustment' && (
                                         <span className={item.adjustmentType === 'IN' ? 'text-[var(--theme-status-success-text)] font-semibold' : 'text-[var(--theme-status-danger-text)] font-semibold'}>
                                             {item.adjustmentType === 'IN' ? '+' : '-'}{item.adjustmentQty} units {item.adjustmentReason ? `(${item.adjustmentReason})` : ''}
@@ -246,7 +250,7 @@ export const InventoryHistoryTable: React.FC<InventoryHistoryTableProps> = ({
                                                     <Edit size={11} />
                                                     <span>Field Modifications:</span>
                                                 </div>
-                                                {renderChangeDiff(item, allProducts)}
+                                                {renderChangeDiff(item, allProducts, showCostPrice)}
                                             </div>
                                         )}
                                         {item.changeType === 'stock_adjustment' && (

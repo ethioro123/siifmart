@@ -67,9 +67,20 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
    const [isPayrollModalOpen, setIsPayrollModalOpen] = useState(false);
 
    // Sovereign Country Tax Configuration
+   const countryPartition = settings?.countryConfigs?.[activeCountry];
+   const effectiveSettingsTaxRate = countryPartition?.taxRate ?? (
+      activeCountry === (settings?.country || 'ET') ? settings?.taxRate : undefined
+   );
+   const taxOnSelling = countryPartition?.taxOnSelling ?? (
+      activeCountry === (settings?.country || 'ET') ? settings?.taxOnSelling : undefined
+   ) ?? false;
+   const taxOnPurchasing = countryPartition?.taxOnPurchasing ?? (
+      activeCountry === (settings?.country || 'ET') ? settings?.taxOnPurchasing : undefined
+   ) ?? false;
+
    const currentTaxConfig = useMemo(() => {
-      return getCountryTaxConfig(activeCountry, settings?.taxRate);
-   }, [activeCountry, settings?.taxRate]);
+      return getCountryTaxConfig(activeCountry, effectiveSettingsTaxRate);
+   }, [activeCountry, effectiveSettingsTaxRate]);
 
    const [newExpData, setNewExpData] = useState<Partial<ExpenseRecord>>({
       category: 'Other',
@@ -222,14 +233,17 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
 
    // Sovereign Tax Compliance Engine
    const estimatedTaxLiability = useMemo(() => {
-      const rate = (currentTaxConfig.rate || 15) / 100;
+      if (!taxOnSelling) return 0;
+      const rate = (currentTaxConfig.rate ?? 0) / 100;
       return (totalRevenue - totalRefunds) * rate;
-   }, [totalRevenue, totalRefunds, currentTaxConfig.rate]);
+   }, [taxOnSelling, totalRevenue, totalRefunds, currentTaxConfig.rate]);
 
    const inputTaxCredit = useMemo(() => {
-      const rate = (currentTaxConfig.rate || 15) / 100;
+      if (!taxOnPurchasing) return 0;
+      const rate = (currentTaxConfig.rate ?? 0) / 100;
+      if (rate <= 0) return 0;
       return totalOpEx * (rate / (1 + rate));
-   }, [totalOpEx, currentTaxConfig.rate]);
+   }, [taxOnPurchasing, totalOpEx, currentTaxConfig.rate]);
 
    const netTaxPayable = Math.max(0, estimatedTaxLiability - inputTaxCredit);
    const netProfit = totalRevenue - totalRefunds - totalExpenses - netTaxPayable;

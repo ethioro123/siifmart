@@ -1,9 +1,62 @@
 import { posDB } from './pos.db';
 import { logger } from '../../utils/logger';
+import type { JournalEventType, JournalPendingResult } from '../../types/electron';
 
 interface JournalRecordPayload {
     id?: string;
     [key: string]: unknown;
+}
+
+interface AndroidJournalBridgeShape {
+    append?: (eventType: string, operationId: string, payloadJson: string) => string;
+    getPending?: () => string;
+}
+
+function getAndroidJournal(): AndroidJournalBridgeShape | undefined {
+    if (typeof window === 'undefined') return undefined;
+    return (window as unknown as { AndroidJournal?: AndroidJournalBridgeShape }).AndroidJournal;
+}
+
+async function appendToNativeJournal(
+    eventType: JournalEventType,
+    operationId: string,
+    payload?: unknown
+): Promise<boolean> {
+    if (typeof window === 'undefined' || !operationId) return false;
+
+    if (window.electronAPI?.journalAppend) {
+        await window.electronAPI.journalAppend(eventType, operationId, payload);
+        return true;
+    }
+
+    const androidJournal = getAndroidJournal();
+    if (androidJournal?.append) {
+        const serialized = payload === undefined ? 'null' : JSON.stringify(payload);
+        const rawResult = androidJournal.append(eventType, operationId, serialized);
+        if (rawResult) {
+            const parsed = JSON.parse(rawResult) as { ok?: boolean };
+            return parsed.ok !== false;
+        }
+        return true;
+    }
+
+    return false;
+}
+
+async function readPendingFromNativeJournal(): Promise<JournalPendingResult | null> {
+    if (typeof window === 'undefined') return null;
+
+    if (window.electronAPI?.journalGetPending) {
+        return await window.electronAPI.journalGetPending();
+    }
+
+    const androidJournal = getAndroidJournal();
+    if (androidJournal?.getPending) {
+        const raw = androidJournal.getPending();
+        return raw ? (JSON.parse(raw) as JournalPendingResult) : null;
+    }
+
+    return null;
 }
 
 export const localJournal = {
@@ -11,14 +64,14 @@ export const localJournal = {
         const queuedInIdb = await posDB.enqueueOperation('CREATE_SALE', payload);
         const opId = String(payload.id || '');
 
-        if (typeof window !== 'undefined' && window.electronAPI?.journalAppend && opId) {
+        if (opId) {
             try {
-                await window.electronAPI.journalAppend('ENQUEUED', opId, payload);
-                if (!queuedInIdb) {
+                const persistedNative = await appendToNativeJournal('ENQUEUED', opId, payload);
+                if (!queuedInIdb && persistedNative) {
                     return true;
                 }
             } catch (err) {
-                logger.warn('localJournal', 'Desktop disk journal append failed', {
+                logger.warn('localJournal', 'Native durable journal append failed', {
                     operationId: opId,
                     error: err instanceof Error ? err.message : String(err)
                 });
@@ -29,17 +82,16 @@ export const localJournal = {
     },
 
     async recoverPendingIntoIndexedDB(): Promise<number> {
-        if (typeof window === 'undefined' || !window.electronAPI?.journalGetPending) {
-            return 0;
-        }
         try {
-            const diskState = await window.electronAPI.journalGetPending();
-            if (!diskState.validChain || diskState.corruptedLines > 0) {
-                logger.warn('localJournal', 'Desktop disk journal integrity anomaly detected during recovery', {
-                    corruptedLines: diskState.corruptedLines
+            const nativeState = await readPendingFromNativeJournal();
+            if (!nativeState) return 0;
+
+            if (!nativeState.validChain || nativeState.corruptedLines > 0) {
+                logger.warn('localJournal', 'Native journal integrity anomaly detected during recovery', {
+                    corruptedLines: nativeState.corruptedLines
                 });
             }
-            if (!diskState.pendingOperations.length) {
+            if (!nativeState.pendingOperations.length) {
                 return 0;
             }
 
@@ -54,7 +106,7 @@ export const localJournal = {
             }
 
             let recovered = 0;
-            for (const entry of diskState.pendingOperations) {
+            for (const entry of nativeState.pendingOperations) {
                 if (!entry.operationId || existingIds.has(entry.operationId)) {
                     continue;
                 }
@@ -65,7 +117,7 @@ export const localJournal = {
             }
             return recovered;
         } catch (err) {
-            logger.warn('localJournal', 'Failed to inspect desktop disk journal for recovery', {
+            logger.warn('localJournal', 'Failed to inspect native journal for recovery', {
                 error: err instanceof Error ? err.message : String(err)
             });
             return 0;
@@ -74,33 +126,29 @@ export const localJournal = {
 
     async markSynced(operationId: string): Promise<void> {
         if (!operationId) return;
-        if (typeof window !== 'undefined' && window.electronAPI?.journalAppend) {
-            try {
-                await window.electronAPI.journalAppend('SYNCED', operationId);
-            } catch (err) {
-                logger.warn('localJournal', 'Failed to mark synced in desktop disk journal', {
-                    operationId,
-                    error: err instanceof Error ? err.message : String(err)
-                });
-            }
+        try {
+            await appendToNativeJournal('SYNCED', operationId);
+        } catch (err) {
+            logger.warn('localJournal', 'Failed to mark synced in native journal', {
+                operationId,
+                error: err instanceof Error ? err.message : String(err)
+            });
         }
     },
 
     async markError(operationId: string, errorMessage: string, isPriceVariance: boolean): Promise<void> {
         if (!operationId) return;
-        if (typeof window !== 'undefined' && window.electronAPI?.journalAppend) {
-            try {
-                await window.electronAPI.journalAppend(
-                    isPriceVariance ? 'PRICE_VARIANCE' : 'FAILED',
-                    operationId,
-                    { error: errorMessage.slice(0, 500) }
-                );
-            } catch (err) {
-                logger.warn('localJournal', 'Failed to record sync error in desktop disk journal', {
-                    operationId,
-                    error: err instanceof Error ? err.message : String(err)
-                });
-            }
+        try {
+            await appendToNativeJournal(
+                isPriceVariance ? 'PRICE_VARIANCE' : 'FAILED',
+                operationId,
+                { error: errorMessage.slice(0, 500) }
+            );
+        } catch (err) {
+            logger.warn('localJournal', 'Failed to record sync error in native journal', {
+                operationId,
+                error: err instanceof Error ? err.message : String(err)
+            });
         }
     }
 };

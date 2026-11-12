@@ -1,5 +1,8 @@
+import React from 'react';
 import { ArrowRight, Package, RefreshCw } from 'lucide-react';
 import { Product, PendingInventoryChange } from '../../../types';
+import { useStore } from '../../../contexts/CentralStore';
+import { canViewCostPrice } from '../../../utils/roles';
 import {
     isPriceChangeRequest,
     requiresFinanceCoApproval,
@@ -8,19 +11,26 @@ import {
     MARGIN_FLOOR_PCT
 } from '../../../utils/pricingGovernance';
 
+const redactCostFields = <T extends Record<string, any>>(record: T): Record<string, any> => {
+    const { costPrice: _cp, cost_price: _cpSnake, ...safeRecord } = record;
+    return safeRecord;
+};
+
 interface InventoryChangeDiffProps {
     change: PendingInventoryChange;
     allProducts: Product[];
 }
 
-export const renderChangeDiff = (change: PendingInventoryChange, allProducts: Product[]) => {
+export const renderChangeDiff = (change: PendingInventoryChange, allProducts: Product[], showCostPrice = false) => {
     if (change.changeType !== 'edit' || !change.proposedChanges) return null;
 
     const original = allProducts.find(p => p.id === change.productId);
     if (!original) return <span className="text-[var(--theme-text-secondary)] italic text-[11px]">Original product not found</span>;
 
     const diffs: React.ReactNode[] = [];
-    const propsToCompare: (keyof Product)[] = ['name', 'category', 'price', 'costPrice', 'salePrice', 'stock', 'sku', 'location', 'image'];
+    const propsToCompare: (keyof Product)[] = showCostPrice
+        ? ['name', 'category', 'price', 'costPrice', 'salePrice', 'stock', 'sku', 'location', 'image']
+        : ['name', 'category', 'price', 'salePrice', 'stock', 'sku', 'location', 'image'];
 
     propsToCompare.forEach(prop => {
         const oldValue = original[prop];
@@ -51,9 +61,13 @@ export const renderChangeDiff = (change: PendingInventoryChange, allProducts: Pr
 interface DetailedComparisonProps {
     requestForDetails: PendingInventoryChange | null;
     allProducts: Product[];
+    showCostPrice?: boolean;
 }
 
-export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestForDetails, allProducts }) => {
+export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestForDetails, allProducts, showCostPrice }) => {
+    const { user } = useStore();
+    const canSeeCost = showCostPrice ?? canViewCostPrice(user?.role);
+
     if (!requestForDetails) return null;
 
     if (requestForDetails.changeType === 'create') {
@@ -73,6 +87,7 @@ export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestF
                 </div>
                 {Object.entries(prod || {}).map(([key, value]) => {
                     if (['id', 'image', 'description', 'reviews', 'related', 'createdAt'].includes(key)) return null;
+                    if (!canSeeCost && (key === 'costPrice' || key === 'cost_price')) return null;
                     if (typeof value === 'object') return null;
                     return (
                         <div key={key} className="p-3 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-xs">
@@ -101,7 +116,7 @@ export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestF
 
         return (
             <div className="space-y-4">
-                {isPriceChange && (
+                {isPriceChange && canSeeCost && (
                     <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-xs space-y-3">
                         <div className="flex items-center justify-between">
                             <h5 className="text-[12px] font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">Margin Impact Analysis</h5>
@@ -140,18 +155,18 @@ export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestF
 
                 <h5 className="text-xs font-semibold text-[var(--theme-text-secondary)] border-b border-[var(--theme-border)] pb-2">Changed fields</h5>
                 <div className="grid grid-cols-1 gap-2">
-                    {renderChangeDiff(requestForDetails, allProducts)}
+                    {renderChangeDiff(requestForDetails, allProducts, canSeeCost)}
                 </div>
                 <div className="mt-6">
                     <h5 className="text-xs font-semibold text-[var(--theme-text-secondary)] border-b border-[var(--theme-border)] pb-2 mb-3">Comparison</h5>
                     <div className="grid grid-cols-2 gap-3 text-xs font-mono tabular-nums">
                         <div className="p-3.5 rounded-xl bg-[var(--theme-status-danger-bg)]/5 border border-[var(--theme-status-danger-border)]/15">
                             <h6 className="text-[var(--theme-status-danger-text)] font-semibold mb-2 text-xs">Original</h6>
-                            <pre className="whitespace-pre-wrap text-[var(--theme-text-secondary)] text-[11px] overflow-x-auto">{JSON.stringify(original, null, 2)}</pre>
+                            <pre className="whitespace-pre-wrap text-[var(--theme-text-secondary)] text-[11px] overflow-x-auto">{JSON.stringify(canSeeCost ? original : redactCostFields(original), null, 2)}</pre>
                         </div>
                         <div className="p-3.5 rounded-xl bg-[var(--theme-status-success-bg)]/5 border border-[var(--theme-status-success-border)]/15">
                             <h6 className="text-[var(--theme-status-success-text)] font-semibold mb-2 text-xs">Proposed</h6>
-                            <pre className="whitespace-pre-wrap text-[var(--theme-text-secondary)] text-[11px] overflow-x-auto">{JSON.stringify({ ...original, ...requestForDetails.proposedChanges }, null, 2)}</pre>
+                            <pre className="whitespace-pre-wrap text-[var(--theme-text-secondary)] text-[11px] overflow-x-auto">{JSON.stringify(canSeeCost ? { ...original, ...requestForDetails.proposedChanges } : redactCostFields({ ...original, ...requestForDetails.proposedChanges }), null, 2)}</pre>
                         </div>
                     </div>
                 </div>

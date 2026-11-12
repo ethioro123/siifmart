@@ -50,9 +50,10 @@ export const EditableFinancialsCard: React.FC<EditableFinancialsCardProps> = ({
                             <span className="text-xs font-mono font-bold text-[var(--theme-text-muted)]">{currencySymbol}</span>
                             <input
                                 type="number"
-                                step="0.01"
+                                step="1"
+                                min="0"
                                 {...register('price', { valueAsNumber: true })}
-                                placeholder="0.00"
+                                placeholder="0"
                                 className="w-full bg-transparent border-0 p-0 text-xs font-mono font-bold text-[var(--theme-text-primary)] focus:outline-none focus:ring-0"
                             />
                         </div>
@@ -74,9 +75,10 @@ export const EditableFinancialsCard: React.FC<EditableFinancialsCardProps> = ({
                             <span className="text-xs font-mono font-bold text-[var(--theme-text-muted)]">{currencySymbol}</span>
                             <input
                                 type="number"
-                                step="0.01"
+                                step="1"
+                                min="0"
                                 {...register('salePrice', { valueAsNumber: true })}
-                                placeholder="0.00"
+                                placeholder="0"
                                 className="w-full bg-transparent border-0 p-0 text-xs font-mono font-bold text-[var(--theme-text-primary)] focus:outline-none focus:ring-0"
                             />
                         </div>
@@ -93,7 +95,7 @@ export const EditableFinancialsCard: React.FC<EditableFinancialsCardProps> = ({
                     <div className="space-y-0.5 min-w-0 flex-1">
                         <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase tracking-wider block">Discount</span>
                         <div className="text-xs font-mono font-bold text-[var(--theme-text-primary)] leading-tight pt-1">
-                            {salePrice > 0 && discountPct > 0 ? `${discountPct.toFixed(1)}%` : <span className="text-[var(--theme-text-muted)] font-medium">—</span>}
+                            {salePrice > 0 && discountPct > 0 ? `${Math.round(discountPct)}%` : <span className="text-[var(--theme-text-muted)] font-medium">—</span>}
                         </div>
                     </div>
                 </div>
@@ -113,9 +115,10 @@ export const EditableFinancialsCard: React.FC<EditableFinancialsCardProps> = ({
                             <span className="text-xs font-mono font-bold text-[var(--theme-text-muted)]">{currencySymbol}</span>
                             <input
                                 type="number"
-                                step="0.01"
+                                step="1"
+                                min="0"
                                 {...register('competitorPrice', { valueAsNumber: true })}
-                                placeholder="0.00"
+                                placeholder="0"
                                 className="w-full bg-transparent border-0 p-0 text-xs font-mono font-bold text-[var(--theme-text-primary)] focus:outline-none focus:ring-0"
                             />
                         </div>
@@ -151,7 +154,7 @@ export const EditableFinancialsCard: React.FC<EditableFinancialsCardProps> = ({
                             <div className="space-y-0.5 min-w-0 flex-1">
                                 <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase tracking-wider block">Gross Profit</span>
                                 <div className="text-xs font-mono font-bold text-[var(--theme-text-primary)] leading-tight pt-1">
-                                    {grossProfit > 0 ? `${currencySymbol} ${grossProfit.toFixed(2)}` : <span className="text-[var(--theme-text-muted)] font-medium">—</span>}
+                                    {grossProfit > 0 ? `${currencySymbol} ${Math.round(grossProfit)}` : <span className="text-[var(--theme-text-muted)] font-medium">—</span>}
                                 </div>
                             </div>
                         </div>
@@ -162,7 +165,7 @@ export const EditableFinancialsCard: React.FC<EditableFinancialsCardProps> = ({
                             <div className="space-y-0.5 min-w-0 flex-1">
                                 <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase tracking-wider block">Gross Margin</span>
                                 <div className="text-xs font-mono font-bold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] leading-tight pt-1">
-                                    {marginPct > 0 ? `${marginPct.toFixed(1)}%` : <span className="text-[var(--theme-text-muted)] font-medium">—</span>}
+                                    {marginPct > 0 ? `${Math.round(marginPct)}%` : <span className="text-[var(--theme-text-muted)] font-medium">—</span>}
                                 </div>
                             </div>
                         </div>
@@ -173,7 +176,7 @@ export const EditableFinancialsCard: React.FC<EditableFinancialsCardProps> = ({
                             <div className="space-y-0.5 min-w-0 flex-1">
                                 <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase tracking-wider block">Markup Rate</span>
                                 <div className="text-xs font-mono font-bold text-[var(--theme-text-primary)] leading-tight pt-1">
-                                    {markupPct > 0 ? `${markupPct.toFixed(1)}%` : <span className="text-[var(--theme-text-muted)] font-medium">—</span>}
+                                    {markupPct > 0 ? `${Math.round(markupPct)}%` : <span className="text-[var(--theme-text-muted)] font-medium">—</span>}
                                 </div>
                             </div>
                         </div>

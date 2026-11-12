@@ -153,7 +153,17 @@ export function convertCurrency(
     toCurrency: string,
     exchangeRates: ExchangeRate[]
 ): number {
-    if (fromCurrency === toCurrency) return amount;
+    const normalizedFrom = fromCurrency.trim().toUpperCase();
+    const normalizedTo = toCurrency.trim().toUpperCase();
+
+    if (
+        (normalizedFrom === 'ETB' && normalizedTo === 'KES') ||
+        (normalizedFrom === 'KES' && normalizedTo === 'ETB')
+    ) {
+        throw new Error('Cross-border currency conversion between ETB and KES is prohibited (Country Sovereignty Policy).');
+    }
+
+    if (normalizedFrom === normalizedTo) return amount;
 
     // Find exchange rate
     const rate = exchangeRates.find(r =>
@@ -185,7 +195,6 @@ export function getCurrentExchangeRates(): ExchangeRate[] {
         { from: 'USD', to: 'KES', rate: 130.0, lastUpdated: new Date() },
         { from: 'EUR', to: 'ETB', rate: 60.2, lastUpdated: new Date() },
         { from: 'EUR', to: 'KES', rate: 141.0, lastUpdated: new Date() },
-        { from: 'ETB', to: 'KES', rate: 2.34, lastUpdated: new Date() },
     ];
 }
 
@@ -233,10 +242,10 @@ export function calculateOptimalPrice(
     const expectedProfit = (optimalPrice - costPrice) * newDemand;
 
     return {
-        currentPrice: Math.round(currentPrice * 100) / 100,
-        optimalPrice: Math.round(optimalPrice * 100) / 100,
-        expectedRevenue: Math.round(expectedRevenue * 100) / 100,
-        expectedProfit: Math.round(expectedProfit * 100) / 100,
+        currentPrice: Math.round(currentPrice),
+        optimalPrice: Math.round(optimalPrice),
+        expectedRevenue: Math.round(expectedRevenue),
+        expectedProfit: Math.round(expectedProfit),
         priceElasticity
     };
 }
@@ -262,7 +271,7 @@ export function calculateBundlePrice(
 ): number {
     const totalPrice = products.reduce((sum, p) => sum + p.price, 0);
     const bundlePrice = totalPrice * (1 - discountPercentage / 100);
-    return Math.round(bundlePrice * 100) / 100;
+    return Math.round(bundlePrice);
 }
 
 /**

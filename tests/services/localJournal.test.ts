@@ -19,6 +19,21 @@ describe('localJournal', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         delete (window as { electronAPI?: unknown }).electronAPI;
+        delete (window as { AndroidJournal?: unknown }).AndroidJournal;
+    });
+
+    it('mirrors queued sales into Android native SQLite bridge when running on Android', async () => {
+        const append = vi.fn().mockReturnValue(JSON.stringify({ ok: true, seq: 1 }));
+        (window as { AndroidJournal?: unknown }).AndroidJournal = { append };
+        enqueueOperationMock.mockResolvedValue(true);
+
+        const ok = await localJournal.enqueueSale({ id: 'sale-android-1', total: 650 });
+        expect(ok).toBe(true);
+        expect(append).toHaveBeenCalledWith(
+            'ENQUEUED',
+            'sale-android-1',
+            JSON.stringify({ id: 'sale-android-1', total: 650 })
+        );
     });
 
     it('enqueues into IndexedDB and mirrors to Electron disk journal when available', async () => {

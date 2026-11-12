@@ -145,8 +145,13 @@ export function ProductForm({
     };
 
     const handleFormSubmit = async (data: any) => {
+        const roundWhole = (val: unknown) =>
+            typeof val === 'number' && Number.isFinite(val) ? Math.round(val) : val;
         const payload = {
             ...data,
+            price: roundWhole(data.price),
+            salePrice: roundWhole(data.salePrice),
+            competitorPrice: roundWhole(data.competitorPrice),
             customAttributes,
             custom_attributes: customAttributes
         };

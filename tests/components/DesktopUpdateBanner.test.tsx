@@ -8,6 +8,7 @@ import {
     releaseTransactionLock,
     resetUpdateSafetyForTests,
 } from '../../utils/updateSafety';
+import { setTerminalServerSnapshot } from '../../utils/terminalTelemetryState';
 
 vi.mock('../../contexts/LanguageContext', () => ({
     useLanguage: () => ({
@@ -30,6 +31,7 @@ describe('DesktopUpdateBanner', () => {
 
     beforeEach(() => {
         resetUpdateSafetyForTests();
+        setTerminalServerSnapshot(null, null);
         applyUpdate.mockReset();
         (window as unknown as Record<string, unknown>).electronAPI = {
             getUpdateStatus: vi.fn().mockResolvedValue({
@@ -70,5 +72,30 @@ describe('DesktopUpdateBanner', () => {
             releaseTransactionLock('pos:checkout');
         });
         expect(applyUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('hides update prompt when release channel rollout is paused', async () => {
+        setTerminalServerSnapshot(null, {
+            id: 'pol-1',
+            countryCode: 'ET',
+            releaseChannel: 'stable',
+            targetVersion: '3.6.3',
+            minSupportedVersion: '3.6.0',
+            rolloutPaused: true,
+            pauseReason: 'Auto-paused due to sync error rate',
+            maxSyncErrorRate: 5,
+            featureFlags: {
+                offlineQueueSync: true,
+                safeUpdateBoundary: true,
+                strictTerminalTelemetry: true
+            },
+            updatedAt: '2026-11-13T10:00:00Z'
+        });
+
+        render(<DesktopUpdateBanner />);
+        await act(async () => {
+            await Promise.resolve();
+        });
+        expect(screen.queryByRole('button', { name: /Restart to apply/i })).toBeNull();
     });
 });

@@ -147,7 +147,8 @@ export const EditableProfileHeader: React.FC<EditableProfileHeaderProps> = ({
                         <span className="text-xs font-mono font-bold text-[var(--theme-text-muted)]">{currencySymbol}</span>
                         <input
                             type="number"
-                            step="0.01"
+                            step="1"
+                            min="0"
                             {...register('price', { valueAsNumber: true })}
                             className="w-full text-lg sm:text-xl font-mono font-bold text-[var(--theme-text-primary)] bg-transparent border-b border-transparent hover:border-[var(--theme-border)] focus:border-[var(--theme-primary)] focus:outline-none transition-colors"
                         />
@@ -202,7 +203,7 @@ export const EditableProfileHeader: React.FC<EditableProfileHeaderProps> = ({
                         </span>
                         <div className="flex items-baseline gap-1.5">
                             <span className="text-lg sm:text-xl font-mono font-bold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] tracking-tight tabular-nums">
-                                {marginPct > 0 ? `${marginPct.toFixed(1)}%` : '0%'}
+                                {marginPct > 0 ? `${Math.round(marginPct)}%` : '0%'}
                             </span>
                         </div>
                         <span className="text-[11px] font-medium text-[var(--theme-text-muted)] uppercase block mt-1 font-mono">

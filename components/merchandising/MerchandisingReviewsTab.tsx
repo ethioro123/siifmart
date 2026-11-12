@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight, XCircle, Clock, Layers } from 'lucide-react';
 import { useStore } from '../../contexts/CentralStore';
+import { canViewCostPrice } from '../../utils/roles';
 import { useData } from '../../contexts/DataContext';
 import { inventoryRequestsService } from '../../services/inventory-requests.service';
 import { PRODUCT_EDIT_APPROVERS } from '../../utils/productEditApproval';
@@ -363,7 +364,7 @@ export const MerchandisingReviewsTab: React.FC = () => {
                 </div>
 
                 {/* Structured Before-and-After Comparison Diff View */}
-                {request.priceApprovalRoute?.targetCount ? <p className="mt-3 text-sm text-[var(--theme-text-secondary)]">One scoped proposal · Lowest proposed location margin: {request.priceApprovalRoute.minMarginPct}% · Open Review proposal to inspect all locations.</p> : <ProposalDiffView
+                {request.priceApprovalRoute?.targetCount ? <p className="mt-3 text-sm text-[var(--theme-text-secondary)]">One scoped proposal{canViewCostPrice(user?.role) && request.priceApprovalRoute.minMarginPct !== undefined ? ` · Lowest proposed location margin: ${Math.round(request.priceApprovalRoute.minMarginPct)}%` : ''} · Open Review proposal to inspect all locations.</p> : <ProposalDiffView
                   request={request}
                   currentProduct={baselineProduct}
                   currencySymbol={currencySymbol}
