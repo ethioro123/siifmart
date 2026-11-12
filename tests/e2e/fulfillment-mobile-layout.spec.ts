@@ -14,4 +14,41 @@ for (const width of [320, 390]) {
             expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         });
     }
+    for (const view of ['returns-header', 'returns-intake', 'waste-header', 'assign-card', 'dock-modal']) {
+        test(`${view} keeps controls and long text inside ${width}px viewport`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 844 });
+            await page.goto(`/tests/e2e/fulfillment-mobile-harness.html?view=${view}`);
+            await expect(view === 'dock-modal' ? page.getByRole('dialog') : page.locator('main')).toBeVisible();
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+            await page.addStyleTag({ content: 'html { font-size: 150%; }' });
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+            const longText = view === 'returns-intake'
+                ? page.getByText('Extra Long Baby Formula Product Name for the Narrowest Mobile Return Screen')
+                : view === 'assign-card'
+                    ? page.getByText('PICK-VERY-LONG-REFERENCE-ET-2026-001')
+                    : view === 'dock-modal'
+                        ? page.getByText('To: Adama Regional Warehouse and Distribution Center with Extended Location Name')
+                        : null;
+            if (longText) {
+                await expect(longText).toBeVisible();
+                expect(await longText.evaluate(element => {
+                    const rect = element.getBoundingClientRect();
+                    return rect.left >= 0 && rect.right <= innerWidth && element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1;
+                })).toBe(true);
+            }
+        });
+    }
+}
+
+for (const language of ['am', 'or']) {
+    for (const view of ['returns-header', 'returns-intake', 'waste-header', 'assign-card', 'dock-modal']) {
+        test(`${view} reflows in ${language} at 320px`, async ({ page }) => {
+            await page.setViewportSize({ width: 320, height: 844 });
+            await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
+            await page.goto(`/tests/e2e/fulfillment-mobile-harness.html?view=${view}`);
+            await expect(view === 'dock-modal' ? page.getByRole('dialog') : page.locator('main')).toBeVisible();
+            await page.addStyleTag({ content: 'html { font-size: 150%; }' });
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+        });
+    }
 }

@@ -195,15 +195,15 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
 
                 {/* Header */}
                 <div className="p-4 sm:p-5 border-b border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] shrink-0 flex justify-between items-center">
-                    <div className="flex items-center gap-3 sm:gap-4">
+                    <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                         <div className="w-10 h-10 rounded-2xl bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] flex items-center justify-center text-[var(--theme-status-warning-text)] shrink-0">
                             <Undo2 size={18} />
                         </div>
-                        <div>
-                            <h2 className="text-base sm:text-lg font-bold text-[var(--theme-text-primary)] tracking-tight leading-tight">
+                        <div className="min-w-0">
+                            <h2 className="text-base sm:text-lg font-bold text-[var(--theme-text-primary)] tracking-tight leading-tight break-words">
                                 {returnType === 'procurement' ? t('warehouse.returnToSupplierWarehouseTitle') : t('warehouse.returnToWarehouseTitle')}
                             </h2>
-                            <p className="text-xs text-[var(--theme-text-secondary)] font-mono mt-0.5">{t('warehouse.jobPrefix', { id: formatJobId(job) })}</p>
+                            <p className="text-xs text-[var(--theme-text-secondary)] font-mono mt-0.5 break-all">{t('warehouse.jobPrefix', { id: formatJobId(job) })}</p>
                         </div>
                     </div>
                     <button
@@ -262,8 +262,8 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                                         {selectedItems.map((item, idx) => (
                                             <tr key={idx} className="hover:bg-[var(--theme-bg-card)] transition-colors">
                                                 <td className="px-4 py-3">
-                                                    <p className="text-[var(--theme-text-primary)] font-semibold text-xs sm:text-sm">{item.name}</p>
-                                                    <p className="text-[var(--theme-text-secondary)] text-[11px] font-mono">{item.sku}</p>
+                                                    <p className="text-[var(--theme-text-primary)] font-semibold text-xs sm:text-sm break-words">{item.name}</p>
+                                                    <p className="text-[var(--theme-text-secondary)] text-[11px] font-mono break-all">{item.sku}</p>
                                                 </td>
                                                 <td className="px-4 py-3 text-center">
                                                     <span className="font-mono font-bold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] bg-[var(--theme-status-warning-bg)] px-2 py-0.5 rounded-full border border-[var(--theme-status-warning-border)] text-xs tabular-nums">
@@ -299,7 +299,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                                             : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] hover:border-[var(--theme-border)]'
                                             }`}
                                     >
-                                        <div className="flex items-center gap-3 sm:gap-4">
+                                        <div className="flex flex-wrap items-center gap-3 sm:gap-4 min-w-0">
                                             <input
                                                 type="checkbox"
                                                 checked={item.selected}
@@ -308,10 +308,10 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                                                 aria-label={`Select ${item.name}`}
                                             />
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-xs sm:text-sm text-[var(--theme-text-primary)] font-semibold truncate">{item.name}</p>
-                                                <p className="text-[var(--theme-text-secondary)] text-[11px] font-mono">{item.sku}</p>
+                                                <p className="text-xs sm:text-sm text-[var(--theme-text-primary)] font-semibold break-words">{item.name}</p>
+                                                <p className="text-[var(--theme-text-secondary)] text-[11px] font-mono break-all">{item.sku}</p>
                                             </div>
-                                            <span className="text-[11px] text-[var(--theme-text-secondary)] font-mono tabular-nums whitespace-nowrap">
+                                            <span className="text-[11px] text-[var(--theme-text-secondary)] font-mono tabular-nums break-words ml-auto">
                                                 {returnType === 'procurement' ? t('warehouse.receivedQtyPrefix', { qty: item.maxQty }) : t('warehouse.pickedQtyPrefix', { qty: item.maxQty })}
                                             </span>
                                         </div>
@@ -366,10 +366,10 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
 
                 {/* Footer */}
                 {step !== 'done' && (
-                    <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex items-center justify-between shrink-0">
+                    <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex flex-wrap items-center justify-between gap-2 shrink-0">
                         <button
                             onClick={step === 'confirm' ? () => setStep('select') : onClose}
-                            className="min-h-[44px] px-5 py-2.5 rounded-xl border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] font-semibold text-xs transition-all touch-manipulation cursor-pointer"
+                            className="min-h-[44px] min-w-0 max-w-full px-5 py-2.5 rounded-xl border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] font-semibold text-xs break-words transition-all touch-manipulation cursor-pointer"
                         >
                             {step === 'confirm' ? t('warehouse.backWord') : t('warehouse.cancelWord')}
                         </button>
@@ -378,7 +378,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                             <button
                                 disabled={selectedItems.length === 0}
                                 onClick={() => setStep('confirm')}
-                                className={`min-h-[44px] px-6 py-2.5 rounded-xl font-semibold text-xs transition-all flex items-center gap-2 touch-manipulation ${selectedItems.length > 0
+                                className={`min-h-[44px] min-w-0 max-w-full px-6 py-2.5 rounded-xl font-semibold text-xs break-words transition-all flex items-center gap-2 touch-manipulation ${selectedItems.length > 0
                                     ? 'bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] shadow-sm active:scale-[0.98] cursor-pointer'
                                     : 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] opacity-50 cursor-not-allowed border border-[var(--theme-border)]'
                                     }`}
@@ -390,7 +390,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                             <button
                                 disabled={isSubmitting}
                                 onClick={handleSubmit}
-                                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)] font-semibold text-xs transition-all flex items-center gap-2 shadow-sm disabled:opacity-50 touch-manipulation active:scale-[0.98] cursor-pointer"
+                                className="min-h-[44px] min-w-0 max-w-full px-6 py-2.5 rounded-xl bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)] font-semibold text-xs break-words transition-all flex items-center gap-2 shadow-sm disabled:opacity-50 touch-manipulation active:scale-[0.98] cursor-pointer"
                             >
                                 {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Undo2 size={16} />}
                                 {isSubmitting ? t('warehouse.submittingWord') : t('warehouse.submitForApprovalButton')}

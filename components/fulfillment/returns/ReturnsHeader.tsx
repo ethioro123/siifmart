@@ -48,18 +48,18 @@ export const ReturnsHeader: React.FC<ReturnsHeaderProps> = ({
             </div>
 
             {/* Mobile compact single row */}
-            <div className="flex sm:hidden items-center justify-between gap-2 w-full">
-                <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex sm:hidden flex-wrap items-center justify-between gap-2 w-full min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <RefreshCw className="text-primary shrink-0" size={14} />
-                    <span className="text-xs font-bold text-[var(--theme-text-primary)] truncate">
+                    <span className="text-xs font-bold text-[var(--theme-text-primary)] break-words min-w-0">
                         {t('warehouse.returns')}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20 break-words">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                         {returnStep}
                     </span>
                 </div>
-                <div className="flex items-center gap-1 bg-[var(--theme-bg-subtle)] p-0.5 rounded-lg border border-[var(--theme-border)] shrink-0">
+                <div className="flex flex-wrap items-center gap-1 bg-[var(--theme-bg-subtle)] p-0.5 rounded-lg border border-[var(--theme-border)] max-w-full">
                     <button
                         onClick={() => setReturnViewMode('Process')}
                         className={`min-h-[30px] px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all touch-manipulation cursor-pointer ${

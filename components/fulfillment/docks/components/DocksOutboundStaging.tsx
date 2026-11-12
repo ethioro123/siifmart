@@ -61,7 +61,7 @@ export const DocksOutboundStaging: React.FC<DocksOutboundStagingProps> = ({
 
     return (
         <div className="relative z-10 shrink-0">
-            <h4 className="text-xs sm:text-sm font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider flex items-center gap-2 mb-4">
+            <h4 className="text-xs sm:text-sm font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider flex flex-wrap items-center gap-2 mb-4 min-w-0 break-words">
                 <Package size={16} className="text-primary" />
                 {t('warehouse.docks.stagingArea')}
                 <span className="text-[11px] text-[var(--theme-text-muted)] bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-2.5 py-0.5 rounded-full ml-auto font-mono font-medium">
@@ -93,24 +93,24 @@ export const DocksOutboundStaging: React.FC<DocksOutboundStagingProps> = ({
                                             <Package size={18} />
                                         </div>
                                         <div className="min-w-0">
-                                            <div className="flex items-center gap-2 flex-wrap">
-                                                <p className="text-xs font-mono font-medium text-[var(--theme-text-primary)] uppercase tracking-wider truncate">{formatJobId(job)}</p>
+                                            <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                                <p className="text-xs font-mono font-medium text-[var(--theme-text-primary)] uppercase tracking-wider break-all">{formatJobId(job)}</p>
                                                 <span className="px-2 py-0.5 bg-primary/10 text-primary text-[11px] font-semibold rounded-full border border-primary/20">READY</span>
                                             </div>
-                                            <p className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase mt-0.5 truncate">
+                                            <p className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase mt-0.5 break-words">
                                                 Dest: {destSite ? destSite.name : 'Unknown Destination'}
                                             </p>
                                             {job.deliveryMethod === 'External' ? (
-                                                <div className="flex items-center gap-1.5 mt-0.5">
-                                                    <Truck size={12} className="text-[var(--theme-status-warning-text)]" />
-                                                    <span className="text-[11px] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-semibold uppercase tracking-tight truncate">
+                                                <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+                                                    <Truck size={12} className="text-[var(--theme-status-warning-text)] shrink-0" />
+                                                    <span className="text-[11px] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-semibold uppercase tracking-tight break-words min-w-0">
                                                         {job.externalCarrierName || 'EXT Carrier'}
                                                     </span>
                                                 </div>
                                             ) : job.assignedTo && (
-                                                <div className="flex items-center gap-1.5 mt-0.5">
-                                                    <UserIcon size={12} className="text-primary" />
-                                                    <span className="text-[11px] text-primary font-semibold uppercase tracking-tight truncate">
+                                                <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+                                                    <UserIcon size={12} className="text-primary shrink-0" />
+                                                    <span className="text-[11px] text-primary font-semibold uppercase tracking-tight break-words min-w-0">
                                                         {employees.find(e => e.id === job.assignedTo)?.name || 'Assigned'}
                                                     </span>
                                                 </div>
@@ -119,7 +119,7 @@ export const DocksOutboundStaging: React.FC<DocksOutboundStagingProps> = ({
                                     </div>
 
                                     {/* Right Side: Units + Delete + Space-Saving Dock Select Dropdown */}
-                                    <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 shrink-0" onClick={e => e.stopPropagation()}>
+                                    <div className="flex flex-wrap sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 min-w-0" onClick={e => e.stopPropagation()}>
                                         <div className="flex items-center gap-2">
                                             <span className="text-[11px] text-[var(--theme-text-muted)] font-mono font-medium tabular-nums">{job.items || job.lineItems?.length || 0} Units</span>
                                         </div>
@@ -135,7 +135,7 @@ export const DocksOutboundStaging: React.FC<DocksOutboundStagingProps> = ({
                                                 }
                                             }}
                                             aria-label="Select Outbound Dock"
-                                            className="min-h-[44px] px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary text-[11px] font-semibold uppercase tracking-wider cursor-pointer outline-none transition-colors shadow-xs touch-manipulation"
+                                            className="min-h-[44px] min-w-0 max-w-full px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary text-[11px] font-semibold uppercase tracking-wider cursor-pointer outline-none transition-colors shadow-xs touch-manipulation"
                                         >
                                             <option value="" disabled className="bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)]">
                                                 LOAD DOCK ▾

@@ -92,17 +92,17 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
             >
 
                 {/* Header */}
-                <div className="p-4 sm:p-5 border-b border-[var(--theme-border)] flex justify-between items-start bg-[var(--theme-bg-subtle)] shrink-0">
-                    <div className="flex gap-3.5">
+                <div className="p-4 sm:p-5 border-b border-[var(--theme-border)] flex justify-between items-start gap-2 bg-[var(--theme-bg-subtle)] shrink-0">
+                    <div className="flex gap-3.5 min-w-0">
                         <div className="p-2.5 bg-primary/10 rounded-xl border border-primary/20 flex items-center justify-center shrink-0">
                             {getJobIcon(selectedJob.type)}
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                <h2 id="assign-job-details-title" className="text-lg font-bold text-[var(--theme-text-primary)] tracking-tight">
+                                <h2 id="assign-job-details-title" className="text-lg font-bold text-[var(--theme-text-primary)] tracking-tight break-words">
                                     {t('warehouse.jobIntelligenceTitle')}
                                 </h2>
-                                <span className="px-2.5 py-0.5 bg-primary/10 border border-primary/20 rounded-full text-[11px] font-mono font-medium text-primary uppercase tracking-wider">
+                                <span className="px-2.5 py-0.5 bg-primary/10 border border-primary/20 rounded-full text-[11px] font-mono font-medium text-primary uppercase tracking-wider break-all">
                                     {formatJobId(selectedJob)}
                                 </span>
                             </div>
@@ -111,11 +111,11 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                                     {selectedJob.type}
                                 </span>
                                 <div className="w-1 h-1 rounded-full bg-[var(--theme-text-muted)]" />
-                                <span className="text-[11px] font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider">{selectedJob.status}</span>
+                                <span className="text-[11px] font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider break-words">{selectedJob.status}</span>
                                 {selectedJob.orderRef && selectedJob.type !== 'PICK' && (
                                     <>
                                         <div className="w-1 h-1 rounded-full bg-[var(--theme-text-muted)]" />
-                                        <span className="text-[11px] text-primary font-medium uppercase tracking-wider">PO: {formatOrderRef(selectedJob.orderRef)}</span>
+                                        <span className="text-[11px] text-primary font-medium uppercase tracking-wider break-all">PO: {formatOrderRef(selectedJob.orderRef)}</span>
                                     </>
                                 )}
                             </div>
@@ -124,7 +124,7 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                     <button
                         onClick={() => setIsDetailsOpen(false)}
                         aria-label="Close"
-                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors touch-manipulation cursor-pointer"
+                        className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors touch-manipulation cursor-pointer"
                     >
                         <X size={18} />
                     </button>
@@ -145,20 +145,20 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                                     <div className="flex items-center gap-3">
                                         <div className="flex-1 min-w-0">
                                             <p className="text-[11px] text-[var(--theme-text-muted)] uppercase font-medium mb-0.5">{t('warehouse.originLabel')}</p>
-                                            <p className="font-semibold text-[var(--theme-text-primary)] truncate text-xs" title={originName}>{originName}</p>
+                                            <p className="font-semibold text-[var(--theme-text-primary)] break-words text-xs" title={originName}>{originName}</p>
                                         </div>
                                         <div className="p-1.5 bg-primary/10 border border-primary/20 rounded-full flex-shrink-0">
                                             <ArrowRight className="text-primary" size={13} />
                                         </div>
                                         <div className="flex-1 text-right min-w-0">
                                             <p className="text-[11px] text-[var(--theme-text-muted)] uppercase font-medium mb-0.5">{t('warehouse.destinationLabel')}</p>
-                                            <p className="font-semibold text-[var(--theme-text-primary)] truncate text-xs" title={destName}>{destName}</p>
+                                            <p className="font-semibold text-[var(--theme-text-primary)] break-words text-xs" title={destName}>{destName}</p>
                                         </div>
                                     </div>
                                 ) : (
                                     <div>
                                         <p className="text-[11px] text-[var(--theme-text-muted)] uppercase font-medium mb-0.5">{t('warehouse.activeWarehouseLabel')}</p>
-                                        <p className="font-semibold text-[var(--theme-text-primary)] text-xs">{originName}</p>
+                                        <p className="font-semibold text-[var(--theme-text-primary)] text-xs break-words">{originName}</p>
                                     </div>
                                 )}
                             </div>
@@ -168,30 +168,30 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                         <div className="bg-[var(--theme-bg-subtle)] rounded-2xl p-4 border border-[var(--theme-border)] space-y-2">
                             <p className="text-[11px] text-[var(--theme-text-muted)] uppercase font-semibold tracking-wider mb-1">{t('warehouse.operationsMatrixLabel')}</p>
                             <div className="grid grid-cols-1 gap-2">
-                                <div className="flex justify-between items-center bg-[var(--theme-bg-card)] px-3 py-2 rounded-xl border border-[var(--theme-border)]">
-                                    <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5">
+                                <div className="flex flex-wrap justify-between items-center gap-2 bg-[var(--theme-bg-card)] px-3 py-2 rounded-xl border border-[var(--theme-border)]">
+                                    <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5 min-w-0 break-words">
                                         <User size={12} className="text-primary" /> {t('warehouse.requestedByLabel')}
                                     </span>
-                                    <span className="text-[var(--theme-text-primary)] font-semibold text-xs">{selectedJob.requestedBy || 'System Terminal'}</span>
+                                    <span className="text-[var(--theme-text-primary)] font-semibold text-xs min-w-0 break-all">{selectedJob.requestedBy || 'System Terminal'}</span>
                                 </div>
-                                <div className="flex justify-between items-center bg-[var(--theme-bg-card)] px-3 py-2 rounded-xl border border-[var(--theme-border)]">
-                                    <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5">
+                                <div className="flex flex-wrap justify-between items-center gap-2 bg-[var(--theme-bg-card)] px-3 py-2 rounded-xl border border-[var(--theme-border)]">
+                                    <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5 min-w-0 break-words">
                                         <ShieldCheck size={12} className="text-primary" /> {t('warehouse.authAuthorityLabel')}
                                     </span>
-                                    <span className={`font-semibold text-xs ${selectedJob.approvedBy ? 'text-[var(--theme-text-primary)]' : 'text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]'}`}>
+                                    <span className={`font-semibold text-xs min-w-0 break-all ${selectedJob.approvedBy ? 'text-[var(--theme-text-primary)]' : 'text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]'}`}>
                                         {selectedJob.approvedBy || t('warehouse.pendingAuthLabel')}
                                     </span>
                                 </div>
-                                <div className="flex justify-between items-center bg-[var(--theme-bg-card)] px-3 py-2 rounded-xl border border-[var(--theme-border)]">
-                                    <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5">
+                                <div className="flex flex-wrap justify-between items-center gap-2 bg-[var(--theme-bg-card)] px-3 py-2 rounded-xl border border-[var(--theme-border)]">
+                                    <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5 min-w-0 break-words">
                                         <Calendar size={12} className="text-primary" /> {t('warehouse.timestampLabel')}
                                     </span>
-                                    <span className="text-[var(--theme-text-secondary)] font-mono text-[11px] font-medium tabular-nums">
+                                    <span className="text-[var(--theme-text-secondary)] font-mono text-[11px] font-medium tabular-nums min-w-0 break-words">
                                         {formatDateTime(selectedJob.createdAt || selectedJob.created_at || new Date())}
                                     </span>
                                 </div>
-                                <div className="flex justify-between items-center bg-[var(--theme-bg-card)] px-3 py-2 rounded-xl border border-[var(--theme-border)]">
-                                    <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5">
+                                <div className="flex flex-wrap justify-between items-center gap-2 bg-[var(--theme-bg-card)] px-3 py-2 rounded-xl border border-[var(--theme-border)]">
+                                    <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5 min-w-0 break-words">
                                         <AlertTriangle size={12} className="text-primary" /> {t('warehouse.priorityLabel')}
                                     </span>
                                     <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider border ${
@@ -220,8 +220,8 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                             </span>
                         </div>
 
-                        <div className="bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] overflow-hidden">
-                            <table className="w-full text-xs text-left">
+                        <div className="bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] overflow-x-auto">
+                            <table className="w-full min-w-[420px] text-xs text-left">
                                 <thead className="text-[11px] text-[var(--theme-text-muted)] bg-[var(--theme-bg-card)] uppercase font-semibold tracking-wider border-b border-[var(--theme-border)]">
                                     <tr>
                                         <th className="px-4 py-2.5">{t('warehouse.intelligence')}</th>
@@ -233,13 +233,13 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                                     {selectedJob.lineItems && selectedJob.lineItems.length > 0 ? selectedJob.lineItems.map((item: any, idx: number) => (
                                         <tr key={idx} className="hover:bg-[var(--theme-bg-card)] transition-colors">
                                             <td className="px-4 py-3">
-                                                <div className="flex items-center gap-2 mb-0.5">
-                                                    <p className="text-[var(--theme-text-primary)] font-semibold">{item.name}</p>
-                                                    <span className="px-1.5 py-0.5 bg-primary/10 text-primary text-[11px] font-mono font-medium rounded-full border border-primary/20 uppercase">
+                                                <div className="flex flex-wrap items-center gap-2 mb-0.5 min-w-0">
+                                                    <p className="text-[var(--theme-text-primary)] font-semibold break-words">{item.name}</p>
+                                                    <span className="px-1.5 py-0.5 bg-primary/10 text-primary text-[11px] font-mono font-medium rounded-full border border-primary/20 uppercase break-all">
                                                         {formatJobId(selectedJob)}
                                                     </span>
                                                 </div>
-                                                <p className="text-[11px] text-[var(--theme-text-muted)] font-mono">{item.sku}</p>
+                                                <p className="text-[11px] text-[var(--theme-text-muted)] font-mono break-all">{item.sku}</p>
                                             </td>
                                             <td className="px-4 py-3 text-center">
                                                 {item.orderedQty && item.orderedQty > (item.expectedQty || item.quantity || item.pickedQty || 0) ? (

@@ -52,19 +52,19 @@ export const WasteHeader: React.FC<WasteHeaderProps> = ({
             </div>
 
             {/* Mobile compact single row */}
-            <div className="flex sm:hidden items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex sm:hidden flex-wrap items-center justify-between gap-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <AlertOctagon className="text-[var(--theme-status-danger-text)] shrink-0" size={14} />
-                    <span className="text-xs font-bold text-[var(--theme-text-primary)] truncate">
+                    <span className="text-xs font-bold text-[var(--theme-text-primary)] break-words min-w-0">
                         {t('warehouse.waste')}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] shrink-0">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] break-words">
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-danger-bg)]" />
                         {t('warehouse.writeOffsBadge')}
                     </span>
                 </div>
 
-                <div className="flex bg-[var(--theme-bg-subtle)] rounded-lg p-0.5 border border-[var(--theme-border)] shrink-0">
+                <div className="flex flex-wrap max-w-full bg-[var(--theme-bg-subtle)] rounded-lg p-0.5 border border-[var(--theme-border)]">
                     <button
                         onClick={() => setWasteViewMode('Log')}
                         className={`min-h-[30px] px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all touch-manipulation cursor-pointer ${

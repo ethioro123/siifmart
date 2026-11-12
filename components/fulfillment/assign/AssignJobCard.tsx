@@ -23,9 +23,9 @@ export const AssignJobCard: React.FC<AssignJobCardProps> = ({ job, isAssigned, i
         <div className="flex items-start gap-2 p-3">
             <button type="button" aria-pressed={isSelected} aria-label={`Select job ${formatJobId(job)}`} onClick={() => { setSelectedJob(job); setIsDetailsOpen(false); }} className="min-h-[44px] min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] rounded-lg cursor-pointer">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-base text-[var(--theme-text-primary)]">{formatJobId(job)}</span>
-                    <span className="text-xs text-[var(--theme-text-secondary)]">{job.type} · {t('warehouse.jobItemsCount', { count: job.items })}</span>
-                    <span className={`ml-auto rounded-full px-2 py-1 text-[11px] ${isAssigned ? 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)]' : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]'}`}>
+                    <span className="font-semibold text-base text-[var(--theme-text-primary)] min-w-0 break-all">{formatJobId(job)}</span>
+                    <span className="text-xs text-[var(--theme-text-secondary)] min-w-0 break-words">{job.type} · {t('warehouse.jobItemsCount', { count: job.items })}</span>
+                    <span className={`ml-auto rounded-full px-2 py-1 text-[11px] min-w-0 break-words ${isAssigned ? 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)]' : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]'}`}>
                         {isAssigned ? (job.status === 'Pending' ? t('warehouse.assignedFilter') : job.status) : t('warehouse.unassignedBadge')}
                     </span>
                 </div>
@@ -41,7 +41,7 @@ export const AssignJobCard: React.FC<AssignJobCardProps> = ({ job, isAssigned, i
                             : t('warehouse.chooseTeamMemberPrompt')}
                 </p>
             </button>
-            <button type="button" aria-label={`Details for job ${formatJobId(job)}`} onClick={() => { setSelectedJob(job); setIsDetailsOpen(true); }} className="min-h-[44px] shrink-0 rounded-lg px-2 text-xs font-medium text-[var(--theme-text-secondary)] hover:bg-[var(--theme-bg-subtle)] focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] cursor-pointer">
+            <button type="button" aria-label={`Details for job ${formatJobId(job)}`} onClick={() => { setSelectedJob(job); setIsDetailsOpen(true); }} className="min-h-[44px] min-w-0 max-w-[40%] rounded-lg px-2 text-xs font-medium text-[var(--theme-text-secondary)] break-words hover:bg-[var(--theme-bg-subtle)] focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] cursor-pointer">
                 {t('warehouse.detailsButton')}
             </button>
         </div>

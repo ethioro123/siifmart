@@ -97,8 +97,8 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                         </select>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
+                    <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 min-w-0">
+                        <div className="min-w-0">
                             <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-semibold mb-1.5 block">
                                 {t('warehouse.quantityLabel')}
                             </label>
@@ -112,7 +112,7 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                 placeholder="0"
                             />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-semibold mb-1.5 block">
                                 {t('warehouse.reasonLabel')}
                             </label>
@@ -180,8 +180,8 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                 const product = products.find(p => p.id === item.productId);
                                 const cost = (product?.price || 0) * item.quantity;
                                 return (
-                                    <div key={idx} className="bg-[var(--theme-bg-subtle)] p-3.5 rounded-xl border border-[var(--theme-border)] flex justify-between items-center group">
-                                        <div className="flex items-center gap-3">
+                                    <div key={idx} className="bg-[var(--theme-bg-subtle)] p-3.5 rounded-xl border border-[var(--theme-border)] flex flex-wrap justify-between items-center gap-3 min-w-0 group">
+                                        <div className="flex items-center gap-3 min-w-0 flex-1">
                                             <div className="w-10 h-10 rounded-lg bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex items-center justify-center overflow-hidden shrink-0">
                                                 {product?.image && !product.image.includes('placeholder.com') ? (
                                                     <img
@@ -196,13 +196,13 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                                     <Package size={16} className="text-[var(--theme-text-secondary)]" />
                                                 )}
                                             </div>
-                                            <div>
-                                                <p className="font-bold text-[var(--theme-text-primary)] text-sm">{product?.name || t('warehouse.unknownItem')}</p>
-                                                <p className="text-[11px] text-[var(--theme-text-secondary)]">{item.reason} • {item.quantity} {t('warehouse.unitsWord')}</p>
+                                            <div className="min-w-0">
+                                                <p className="font-bold text-[var(--theme-text-primary)] text-sm break-words">{product?.name || t('warehouse.unknownItem')}</p>
+                                                <p className="text-[11px] text-[var(--theme-text-secondary)] break-words">{item.reason} • {item.quantity} {t('warehouse.unitsWord')}</p>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-4">
-                                            <p className="font-mono font-bold text-[var(--theme-text-primary)] text-sm tabular-nums">{formatCompactNumber(cost, { currency: CURRENCY_SYMBOL })}</p>
+                                        <div className="flex flex-wrap items-center gap-4 min-w-0 ml-auto">
+                                            <p className="font-mono font-bold text-[var(--theme-text-primary)] text-sm tabular-nums break-all">{formatCompactNumber(cost, { currency: CURRENCY_SYMBOL })}</p>
                                             <button
                                                 onClick={() => setWasteBasket(prev => prev.filter((_, i) => i !== idx))}
                                                 className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] rounded-lg transition-colors touch-manipulation"
@@ -218,11 +218,11 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                     </div>
 
                     <div className="p-4 bg-[var(--theme-bg-subtle)] border-t border-[var(--theme-border)]">
-                        <div className="flex justify-between items-center mb-4">
-                            <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                        <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+                            <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider break-words">
                                 {t('warehouse.totalValueLoss')}
                             </span>
-                            <span className="text-xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums">
+                            <span className="text-xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums break-all">
                                 {formatCompactNumber(wasteBasket.reduce((sum, item) => {
                                     const product = products.find(p => p.id === item.productId);
                                     return sum + ((product?.price || 0) * item.quantity);
