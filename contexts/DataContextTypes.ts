@@ -130,7 +130,14 @@ export interface DataContextType {
   addDiscountCode: (code: DiscountCode) => void;
   updateDiscountCode: (code: DiscountCode) => void;
   deleteDiscountCode: (id: string) => void;
-  validateDiscountCode: (code: string, siteId?: string, subtotal?: number) => { valid: boolean; discountCode?: DiscountCode; error?: string };
+  validateDiscountCode: (
+    code: string,
+    siteId?: string,
+    subtotal?: number,
+    targetCountry?: string,
+    customerId?: string,
+    salesHistory?: Array<{ customerId?: string; discountCodeId?: string | null; status?: string }>
+  ) => { valid: boolean; discountCode?: DiscountCode; error?: string };
   useDiscountCode: (codeId: string) => void;
   releaseOrder: (saleId: string) => Promise<void>;
   isDataInitialLoading: boolean;

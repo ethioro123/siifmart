@@ -50,6 +50,7 @@ const DiscountCodesSettings: React.FC = () => {
     validFrom: new Date().toISOString().split('T')[0],
     validUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     usageLimit: '',
+    perCustomerLimit: '',
     status: 'Active' as DiscountCode['status'],
     description: '',
     applicableSites: [] as string[]
@@ -66,6 +67,7 @@ const DiscountCodesSettings: React.FC = () => {
       validFrom: new Date().toISOString().split('T')[0],
       validUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       usageLimit: '',
+      perCustomerLimit: '',
       status: 'Active',
       description: '',
       applicableSites: []
@@ -98,6 +100,7 @@ const DiscountCodesSettings: React.FC = () => {
       validFrom: code.validFrom.split('T')[0],
       validUntil: code.validUntil.split('T')[0],
       usageLimit: code.usageLimit?.toString() || '',
+      perCustomerLimit: code.perCustomerLimit?.toString() || '',
       status: code.status,
       description: code.description || '',
       applicableSites: code.applicableSites || []
@@ -130,6 +133,7 @@ const DiscountCodesSettings: React.FC = () => {
       validFrom: formData.validFrom,
       validUntil: formData.validUntil,
       usageLimit: formData.usageLimit ? parseInt(formData.usageLimit) : undefined,
+      perCustomerLimit: formData.perCustomerLimit ? parseInt(formData.perCustomerLimit) : undefined,
       usageCount: editingCode?.usageCount || 0,
       status: formData.status,
       applicableSites: formData.applicableSites.length > 0 ? formData.applicableSites : undefined,

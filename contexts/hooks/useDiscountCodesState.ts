@@ -116,7 +116,9 @@ export function useDiscountCodesState({ addNotification }: UseDiscountCodesState
     code: string,
     siteId?: string,
     subtotal?: number,
-    targetCountry: string = 'ET'
+    targetCountry: string = 'ET',
+    customerId?: string,
+    salesHistory?: Array<{ customerId?: string; discountCodeId?: string | null; status?: string }>
   ): { valid: boolean; discountCode?: DiscountCode; error?: string } => {
     const discountCode = discountCodes.find(dc => dc.code.toUpperCase() === code.toUpperCase().trim());
 
@@ -125,8 +127,9 @@ export function useDiscountCodesState({ addNotification }: UseDiscountCodesState
     }
 
     // National Campaign & Voucher Isolation: Check country match
-    const codeCountry = discountCode.country || discountCode.country_code || 'ET';
-    if (targetCountry && codeCountry !== targetCountry) {
+    const normalizedTargetCountry = targetCountry.trim().toUpperCase();
+    const codeCountry = (discountCode.country || discountCode.country_code || 'ET').trim().toUpperCase();
+    if (normalizedTargetCountry && codeCountry !== normalizedTargetCountry) {
       return { valid: false, error: 'Invalid discount code for this market' };
     }
 
@@ -157,6 +160,21 @@ export function useDiscountCodesState({ addNotification }: UseDiscountCodesState
     if (discountCode.applicableSites && discountCode.applicableSites.length > 0 && siteId) {
       if (!discountCode.applicableSites.includes(siteId)) {
         return { valid: false, error: 'This discount code is not valid at this location' };
+      }
+    }
+
+    if (discountCode.perCustomerLimit !== undefined) {
+      if (!customerId) {
+        return { valid: false, error: 'Customer selection is required for this discount code' };
+      }
+      const customerUses = (salesHistory || []).filter(
+        sale =>
+          sale.discountCodeId === discountCode.id &&
+          sale.customerId === customerId &&
+          sale.status !== 'Cancelled'
+      ).length;
+      if (customerUses >= discountCode.perCustomerLimit) {
+        return { valid: false, error: 'Discount code usage limit reached for this customer' };
       }
     }
 

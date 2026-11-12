@@ -17,6 +17,7 @@ interface DiscountCodeFormModalProps {
     validFrom: string;
     validUntil: string;
     usageLimit: string;
+    perCustomerLimit: string;
     status: DiscountCode['status'];
     description: string;
     applicableSites: string[];
@@ -31,6 +32,7 @@ interface DiscountCodeFormModalProps {
     validFrom: string;
     validUntil: string;
     usageLimit: string;
+    perCustomerLimit: string;
     status: DiscountCode['status'];
     description: string;
     applicableSites: string[];
@@ -183,7 +185,7 @@ export const DiscountCodeFormModal: React.FC<DiscountCodeFormModalProps> = ({
         </div>
 
         {/* Constraints */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className="block text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5">
               Min Purchase ({currencySymbol})
@@ -217,6 +219,19 @@ export const DiscountCodeFormModal: React.FC<DiscountCodeFormModalProps> = ({
               type="number"
               value={formData.usageLimit}
               onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value })}
+              placeholder="Unlimited"
+              className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5">
+              Per-Customer Limit
+            </label>
+            <input
+              type="number"
+              min="1"
+              value={formData.perCustomerLimit}
+              onChange={(e) => setFormData({ ...formData, perCustomerLimit: e.target.value })}
               placeholder="Unlimited"
               className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
             />

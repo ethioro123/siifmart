@@ -62,7 +62,14 @@ interface UsePOSCheckoutActionsProps {
     setDiscountCodeInput: React.Dispatch<React.SetStateAction<string>>;
     setDiscountCodeError: React.Dispatch<React.SetStateAction<string>>;
     setIsValidatingCode: React.Dispatch<React.SetStateAction<boolean>>;
-    validateDiscountCode: (code: string, siteId?: string, subtotal?: number, targetCountry?: string) => { valid: boolean; discountCode?: DiscountCode; error?: string };
+    validateDiscountCode: (
+        code: string,
+        siteId?: string,
+        subtotal?: number,
+        targetCountry?: string,
+        customerId?: string,
+        salesHistory?: SaleRecord[]
+    ) => { valid: boolean; discountCode?: DiscountCode; error?: string };
     useDiscountCode: (id: string) => void;
 }
 
@@ -127,8 +134,11 @@ export const usePOSCheckoutActions = ({
     const [isReprint, setIsReprint] = React.useState(false);
 
     const applyDiscountFromCode = React.useCallback((discountCode: any) => {
-        let discountAmount = discountCode.type === 'FIXED' ? discountCode.value : subtotal * (discountCode.value / 100);
+        let discountAmount = discountCode.type === 'FIXED'
+            ? discountCode.value
+            : Math.round(subtotal * (discountCode.value / 100));
         if (discountCode.maxDiscountAmount !== undefined && discountAmount > discountCode.maxDiscountAmount) discountAmount = discountCode.maxDiscountAmount;
+        discountAmount = Math.round(Math.min(Math.max(discountAmount, 0), subtotal));
         setCartDiscount(discountAmount);
         setAppliedDiscountCode(discountCode.id);
         setAppliedDiscountCodeDetails({ code: discountCode.code, name: discountCode.name, type: discountCode.type, value: discountCode.value });
@@ -144,16 +154,22 @@ export const usePOSCheckoutActions = ({
         setDiscountCodeError('');
         setTimeout(() => {
             const siteCountry = activeSite?.country || getEffectiveCountry(activeSite);
-            const result = validateDiscountCode(discountCodeInput, activeSite?.id, subtotal, siteCountry);
+            const result = validateDiscountCode(
+                discountCodeInput,
+                activeSite?.id,
+                subtotal,
+                siteCountry,
+                selectedCustomer?.id,
+                sales
+            );
             if (result.valid && result.discountCode) {
                 applyDiscountFromCode(result.discountCode);
-                useDiscountCode(result.discountCode.id);
             } else {
                 setDiscountCodeError(result.error || 'Invalid discount code');
             }
             setIsValidatingCode(false);
         }, 300);
-    }, [discountCodeInput, activeSite?.id, activeSite?.country, activeSite?.currency, subtotal, validateDiscountCode, applyDiscountFromCode, setDiscountCodeError, setIsValidatingCode, useDiscountCode]);
+    }, [discountCodeInput, activeSite?.id, activeSite?.country, activeSite?.currency, subtotal, selectedCustomer?.id, sales, validateDiscountCode, applyDiscountFromCode, setDiscountCodeError, setIsValidatingCode]);
 
     const handleRemoveDiscount = React.useCallback(() => {
         setCartDiscount(0);
@@ -201,6 +217,9 @@ export const usePOSCheckoutActions = ({
                 selectedCustomer?.id, undefined, 'In-Store', taxBreakdown, undefined,
                 total, appliedDiscountCode, mobileDetails
             );
+            if (appliedDiscountCode) {
+                useDiscountCode(appliedDiscountCode);
+            }
 
             const saleObj: SaleRecord = {
                 id: saleId,
@@ -242,14 +261,14 @@ export const usePOSCheckoutActions = ({
             setSelectedCustomer(null);
             setShowCart?.(false);
         } catch (e) {
-            addNotification('alert', "Error processing sale");
+            addNotification('alert', e instanceof Error && e.message ? e.message : "Error processing sale");
             setIsProcessing(false);
         }
     }, [
         isPaymentValid, selectedPaymentMethod, amountTendered, total, changeDue, activeSite, cart, user,
         taxBreakdown, processSale, clearCart, setShowCart, setSelectedCustomer, setLastSale, setEarnedPointsData,
         setShowPointsPopup, setIsPaymentModalOpen, setIsReceiptModalOpen, addNotification, setIsProcessing, activeShift,
-        hasStaleCartPriceChanges
+        hasStaleCartPriceChanges, appliedDiscountCode, useDiscountCode, selectedCustomer?.id
     ]);
 
     const handlePrintReceipt = React.useCallback((options?: { isReprint?: boolean }) => {

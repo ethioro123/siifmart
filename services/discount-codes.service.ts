@@ -69,7 +69,8 @@ export const discountCodesService = {
     code: string,
     targetCountry: string = 'ET',
     siteId?: string,
-    subtotal?: number
+    subtotal?: number,
+    customerId?: string
   ): Promise<{ valid: boolean; discountCode?: DiscountCode; error?: string }> {
     const cleanCode = code.toUpperCase().trim();
     if (!cleanCode) {
@@ -132,6 +133,26 @@ export const discountCodesService = {
         }
       }
 
+      if (discountCode.perCustomerLimit !== undefined) {
+        if (!customerId) {
+          return { valid: false, error: 'Customer selection is required for this discount code' };
+        }
+        const { data: customerRedemptions, error: redemptionError } = await supabase.rpc(
+          'get_customer_discount_redemptions',
+          {
+            p_discount_id: discountCode.id,
+            p_customer_id: customerId,
+          }
+        );
+        if (redemptionError) {
+          logger.error('discountCodesService.validateCode', 'Failed checking per-customer redemptions', redemptionError);
+          return { valid: false, error: 'Error verifying customer discount eligibility' };
+        }
+        if (Number(customerRedemptions || 0) >= discountCode.perCustomerLimit) {
+          return { valid: false, error: 'Discount code usage limit reached for this customer' };
+        }
+      }
+
       return { valid: true, discountCode };
     } catch (err) {
       logger.error('discountCodesService.validateCode', 'Unexpected validation error', err);
@@ -179,10 +200,14 @@ export const discountCodesService = {
   },
 
   /**
-   * Update an existing discount code using explicit allowlist.
+   * Update an existing discount code within its country partition using an explicit allowlist.
    */
-  async update(id: string, rawInput: unknown): Promise<void> {
+  async update(id: string, rawInput: unknown, targetCountry?: string): Promise<void> {
     const validated = DiscountCodeSchema.partial().parse(rawInput);
+    const resolvedCountry = (targetCountry || validated.country || validated.country_code || '').trim().toUpperCase();
+    if (!resolvedCountry) {
+      throw new Error('Country scope is required to update a discount code');
+    }
 
     const updatePayload: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
@@ -196,59 +221,56 @@ export const discountCodesService = {
     if (validated.validFrom !== undefined) updatePayload.valid_from = validated.validFrom;
     if (validated.validUntil !== undefined) updatePayload.valid_until = validated.validUntil;
     if (validated.usageLimit !== undefined) updatePayload.usage_limit = validated.usageLimit;
+    if (validated.perCustomerLimit !== undefined) updatePayload.per_customer_limit = validated.perCustomerLimit;
     if (validated.status !== undefined) updatePayload.status = validated.status;
     if (validated.applicableSites !== undefined) updatePayload.applicable_sites = validated.applicableSites;
     if (validated.description !== undefined) updatePayload.description = validated.description;
-    if (validated.country !== undefined || validated.country_code !== undefined) {
-      updatePayload.country_code = validated.country || validated.country_code;
-    }
 
     const { error } = await supabase
       .from('discount_codes')
       .update(updatePayload)
-      .eq('id', id);
+      .eq('id', id)
+      .eq('country_code', resolvedCountry);
 
     if (error) {
       logger.error('discountCodesService.update', `Failed to update discount code ${id}`, error);
       throw error;
     }
 
-    logger.info('discountCodesService.update', `Discount code ${id} updated`);
+    logger.info('discountCodesService.update', `Discount code ${id} updated for market ${resolvedCountry}`);
   },
 
   /**
-   * Delete a discount code.
+   * Delete a discount code within its country partition.
    */
-  async delete(id: string): Promise<void> {
+  async delete(id: string, targetCountry?: string): Promise<void> {
+    const resolvedCountry = (targetCountry || '').trim().toUpperCase();
+    if (!resolvedCountry) {
+      throw new Error('Country scope is required to delete a discount code');
+    }
+
     const { error } = await supabase
       .from('discount_codes')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('country_code', resolvedCountry);
 
     if (error) {
       logger.error('discountCodesService.delete', `Failed to delete discount code ${id}`, error);
       throw error;
     }
 
-    logger.info('discountCodesService.delete', `Discount code ${id} deleted`);
+    logger.info('discountCodesService.delete', `Discount code ${id} deleted for market ${resolvedCountry}`);
   },
 
   /**
-   * Atomically increment code usage count after checkout.
+   * Atomically increment code usage count via guarded Postgres RPC.
    */
   async incrementUsage(codeId: string): Promise<void> {
-    try {
-      const { error } = await supabase.rpc('increment_discount_usage', { code_id: codeId });
-      if (error) {
-        // Fallback to direct update if RPC is missing
-        logger.warn('discountCodesService.incrementUsage', 'RPC failed, attempting fallback update', { error: error.message });
-        const { data } = await supabase.from('discount_codes').select('usage_count').eq('id', codeId).single();
-        if (data) {
-          await supabase.from('discount_codes').update({ usage_count: (data.usage_count || 0) + 1 }).eq('id', codeId);
-        }
-      }
-    } catch (err) {
-      logger.error('discountCodesService.incrementUsage', 'Failed to increment discount code usage', err);
+    const { error } = await supabase.rpc('increment_discount_usage', { code_id: codeId });
+    if (error) {
+      logger.error('discountCodesService.incrementUsage', 'Failed to increment discount code usage', error);
+      throw error;
     }
   },
 };

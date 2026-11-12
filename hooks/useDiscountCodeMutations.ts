@@ -34,7 +34,7 @@ export function useDiscountCodeMutations(targetCountry?: string) {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, input }: { id: string; input: Partial<DiscountCodeInput> }) =>
-      discountCodesService.update(id, input),
+      discountCodesService.update(id, input, country),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['discountCodes'] });
       showToast('Discount code updated successfully', 'success');
@@ -45,7 +45,7 @@ export function useDiscountCodeMutations(targetCountry?: string) {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => discountCodesService.delete(id),
+    mutationFn: (id: string) => discountCodesService.delete(id, country),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['discountCodes'] });
       showToast('Discount code deleted', 'success');
