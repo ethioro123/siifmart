@@ -49,7 +49,7 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
 
   const siteMovements = React.useMemo(() => movements.filter(move =>
     move.siteId === effectiveWarehouse?.id || move.site_id === effectiveWarehouse?.id
-  ), [movements, effectiveWarehouse?.id]);
+  ).sort((a, b) => b.date.localeCompare(a.date)), [movements, effectiveWarehouse?.id]);
   const siteLeaderboard = React.useMemo(() => {
     if (!effectiveWarehouse?.id || effectiveWarehouse.id !== activeSite?.id) return [];
     const employeeIds = new Set(employees.filter(employee => employee.siteId === effectiveWarehouse.id).map(employee => employee.id));

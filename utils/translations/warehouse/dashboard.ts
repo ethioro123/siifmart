@@ -43,7 +43,7 @@ export const dashboard: TranslationBlock = {
     openReceiving: { en: 'Open receiving', am: 'የምርት መቀበል ክፈት', or: 'Fudhannaa bani' },
     openCounting: { en: 'Open stock count', am: 'የክምችት ቆጠራ ክፈት', or: 'Lakkoofsa kuusaa bani' },
     queueTitle: { en: 'Active work by workflow', am: 'በስራ ፍሰት ያለ ንቁ ስራ', or: 'Hojii adeemsaan jiru' },
-    queueDescription: { en: 'Open jobs at this facility. Select a workflow to review the queue.', am: 'በዚህ ቦታ ያሉ ክፍት ስራዎች። ወረፋውን ለማየት ስራ ፍሰት ይምረጡ።', or: 'Hojii banaa bakka kanaa. Tarree ilaaluuf adeemsa filadhu.' },
+    queueDescription: { en: 'Open jobs at this facility. Select an available workflow to review its queue.', am: 'በዚህ ቦታ ያሉ ክፍት ስራዎች። ወረፋውን ለማየት የሚገኝ ስራ ፍሰት ይምረጡ።', or: 'Hojii banaa bakka kanaa. Tarree ilaaluuf adeemsa jiru filadhu.' },
     activeTasks: { en: '{count} active tasks', am: '{count} ንቁ ስራዎች', or: 'Hojii ammaa {count}' },
     queueReceive: { en: 'Receiving', am: 'መቀበል', or: 'Fudhannaa' },
     queuePutaway: { en: 'Putaway', am: 'ማስቀመጥ', or: 'Kuusuu' },
@@ -82,7 +82,7 @@ export const dashboard: TranslationBlock = {
     manageRoster: { en: 'Manage roster', am: 'የስራ ሰሌዳ አስተዳድር', or: 'Sagantaa hojii bulchi' },
     weeklyRecognition: { en: 'This week’s recognition', am: 'የዚህ ሳምንት እውቅና', or: 'Beekamtii torban kanaa' },
     pointsAtSite: { en: 'Recorded points at {site}', am: 'በ{site} የተመዘገቡ ነጥቦች', or: 'Qabxii bakka {site} galmaa’e' },
-    noPointsThisWeek: { en: 'No points recorded this week.', am: 'በዚህ ሳምንት ነጥብ አልተመዘገበም።', or: 'Torban kana qabxiin hin galmoofne.' },
+    noPointsThisWeek: { en: 'No weekly points are loaded for this facility.', am: 'ለዚህ ቦታ የሳምንቱ ነጥቦች አልተጫኑም።', or: 'Qabxiin torban kanaa bakka kanaaf hin fe’amne.' },
     pointsAtActiveSite: { en: 'Recognition points are available for the active facility only.', am: 'የእውቅና ነጥቦች ለንቁው ቦታ ብቻ ይገኛሉ።', or: 'Qabxiin beekamtii bakka hojii ammaa qofaaf ni argama.' },
     points: { en: '{count} pts', am: '{count} ነጥቦች', or: 'Qabxii {count}' },
 };

@@ -10,6 +10,7 @@ for (const width of [320, 390, 768, 1440]) {
       await expect(page.locator('[data-wms-harness]')).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Stock movement flow' })).toBeVisible();
       await expect(page.getByText('Extra Long Baby Formula Product Name for Mobile Layout Verification').first()).toBeVisible();
+      await expect(page.getByRole('button', { name: /Dispatch/ })).toHaveCount(0);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
       if (width <= 390) {
