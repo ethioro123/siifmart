@@ -102,7 +102,16 @@ export default defineConfig(({ mode }) => {
           '**/release/**',
           '**/build/**',
           '**/.backups/**',
-          '**/.ai-working.lock'
+          '**/.ai-working.lock',
+          '**/.agent/**',
+          '**/tests/**',
+          '**/migrations/**',
+          '**/docs/**',
+          '**/scripts/**',
+          '**/supabase/**',
+          '**/android/**',
+          '**/ios/**',
+          '**/*.md'
         ],
       },
       hmr: {

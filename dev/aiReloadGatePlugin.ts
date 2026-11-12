@@ -158,6 +158,15 @@ export function aiReloadGatePlugin(): Plugin {
     },
 
     handleHotUpdate(ctx) {
+      // Skip non-runtime files so doc, test, migration, or registry edits never trigger full reloads.
+      const normalized = ctx.file.replace(/\\/g, '/');
+      if (
+        normalized.endsWith('.md') ||
+        /\/(\.agent|tests|migrations|docs|scripts|supabase|android|ios)\//.test(normalized)
+      ) {
+        return [];
+      }
+
       if (isAiWorking()) {
         pendingReload = true;
         changedFiles.add(ctx.file);
