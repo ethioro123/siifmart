@@ -1,4 +1,3 @@
-import { dashboardPanelClass } from '../components/dashboard/shared/DashboardLayout';
 import { DashboardHeader, dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
 import { DASHBOARD_NAMES } from '../utils/dashboardPresentation';
 import { TerritoryOverview } from '../components/regional-ops/TerritoryOverview';
@@ -9,7 +8,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Store, ArrowRightLeft, Truck, Users, ShieldAlert,
-  Building2, ArrowLeft, Activity, DollarSign, CreditCard
+  Building2, ArrowLeft, Activity, CreditCard
 } from 'lucide-react';
 import { useRegionalOperationsData } from '../hooks/useRegionalOperationsData';
 import { useStore } from '../contexts/CentralStore';
@@ -152,80 +151,19 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
         onAuditLPIncidents={handleAuditLPIncidents}
       />
 
-      {/* Macro Regional Metrics Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {/* Today Sales */}
-        <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-secondary)] tracking-tight">Today Sales</span>
-            <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-status-success)] flex items-center justify-center shrink-0">
-              <DollarSign size={16} aria-hidden="true" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)]">
-              {formatCompactNumber(metrics.todaySalesTotal, { currency: currencySymbol })}
-            </div>
-            <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
-              {metrics.todaySalesCount} Transactions
-            </p>
-          </div>
-        </div>
-
-        {/* Monthly Procurement Spend */}
-        <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-secondary)] tracking-tight">Monthly PO Spend</span>
-            <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-              <Truck size={16} aria-hidden="true" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)] truncate">
-              {formatCompactNumber(metrics.monthlySpent, { currency: currencySymbol })}
-            </div>
-            <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
-              Cap: {formatCompactNumber(metrics.monthlyBudget, { currency: currencySymbol })}
-            </p>
-          </div>
-        </div>
-
-        {/* Workforce */}
-        <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-secondary)] tracking-tight">Regional Staff</span>
-            <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-              <Users size={16} aria-hidden="true" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)]">
-              {regionalEmployees.length}
-            </div>
-            <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
-              {metrics.pendingCandidateCount} Pending Sign-Off
-            </p>
-          </div>
-        </div>
-
-        {/* Risk & LP Incidents */}
-        <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs sm:text-sm font-medium text-[var(--theme-text-secondary)] tracking-tight">Flagged Incidents</span>
-            <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-status-warning)] flex items-center justify-center shrink-0">
-              <ShieldAlert size={16} aria-hidden="true" />
-            </div>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)]">
-              {metrics.varianceShiftCount}
-            </div>
-            <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
-              Till cash variances
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* Regional metrics share one surface; the working desks remain the primary task. */}
+      <dl className="ui-panel grid min-w-0 grid-cols-2 gap-x-4 p-4 sm:grid-cols-4 sm:gap-x-6 sm:p-6" aria-label="Regional metrics">
+        {[
+          { label: 'Today sales', value: formatCompactNumber(metrics.todaySalesTotal, { currency: currencySymbol }), detail: `${metrics.todaySalesCount} transactions` },
+          { label: 'Monthly PO spend', value: formatCompactNumber(metrics.monthlySpent, { currency: currencySymbol }), detail: `Cap: ${formatCompactNumber(metrics.monthlyBudget, { currency: currencySymbol })}` },
+          { label: 'Regional staff', value: regionalEmployees.length.toLocaleString(), detail: `${metrics.pendingCandidateCount} pending sign-off` },
+          { label: 'Till cash variances', value: metrics.varianceShiftCount.toLocaleString(), detail: 'Flagged incidents' }
+        ].map(item => <div key={item.label} className="min-w-0 py-2">
+          <dt className="text-sm text-[var(--theme-text-secondary)]">{item.label}</dt>
+          <dd className="mt-1 break-words text-2xl font-semibold tracking-tight tabular-nums">{item.value}</dd>
+          <dd className="mt-1 text-sm text-[var(--theme-text-secondary)]">{item.detail}</dd>
+        </div>)}
+      </dl>
 
       {/* Tactical Operational Alert Digest (Scoped to Territory) */}
       <RegionalOperationalDigest
