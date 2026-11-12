@@ -24,6 +24,7 @@ import { POSContextType } from './types';
 import { getParentCategory } from './utils/posUtils';
 import { getEffectiveRetailPrice, getPriceUpdateTimestamp, getStaleCartPriceChanges } from './utils/priceUpdates';
 import { usePOSPriceHistory } from './hooks/usePOSPriceHistory';
+import { useTransactionLock } from '../../hooks/useSafeUpdateGuard';
 
 import { logger } from '../../utils/logger';
 
@@ -329,6 +330,22 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         weightPromptProduct,
         searchInputRef
     });
+
+    useTransactionLock(
+        'pos:checkout',
+        cart.length > 0 || isPaymentModalOpen || isProcessing,
+        'Active POS checkout in progress'
+    );
+    useTransactionLock(
+        'pos:receiving',
+        (isReceivingModalOpen && receivedItems.length > 0) || transferReceivingItems.length > 0 || isConfirmingReceive,
+        'Store receiving in progress'
+    );
+    useTransactionLock(
+        'pos:shift-close',
+        isShiftModalOpen,
+        'Shift reconciliation in progress'
+    );
 
     const handleSelectCustomer = (customer: Customer) => { setSelectedCustomer(customer); setIsCustomerModalOpen(false); addNotification('success', `Customer set to: ${customer.name}`); };
     const getCustomerHistory = (customerId: string) => sales.filter((sale: SaleRecord) => 
