@@ -88,17 +88,18 @@ export const usePOSCartActions = ({
     }, [weightPromptProduct, addNotification, setWeightPromptProduct, setCart]);
 
     const addMiscItem = React.useCallback(() => {
-        if (!miscItem.price) return;
         const price = parseFloat(miscItem.price);
+        if (!Number.isFinite(price) || price <= 0) return;
         const newItem: CartItem = {
             id: `MISC-${Date.now()}`,
             siteId: activeSite?.id || 'SITE-001',
-            name: miscItem.name || 'Miscellaneous',
+            name: miscItem.name?.trim() || 'Miscellaneous',
             price,
             quantity: 1,
             category: 'General',
             stock: 9999,
             sku: 'MISC',
+            isMisc: true,
             image: 'https://ui-avatars.com/api/?name=Misc+Item&background=random&color=fff',
             status: 'active'
         };

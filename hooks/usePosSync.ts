@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { posDB } from '../services/db/pos.db';
+import { localJournal } from '../services/db/localJournal';
 import { salesService } from '../services/supabase.service';
+import { formatSyncFailureTelemetry } from '../utils/offlineReconciliation';
 import { logger } from '../utils/logger';
 import {
     acquireTransactionLock,
@@ -69,6 +71,7 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
     // Check queue status
     const checkQueue = useCallback(async () => {
         try {
+            await localJournal.recoverPendingIntoIndexedDB();
             const pending = await posDB.getPendingOperations();
             const failedItems = pending.filter(op => (op.retryCount || 0) > 0 || Boolean(op.lastError));
             setPendingCount(pending.length);
@@ -106,6 +109,7 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
         try {
             isSyncingRef.current = true;
             acquireTransactionLock('pos:sync-in-progress', 'Synchronizing pending store sales');
+            await localJournal.recoverPendingIntoIndexedDB();
             const pending = await posDB.getPendingOperations();
             const failedItems = pending.filter(op => (op.retryCount || 0) > 0 || Boolean(op.lastError));
             setPendingCount(pending.length);
@@ -161,13 +165,18 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
                     }
 
                     // Remove from queue upon success
+                    const opSaleId = String((op.payload as { id?: string } | undefined)?.id || '');
+                    await localJournal.markSynced(opSaleId);
                     if (op.id) await posDB.removeOperation(op.id);
                     successfulSyncs++;
 
                 } catch (err: unknown) {
                     const errMsg = err instanceof Error ? err.message : String(err || 'Sync failed');
+                    const { kind, telemetryMessage } = formatSyncFailureTelemetry(errMsg);
+                    const opSaleId = String((op.payload as { id?: string } | undefined)?.id || '');
+                    await localJournal.markError(opSaleId, telemetryMessage, kind === 'price_variance');
                     if (op.id && typeof posDB.markOperationError === 'function') {
-                        await posDB.markOperationError(op.id, errMsg);
+                        await posDB.markOperationError(op.id, telemetryMessage);
                     }
                     logger.error('usePosSync', `POS operation ${op.id} remains queued after a failed save`, err);
                 }

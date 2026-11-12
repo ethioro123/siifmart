@@ -37,8 +37,9 @@ function mapSaleRow(s: any): any {
                 price: Number(i.price ?? i.sale_price ?? i.unit_price ?? 0),
                 quantity: Number(i.quantity ?? 1),
                 costPrice: i.cost_price ?? i.costPrice,
-                sku: i.products?.sku || i.sku,
-                category: i.products?.category || i.category
+                sku: i.products?.sku || i.sku || (!i.product_id ? 'MISC' : undefined),
+                category: i.products?.category || i.category,
+                ...(i.product_id ? {} : { isMisc: true })
             }))
             : []
     };
@@ -138,25 +139,41 @@ export const salesService = {
                 client_version: sale.clientVersion || APP_VERSION,
                 sync_origin: sale.syncOrigin || 'online'
             },
-            p_items: items.map(item => ({
-                product_id: item.productId || item.id,
-                quantity: item.quantity
-            }))
+            p_items: items.map(item => {
+                const rawId = item.productId || item.id;
+                const isMisc = item.isMisc === true
+                    || item.sku === 'MISC'
+                    || String(rawId || '').toUpperCase().startsWith('MISC-');
+                if (isMisc) {
+                    return {
+                        product_id: null,
+                        is_misc: true,
+                        product_name: String(item.name || 'Miscellaneous Item').trim().slice(0, 120),
+                        price: Number(item.price),
+                        quantity: Number(item.quantity),
+                    };
+                }
+                return {
+                    product_id: rawId,
+                    quantity: item.quantity
+                };
+            })
         });
 
         if (error) throw error;
         if (!data) throw new Error('Sale RPC returned no result');
 
         const result = data as any;
-        const itemsWithSaleId = (Array.isArray(result.items) ? result.items : []).map((item: any) => ({
-            id: item.product_id,
-            product_id: item.product_id,
+        const itemsWithSaleId = (Array.isArray(result.items) ? result.items : []).map((item: any, index: number) => ({
+            id: item.product_id || `MISC-${result.id}-${index}`,
+            product_id: item.product_id ?? null,
             product_name: item.product_name,
             name: item.product_name,
             quantity: item.quantity,
             price: item.price,
-            cost_price: item.cost_price,
-            costPrice: item.cost_price
+            cost_price: item.cost_price ?? 0,
+            costPrice: item.cost_price ?? 0,
+            ...(item.is_misc || !item.product_id ? { isMisc: true, sku: 'MISC' } : {})
         }));
 
         // The sale RPC posts store stock atomically; delivery stock remains owned by WMS picking.
@@ -215,27 +232,46 @@ export const salesService = {
     },
 
     async calculateFulfillmentPlan(requestingSiteId: string, cart: any[]): Promise<FulfillmentPlan[]> {
-        // 1. Fetch requesting site to get its strategy
+        // 1. Fetch requesting site strategy & country boundary
         const { data: requestingSite, error: siteError } = await supabase
             .from('sites')
-            .select('*')
+            .select('id, country, fulfillment_strategy, latitude, longitude')
             .eq('id', requestingSiteId)
             .single();
 
         if (siteError) throw siteError;
 
         const strategy = requestingSite.fulfillment_strategy || 'NEAREST';
+        const siteCountry = String(requestingSite.country || '').trim().toUpperCase();
+        const isMiscCartItem = (item: any) => item?.isMisc === true
+            || item?.sku === 'MISC'
+            || String(item?.id || item?.productId || '').toUpperCase().startsWith('MISC-');
 
-        // 2. Fetch all active candidate nodes
+        if (strategy === 'LOCAL_ONLY' || !siteCountry) {
+            return [{
+                siteId: requestingSiteId,
+                isSplit: false,
+                strategy: (strategy === 'LOCAL_ONLY' ? 'LOCAL_ONLY' : strategy) as any,
+                items: cart.map((i: any) => ({
+                    productId: i.id || i.productId,
+                    sku: i.sku || 'UNK',
+                    name: i.name,
+                    quantity: i.quantity,
+                    sourceSiteId: requestingSiteId
+                }))
+            }];
+        }
+
+        // 2. Fetch active candidate nodes strictly within the requesting site's country
         const { data: candidates, error: candError } = await supabase
             .from('sites')
-            .select('*')
+            .select('id, country, latitude, longitude, type, is_fulfillment_node, status')
             .eq('status', 'Active')
+            .eq('country', siteCountry)
             .or('type.eq.Warehouse,is_fulfillment_node.eq.true');
 
         if (candError) throw candError;
 
-        // 3. Distance calculation helper (Haversine)
         const getDistance = (lat1?: number, lon1?: number, lat2?: number, lon2?: number): number => {
             if (!lat1 || !lon1 || !lat2 || !lon2) return 99999;
             const R = 6371;
@@ -249,53 +285,63 @@ export const salesService = {
             return R * c;
         };
 
-        const sortedCandidates = candidates.map((wh: any) => ({
-            ...wh,
-            distance: getDistance(requestingSite.latitude, requestingSite.longitude, wh.latitude, wh.longitude)
-        })).sort((a, b) => a.distance - b.distance);
+        const sortedCandidates = (candidates || [])
+            .filter((wh: any) => String(wh.country || '').trim().toUpperCase() === siteCountry)
+            .map((wh: any) => ({
+                ...wh,
+                distance: getDistance(requestingSite.latitude, requestingSite.longitude, wh.latitude, wh.longitude)
+            }))
+            .sort((a: any, b: any) => a.distance - b.distance);
 
-        // 4. Helper: Stock check across specific site
-        const checkSiteStock = async (siteId: string, productId: string, requestedQty: number): Promise<boolean> => {
-            const { data, error } = await supabase
+        // 3. Batch-load sibling warehouse stock by SKU (since each facility has distinct product UUIDs)
+        const catalogItems = cart.filter((i: any) => !isMiscCartItem(i));
+        const candidateIds = sortedCandidates.map((c: any) => c.id);
+        const cartSkus = Array.from(new Set(
+            catalogItems
+                .map((i: any) => i.sku)
+                .filter((sku: any): sku is string => typeof sku === 'string' && sku.trim().length > 0 && sku !== 'UNK')
+        ));
+
+        const stockBySiteSku = new Map<string, Map<string, { id: string; stock: number }>>();
+        const stockBySiteId = new Map<string, Map<string, { id: string; stock: number }>>();
+
+        if (candidateIds.length > 0 && cartSkus.length > 0) {
+            const { data: siblingStockRows } = await supabase
                 .from('products')
-                .select('stock')
-                .eq('id', productId)
-                .eq('site_id', siteId)
-                .single();
+                .select('id, sku, site_id, stock, status, approval_status')
+                .in('site_id', candidateIds)
+                .in('sku', cartSkus);
 
-            if (error || !data) return false;
-            return data.stock >= requestedQty;
+            for (const row of siblingStockRows || []) {
+                const status = String(row.status || '').toLowerCase();
+                const approval = String(row.approval_status || 'approved').toLowerCase();
+                if (status === 'archived' || ['rejected', 'pending', 'draft'].includes(approval)) continue;
+                if (!stockBySiteSku.has(row.site_id)) stockBySiteSku.set(row.site_id, new Map());
+                if (row.sku) stockBySiteSku.get(row.site_id)!.set(row.sku, { id: row.id, stock: Number(row.stock || 0) });
+                if (!stockBySiteId.has(row.site_id)) stockBySiteId.set(row.site_id, new Map());
+                stockBySiteId.get(row.site_id)!.set(row.id, { id: row.id, stock: Number(row.stock || 0) });
+            }
+        }
+
+        const resolveSiteStock = (siteId: string, item: any): { matchedProductId: string; available: boolean } => {
+            if (isMiscCartItem(item)) return { matchedProductId: item.id || item.productId, available: true };
+            const bySku = item.sku ? stockBySiteSku.get(siteId)?.get(item.sku) : undefined;
+            const byId = !bySku ? stockBySiteId.get(siteId)?.get(item.id || item.productId) : undefined;
+            const match = bySku || byId;
+            if (!match) return { matchedProductId: item.id || item.productId, available: false };
+            return {
+                matchedProductId: match.id,
+                available: match.stock >= Number(item.quantity || 0)
+            };
         };
 
-        let plan: FulfillmentPlan[] = [];
+        const plan: FulfillmentPlan[] = [];
 
-        // 5. Strategy Implementation
-        if (strategy === 'LOCAL_ONLY') {
-            plan.push({
-                siteId: requestingSiteId,
-                isSplit: false,
-                strategy: 'LOCAL_ONLY',
-                items: cart.map((i: any) => ({
-                    productId: i.id || i.productId,
-                    sku: i.sku || 'UNK',
-                    name: i.name,
-                    quantity: i.quantity,
-                    sourceSiteId: requestingSiteId
-                }))
-            });
-        }
-        else if (strategy === 'NEAREST' || strategy === 'MANUAL') {
+        if (strategy === 'NEAREST' || strategy === 'MANUAL') {
             let bestWhId = requestingSiteId;
             for (const cand of sortedCandidates) {
-                let allItemsAvailable = true;
-                for (const item of cart) {
-                    const hasStock = await checkSiteStock(cand.id, item.id || item.productId, item.quantity);
-                    if (!hasStock) {
-                        allItemsAvailable = false;
-                        break;
-                    }
-                }
-                if (allItemsAvailable) {
+                const allItemsAvailable = catalogItems.every((item: any) => resolveSiteStock(cand.id, item).available);
+                if (allItemsAvailable && catalogItems.length > 0) {
                     bestWhId = cand.id;
                     break;
                 }
@@ -305,32 +351,41 @@ export const salesService = {
                 siteId: requestingSiteId,
                 isSplit: false,
                 strategy: strategy as any,
-                items: cart.map((i: any) => ({
-                    productId: i.id || i.productId,
-                    sku: i.sku || 'UNK',
-                    name: i.name,
-                    quantity: i.quantity,
-                    sourceSiteId: bestWhId
-                }))
+                items: cart.map((i: any) => {
+                    const isMisc = isMiscCartItem(i);
+                    const resolved = !isMisc && bestWhId !== requestingSiteId
+                        ? resolveSiteStock(bestWhId, i)
+                        : { matchedProductId: i.id || i.productId };
+                    return {
+                        productId: resolved.matchedProductId,
+                        sku: i.sku || 'UNK',
+                        name: i.name,
+                        quantity: i.quantity,
+                        sourceSiteId: isMisc ? requestingSiteId : bestWhId
+                    };
+                })
             });
-        }
-        else if (strategy === 'SPLIT') {
+        } else if (strategy === 'SPLIT') {
             const siteMap = new Map<string, any[]>();
 
             for (const item of cart) {
+                const isMisc = isMiscCartItem(item);
                 let foundSource = false;
-                for (const cand of sortedCandidates) {
-                    if (await checkSiteStock(cand.id, item.id || item.productId, item.quantity)) {
-                        const existing = siteMap.get(cand.id) || [];
-                        siteMap.set(cand.id, [...existing, {
-                            productId: item.id || item.productId,
-                            sku: item.sku || 'UNK',
-                            name: item.name,
-                            quantity: item.quantity,
-                            sourceSiteId: cand.id
-                        }]);
-                        foundSource = true;
-                        break;
+                if (!isMisc) {
+                    for (const cand of sortedCandidates) {
+                        const resolved = resolveSiteStock(cand.id, item);
+                        if (resolved.available) {
+                            const existing = siteMap.get(cand.id) || [];
+                            siteMap.set(cand.id, [...existing, {
+                                productId: resolved.matchedProductId,
+                                sku: item.sku || 'UNK',
+                                name: item.name,
+                                quantity: item.quantity,
+                                sourceSiteId: cand.id
+                            }]);
+                            foundSource = true;
+                            break;
+                        }
                     }
                 }
                 if (!foundSource) {
@@ -345,7 +400,7 @@ export const salesService = {
                 }
             }
 
-            siteMap.forEach((items, sourceId) => {
+            siteMap.forEach((items) => {
                 plan.push({
                     siteId: requestingSiteId,
                     isSplit: siteMap.size > 1,

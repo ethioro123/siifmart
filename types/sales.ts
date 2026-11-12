@@ -16,6 +16,7 @@ export interface Customer {
 export interface CartItem extends Product {
   productId?: string; // Compatibility alias
   quantity: number;
+  isMisc?: boolean;
 }
 
 export interface SaleRecord {

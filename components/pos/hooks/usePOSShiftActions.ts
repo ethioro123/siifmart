@@ -1,5 +1,6 @@
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useCounterSummary } from '../../../hooks/useCounterControl';
+import { getSyncQueueTelemetry } from '../../../utils/terminalTelemetryState';
 import React from 'react';
 import { ShiftRecord, SaleRecord, Site, User } from '../../../types';
 
@@ -69,6 +70,15 @@ export const usePOSShiftActions = ({
 
     const handleSubmitShift = React.useCallback(async () => {
         if (!activeShift) return;
+        const { pendingCount } = getSyncQueueTelemetry();
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            addNotification('alert', t('pos.counterOfflineBlock'));
+            return;
+        }
+        if (pendingCount > 0) {
+            addNotification('alert', t('pos.counterSyncPendingBlock'));
+            return;
+        }
         setIsProcessing(true);
         try {
             const summary = getShiftSummary();

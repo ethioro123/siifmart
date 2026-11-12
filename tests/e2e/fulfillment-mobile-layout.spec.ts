@@ -213,6 +213,14 @@ test('waste history opens from the keyboard', async ({ page }) => {
     await expect(page.locator('[data-opened-waste-movement]')).toHaveText('movement-very-long-2026-001');
 });
 
+test('assignment queue job selection works from the keyboard', async ({ page }) => {
+    await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=assign-card');
+    const row = page.getByRole('button', { name: /Select job PICK-VERY-LONG-REFERENCE-ET-2026-001/ });
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-opened-assign-job]')).toHaveText('job-long');
+});
+
 for (const language of ['en', 'am', 'or']) {
     for (const width of [320, 390]) {
         test(`labels product and bay modes fit ${width}px at 200% text in ${language}`, async ({ page }) => {

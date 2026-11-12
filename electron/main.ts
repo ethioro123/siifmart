@@ -11,6 +11,15 @@ import {
     getDesktopUpdateState,
     isUrlReachable
 } from './updater';
+import { DurableDiskJournal, type JournalEventType } from './journal';
+
+let desktopJournal: DurableDiskJournal | null = null;
+function getDesktopJournal(): DurableDiskJournal {
+    if (!desktopJournal) {
+        desktopJournal = new DurableDiskJournal(app.getPath('userData'));
+    }
+    return desktopJournal;
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -165,6 +174,22 @@ ipcMain.handle('updater:apply', () => {
 
 ipcMain.handle('updater:get-status', () => {
     return getDesktopUpdateState();
+});
+
+ipcMain.handle('journal:append', (_event, { eventType, operationId, payload }: {
+    eventType: JournalEventType;
+    operationId: string;
+    payload?: unknown;
+}) => {
+    getDesktopJournal().append(eventType, operationId, payload);
+});
+
+ipcMain.handle('journal:get-pending', () => {
+    return getDesktopJournal().readPending();
+});
+
+ipcMain.handle('journal:get-summary', () => {
+    return getDesktopJournal().getSummary();
 });
 
 ipcMain.handle('printer:get-list', async () => {

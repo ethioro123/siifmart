@@ -73,10 +73,10 @@ export const AssignAvailableWorkers: React.FC<AssignAvailableWorkersProps> = ({ 
             lock.current = false; setBusy(null); setIsSubmitting(false);
         }
     };
-    return <section id="assignment-team" aria-label={t('warehouse.teamTitle')} className="min-w-0 ui-card overflow-hidden scroll-mt-4">
+    return <section id="assignment-team" aria-label={t('warehouse.teamTitle')} className="ui-panel min-w-0 overflow-hidden scroll-mt-4">
         <header className="p-4 border-b border-[var(--theme-border)]">
             <div className="flex flex-wrap justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">
+                <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
                     {t('warehouse.teamTitle')} <span className="text-[var(--theme-text-secondary)]">({team.length})</span>
                 </h3>
                 <span className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.activeJobsLimitNotice')}</span>
@@ -98,13 +98,13 @@ export const AssignAvailableWorkers: React.FC<AssignAvailableWorkersProps> = ({ 
                     placeholder={t('warehouse.searchStaffPlaceholder')}
                     value={dispatchEmployeeSearch}
                     onChange={e => { setDispatchEmployeeSearch(e.target.value); setAssignCurrentPage(1); }}
-                    className="min-w-0 flex-1 basis-full sm:basis-auto min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] px-3 text-sm text-[var(--theme-text-primary)]"
+                    className="ui-input min-h-11 min-w-0 flex-1 basis-full text-sm sm:basis-auto"
                 />
                 <select
                     aria-label={t('warehouse.allRoles')}
                     value={dispatchEmployeeFilter}
                     onChange={e => { setDispatchEmployeeFilter(e.target.value); setAssignCurrentPage(1); }}
-                    className="min-h-[44px] max-w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] px-2 text-xs text-[var(--theme-text-primary)] cursor-pointer"
+                    className="ui-input min-h-11 min-w-0 max-w-full text-sm"
                 >
                     <option value="ALL">{t('warehouse.allRoles')}</option>
                     {[...new Set(team.map(e => e.role))].map(role => <option key={role} value={role}>{role.replace(/_/g,' ')}</option>)}
@@ -129,9 +129,9 @@ export const AssignAvailableWorkers: React.FC<AssignAvailableWorkersProps> = ({ 
                         <button
                             type="button"
                             disabled={!eligibility?.eligible || !!busy || !workload(employee.id) || atCapacity(employee.id)}
-                            aria-label={`Assign job to ${employee.name}`}
+                            aria-label={t('warehouse.assignJobToWorker', { name: employee.name })}
                             onClick={() => assign(employee)}
-                            className="min-h-[44px] shrink-0 rounded-xl border border-[var(--theme-border)] px-3 text-xs font-semibold text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] cursor-pointer"
+                            className="ui-btn ui-btn-secondary min-h-11 shrink-0 text-sm disabled:opacity-40"
                         >
                             {busy === employee.id ? t('warehouse.assigningWord') : t('warehouse.assignButton')}
                         </button>
@@ -141,7 +141,7 @@ export const AssignAvailableWorkers: React.FC<AssignAvailableWorkersProps> = ({ 
             {!visible.length && <p className="p-6 text-sm text-[var(--theme-text-secondary)]">{t('warehouse.noTeamMembersMatch')}</p>}
         </div>
         {pages > 1 && (
-            <nav aria-label="Team pages" className="flex items-center justify-between gap-2 p-3 border-t border-[var(--theme-border)]">
+            <nav aria-label={t('warehouse.teamPagesLabel')} className="flex items-center justify-between gap-2 p-3 border-t border-[var(--theme-border)]">
                 <button type="button" disabled={page === 1} onClick={() => setAssignCurrentPage(page - 1)} className="min-h-[44px] px-3 text-xs text-[var(--theme-text-primary)] disabled:opacity-40 cursor-pointer">
                     {t('warehouse.previousWord')}
                 </button>

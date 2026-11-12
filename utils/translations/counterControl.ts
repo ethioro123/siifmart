@@ -22,4 +22,7 @@ export const counterControl: TranslationBlock = {
  counterDropPending: { en: 'Drop request saved. Cash is not recorded as deposited until a different signed-in supervisor confirms custody.', am: 'ጥያቄው ተቀምጧል። ሌላ ተቆጣጣሪ እስኪያረጋግጥ ድረስ ገንዘቡ እንደተቀመጠ አይመዘገብም።', or: 'Gaaffiin galmaa’eera. Hogganaan biraa seenee fudhachuu isaa hanga mirkaneessutti maallaqni akka kuufametti hin galmaa’u.' },
  counterAmount: { en: 'Amount', am: 'መጠን', or: 'Hanga' },
  counterBag: { en: 'Safe bag reference', am: 'የቦርሳ ማጣቀሻ', or: 'Wabii korojoo nageenyaa' },
+ counterSyncPendingBlock: { en: 'Pending offline sales must finish synchronizing online before closing this shift.', am: 'ይህንን ፈረቃ ከመዝጋትዎ በፊት ከመስመር ውጭ የተቀመጡ ሽያጮች ወደ ሰርቨር መመሳሰል አለባቸው።', or: 'Shiftii kana osoo hin cufin dura gurgurtaan intarneetii malee kuufame gara sarvaraatti ol-ergamuu qaba.' },
+ counterOfflineBlock: { en: 'Connect to the server before closing a shift so cash totals reconcile accurately.', am: 'የገንዘብ ድምሩ በትክክል እንዲታረቅ ፈረቃውን ከመዝጋትዎ በፊት ከሰርቨር ጋር ይገናኙ።', or: 'Herregni maallaqaa sirriitti akka araaramuuf shiftii osoo hin cufin dura sarvara waliin wal-qunnami.' },
+ counterPendingCountLabel: { en: 'Pending offline receipts', am: 'መመሳሰልን የሚጠባበቁ ደረሰኞች', or: 'Nagaheewwan ol-ergamuu eegaa jiran' },
 };

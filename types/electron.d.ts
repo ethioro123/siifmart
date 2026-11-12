@@ -36,9 +36,33 @@ export interface DesktopUpdateStatus {
     message?: string;
 }
 
+export type JournalEventType = 'ENQUEUED' | 'SYNCED' | 'FAILED' | 'PRICE_VARIANCE';
+
+export interface JournalPendingResult {
+    validChain: boolean;
+    corruptedLines: number;
+    pendingOperations: Array<{
+        operationId: string;
+        timestamp: string;
+        payload: unknown;
+        lastError?: string;
+    }>;
+}
+
+export interface JournalSummaryResult {
+    journalPath: string;
+    lastSeq: number;
+    pendingCount: number;
+    validChain: boolean;
+    corruptedLines: number;
+}
+
 export interface ElectronAPI {
     isElectron: boolean;
     getAppVersion: () => Promise<string>;
+    journalAppend?: (eventType: JournalEventType, operationId: string, payload?: unknown) => Promise<void>;
+    journalGetPending?: () => Promise<JournalPendingResult>;
+    journalGetSummary?: () => Promise<JournalSummaryResult>;
     checkForUpdates: () => Promise<DesktopUpdateStatus>;
     applyUpdate: () => Promise<{ applied: boolean }>;
     getUpdateStatus: () => Promise<DesktopUpdateStatus>;

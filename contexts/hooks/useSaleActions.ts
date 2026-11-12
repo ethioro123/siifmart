@@ -7,6 +7,7 @@ import type {
 import { DEFAULT_STORE_POINT_RULES } from '../../types';
 import { productsService, salesService } from '../../services/supabase.service';
 import { posDB } from '../../services/db/pos.db';
+import { localJournal } from '../../services/db/localJournal';
 import { CURRENCY_SYMBOL } from '../../constants';
 import { logger } from '../../utils/logger';
 import { audioFeedback } from '../../utils/audioFeedback';
@@ -110,7 +111,7 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
             };
 
             await posDB.saveSale(saleRecord);
-            const queued = await posDB.enqueueOperation('CREATE_SALE', {
+            const queued = await localJournal.enqueueSale({
                 ...saleRecord,
                 pointsRedeemed: pointsRedeemed || 0,
                 loyaltyRate: settings.loyaltyPointsRate || 0,

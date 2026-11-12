@@ -29,6 +29,8 @@ export const MiscItemModal: React.FC = () => {
                     <label className="text-xs text-[var(--theme-text-secondary)] font-bold mb-1.5 block">{t('common.price')}</label>
                     <input
                         type="number"
+                        min="0.01"
+                        step="0.01"
                         value={miscItem.price}
                         onChange={e => setMiscItem({ ...miscItem, price: e.target.value })}
                         className="w-full min-h-11 bg-[var(--theme-input-bg)] border border-[var(--theme-input-border)] rounded-xl px-3.5 py-2.5 text-[var(--theme-input-text)] font-mono focus:outline-none focus:border-[var(--theme-border-focus)] transition-colors text-sm"
@@ -39,7 +41,7 @@ export const MiscItemModal: React.FC = () => {
                 <button
                     type="button"
                     onClick={addMiscItem}
-                    disabled={!miscItem.price}
+                    disabled={!miscItem.price || !(parseFloat(miscItem.price) > 0)}
                     className="w-full min-h-11 py-3 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-bold rounded-xl disabled:cursor-not-allowed transition-all cursor-pointer touch-manipulation text-xs flex items-center justify-center"
                 >
                     {t('pos.addToCart')}

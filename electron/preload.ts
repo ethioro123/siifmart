@@ -1,11 +1,30 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import type { PrintOptions, PrinterInfo, DesktopUpdateStatus } from '../types/electron';
+import type {
+    PrintOptions,
+    PrinterInfo,
+    DesktopUpdateStatus,
+    JournalEventType,
+    JournalPendingResult,
+    JournalSummaryResult
+} from '../types/electron';
 
 const electronAPI = {
     isElectron: true,
 
     getAppVersion: (): Promise<string> => {
         return ipcRenderer.invoke('app:get-version');
+    },
+
+    journalAppend: (eventType: JournalEventType, operationId: string, payload?: unknown): Promise<void> => {
+        return ipcRenderer.invoke('journal:append', { eventType, operationId, payload });
+    },
+
+    journalGetPending: (): Promise<JournalPendingResult> => {
+        return ipcRenderer.invoke('journal:get-pending');
+    },
+
+    journalGetSummary: (): Promise<JournalSummaryResult> => {
+        return ipcRenderer.invoke('journal:get-summary');
     },
 
     checkForUpdates: (): Promise<DesktopUpdateStatus> => {

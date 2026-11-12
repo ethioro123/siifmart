@@ -161,6 +161,12 @@ export const assign: any = {
         am: 'ያልተመደበ',
         or: 'Kan Hin Ramadamne'
     },
+    selectJobById: { en: 'Select job {id}', am: 'ስራ {id} ይምረጡ', or: 'Hojii {id} filadhu' },
+    jobDetailsById: { en: 'Details for job {id}', am: 'የስራ {id} ዝርዝሮች', or: 'Ibsa hojii {id}' },
+    teamMemberFallback: { en: 'a team member', am: 'የቡድን አባል', or: 'miseensa garee' },
+    jobTypeDispatch: { en: 'Dispatch', am: 'ማጓጓዣ', or: 'Ergama' },
+    normalStatus: { en: 'Normal', am: 'መደበኛ', or: 'Idilee' },
+    acceptedStatus: { en: 'Accepted', am: 'ተቀባይነት ያገኘ', or: 'Fudhatame' },
     facilityUnavailable: {
         en: 'Facility unavailable',
         am: 'ተቋሙ አይገኝም',
@@ -293,6 +299,8 @@ export const assign: any = {
         am: 'መድብ',
         or: 'Ramadi'
     },
+    assignJobToWorker: { en: 'Assign job to {name}', am: 'ስራውን ለ{name} መድብ', or: 'Hojii {name}tti ramadi' },
+    teamPagesLabel: { en: 'Team pages', am: 'የቡድን ገጾች', or: 'Fuulota garee' },
     assigningWord: {
         en: 'Assigning…',
         am: 'በመመደብ ላይ…',

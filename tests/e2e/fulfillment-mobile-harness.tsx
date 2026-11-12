@@ -97,6 +97,7 @@ function Harness() {
     const [openedQueueJob, setOpenedQueueJob] = useState('');
     const [expandedReplenishItem, setExpandedReplenishItem] = useState<string | null>(null);
     const [openedWasteMovement, setOpenedWasteMovement] = useState('');
+    const [openedAssignJob, setOpenedAssignJob] = useState('');
     const view = new URLSearchParams(window.location.search).get('view');
     return (
         <main className="w-full min-w-0 p-2">
@@ -114,7 +115,7 @@ function Harness() {
             {view === 'waste-log' && <QueryClientProvider client={new QueryClient()}><WasteLog products={[wasteProduct]} user={null} addNotification={() => undefined} /></QueryClientProvider>}
             {view === 'waste-history' && <><WasteHistory movements={[wasteMovement]} products={[wasteProduct]} setSelectedJob={item => setOpenedWasteMovement(item.id)} setIsDetailsOpen={() => undefined} /><output data-opened-waste-movement>{openedWasteMovement}</output></>}
             {view === 'labels' && <AssignLabelHub filteredProducts={[wasteProduct]} addNotification={() => undefined} zones={[]} zoneLoadState="ready" onZoneUpdate={() => undefined} user={null} activeSite={sites[0]} />}
-            {view === 'assign-card' && <AssignJobCard job={longJob} isAssigned={false} isSelected={false} setSelectedJob={() => undefined} setIsDetailsOpen={() => undefined} sites={sites} employees={[]} />}
+            {view === 'assign-card' && <><AssignJobCard job={longJob} isAssigned={false} isSelected={false} setSelectedJob={job => setOpenedAssignJob(job?.id || '')} setIsDetailsOpen={() => undefined} sites={sites} employees={[]} /><output data-opened-assign-job>{openedAssignJob}</output></>}
             {view === 'dock-modal' && <DockAssignModal isOpen onClose={() => undefined} targetDock="OUTBOUND-VERY-LONG-DOCK-REFERENCE" stagingJobs={[longJob]} sites={sites} employees={[]} formatJobId={() => 'PICK-VERY-LONG-REFERENCE-ET-2026-001'} onAssignJobToDock={async () => undefined} />}
             {view === 'count-header' && <CountHeader countViewMode="Operations" setCountViewMode={() => undefined} countSessionStatus="Active" onCancelSession={() => undefined} isSubmitting={false} />}
             {view === 'count-operations' && <CountOperations products={[product]} user={null} session={countSession} isLoading={false} onStart={async () => undefined} onRecordCount={async () => undefined} onComplete={async () => undefined} addNotification={() => undefined} />}
