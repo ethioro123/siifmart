@@ -308,7 +308,7 @@ export const TransferTab: React.FC<TransferTabProps> = ({
     if (activeTab !== 'TRANSFER') return null;
 
     return (
-        <div className="flex-1 overflow-y-auto space-y-6">
+        <div className="min-w-0 w-full flex-1 overflow-y-auto space-y-4 sm:space-y-5">
             {!transferReceiveMode ? (
                 <>
                     {/* Header */}
@@ -325,7 +325,7 @@ export const TransferTab: React.FC<TransferTabProps> = ({
                     />
 
                     {/* Content */}
-                    <div className="ui-card p-4 md:p-6 shadow-xs">
+                    <div className="ui-panel min-w-0 p-4 sm:p-6">
                         {viewMode === 'Process' ? (
                             <TransferActiveList
                                 filteredJobs={filteredJobs}

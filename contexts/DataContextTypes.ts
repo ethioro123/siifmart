@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Product, PurchaseOrder, Supplier, SaleRecord, ExpenseRecord,
   StockMovement, CartItem, PaymentMethod, WMSJob, JobItem, Employee, EmployeeTask, Customer,
-  ReturnItem, ShiftRecord, HeldOrder, SystemConfig, Site, TransferRecord,
+  ReturnItem, ReturnSubmissionOptions, ShiftRecord, HeldOrder, SystemConfig, Site, TransferRecord,
   Notification, SystemLog, JobAssignment, Promotion, DiscountCode, WorkerPoints, PointsTransaction,
   StorePoints, WorkerBonusShare, BonusTier, WarehouseZone, FulfillmentPlan,
   StaffSchedule, PendingInventoryChange, BarcodeApproval, Region
@@ -75,7 +75,7 @@ export interface DataContextType {
   deletePO: (poId: string) => void;
 
   processSale: (cart: CartItem[], method: PaymentMethod, user: string, tendered: number, change: number, customerId?: string, pointsRedeemed?: number, type?: 'In-Store' | 'Delivery' | 'Pickup', taxBreakdown?: any[], receiptNumber?: string, roundedTotal?: number, discountCodeId?: string | null, mobileDetails?: {channel?: string; ref?: string; phone?: string; verified?: boolean}) => Promise<{ saleId: string; receiptNumber: string; offlineReceiptNumber?: string; pointsResult?: any }>;
-  processReturn: (saleId: string, items: ReturnItem[], totalRefund: number, user: string) => void;
+  processReturn: (saleId: string, items: ReturnItem[], totalRefund: number, user: string, options?: ReturnSubmissionOptions) => Promise<void> | void;
   closeShift: (shift: ShiftRecord) => void;
   startShift: (cashierId: string, openingFloat: number, counterNumber?: string) => void;
   reconcileShift: (shiftId: string, hqUserName: string, status?: 'Reconciled' | 'Discrepancy_Flagged', hqNotes?: string) => Promise<void>;

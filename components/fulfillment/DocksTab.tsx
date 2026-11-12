@@ -17,7 +17,7 @@ interface DocksTabProps {
     activeSite: Site | null;
     employees: User[];
     user: User | null;
-    t: (key: string) => string;
+    t: (key: string, params?: Record<string, string | number>) => string;
     addNotification: (type: 'success' | 'alert' | 'info', message: string) => void;
     refreshData: () => Promise<void>;
     setActiveTab: (tab: any) => void;
@@ -73,77 +73,70 @@ export const DocksTab: React.FC<DocksTabProps> = ({
         try {
             await assignment.mutateAsync({ order: vessel, dock: dockId });
 
-            addNotification('success', dockId ? `Assigned ${vessel.poNumber || 'PO'} to bay ${dockId}.` : `Cleared bay assignment for ${vessel.poNumber || 'PO'}.`);
+            addNotification('success', dockId
+                ? t('warehouse.docks.bayAssigned', { reference: vessel.poNumber || 'PO', bay: dockId })
+                : t('warehouse.docks.bayCleared', { reference: vessel.poNumber || 'PO' }));
         } catch (error) {
-            addNotification('alert', error instanceof Error ? error.message : 'Could not assign the inbound dock.');
+            addNotification('alert', error instanceof Error ? error.message : t('warehouse.docks.bayAssignFailed'));
         }
     };
 
     return (
-        <div className="flex flex-col h-full gap-2 sm:gap-4">
-            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 {/* DOCK CATEGORY SWITCHER (INBOUND / OUTBOUND) */}
-                <div className="flex items-center gap-1 bg-[var(--theme-bg-subtle)] p-0.5 sm:p-1 rounded-xl sm:rounded-2xl border border-[var(--theme-border)] shadow-xs">
+                <div role="group" aria-label={t('warehouse.docks.direction')} className="ui-segmented w-full min-w-0 sm:w-auto">
                     {canInbound && <button
+                        type="button"
                         onClick={() => setDockCategory('INBOUND')}
-                        className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[44px] sm:min-h-[44px] rounded-lg sm:rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors touch-manipulation cursor-pointer ${
-                            dockCategory === 'INBOUND'
-                                ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
-                                : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)]'
-                        }`}
+                        aria-pressed={dockCategory === 'INBOUND'}
+                        className="ui-segment flex-1 min-w-0 whitespace-normal touch-manipulation"
                     >
-                        <Download size={13} className="sm:w-3.5 sm:h-3.5" />
-                        <span className="hidden sm:inline">Inbound</span>
-                        <span className="sm:hidden">Inbound</span>
-                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
-                            dockCategory === 'INBOUND'
-                                ? 'bg-[var(--theme-primary-text)]/15 text-[var(--theme-primary-text)]'
-                                : 'bg-[var(--theme-text-muted)]/15 text-[var(--theme-text-primary)]'
-                        }`}>
-                            <span className="w-1 h-1 rounded-full bg-[var(--theme-status-success-bg)]" />
-                            {outstandingOrders.length + incomingTransfers.length}
-                        </span>
+                        <Download size={16} className="shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 break-words">{t('warehouse.docks.inboundAction')}</span>
+                        <span className="ui-count shrink-0">{outstandingOrders.length + incomingTransfers.length}</span>
                     </button>}
                     <button
+                        type="button"
                         onClick={() => setDockCategory('OUTBOUND')}
-                        className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[44px] sm:min-h-[44px] rounded-lg sm:rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors touch-manipulation cursor-pointer ${
-                            dockCategory === 'OUTBOUND'
-                                ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
-                                : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)]'
-                        }`}
+                        aria-pressed={dockCategory === 'OUTBOUND'}
+                        className="ui-segment flex-1 min-w-0 whitespace-normal touch-manipulation"
                     >
-                        <Upload size={13} className="sm:w-3.5 sm:h-3.5" />
-                        <span className="hidden sm:inline">Dispatch</span>
-                        <span className="sm:hidden">Dispatch</span>
+                        <Upload size={16} className="shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 break-words">{t('warehouse.docks.dispatchAction')}</span>
                     </button>
                 </div>
 
                 {/* VIEW MODE TOGGLE */}
-                <div className="bg-[var(--theme-bg-subtle)] p-0.5 sm:p-1 rounded-lg sm:rounded-xl border border-[var(--theme-border)] flex shadow-xs self-end sm:self-auto w-full sm:w-auto">
+                <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented w-full min-w-0 sm:w-auto">
                     <button
+                        type="button"
                         onClick={() => setViewMode('Process')}
-                        className={`flex-1 sm:flex-initial px-3 sm:px-3.5 py-1 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md sm:rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors touch-manipulation cursor-pointer flex items-center justify-center ${viewMode === 'Process' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)]'}`}
+                        aria-pressed={viewMode === 'Process'}
+                        className="ui-segment flex-1 min-w-0 whitespace-normal touch-manipulation"
                     >
-                        Process
+                        {t('warehouse.process')}
                     </button>
                     <button
+                        type="button"
                         onClick={() => setViewMode('History')}
-                        className={`flex-1 sm:flex-initial px-3 sm:px-3.5 py-1 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md sm:rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors touch-manipulation cursor-pointer flex items-center justify-center ${viewMode === 'History' ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)]'}`}
+                        aria-pressed={viewMode === 'History'}
+                        className="ui-segment flex-1 min-w-0 whitespace-normal touch-manipulation"
                     >
-                        History
+                        {t('warehouse.history')}
                     </button>
                 </div>
             </div>
 
             {dockCategory === 'INBOUND' && viewMode === 'Process' && incomingTransfers.length > 0 && (
-                <section className="space-y-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3">
-                    <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">Incoming transfers</h3>
+                <section className="ui-panel min-w-0 space-y-2 p-4 sm:p-5">
+                    <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">{t('warehouse.docks.incomingTransfers')}</h3>
                     {incomingTransfers.map(job => <button key={job.id} type="button"
                         disabled={getShipmentPhase(job) !== 'awaiting-receipt'}
                         onClick={() => { setSelectedJob(job); setIsDetailsOpen(true); setActiveTab('TRANSFER'); }}
-                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--theme-bg-subtle)] px-3 text-xs text-[var(--theme-text-primary)] disabled:opacity-60">
-                        <span>#{formatJobId(job)} · {sites.find(site => site.id === job.sourceSiteId)?.name || 'Origin site'}</span>
-                        <span>{getShipmentPhase(job) === 'awaiting-receipt' ? 'Inspect & receive →' : 'On the road · awaiting arrival'}</span>
+                        className="flex min-h-11 w-full min-w-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--theme-border)] py-3 text-left text-sm text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] disabled:opacity-60">
+                        <span className="min-w-0 break-words">#{formatJobId(job)} · {sites.find(site => site.id === job.sourceSiteId)?.name || t('warehouse.docks.originSite')}</span>
+                        <span className="min-w-0 break-words text-[var(--theme-text-secondary)]">{getShipmentPhase(job) === 'awaiting-receipt' ? t('warehouse.docks.inspectReceive') : t('warehouse.docks.awaitingArrival')}</span>
                     </button>)}
                 </section>
             )}

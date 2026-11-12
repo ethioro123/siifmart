@@ -281,7 +281,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
     };
 
     return (
-        <div className="flex-1 overflow-hidden flex flex-col space-y-2 md:space-y-6">
+        <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col gap-4 sm:gap-5 overflow-hidden">
             {/* PUTAWAY CONTROL HUB */}
             <PutawayHeader
                 filteredJobsCount={filteredJobsCount}

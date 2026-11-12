@@ -36,7 +36,12 @@ export const ReturnModal: React.FC = () => {
     const [customerPhone, setCustomerPhone] = useState('');
 
     const totalRefundAmount = foundSaleForReturn
-        ? foundSaleForReturn.items.reduce((sum, item) => sum + (item.price * (returnConfig[item.id]?.qty || 0)), 0)
+        ? Math.round(
+            foundSaleForReturn.items.reduce(
+                (sum, item) => sum + item.price * (returnConfig[item.id]?.qty || 0),
+                0
+            ) * 100
+        ) / 100
         : 0;
 
     const handleClose = () => {
@@ -257,16 +262,31 @@ export const ReturnModal: React.FC = () => {
                                                 <div className="flex items-center bg-[var(--theme-bg-card)] rounded-lg p-1 border border-[var(--theme-border)]">
                                                     <button
                                                         type="button"
-                                                        onClick={() => updateReturnConfig(item.id, 'qty', Math.max(0, itemConfig.qty - 1))}
+                                                        onClick={() => updateReturnConfig(item.id, 'qty', Math.max(0, Math.round((itemConfig.qty - 1) * 1000) / 1000))}
                                                         className="w-8 h-8 flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] rounded cursor-pointer"
                                                         aria-label="Decrease return quantity"
                                                     >
                                                         <Minus size={14} />
                                                     </button>
-                                                    <span className="w-6 text-center font-mono text-[var(--theme-text-primary)] tabular-nums">{itemConfig.qty}</span>
+                                                    <input
+                                                        type="number"
+                                                        min={0}
+                                                        max={item.quantity}
+                                                        step="0.001"
+                                                        aria-label={`Return quantity for ${item.name}`}
+                                                        value={itemConfig.qty}
+                                                        onChange={(e) => {
+                                                            const raw = Number(e.target.value);
+                                                            const next = Number.isFinite(raw)
+                                                                ? Math.min(item.quantity, Math.max(0, Math.round(raw * 1000) / 1000))
+                                                                : 0;
+                                                            updateReturnConfig(item.id, 'qty', next);
+                                                        }}
+                                                        className="w-14 bg-transparent text-center font-mono text-xs text-[var(--theme-text-primary)] tabular-nums outline-none"
+                                                    />
                                                     <button
                                                         type="button"
-                                                        onClick={() => updateReturnConfig(item.id, 'qty', Math.min(item.quantity, itemConfig.qty + 1))}
+                                                        onClick={() => updateReturnConfig(item.id, 'qty', Math.min(item.quantity, Math.round((itemConfig.qty + 1) * 1000) / 1000))}
                                                         className="w-8 h-8 flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] rounded cursor-pointer"
                                                         aria-label="Increase return quantity"
                                                     >

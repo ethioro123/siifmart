@@ -14,10 +14,10 @@ export const LabelsTab: React.FC = () => {
     } = useFulfillment();
 
     return (
-        <div className="flex-1 overflow-y-auto space-y-6">
+        <div className="min-w-0 w-full flex-1 overflow-y-auto space-y-4 sm:space-y-5">
             {activeSite?.id ? (
                 <>
-                {zonesError && <button type="button" onClick={refreshJobs} className="min-h-[44px] px-4 rounded-xl border border-[var(--theme-border)] text-[var(--theme-text-primary)]">{t('warehouse.recoveryRetry')}</button>}
+                {zonesError && <button type="button" onClick={refreshJobs} className="ui-action ui-action--secondary min-h-11">{t('warehouse.recoveryRetry')}</button>}
                 <AssignLabelHub
                     key={activeSite.id}
                     filteredProducts={filteredProducts}

@@ -1,5 +1,6 @@
 import {useRef,useState} from 'react';
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
+import type { RefundTenderMethod } from '../types';
 import {fulfillmentReturnsService,ReturnInput,ReturnSale} from '../services/fulfillment-returns.service';
 export function useFulfillmentReturns(site:string,country:string,worker:string,mode:'intake'|'pending'|'history',page:number){
  const cache=useQueryClient();
@@ -15,5 +16,6 @@ export function useFulfillmentReturns(site:string,country:string,worker:string,m
   return fulfillmentReturnsService.submit(retry.current.id,sale,lines);
  },onSuccess:()=>{retry.current=null;setSale(null);cache.invalidateQueries({queryKey:key});}});
  const decide=useMutation({mutationFn:(input:{id:string;approve:boolean;reason:string})=>fulfillmentReturnsService.decide(input.id,input.approve,input.reason),onSuccess:()=>cache.invalidateQueries({queryKey:key})});
- return {sale,setSale,lookup,requests,submit,decide};
+ const settle=useMutation({mutationFn:(input:{id:string;refundMethod?:RefundTenderMethod;reference?:string;notes?:string;customerPhone?:string})=>fulfillmentReturnsService.settle(input.id,input),onSuccess:()=>cache.invalidateQueries({queryKey:key})});
+ return {sale,setSale,lookup,requests,submit,decide,settle};
 }

@@ -72,7 +72,7 @@ export const AssignTask: React.FC<AssignTaskProps> = ({
     const [isEmployeeRoleDropdownOpen, setIsEmployeeRoleDropdownOpen] = useState(false);
 
     return (
-        <div className="flex-1 min-w-0 overflow-y-auto space-y-4">
+        <div className="min-w-0 w-full flex-1 overflow-y-auto space-y-4 sm:space-y-5">
 
             {/* JOB ASSIGNMENT CENTER HEADER */}
             <AssignHeader

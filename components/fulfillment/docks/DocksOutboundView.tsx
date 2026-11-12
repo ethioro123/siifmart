@@ -6,6 +6,8 @@ import { useFulfillment } from '../FulfillmentContext';
 import { OutboundDockCard } from './components/OutboundDockCard';
 import { useShipmentWorkflow, type ShipmentAction } from '../../../hooks/useShipmentWorkflow';
 import { canManageDispatch, DOCK_BAYS, getShipmentPhase, getShipmentUnits, isShipment } from '../../../utils/shipmentWorkflow';
+import { getVisibleFulfillmentTabs } from '../../../utils/fulfillmentTabPermissions';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface DocksOutboundViewProps {
     jobs: WMSJob[];
@@ -26,6 +28,7 @@ export const DocksOutboundView: React.FC<DocksOutboundViewProps> = ({
     formatJobId, refreshData, addNotification, viewMode
 }) => {
     const { historicalJobs, loadHistoricalJobs, setActiveTab } = useFulfillment();
+    const { t } = useLanguage();
     const workflow = useShipmentWorkflow(refreshData);
     const canManage = canManageDispatch(user?.role);
     const origin = activeSite?.id;
@@ -38,38 +41,38 @@ export const DocksOutboundView: React.FC<DocksOutboundViewProps> = ({
     const run = async (job: WMSJob, action: ShipmentAction) => {
         try {
             await workflow.mutateAsync({ job, action });
-            addNotification('success', action.type === 'depart' ? 'Shipment released to transport. The driver can now record arrival.' : 'Dispatch updated.');
+            addNotification('success', action.type === 'depart' ? t('warehouse.docks.shipmentReleased') : t('warehouse.docks.dispatchUpdated'));
         } catch (error) {
-            addNotification('alert', error instanceof Error ? error.message : 'Dispatch update failed.');
+            addNotification('alert', error instanceof Error ? error.message : t('warehouse.docks.dispatchFailed'));
         }
     };
 
     if (viewMode === 'History') return <DocksOutboundHistory jobs={historicalJobs.filter(job => (job.sourceSiteId || job.siteId) === origin)} sites={sites} employees={employees}
         setSelectedJob={setSelectedJob} setIsDetailsOpen={setIsDetailsOpen} formatJobId={formatJobId} />;
 
-    return <div className="space-y-4 overflow-y-auto">
+    return <div className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--theme-text-secondary)]">
-            <p>Pack → Load & assign transport → Release → Driver arrival → Blind receiving</p>
-            <button type="button" onClick={() => setActiveTab('DRIVER')} className="flex min-h-11 items-center gap-1 text-[var(--theme-primary)] font-semibold">Driver deliveries <ArrowRight size={14} /></button>
+            <p className="min-w-0 break-words">{t('warehouse.docks.dispatchSteps')}</p>
+            {getVisibleFulfillmentTabs(user?.role).includes('DRIVER') && <button type="button" onClick={() => setActiveTab('DRIVER')} className="ui-action ui-action--secondary min-h-11">{t('warehouse.docks.driverDeliveries')} <ArrowRight size={16} aria-hidden="true" /></button>}
         </div>
-        <section className="space-y-3" aria-label="Dispatch queue">
-            <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">Ready for dispatch ({staged.length})</h3>
-            {staged.length === 0 && <p className="rounded-xl border border-dashed border-[var(--theme-border)] p-5 text-sm text-[var(--theme-text-secondary)]">No packed shipments awaiting dispatch. Complete packing first.</p>}
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
+        <section className="ui-panel min-w-0 p-4 sm:p-5" aria-label={t('warehouse.docks.dispatchQueue')}>
+            <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">{t('warehouse.docks.readyForDispatch', { count: staged.length })}</h3>
+            {staged.length === 0 && <p className="mt-4 text-sm text-[var(--theme-text-secondary)]">{t('warehouse.docks.noReadyShipments')}</p>}
+            <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
                 {staged.map(job => <OutboundDockCard key={job.id} dock={DOCK_BAYS.find(bay => job.location === `Dock ${bay}`) || 'Staging'} job={job}
-                    destination={sites.find(site => site.id === job.destSiteId)?.name || 'Customer'}
+                    destination={sites.find(site => site.id === job.destSiteId)?.name || t('warehouse.docks.customer')}
                     occupiedDocks={staged.filter(other => other.id !== job.id).map(other => other.location || '')}
                     drivers={drivers} canManage={canManage} busy={workflow.isPending} onOpen={open} onAction={run} />)}
             </div>
         </section>
-        <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">On the road ({inTransit.length})</h3>
-            {inTransit.length === 0 && <p className="p-3 text-xs text-[var(--theme-text-secondary)]">Released shipments appear here until arrival is recorded.</p>}
+        <section className="ui-panel min-w-0 p-4 sm:p-5">
+            <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">{t('warehouse.docks.onTheRoad', { count: inTransit.length })}</h3>
+            {inTransit.length === 0 && <p className="mt-4 text-sm text-[var(--theme-text-secondary)]">{t('warehouse.docks.noInTransit')}</p>}
             {inTransit.map(job => <button key={job.id} type="button" onClick={() => open(job)}
-                className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3 text-left text-xs text-[var(--theme-text-primary)]">
-                <Truck size={18} className="text-[var(--theme-primary)]" />
-                <span className="flex-1 min-w-0 break-words"><span className="block font-mono font-semibold">#{formatJobId(job)}</span><span className="text-[var(--theme-text-secondary)]">{sites.find(site => site.id === job.destSiteId)?.name || 'Customer'} · {job.deliveryMethod === 'External' ? job.externalCarrierName : employees.find(employee => employee.id === job.assignedTo)?.name || 'Assigned driver'}</span></span>
-                <ArrowRight size={16} />
+                className="flex min-h-14 w-full min-w-0 items-center gap-3 border-t border-[var(--theme-border)] py-3 text-left text-sm text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]">
+                <Truck size={18} className="shrink-0 text-[var(--theme-text-secondary)]" aria-hidden="true" />
+                <span className="flex-1 min-w-0 break-words"><span className="block font-mono font-semibold">#{formatJobId(job)}</span><span className="text-[var(--theme-text-secondary)]">{sites.find(site => site.id === job.destSiteId)?.name || t('warehouse.docks.customer')} · {job.deliveryMethod === 'External' ? job.externalCarrierName : employees.find(employee => employee.id === job.assignedTo)?.name || t('warehouse.docks.assignedDriver')}</span></span>
+                <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
             </button>)}
         </section>
     </div>;

@@ -1,6 +1,6 @@
 import {useLanguage} from '../../../contexts/LanguageContext';
 import React from 'react';
-import { SaleRecord, ReturnItem, ReturnCondition, ReturnReason, User, Site } from '../../../types';
+import { SaleRecord, ReturnItem, ReturnCondition, ReturnReason, RefundTenderMethod, ReturnSubmissionOptions, User, Site } from '../../../types';
 import { CURRENCY_SYMBOL } from '../../../constants';
 
 interface UsePOSReturnActionsProps {
@@ -85,21 +85,30 @@ export const usePOSReturnActions = ({
         foundSaleForReturn.items.forEach(item => {
             const config = returnConfig[item.id];
             if (config && config.qty > 0) {
-                // Safeguard: Ensure return quantity never exceeds purchased quantity
-                const safeQty = Math.min(config.qty, item.quantity);
-                const refundAmount = item.price * safeQty;
+                // Safeguard: Ensure return quantity never exceeds purchased quantity (up to 3 decimals for weighted items)
+                const safeQty = Math.round(Math.min(config.qty, item.quantity) * 1000) / 1000;
+                const refundAmount = Math.round(item.price * safeQty * 100) / 100;
                 refundTotal += refundAmount;
                 returnItems.push({
                     productId: item.id,
                     quantity: safeQty,
                     reason: config.reason,
                     condition: config.condition,
+                    action: config.condition === 'Resalable' ? 'Restock' : 'Discard',
                     refundAmount
                 });
             }
         });
+        refundTotal = Math.round(refundTotal * 100) / 100;
         if (returnItems.length > 0) {
-            await processReturn(foundSaleForReturn.id, returnItems, refundTotal, user?.name || 'System');
+            const trimmedOtp = hqOtp?.trim() || '';
+            const options: ReturnSubmissionOptions = {
+                refundMethod: refundMethod as RefundTenderMethod,
+                customerPhone: customerPhone?.trim() || undefined,
+                hqOtpVerified: refundMethod === 'CASH' && trimmedOtp.length === 6,
+                supervisorVerified: refundMethod !== 'CASH' && trimmedOtp.length >= 4
+            };
+            await processReturn(foundSaleForReturn.id, returnItems, refundTotal, user?.name || 'System', options);
             addNotification('success',t('warehouse.returnPendingSaved'));
         }
         setIsProcessing(false);

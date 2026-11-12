@@ -80,14 +80,14 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
 
         const preferredFillers: OpTab[] = ['PICK', 'PACK', 'PUTAWAY', 'RECEIVE', 'COUNT', 'DRIVER'];
         for (const tab of preferredFillers) {
-            if (primary.length >= 4) break;
+            if (primary.length >= 3) break;
             if (visibleTabs.includes(tab) && !primary.includes(tab)) {
                 primary.push(tab);
             }
         }
 
         for (const tab of visibleTabs) {
-            if (primary.length >= 4) break;
+            if (primary.length >= 3) break;
             if (!primary.includes(tab)) {
                 primary.push(tab);
             }
@@ -103,7 +103,7 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
     return (
         <div className="md:hidden relative z-[60] mb-1 space-y-1 min-w-0 max-w-full">
             {/* 1-Tap Core Operational Segments */}
-            <div role="group" aria-label={t('warehouse.primaryOperations')} className="ui-segmented no-scrollbar">
+            <div role="group" aria-label={t('warehouse.primaryOperations')} className="ui-segmented grid grid-cols-2 min-[560px]:grid-cols-4 overflow-visible">
                 {quickTabs.map(tab => {
                     const isActive = activeTab === tab;
                     const count = getTabActiveCount(tab);
@@ -116,7 +116,7 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
                                 setIsMobileTabMenuOpen(false);
                             }}
                             aria-pressed={isActive}
-                            className="ui-segment flex-1 min-w-[70px] max-w-[48%] touch-manipulation"
+                            className="ui-segment w-full min-w-0 whitespace-normal touch-manipulation"
                         >
                             <span className="min-w-0 whitespace-normal break-words text-center leading-tight">{t(`warehouse.tabs.${tab.toLowerCase()}`)}</span>
                             {count > 0 && (
@@ -136,7 +136,7 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
                         aria-expanded={isMobileTabMenuOpen}
                         aria-controls="fulfillment-mobile-tab-menu"
                         aria-pressed={!isQuickActive}
-                        className="ui-segment min-w-0 max-w-[48%] touch-manipulation"
+                        className="ui-segment w-full min-w-0 whitespace-normal touch-manipulation"
                         title={t('warehouse.moreOperations')}
                     >
                         <span className="min-w-0 whitespace-normal break-words text-center leading-tight">{!isQuickActive ? t(`warehouse.tabs.${activeTab.toLowerCase()}`) : t('warehouse.moreOperations')}</span>
@@ -215,7 +215,7 @@ export const DesktopTabSelector: React.FC<DesktopTabSelectorProps> = ({
     const userPoints = user ? getWorkerPoints(user.id) : undefined;
 
     return (
-        <div role="group" aria-label={t('warehouse.primaryOperations')} className="ui-segmented hidden md:flex items-center shrink-0 no-scrollbar touch-pan-x">
+        <div role="group" aria-label={t('warehouse.primaryOperations')} className="ui-segmented hidden md:flex items-center shrink-0 touch-pan-x">
             <div className="flex gap-1 min-w-max">
                 {visibleTabs.map((tab) => {
                     const hasTransferDiscrepancies = tab === 'TRANSFER' && filteredJobs

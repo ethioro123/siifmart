@@ -1,6 +1,6 @@
 import { fulfillmentReturnsService } from './fulfillment-returns.service';
 import { supabase } from '../lib/supabase';
-import type { SaleRecord, FulfillmentPlan, CartItem } from '../types';
+import type { SaleRecord, FulfillmentPlan, CartItem, ReturnSubmissionOptions } from '../types';
 import { productsService } from './products.service';
 import { wmsJobsService, generateReadableJobNumber } from './wms-jobs.service';
 import { customersService } from './customers.service';
@@ -177,8 +177,14 @@ export const salesService = {
         };
     },
 
-    async refund(id: string, items: Array<{product_id:string;quantity:number;reason?:string;condition?:string;action?:string}>, _refundAmount: number,requestId?:string) {
-        return fulfillmentReturnsService.requestByProduct(id,items,requestId);
+    async refund(
+        id: string,
+        items: Array<{product_id:string;quantity:number;reason?:string;condition?:string;action?:string}>,
+        _refundAmount: number,
+        requestId?:string,
+        options?: ReturnSubmissionOptions
+    ) {
+        return fulfillmentReturnsService.requestByProduct(id,items,requestId,options);
     },
 
     async update(id: string, updates: Partial<SaleRecord>) {

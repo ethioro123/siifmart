@@ -59,12 +59,21 @@ export interface SaleRecord {
 
 export type ReturnReason = 'Defective' | 'Expired' | 'Customer Changed Mind' | 'Wrong Item';
 export type ReturnCondition = 'Resalable' | 'Damaged';
+export type RefundTenderMethod = 'STORE_CREDIT' | 'TELEBIRR' | 'CBE_BIRR' | 'M_PESA' | 'CASH';
+
+export interface ReturnSubmissionOptions {
+  refundMethod?: RefundTenderMethod;
+  customerPhone?: string;
+  supervisorVerified?: boolean;
+  hqOtpVerified?: boolean;
+}
 
 export interface ReturnItem {
   productId: string;
   quantity: number;
   reason: ReturnReason;
   condition: ReturnCondition;
+  action?: 'Restock' | 'Repair' | 'Discard';
   refundAmount: number;
 }
 

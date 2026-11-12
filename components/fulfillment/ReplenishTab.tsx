@@ -100,7 +100,7 @@ export const ReplenishTab: React.FC<ReplenishTabProps> = ({
     }, [replenishSearch, replenishFilter, replenishSortBy]);
 
     return (
-        <div className="flex-1 overflow-hidden flex flex-col space-y-4">
+        <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col gap-4 sm:gap-5 overflow-hidden">
             <ReplenishHeader
                 viewMode={viewMode}
                 setViewMode={setViewMode}

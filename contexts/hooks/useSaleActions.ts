@@ -2,7 +2,7 @@ import { movementIntegrity } from '../../utils/translations/warehouse/movementIn
 import { useCallback, useRef } from 'react';
 import type {
     CartItem, SaleRecord, Site, Product, Customer, SystemConfig,
-    PaymentMethod, ReturnItem, SystemLog, StorePoints
+    PaymentMethod, ReturnItem, ReturnSubmissionOptions, SystemLog, StorePoints
 } from '../../types';
 import { DEFAULT_STORE_POINT_RULES } from '../../types';
 import { productsService, salesService } from '../../services/supabase.service';
@@ -256,12 +256,24 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
     ]);
 
     const returnRetry=useRef<{signature:string;id:string}|null>(null);
-    const processReturn = useCallback(async (saleId: string, items: ReturnItem[], totalRefund: number, user: string) => {
+    const processReturn = useCallback(async (saleId: string, items: ReturnItem[], totalRefund: number, user: string, options?: ReturnSubmissionOptions) => {
         try {
             if (!navigator.onLine) throw new Error('Return intake requires an internet connection.');
-            const signature=JSON.stringify([saleId,items]);
+            const signature=JSON.stringify([saleId,items,options||null]);
             if(returnRetry.current?.signature!==signature)returnRetry.current={signature,id:crypto.randomUUID()};
-            await salesService.refund(saleId,items.map(ri=>({product_id:ri.productId,quantity:ri.quantity,reason:ri.reason,condition:ri.condition==='Damaged'?'Damaged':'Open Box',action:'Repair'})),totalRefund,returnRetry.current.id);
+            await salesService.refund(
+                saleId,
+                items.map(ri=>({
+                    product_id:ri.productId,
+                    quantity:ri.quantity,
+                    reason:ri.reason,
+                    condition:ri.condition==='Resalable'?'New / Sealed':'Damaged',
+                    action:ri.action||(ri.condition==='Resalable'?'Restock':'Discard')
+                })),
+                totalRefund,
+                returnRetry.current.id,
+                options
+            );
             returnRetry.current=null;
             return;
 

@@ -23,7 +23,7 @@ export const WasteTab: React.FC<WasteTabProps> = ({
     const [wasteViewMode, setWasteViewMode] = useState<'Log' | 'History'>('Log');
 
     return (
-        <div className="flex-1 overflow-y-auto space-y-6">
+        <div className="min-w-0 w-full flex-1 overflow-y-auto space-y-4 sm:space-y-5">
             {/* Header */}
             <WasteHeader
                 wasteViewMode={wasteViewMode}
