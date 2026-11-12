@@ -158,7 +158,7 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                     {isLoadingManifest(po.id) ? t('warehouse.loadingItems') : t('warehouse.loadItemsToReceive')}
                                 </button>
                             </div>}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 sm:gap-3 md:gap-4">
+                            <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 border-t border-[var(--theme-border)] pt-4 lg:grid-cols-2">
                                 {(po.lineItems || []).map((item, idx) => {
                                     const progress = resolvePOLineItemProgress(item, receivedMaps, allProducts);
                                     const { effectiveReceived: receivedQty, expectedSellable, remaining: remainingQty, isComplete, product, resolvedSku } = progress;
@@ -175,16 +175,12 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                     return (
                                         <div
                                             key={item.productId || idx}
-                                            className={`p-2 sm:p-4 rounded-lg sm:rounded-xl border transition-all ${
-                                                isComplete
-                                                    ? 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] opacity-75'
-                                                    : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] hover:border-[var(--theme-border-strong)] shadow-[var(--shadow-sm)]'
-                                            }`}
+                                            className={`min-w-0 rounded-xl p-3 sm:p-4 ${isComplete ? 'bg-[var(--theme-bg-subtle)]' : 'bg-[var(--theme-bg-card)]'}`}
                                         >
-                                            <div className="flex flex-col gap-1.5 sm:gap-4">
-                                                <div className="flex justify-between items-start gap-3">
+                                            <div className="flex min-w-0 flex-col gap-3">
+                                                <div className="flex min-w-0 flex-wrap justify-between gap-3">
                                                     <div className="flex-1 min-w-0">
-                                                        <p className={`text-xs font-semibold tracking-tight truncate ${
+                                                        <p className={`break-words text-sm font-semibold ${
                                                             isComplete ? 'text-[var(--theme-text-secondary)]' : 'text-[var(--theme-text-primary)]'
                                                         }`}>
                                                             {formatPOItemDescription(item)}
@@ -192,17 +188,18 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                                         {(() => {
                                                             const badge = formatPackBadge(item);
                                                             return badge ? (
-                                                                <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] text-[11px] font-semibold">
+                                                                <span className="mt-1 inline-block break-words text-xs font-medium text-[var(--theme-status-warning-text)]">
                                                                     {badge}
                                                                 </span>
                                                             ) : null;
                                                         })()}
-                                                        <p className="hidden sm:block text-[11px] text-[var(--theme-text-secondary)] font-mono mt-1">
-                                                            SKU: {resolvedSku || finalizedSkus[item.productId || ''] || product?.sku || item.sku || 'PENDING'}
-                                                        </p>
+                                                        {(resolvedSku || finalizedSkus[item.productId || ''] || product?.sku || item.sku) &&
+                                                            <p className="mt-1 break-all font-mono text-xs text-[var(--theme-text-secondary)]">
+                                                                SKU: {resolvedSku || finalizedSkus[item.productId || ''] || product?.sku || item.sku}
+                                                            </p>}
                                                         <ItemAttributeBadges item={item} allProducts={allProducts} className="mt-0.5 sm:mt-1.5" />
                                                     </div>
-                                                    <div className="flex flex-col items-end shrink-0">
+                                                    <div className="flex min-w-0 flex-col items-start sm:items-end">
                                                         {(() => {
                                                             const itemUnit = getSellUnit(item.unit);
                                                             const sizeNum = parseFloat(item.size || '') || 0;
@@ -213,27 +210,27 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                                             if (isWeightOrVolume && sizeNum > 0) {
                                                                 const label = itemUnit.shortLabel.toLowerCase();
                                                                 return (
-                                                                    <span className={`text-base font-semibold font-mono tabular-nums leading-none ${
+                                                                    <span className={`break-words font-mono text-base font-semibold tabular-nums ${
                                                                         isComplete ? 'text-[var(--theme-text-secondary)]' : 'text-[var(--theme-text-primary)]'
                                                                     }`}>
                                                                         {receivedQty}
                                                                         {(isBlindReceiving || item.quantityHidden) ? (
-                                                                            <span className="text-[11px] font-semibold text-[var(--theme-status-warning-text)] ml-1">{t('warehouse.receiptCountRecorded')}</span>
+                                                                            <span className="ml-1 text-xs font-semibold text-[var(--theme-status-warning-text)]">{t('warehouse.receiptCountRecorded')}</span>
                                                                         ) : (
                                                                             <span className="text-[var(--theme-text-secondary)]">/{expectedSellable}</span>
                                                                         )}
-                                                                        <span className="text-[11px] font-normal text-[var(--theme-text-secondary)] ml-1">× {sizeNum}{label}</span>
+                                                                        <span className="ml-1 text-xs font-normal text-[var(--theme-text-secondary)]">× {sizeNum}{label}</span>
                                                                     </span>
                                                                 );
                                                             }
 
                                                             return (
-                                                                <span className={`text-base sm:text-lg font-semibold font-mono tabular-nums leading-none ${
+                                                                <span className={`break-words font-mono text-base font-semibold tabular-nums ${
                                                                     isComplete ? 'text-[var(--theme-text-secondary)]' : 'text-[var(--theme-text-primary)]'
                                                                 }`}>
                                                                     {receivedQty}
                                                                     {(isBlindReceiving || item.quantityHidden) ? (
-                                                                        <span className="text-[11px] font-semibold text-[var(--theme-status-warning-text)] ml-1">{t('warehouse.receiptCountRecorded')}</span>
+                                                                        <span className="ml-1 text-xs font-semibold text-[var(--theme-status-warning-text)]">{t('warehouse.receiptCountRecorded')}</span>
                                                                     ) : (
                                                                         <span className="text-[var(--theme-text-secondary)]">/{expectedSellable}</span>
                                                                     )}
@@ -244,8 +241,8 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                                 </div>
 
                                                 {!isBlindReceiving && !item.quantityHidden && (
-                                                    <div className="hidden sm:block space-y-1.5">
-                                                        <div className="flex justify-between items-center text-[11px] font-medium text-[var(--theme-text-secondary)]">
+                                                    <div className="space-y-1.5">
+                                                        <div className="flex flex-wrap justify-between gap-2 text-xs font-medium text-[var(--theme-text-secondary)]">
                                                             <span>{t('warehouse.inboundVelocity')}</span>
                                                             <span className="font-mono tabular-nums">
                                                                 {isComplete ? t('warehouse.completePercent') : `${expectedSellable > 0 ? Math.min(100, Math.round((receivedQty / expectedSellable) * 100)) : 0}%`}
@@ -277,7 +274,7 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                                             packQuantity: item.packQuantity || product?.packQuantity || 1,
                                                             poNumber: po.poNumber || po.po_number
                                                         })}
-                                                        className="w-full min-h-[44px] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-subtle)]/80 text-[var(--theme-text-primary)] border border-[var(--theme-border)] text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer touch-manipulation active:scale-[0.98]"
+                                                        className="ui-btn ui-btn-secondary flex min-h-11 w-full items-center justify-center gap-2 text-sm"
                                                     >
                                                         <Printer size={14} className="text-[var(--theme-text-secondary)]" />
                                                         {t('warehouse.reprintLabel')}
@@ -319,7 +316,7 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                                                 setIsSplitReceiving(true);
                                                             }}
                                                             disabled={isSubmitting}
-                                                            className="w-full min-h-[44px] sm:min-h-[48px] bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 text-xs font-semibold rounded-xl flex items-center justify-center gap-2 shadow-[var(--shadow-sm)] active:scale-[0.98] transition-all cursor-pointer touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+                                                            className="ui-btn ui-btn-primary flex min-h-11 w-full items-center justify-center gap-2 text-sm disabled:opacity-50"
                                                         >
                                                             {isSubmitting ? (
                                                                 <Loader2 size={16} className="animate-spin" />
@@ -331,7 +328,7 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                                             )}
                                                         </button>
                                                     ) : (
-                                                        <div className="w-full py-2.5 px-4 text-[var(--theme-text-secondary)] border border-dashed border-[var(--theme-border)] rounded-xl text-xs font-medium text-center bg-[var(--theme-bg-subtle)]">
+                                                        <div className="w-full rounded-xl bg-[var(--theme-bg-subtle)] px-4 py-2.5 text-center text-sm text-[var(--theme-text-secondary)]">
                                                             {t('warehouse.accessRestricted')}
                                                         </div>
                                                     )
@@ -343,28 +340,28 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                             </div>
 
                             {allItemsReceived && (
-                                <div className="mt-5 pt-4 border-t border-[var(--theme-border)] flex flex-col sm:flex-row justify-between items-center gap-4">
+                                <div className="mt-5 flex min-w-0 flex-col gap-4 border-t border-[var(--theme-border)] pt-4 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="flex items-center gap-3">
                                         <div className="w-9 h-9 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] flex items-center justify-center shrink-0">
                                             <CheckCircle size={18} />
                                         </div>
                                         <div>
-                                            <p className="text-xs font-semibold text-[var(--theme-text-primary)]">
+                                            <p className="text-sm font-semibold text-[var(--theme-text-primary)]">
                                                 {t('warehouse.inboundVerified')}
                                             </p>
-                                            <p className="text-[11px] text-[var(--theme-text-secondary)] font-medium">
+                                            <p className="text-xs text-[var(--theme-text-secondary)]">
                                                 {t('warehouse.awaitingFinalManifest')}
                                             </p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                                    <div className="flex min-w-0 w-full flex-wrap gap-2 sm:w-auto">
                                         <button
                                             type="button"
                                             onClick={() => { setReviewPO(po); setShowReviewModal(true); }}
                                             disabled={isSubmitting}
-                                            className="px-4 py-2.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-subtle)]/80 text-[var(--theme-text-primary)] border border-[var(--theme-border)] text-xs font-semibold rounded-xl transition-all disabled:opacity-50 min-h-[44px] cursor-pointer touch-manipulation"
+                                            className="ui-btn ui-btn-secondary min-h-11 flex-1 text-sm disabled:opacity-50"
                                         >
-                                            {t('warehouse.reviewAction') || 'Review'}
+                                            {t('warehouse.reviewAction')}
                                         </button>
                                         <button
                                             type="button"
@@ -377,7 +374,7 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                                 }
                                             }}
                                             disabled={isSubmitting}
-                                            className="flex-1 sm:flex-initial px-6 py-2.5 bg-[var(--theme-status-success-bg)] bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-xl shadow-[var(--shadow-sm)] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 min-h-[44px] cursor-pointer touch-manipulation"
+                                            className="ui-btn ui-btn-primary flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 text-sm disabled:opacity-50"
                                         >
                                             {isSubmitting ? (
                                                 <Loader2 size={16} className="animate-spin" />
@@ -402,7 +399,7 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                     totalItems={filteredReceiveOrdersLength}
                     itemsPerPage={itemsPerPage}
                     onPageChange={setReceiveCurrentPage}
-                    itemName="manifests"
+                    itemName={t('warehouse.manifestPlural')}
                 />
             </div>
         </div>

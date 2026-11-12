@@ -67,6 +67,7 @@ export const receiving: TranslationBlock = {
     noApprovedPOs: { en: 'No Approved Purchase Orders', am: 'ምንም የተጸድቁ የግዢ ትዕዛዞች የሉም', or: 'Ajajoota bittaa mirkaneeffaman hin jiran' },
     approvedPOsWillAppear: { en: 'Approved Purchase Orders will appear here.', am: 'የተፈቀዱ የግዢ ትዕዛዞች እዚህ ይታያሉ።', or: 'Ajajoonni bittaa mirkanaa\'an asitti mul\'atu.' },
     noApprovedManifests: { en: 'No Approved Manifests', am: 'ምንም የተጸድቁ ዝርዝሮች የሉም', or: 'Gabaasa mirkanaa\'e hin jiru' },
+    manifestPlural: { en: 'manifests', am: 'ማኒፌስቶች', or: 'manifeestoota' },
     approvedManifestsWillAppear: { en: 'Approved Manifests will appear here.', am: 'የተፈቀዱ ዝርዝሮች እዚህ ይታያሉ።', or: 'Gabaasaaleen mirkanaa\'an asitti mul\'atu.' },
     approvedPOsNotice: {
         en: 'Approved POs appear at their destination warehouse or DC. Receivers see tasks assigned to them; ask the warehouse manager to assign the RECEIVE task in Fulfillment → Assign.',
