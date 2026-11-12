@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import type { Product } from '../../types';
-import { getSellUnit } from '../../utils/units';
+import { getEffectivePackageSize, getSellUnit } from '../../utils/units';
 import { logger } from '../../utils/logger';
 
 export async function handleAutoReplenish(product: Product) {
@@ -50,48 +50,61 @@ export async function handleAutoReplenish(product: Product) {
         }
     }
 
-    // Resolve package size and unit from other sites if missing on dest site product
-    const { data: siblingProducts } = await supabase
-        .from('products')
-        .select('size, unit')
-        .eq('sku', product.sku)
-        .not('size', 'is', null);
-
-    let sizeNum = 0;
-    let unitDef = getSellUnit(product.unit || '');
-    if (siblingProducts && siblingProducts.length > 0) {
-        const validProd = siblingProducts.find(p => p.size && parseFloat(p.size) > 0);
-        if (validProd) {
-            sizeNum = parseFloat(validProd.size);
-            unitDef = getSellUnit(validProd.unit || product.unit || '');
-        }
-    }
-    if (!sizeNum) {
-        sizeNum = parseFloat(product.size || '0');
-    }
-    const isWeightVol = (unitDef.category === 'weight' || unitDef.category === 'volume') && sizeNum > 0;
-
-    // Current stock in raw physical unit (Liters or Kgs if isWeightVol, else count)
-    // If product.size is set and > 0, the stock field stores package case count, so multiply.
-    // Otherwise, it is already stored as the raw physical unit.
-    const currentPhysicalStock = isWeightVol && product.size && parseFloat(product.size) > 0
-        ? product.stock * parseFloat(product.size)
-        : product.stock;
-
     const minStockVal = product.minStock || 0;
     const maxStockVal = product.maxStock || 0;
 
-    // Target stock in raw physical units
-    const targetPhysicalStock = maxStockVal > 0
-        ? Math.round(maxStockVal * 0.7)
+    // Target and deficit stay in the product's primary stock unit so package sizes never mask low-stock deficits
+    const targetStock = maxStockVal > 0
+        ? Math.max(Math.round(maxStockVal * 0.7), minStockVal)
         : (minStockVal * 2);
+    const stockDeficit = targetStock - product.stock;
+    if (stockDeficit <= 0) return;
 
-    const replenishPhysicalQty = targetPhysicalStock - currentPhysicalStock;
-    if (replenishPhysicalQty <= 0) return;
+    // Resolve package size and unit from active replenishment topology if missing on dest site product
+    const scopedSites = Array.from(new Set([destSiteId, ...sourceIds].filter(Boolean)));
+    const { data: siblingProducts } = (!product.size || parseFloat(product.size) <= 0)
+        ? await supabase
+            .from('products')
+            .select('size, unit, custom_attributes')
+            .eq('sku', product.sku)
+            .in('site_id', scopedSites)
+            .not('size', 'is', null)
+        : { data: null };
 
-    // Convert the physical quantity to case counts for expectedQty, rounded to the nearest integer case (minimum 1 case)
-    const finalExpectedQty = isWeightVol ? Math.max(1, Math.round(replenishPhysicalQty / sizeNum)) : replenishPhysicalQty;
-    const requestedMeasureQty = isWeightVol ? finalExpectedQty * sizeNum : undefined;
+    const validSibling = siblingProducts?.find((p: any) => p.size && parseFloat(p.size) > 0);
+    const resolvedSize = (product.size && parseFloat(product.size) > 0)
+        ? product.size
+        : validSibling?.size;
+    const resolvedUnit = (product.size && parseFloat(product.size) > 0)
+        ? (product.unit || '')
+        : (validSibling?.unit || product.unit || '');
+    const resolvedAttrs = (product.size && parseFloat(product.size) > 0)
+        ? product.customAttributes
+        : (validSibling?.custom_attributes ?? product.customAttributes);
+
+    const unitDef = getSellUnit(resolvedUnit);
+    const isWeightOrVolume = unitDef.category === 'weight' || unitDef.category === 'volume';
+    const rawSizeStr = resolvedSize ? String(resolvedSize).trim() : '';
+    const hasConfiguredSize = rawSizeStr.length > 0 && !Number.isNaN(parseFloat(rawSizeStr)) && parseFloat(rawSizeStr) > 0;
+    const isLooseMeasure = isWeightOrVolume && !hasConfiguredSize;
+
+    const sizeType = resolvedAttrs?.physical?.sizeType ? String(resolvedAttrs.physical.sizeType).trim() : '';
+    const hasEmbeddedUnit = /[a-zA-Z]$/.test(rawSizeStr);
+    const normalizedSizeInput = rawSizeStr && !hasEmbeddedUnit && sizeType
+        ? `${rawSizeStr}${sizeType}`
+        : rawSizeStr;
+    const effectivePackageSize = hasConfiguredSize
+        ? getEffectivePackageSize(unitDef.code, normalizedSizeInput)
+        : 1;
+
+    const finalExpectedQty = isLooseMeasure
+        ? Number(stockDeficit.toFixed(3))
+        : Math.max(1, Math.round(stockDeficit));
+    const requestedMeasureQty = isWeightOrVolume
+        ? (isLooseMeasure
+            ? finalExpectedQty
+            : Number((finalExpectedQty * effectivePackageSize).toFixed(3)))
+        : undefined;
 
     // 3. Look for existing DRAFT transfer manifest from sourceSiteId to destSiteId
     const { data: existingDrafts, error: draftError } = await supabase
@@ -119,7 +132,7 @@ export async function handleAutoReplenish(product: Product) {
         if (existingItemIndex > -1) {
             // Update quantity to current replenishment needs
             lineItems[existingItemIndex].expectedQty = finalExpectedQty;
-            if (isWeightVol) {
+            if (requestedMeasureQty !== undefined) {
                 lineItems[existingItemIndex].requestedMeasureQty = requestedMeasureQty;
             } else {
                 delete lineItems[existingItemIndex].requestedMeasureQty;
@@ -134,7 +147,7 @@ export async function handleAutoReplenish(product: Product) {
                 pickedQty: 0,
                 status: 'Pending'
             };
-            if (isWeightVol) {
+            if (requestedMeasureQty !== undefined) {
                 newItem.requestedMeasureQty = requestedMeasureQty;
             }
             lineItems.push(newItem);
@@ -170,7 +183,7 @@ export async function handleAutoReplenish(product: Product) {
                 sku: product.sku,
                 name: product.name,
                 expectedQty: finalExpectedQty,
-                ...(isWeightVol ? { requestedMeasureQty } : {}),
+                ...(requestedMeasureQty !== undefined ? { requestedMeasureQty } : {}),
                 pickedQty: 0,
                 status: 'Pending'
             }],

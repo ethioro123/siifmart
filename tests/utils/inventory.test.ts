@@ -156,6 +156,16 @@ describe('getEffectivePackageSize', () => {
     expect(getEffectivePackageSize('UNIT', '5')).toBe(5);
     expect(getEffectivePackageSize('PACK', '12')).toBe(12);
   });
+
+  it('normalizes explicit weight and volume suffixes relative to the sell unit', () => {
+    expect(getEffectivePackageSize('KG', '50g')).toBe(0.05);
+    expect(getEffectivePackageSize('KG', '500g')).toBe(0.5);
+    expect(getEffectivePackageSize('L', '250ml')).toBe(0.25);
+    expect(getEffectivePackageSize('L', '50ml')).toBe(0.05);
+    expect(getEffectivePackageSize('G', '1kg')).toBe(1000);
+    expect(getEffectivePackageSize('ML', '1.5L')).toBe(1500);
+    expect(getEffectivePackageSize('KG', '150kg')).toBe(150);
+  });
 });
 
 // ============================================================================

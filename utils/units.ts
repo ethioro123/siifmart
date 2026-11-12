@@ -197,16 +197,68 @@ export const formatPackagingDescription = (
     return pkgType || '';
 };
 
+const WEIGHT_UNIT_FACTOR_G: Record<string, number> = {
+    MG: 0.001,
+    G: 1,
+    KG: 1000,
+    QTL: 100000,
+    TON: 1000000
+};
+
+const VOLUME_UNIT_FACTOR_ML: Record<string, number> = {
+    ML: 1,
+    CL: 10,
+    L: 1000
+};
+
+const EXTRA_UNIT_SUFFIX_ALIASES: Record<string, string> = {
+    GM: 'G',
+    GMS: 'G',
+    GRAM: 'G',
+    GRAMS: 'G',
+    KGS: 'KG',
+    KILO: 'KG',
+    KILOS: 'KG',
+    KILOGRAM: 'KG',
+    KILOGRAMS: 'KG',
+    MLS: 'ML',
+    MILLILITER: 'ML',
+    MILLILITERS: 'ML',
+    MILLILITRE: 'ML',
+    MILLILITRES: 'ML',
+    LTR: 'L',
+    LTRS: 'L',
+    LITER: 'L',
+    LITERS: 'L',
+    LITRE: 'L',
+    LITRES: 'L'
+};
+
 /**
- * Normalizes and extracts the effective package size multiplier.
- * E.g., if unit is 'KG' and size is '1000' (meaning 1000g), returns 1 (1 KG).
+ * Normalizes and extracts the effective package size multiplier in terms of `unit`.
+ * E.g., ('KG', '500g') -> 0.5, ('L', '250ml') -> 0.25, ('KG', '1000') -> 1.
  */
 export const getEffectivePackageSize = (unit?: string | null, rawSize?: string | number | null): number => {
     if (!rawSize) return 1;
-    const parsed = typeof rawSize === 'number' ? rawSize : parseFloat(rawSize as string);
+    const rawStr = typeof rawSize === 'string' ? rawSize.trim() : String(rawSize);
+    const parsed = typeof rawSize === 'number' ? rawSize : parseFloat(rawStr);
     if (isNaN(parsed) || parsed <= 0) return 1;
 
     const sellUnit = getSellUnit(unit);
+    if (typeof rawSize === 'string') {
+        const suffixMatch = rawStr.match(/^[\d.]+\s*([a-zA-Z]+)$/);
+        if (suffixMatch) {
+            const rawSuffix = suffixMatch[1].toUpperCase();
+            const normalizedSuffix = EXTRA_UNIT_SUFFIX_ALIASES[rawSuffix] || getSellUnit(rawSuffix).code;
+            if (WEIGHT_UNIT_FACTOR_G[sellUnit.code] && WEIGHT_UNIT_FACTOR_G[normalizedSuffix]) {
+                return Number(((parsed * WEIGHT_UNIT_FACTOR_G[normalizedSuffix]) / WEIGHT_UNIT_FACTOR_G[sellUnit.code]).toFixed(6));
+            }
+            if (VOLUME_UNIT_FACTOR_ML[sellUnit.code] && VOLUME_UNIT_FACTOR_ML[normalizedSuffix]) {
+                return Number(((parsed * VOLUME_UNIT_FACTOR_ML[normalizedSuffix]) / VOLUME_UNIT_FACTOR_ML[sellUnit.code]).toFixed(6));
+            }
+        }
+    }
+
     if ((sellUnit.code === 'KG' || sellUnit.code === 'L' || sellUnit.code === 'TON' || sellUnit.code === 'QTL' || sellUnit.code === 'GAL') && parsed >= 100) {
         return parsed / 1000;
     }

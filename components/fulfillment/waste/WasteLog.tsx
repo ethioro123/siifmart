@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Trash2, Package, X, RefreshCw, AlertTriangle } from 'lucide-react';
 import { Product, PendingInventoryChange, User } from '../../../types';
 import { formatCompactNumber } from '../../../utils/formatting';
-import { CURRENCY_SYMBOL } from '../../../constants';
+import { getCountryProfile } from '../../../utils/localization';
 import { useCreateInventoryRequestMutation } from '../../../hooks/useInventoryRequestMutations';
 import { useData } from '../../../contexts/DataContext';
 import { resolveReceivingPolicy } from '../../../utils/receivingPolicy';
@@ -23,6 +23,7 @@ export const WasteLog: React.FC<WasteLogProps> = ({
 }) => {
     const { t } = useLanguage();
     const { settings, effectiveCountry } = useData();
+    const currencySymbol = getCountryProfile(effectiveCountry).currencySymbol;
     const isBlindMode = resolveReceivingPolicy(settings, effectiveCountry).blind;
     const isManagerOrHQ = ['group_ceo', 'country_managing_director', 'regional_operations_manager', 'country_operations_director', 'country_supply_chain_director', 'warehouse_manager', 'store_manager', 'inventory_manager'].includes((user?.role || '').toLowerCase());
     const hideSystemStock = isBlindMode && !isManagerOrHQ;
@@ -70,28 +71,28 @@ export const WasteLog: React.FC<WasteLogProps> = ({
     };
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
             {/* Input Form */}
-            <div className="lg:col-span-1 space-y-4">
-                <div className="bg-[var(--theme-bg-card)] p-5 rounded-2xl border border-[var(--theme-border)] space-y-4 shadow-xs">
-                    <h4 className="font-bold text-[var(--theme-text-primary)] text-sm border-b border-[var(--theme-border)] pb-3">
+            <div className="min-w-0 lg:col-span-1">
+                <div className="ui-panel min-w-0 space-y-4 p-4 sm:p-5">
+                    <h4 className="text-base font-semibold text-[var(--theme-text-primary)]">
                         {t('warehouse.addItemToLog')}
                     </h4>
 
                     <div>
-                        <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-semibold mb-1.5 block">
+                        <label className="mb-1.5 block text-sm font-medium text-[var(--theme-text-secondary)]">
                             {t('warehouse.productLabel')}
                         </label>
                         <select
                             value={selectedProductId}
                             onChange={(e) => setSelectedProductId(e.target.value)}
-                            className="w-full min-h-[44px] bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl p-3 text-[var(--theme-text-primary)] text-sm focus:border-primary outline-none touch-manipulation"
+                            className="ui-input min-h-11 w-full min-w-0 text-sm"
                             aria-label={t('warehouse.productLabel')}
                         >
                             <option value="">{t('warehouse.selectProductPrompt')}</option>
                             {products.map(p => (
                                 <option key={p.id} value={p.id}>
-                                    {hideSystemStock ? `${p.name} (${p.sku})` : `${p.name} (Stock: ${p.stock})`}
+                                    {hideSystemStock ? `${p.name} (${p.sku})` : `${p.name} (${t('warehouse.wasteStockOption', { count: p.stock })})`}
                                 </option>
                             ))}
                         </select>
@@ -99,7 +100,7 @@ export const WasteLog: React.FC<WasteLogProps> = ({
 
                     <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 min-w-0">
                         <div className="min-w-0">
-                            <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-semibold mb-1.5 block">
+                            <label className="mb-1.5 block text-sm font-medium text-[var(--theme-text-secondary)]">
                                 {t('warehouse.quantityLabel')}
                             </label>
                             <input
@@ -108,18 +109,18 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                 min="1"
                                 value={wasteQuantity}
                                 onChange={(e) => setWasteQuantity(e.target.value)}
-                                className="w-full min-h-[44px] bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl p-3 text-[var(--theme-text-primary)] text-sm font-mono font-bold focus:border-primary outline-none touch-manipulation tabular-nums"
+                                className="ui-input min-h-11 w-full min-w-0 font-mono tabular-nums"
                                 placeholder="0"
                             />
                         </div>
                         <div className="min-w-0">
-                            <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-semibold mb-1.5 block">
+                            <label className="mb-1.5 block text-sm font-medium text-[var(--theme-text-secondary)]">
                                 {t('warehouse.reasonLabel')}
                             </label>
                             <select
                                 value={wasteReason}
                                 onChange={(e) => setWasteReason(e.target.value)}
-                                className="w-full min-h-[44px] bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl p-3 text-[var(--theme-text-primary)] text-sm focus:border-primary outline-none touch-manipulation"
+                                className="ui-input min-h-11 w-full min-w-0 text-sm"
                                 aria-label={t('warehouse.reasonLabel')}
                             >
                                 <option value="Expired">{t('warehouse.reasonExpired')}</option>
@@ -132,20 +133,20 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                     </div>
 
                     <div>
-                        <label className="text-xs text-[var(--theme-text-secondary)] uppercase font-semibold mb-1.5 block">
+                        <label className="mb-1.5 block text-sm font-medium text-[var(--theme-text-secondary)]">
                             {t('warehouse.notesEvidenceLabel')}
                         </label>
                         <textarea
                             value={wasteNotes}
                             onChange={(e) => setWasteNotes(e.target.value)}
-                            className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl p-3 text-[var(--theme-text-primary)] text-sm focus:border-primary outline-none h-24 touch-manipulation"
+                            className="ui-input min-h-24 w-full min-w-0 resize-y text-sm"
                             placeholder={t('warehouse.describeDamagePlaceholder')}
                         />
                     </div>
 
                     <button
                         onClick={handleAddToBasket}
-                        className="w-full min-h-[44px] py-3 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs touch-manipulation active:scale-[0.99] cursor-pointer"
+                        className="ui-btn ui-btn-primary flex min-h-11 w-full items-center justify-center gap-2 text-sm"
                     >
                         <Plus size={18} /> {t('warehouse.addToBasket')}
                     </button>
