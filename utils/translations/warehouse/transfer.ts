@@ -1,6 +1,7 @@
 import { TranslationBlock } from '../types';
 
 export const transfer: any = {
+    filterTransferStatus: { en: 'Filter transfer status', am: 'የዝውውር ሁኔታ ያጣሩ', or: 'Haala dabarsaa calali' },
     // Leaf translation for the key "transfer" itself (e.g. t('warehouse.transfer'))
     en: 'Transfer',
     am: 'ማስተላለፍ',

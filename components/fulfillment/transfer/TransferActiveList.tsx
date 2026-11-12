@@ -89,22 +89,23 @@ export const TransferActiveList: React.FC<TransferActiveListProps> = ({
         const effectiveStatus = effectiveTransferStatus(transfer.transferStatus || 'Requested', childDispatch?.transferStatus);
 
         return (
-            <div
+            <button
                 key={transfer.id}
+                type="button"
                 onClick={() => {
                     setSelectedJob(transfer);
                     setIsDetailsOpen(true);
                 }}
-                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors shadow-sm ${
+                className={`flex min-h-14 w-full min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] ${
                     hasDisc
-                        ? 'bg-[var(--theme-status-danger-bg)] border-[var(--theme-status-danger-border)] border-[var(--theme-status-danger-border)]'
-                        : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] hover:border-[var(--theme-accent)]/50'
+                        ? 'bg-[var(--theme-status-danger-bg)]'
+                        : 'bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)]'
                 }`}
             >
                 {/* Left: ID + Discrepancy indicator */}
                 <div className="flex items-center gap-2.5 min-w-0">
-                    {hasDisc && <div className="w-2 h-2 rounded-full bg-[var(--theme-status-danger-bg)] animate-pulse shrink-0" />}
-                    <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)] text-sm truncate">
+                    {hasDisc && <div className="w-2 h-2 rounded-full bg-[var(--theme-status-danger)] shrink-0" aria-hidden="true" />}
+                    <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)] text-sm break-all">
                         {formatJobId(transfer)}
                     </span>
                     {(transfer.isInterRegion || (transfer.sourceRegionCode && transfer.destRegionCode && transfer.sourceRegionCode !== transfer.destRegionCode)) && (
@@ -116,9 +117,9 @@ export const TransferActiveList: React.FC<TransferActiveListProps> = ({
                 {/* Right: Status badge + Chevron */}
                 <div className="flex items-center gap-3 shrink-0">
                     <TransferStatusBadge status={effectiveStatus} />
-                    <ChevronRight size={16} className="text-[var(--theme-text-secondary)]" />
+                    <ChevronRight size={16} className="text-[var(--theme-text-secondary)]" aria-hidden="true" />
                 </div>
-            </div>
+            </button>
         );
     };
 
@@ -127,10 +128,10 @@ export const TransferActiveList: React.FC<TransferActiveListProps> = ({
             <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
                 <div className="flex items-center gap-2 flex-wrap">
                     <select
-                        aria-label={t('warehouse.putaway.search')}
+                        aria-label={t('warehouse.filterTransferStatus')}
                         value={transferStatusFilter}
                         onChange={(e) => setTransferStatusFilter(e.target.value as any)}
-                        className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3 py-2 text-xs font-semibold text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none min-h-[44px] transition-colors shadow-sm"
+                        className="ui-input min-h-11 min-w-0 max-w-full text-sm"
                     >
                         <option value="ALL">{t('warehouse.allTransfers')}</option>
                         <option value="Draft">{t('warehouse.draft')}</option>
@@ -159,7 +160,7 @@ export const TransferActiveList: React.FC<TransferActiveListProps> = ({
                 {setShowTransferArchive && (
                     <button
                         onClick={() => setShowTransferArchive(true)}
-                        className="px-3.5 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors min-h-[44px]"
+                        className="ui-action ui-action--secondary min-h-11 text-sm"
                     >
                         <FileText size={14} />
                         <span>{t('warehouse.archive')}</span>
@@ -171,8 +172,7 @@ export const TransferActiveList: React.FC<TransferActiveListProps> = ({
                 {/* ONGOING Section */}
                 <div>
                     <div className="flex items-center gap-2 mb-3">
-                        <div className="w-2 h-2 rounded-full bg-[var(--theme-status-warning-bg)]" />
-                        <h4 className="text-sm font-bold text-[var(--theme-text-primary)] uppercase tracking-wide">
+                        <h4 className="text-base font-semibold text-[var(--theme-text-primary)]">
                             {t('warehouse.ongoing')}
                         </h4>
                         <span className="text-xs font-mono tabular-nums text-[var(--theme-text-secondary)]">
@@ -197,9 +197,9 @@ export const TransferActiveList: React.FC<TransferActiveListProps> = ({
                             </div>
                         </>
                     ) : (
-                        <div className="text-center py-12 px-4 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-sm">
-                            <Truck size={32} className="mx-auto mb-2 text-[var(--theme-text-secondary)]/40" />
-                            <p className="text-xs text-[var(--theme-text-secondary)] font-medium">{t('warehouse.noOngoingTransfers')}</p>
+                        <div className="py-10 px-4 text-center">
+                            <Truck size={28} className="mx-auto mb-2 text-[var(--theme-text-secondary)]" aria-hidden="true" />
+                            <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.noOngoingTransfers')}</p>
                         </div>
                     )}
                 </div>
