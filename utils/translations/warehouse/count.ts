@@ -87,10 +87,14 @@ export const count: any = {
         or: 'Seenaa Lakkoofsaa'
     },
     recentVarianceAdjustments: {
-        en: 'Recent variance and cycle count adjustments',
-        am: 'የቅርብ ጊዜ ልዩነት እና የዑደት ቆጠራ ማስተካከያዎች',
-        or: 'Sirreeffama baqiyyaa fi lakkoofsa marsaa dhiyoo'
+        en: 'Recorded count and adjustment movements',
+        am: 'የተመዘገቡ የቆጠራ እና የማስተካከያ እንቅስቃሴዎች',
+        or: 'Sochii lakkoofsaa fi sirreeffamaa galmaa\'e'
     },
+    countMovementIn: { en: 'In', am: 'ገቢ', or: 'Seensa' },
+    countMovementOut: { en: 'Out', am: 'ወጪ', or: 'Baasa' },
+    countMovementTransfer: { en: 'Transfer', am: 'ማስተላለፍ', or: 'Dabarsa' },
+    countMovementAdjustment: { en: 'Adjustment', am: 'ማስተካከያ', or: 'Sirreeffama' },
     searchHistory: {
         en: 'Search history...',
         am: 'ታሪክ ፈልግ...',
