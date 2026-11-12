@@ -29,8 +29,7 @@ export const AssignJobCard: React.FC<AssignJobCardProps> = ({ job, isAssigned, i
         Low: 'warehouse.lowStatus', Normal: 'warehouse.normalStatus',
     };
     const statusLabel = job.status === 'In-Progress' ? t('warehouse.inProgress')
-        : job.status === 'Accepted' ? t('warehouse.acceptedStatus')
-            : job.status === 'Assigned' || job.status === 'Pending' ? t('warehouse.assignedFilter') : job.status;
+        : job.status === 'Pending' ? t('warehouse.assignedFilter') : job.status;
     return <article className={`min-w-0 border-b border-[var(--theme-border)] last:border-b-0 ${isSelected ? 'bg-[var(--theme-bg-subtle)]' : 'hover:bg-[var(--theme-bg-subtle)]'}`}>
         <div className="flex items-start gap-2 p-3">
             <button type="button" aria-pressed={isSelected} aria-label={t('warehouse.selectJobById', { id: formatJobId(job) })} onClick={() => { setSelectedJob(job); setIsDetailsOpen(false); }} className="min-h-11 min-w-0 flex-1 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]">

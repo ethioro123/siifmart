@@ -166,7 +166,6 @@ export const assign: any = {
     teamMemberFallback: { en: 'a team member', am: 'የቡድን አባል', or: 'miseensa garee' },
     jobTypeDispatch: { en: 'Dispatch', am: 'ማጓጓዣ', or: 'Ergama' },
     normalStatus: { en: 'Normal', am: 'መደበኛ', or: 'Idilee' },
-    acceptedStatus: { en: 'Accepted', am: 'ተቀባይነት ያገኘ', or: 'Fudhatame' },
     facilityUnavailable: {
         en: 'Facility unavailable',
         am: 'ተቋሙ አይገኝም',

@@ -21,6 +21,7 @@ import { LanguageProvider } from '../../contexts/LanguageContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { CountHeader } from '../../components/fulfillment/count/CountHeader';
 import { CountOperations } from '../../components/fulfillment/count/CountOperations';
+import { CountHistory } from '../../components/fulfillment/count/CountHistory';
 import { ReplenishHeader } from '../../components/fulfillment/replenish/ReplenishHeader';
 import { ReplenishList } from '../../components/fulfillment/replenish/ReplenishList';
 import { DriverHeader } from '../../components/fulfillment/drivers/DriverHeader';
@@ -68,6 +69,7 @@ const wasteProduct = { ...product, siteId: 'site-1', price: 1200, stock: 12 } as
 const wasteMovement = { id: 'movement-very-long-2026-001', siteId: 'site-1', productId: wasteProduct.id,
     productName: wasteProduct.name, type: 'OUT', quantity: 2, date: '2026-11-13T10:00:00Z',
     performedBy: 'warehouse-worker', reason: 'Waste: Expired' } as StockMovement;
+const countMovement = { ...wasteMovement, id: 'COUNT-VERY-LONG-MOVEMENT-2026-001', reason: 'Cycle Count adjustment' } as StockMovement;
 const countSession: WMSCountSession = {
     id: 'count-1', siteId: 'site-1', countryCode: 'ET', countType: 'Cycle', status: 'Active',
     items: [{ productId: product.id, name: product.name, sku: product.sku, location: product.location || null,
@@ -119,6 +121,7 @@ function Harness() {
             {view === 'dock-modal' && <DockAssignModal isOpen onClose={() => undefined} targetDock="OUTBOUND-VERY-LONG-DOCK-REFERENCE" stagingJobs={[longJob]} sites={sites} employees={[]} formatJobId={() => 'PICK-VERY-LONG-REFERENCE-ET-2026-001'} onAssignJobToDock={async () => undefined} />}
             {view === 'count-header' && <CountHeader countViewMode="Operations" setCountViewMode={() => undefined} countSessionStatus="Active" onCancelSession={() => undefined} isSubmitting={false} />}
             {view === 'count-operations' && <CountOperations products={[product]} user={null} session={countSession} isLoading={false} onStart={async () => undefined} onRecordCount={async () => undefined} onComplete={async () => undefined} addNotification={() => undefined} />}
+            {view === 'count-history' && <><CountHistory movements={[countMovement]} products={[wasteProduct]} setSelectedJob={item => setOpenedQueueJob(item.id)} setIsDetailsOpen={() => undefined} /><output data-opened-queue-job>{openedQueueJob}</output></>}
             {view === 'replenish-header' && <ReplenishHeader viewMode={mode} setViewMode={setMode} filteredProducts={[product]} products={[product]} replenishSearch={search} setReplenishSearch={setSearch} replenishFilter="all" setReplenishFilter={() => undefined} isReplenishFilterDropdownOpen={false} setIsReplenishFilterDropdownOpen={() => undefined} replenishSortBy="urgency" setReplenishSortBy={() => undefined} isReplenishSortDropdownOpen={false} setIsReplenishSortDropdownOpen={() => undefined} selectedReplenishItems={new Set()} setSelectedReplenishItems={() => undefined} isSubmitting={false} setIsSubmitting={() => undefined} wmsJobsService={{}} addNotification={() => undefined} activeSite={sites[0]} />}
             {view === 'replenish-list' && <ReplenishList sortedReplenishItems={[product]} paginatedReplenishItems={[product]} replenishCurrentPage={1} replenishTotalPages={1} REPLENISH_ITEMS_PER_PAGE={10} setReplenishCurrentPage={() => undefined} selectedReplenishItems={new Set()} setSelectedReplenishItems={() => undefined} expandedReplenishItem={expandedReplenishItem} setExpandedReplenishItem={setExpandedReplenishItem} creatingReplenishTask={null} setCreatingReplenishTask={() => undefined} sales={[]} wmsJobsService={{}} addNotification={() => undefined} activeSite={sites[0]} />}
             {view === 'replenish-missing-ceiling' && <ReplenishList sortedReplenishItems={[{ ...product, maxStock: 0 }]} paginatedReplenishItems={[{ ...product, maxStock: 0 }]} replenishCurrentPage={1} replenishTotalPages={1} REPLENISH_ITEMS_PER_PAGE={10} setReplenishCurrentPage={() => undefined} selectedReplenishItems={new Set()} setSelectedReplenishItems={() => undefined} expandedReplenishItem={product.id} setExpandedReplenishItem={() => undefined} creatingReplenishTask={null} setCreatingReplenishTask={() => undefined} sales={[]} wmsJobsService={{}} addNotification={() => undefined} activeSite={sites[0]} />}

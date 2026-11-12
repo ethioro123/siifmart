@@ -223,6 +223,28 @@ test('assignment queue job selection works from the keyboard', async ({ page }) 
 
 for (const language of ['en', 'am', 'or']) {
     for (const width of [320, 390]) {
+        test(`count history fits ${width}px at 200% text in ${language}`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 844 });
+            await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
+            await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=count-history');
+            await expect(page.getByText('COUNT-VERY-LONG-MOVEMENT-2026-001')).toBeVisible();
+            await expect(page.getByText('98.5%')).toHaveCount(0);
+            await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        });
+    }
+}
+
+test('count history opens a movement from the keyboard', async ({ page }) => {
+    await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=count-history');
+    const row = page.getByRole('button', { name: /COUNT-VERY-LONG-MOVEMENT-2026-001/ });
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-opened-queue-job]')).toHaveText('COUNT-VERY-LONG-MOVEMENT-2026-001');
+});
+
+for (const language of ['en', 'am', 'or']) {
+    for (const width of [320, 390]) {
         test(`labels product and bay modes fit ${width}px at 200% text in ${language}`, async ({ page }) => {
             await page.setViewportSize({ width, height: 844 });
             await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
