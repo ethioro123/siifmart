@@ -89,10 +89,10 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
                     >
                         {/* Header Row */}
                         <div
-                            className="p-4 flex items-center justify-between cursor-pointer gap-3"
+                            className="p-4 flex flex-wrap items-center justify-between cursor-pointer gap-3 min-w-0"
                             onClick={() => setExpandedReplenishItem(isExpanded ? null : p.id)}
                         >
-                            <div className="flex items-center gap-3.5 min-w-0">
+                            <div className="flex flex-1 items-center gap-3.5 min-w-0">
                                 {/* Checkbox */}
                                 <div
                                     className="relative cursor-pointer shrink-0"
@@ -132,15 +132,15 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
 
                                 {/* Title & Details */}
                                 <div className="min-w-0">
-                                    <p className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight leading-snug mb-1 uppercase truncate">
+                                    <p className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight leading-snug mb-1 uppercase break-words">
                                         {p.name}
                                     </p>
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <span className="text-[11px] font-mono tabular-nums text-[var(--theme-text-secondary)] font-medium uppercase">
+                                        <span className="text-[11px] font-mono tabular-nums text-[var(--theme-text-secondary)] font-medium uppercase break-all">
                                             {p.sku}
                                         </span>
                                         <span className="w-1 h-1 rounded-full bg-[var(--theme-border)]" />
-                                        <span className="text-[11px] font-mono tabular-nums text-[var(--theme-accent)] font-semibold bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-2 py-0.5 rounded-md uppercase">
+                                        <span className="text-[11px] font-mono tabular-nums text-[var(--theme-accent)] font-semibold bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-2 py-0.5 rounded-md uppercase break-all">
                                             {p.location || 'FLOOR-X'}
                                         </span>
                                     </div>
@@ -148,7 +148,7 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
                             </div>
 
                             {/* Right side indicators */}
-                            <div className="flex items-center gap-4 sm:gap-6 shrink-0">
+                            <div className="flex items-center justify-between gap-4 sm:gap-6 min-w-0 w-full sm:w-auto sm:shrink-0">
                                 <div className="hidden sm:flex flex-col items-end">
                                     <p className="text-[11px] text-[var(--theme-text-secondary)] font-medium uppercase tracking-wider mb-1">
                                         {t('warehouse.statusLabel')}

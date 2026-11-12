@@ -10,8 +10,16 @@ import { WasteHeader } from '../../components/fulfillment/waste/WasteHeader';
 import { AssignJobCard } from '../../components/fulfillment/assign/AssignJobCard';
 import { DockAssignModal } from '../../components/fulfillment/docks/components/DockAssignModal';
 import { LanguageProvider } from '../../contexts/LanguageContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { CountHeader } from '../../components/fulfillment/count/CountHeader';
+import { CountOperations } from '../../components/fulfillment/count/CountOperations';
+import { ReplenishHeader } from '../../components/fulfillment/replenish/ReplenishHeader';
+import { ReplenishList } from '../../components/fulfillment/replenish/ReplenishList';
+import { DriverHeader } from '../../components/fulfillment/drivers/DriverHeader';
+import { DriverJobBoard } from '../../components/fulfillment/drivers/DriverJobBoard';
 import type { ReturnSale } from '../../services/fulfillment-returns.service';
-import type { Site, WMSJob } from '../../types';
+import type { WMSCountSession } from '../../services/wms-counts.service';
+import type { Product, Site, WMSJob } from '../../types';
 import '../../index.css';
 
 const labels: Record<string, string> = {
@@ -38,8 +46,20 @@ const sale: ReturnSale = {
     receiptNumber: 'ADD-VERY-LONG-RECEIPT-REFERENCE-2026-001',
     items: [{ id: 'item-1', productId: 'product-1', name: 'Extra Long Baby Formula Product Name for the Narrowest Mobile Return Screen', quantity: 12, price: 1500 }],
 };
+const product = {
+    id: 'product-1', name: 'Extra Long Baby Formula Product Name for the Narrowest Mobile Replenishment Screen',
+    sku: 'ET-VERY-LONG-BABY-FORMULA-SKU-2026-001', location: 'FORWARD-PICK-VERY-LONG-LOCATION-ABC',
+    stock: 0, minStock: 12, maxStock: 100,
+} as Product;
+const countSession: WMSCountSession = {
+    id: 'count-1', siteId: 'site-1', countryCode: 'ET', countType: 'Cycle', status: 'Active',
+    items: [{ productId: product.id, name: product.name, sku: product.sku, location: product.location || null,
+        countedQty: null, status: 'Pending', hasVariance: false, recountsDone: 0, canCount: true }],
+};
+const readyJob = { ...longJob, id: 'dispatch-1', type: 'DISPATCH', transferStatus: 'Packed', location: 'Dock D1' } as WMSJob;
 
 function Harness() {
+    const { t: localeT } = useLanguage();
     const [mode, setMode] = useState<'Process' | 'History'>('Process');
     const [filter, setFilter] = useState<'all' | 'pending' | 'in-progress' | 'completed'>('all');
     const [search, setSearch] = useState('');
@@ -56,6 +76,12 @@ function Harness() {
             {view === 'waste-header' && <WasteHeader wasteViewMode="Log" setWasteViewMode={() => undefined} />}
             {view === 'assign-card' && <AssignJobCard job={longJob} isAssigned={false} isSelected={false} setSelectedJob={() => undefined} setIsDetailsOpen={() => undefined} sites={sites} employees={[]} />}
             {view === 'dock-modal' && <DockAssignModal isOpen onClose={() => undefined} targetDock="OUTBOUND-VERY-LONG-DOCK-REFERENCE" stagingJobs={[longJob]} sites={sites} employees={[]} formatJobId={() => 'PICK-VERY-LONG-REFERENCE-ET-2026-001'} onAssignJobToDock={async () => undefined} />}
+            {view === 'count-header' && <CountHeader countViewMode="Operations" setCountViewMode={() => undefined} countSessionStatus="Active" onCancelSession={() => undefined} isSubmitting={false} />}
+            {view === 'count-operations' && <CountOperations products={[product]} user={null} session={countSession} isLoading={false} onStart={async () => undefined} onRecordCount={async () => undefined} onComplete={async () => undefined} addNotification={() => undefined} />}
+            {view === 'replenish-header' && <ReplenishHeader viewMode={mode} setViewMode={setMode} filteredProducts={[product]} products={[product]} replenishSearch={search} setReplenishSearch={setSearch} replenishFilter="all" setReplenishFilter={() => undefined} isReplenishFilterDropdownOpen={false} setIsReplenishFilterDropdownOpen={() => undefined} replenishSortBy="urgency" setReplenishSortBy={() => undefined} isReplenishSortDropdownOpen={false} setIsReplenishSortDropdownOpen={() => undefined} selectedReplenishItems={new Set()} setSelectedReplenishItems={() => undefined} isSubmitting={false} setIsSubmitting={() => undefined} wmsJobsService={{}} addNotification={() => undefined} activeSite={sites[0]} />}
+            {view === 'replenish-list' && <ReplenishList sortedReplenishItems={[product]} paginatedReplenishItems={[product]} replenishCurrentPage={1} replenishTotalPages={1} REPLENISH_ITEMS_PER_PAGE={10} setReplenishCurrentPage={() => undefined} selectedReplenishItems={new Set()} setSelectedReplenishItems={() => undefined} expandedReplenishItem={null} setExpandedReplenishItem={() => undefined} creatingReplenishTask={null} setCreatingReplenishTask={() => undefined} sales={[]} wmsJobsService={{}} addNotification={() => undefined} activeSite={sites[0]} />}
+            {view === 'driver-header' && <DriverHeader t={localeT} user={null} employees={[]} activeSite={sites[0]} viewMode="Active" setViewMode={() => undefined} isSubmitting={false} refreshData={async () => undefined} activeCount={12} onDispatch={() => undefined} />}
+            {view === 'driver-board' && <DriverJobBoard filteredJobs={[readyJob]} sites={sites} setSelectedJob={() => undefined} setIsDetailsOpen={() => undefined} globalSearch="" />}
         </main>
     );
 }

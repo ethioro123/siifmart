@@ -195,14 +195,14 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                 ) : step === 'QUANTITIES' ? (
                     <>
                         {/* Progress summary */}
-                        <div className="mx-4 sm:mx-5 mt-4 p-3 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl flex items-center justify-between shrink-0">
-                            <div>
+                        <div className="mx-4 sm:mx-5 mt-4 p-3 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl flex flex-wrap items-center justify-between gap-2 shrink-0">
+                            <div className="min-w-0">
                                 <p className="text-xs font-semibold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]">{t('warehouse.driverHub.delivering')}</p>
                                 <p className="text-base sm:text-lg font-bold text-[var(--theme-text-primary)] font-mono tabular-nums">{totalDelivered} <span className="text-xs text-[var(--theme-text-muted)] font-normal">/ {totalDispatched}</span></p>
                             </div>
-                            <div className="text-right">
+                            <div className="text-right min-w-0">
                                 <p className="text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.driverHub.to')}</p>
-                                <p className="text-xs sm:text-sm font-semibold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] truncate max-w-[180px]">{destSite?.name || t('warehouse.driverHub.localHub')}</p>
+                                <p className="text-xs sm:text-sm font-semibold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] break-words">{destSite?.name || t('warehouse.driverHub.localHub')}</p>
                             </div>
                         </div>
 
@@ -221,8 +221,8 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                                     <Package size={16} className={isFull ? 'text-[var(--theme-status-success-text)]' : isShort ? 'text-[var(--theme-status-warning-text)]' : 'text-[var(--theme-text-muted)]'} />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <p className="text-xs font-semibold text-[var(--theme-text-primary)] truncate">{line.name}</p>
-                                                    <p className="text-[11px] font-mono text-[var(--theme-text-secondary)]">{line.sku}</p>
+                                                    <p className="text-xs font-semibold text-[var(--theme-text-primary)] break-words">{line.name}</p>
+                                                    <p className="text-[11px] font-mono text-[var(--theme-text-secondary)] break-all">{line.sku}</p>
                                                 </div>
                                             </div>
                                             <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto border-t border-[var(--theme-border)] sm:border-t-0 pt-2 sm:pt-0 shrink-0">

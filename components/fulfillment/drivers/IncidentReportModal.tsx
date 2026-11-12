@@ -117,12 +117,12 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
                     ) : (
                         <>
                             {/* Type Selection */}
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 min-w-0">
                                 {issueTypes.map((type) => (
                                     <button
                                         key={type.id}
                                         onClick={() => setIssueType(type.id)}
-                                        className={`flex items-center gap-2.5 p-2.5 min-h-[44px] rounded-xl border transition-all active:scale-[0.98] touch-manipulation ${
+                                        className={`flex items-center gap-2.5 p-2.5 min-h-[44px] min-w-0 rounded-xl border transition-all active:scale-[0.98] touch-manipulation ${
                                             issueType === type.id
                                                 ? 'bg-[var(--theme-bg-card)] border-[var(--theme-primary)] text-[var(--theme-text-primary)] ring-1 ring-[var(--theme-primary)]/30'
                                                 : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
@@ -131,7 +131,7 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
                                         <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${type.bg}`}>
                                             <type.icon size={14} className={type.color} />
                                         </div>
-                                        <span className="text-xs font-medium text-left leading-tight truncate">{type.label}</span>
+                                        <span className="text-xs font-medium text-left leading-tight min-w-0 break-words">{type.label}</span>
                                     </button>
                                 ))}
                             </div>

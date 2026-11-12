@@ -81,16 +81,16 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
                     onClick={() => void start('Cycle')}
                     className="ui-card p-5 text-left hover:border-[var(--theme-accent)]/40 disabled:opacity-60"
                 >
-                    <span className="flex items-center gap-3 font-semibold text-[var(--theme-text-primary)]"><RotateCcw size={20} />{t('warehouse.dailyCycleCount')}</span>
-                    <span className="block mt-2 text-xs text-[var(--theme-text-secondary)]">{t('warehouse.dailyCycleCountDesc')}</span>
+                    <span className="flex items-center gap-3 font-semibold text-[var(--theme-text-primary)] break-words"><RotateCcw size={20} className="shrink-0" />{t('warehouse.dailyCycleCount')}</span>
+                    <span className="block mt-2 text-xs text-[var(--theme-text-secondary)] break-words">{t('warehouse.dailyCycleCountDesc')}</span>
                 </button>
                 <button
                     disabled={isLoading || isStarting}
                     onClick={() => void start('Spot')}
                     className="ui-card p-5 text-left hover:border-[var(--theme-accent)]/40 disabled:opacity-60"
                 >
-                    <span className="flex items-center gap-3 font-semibold text-[var(--theme-text-primary)]"><Search size={20} />{t('warehouse.spotCheck')}</span>
-                    <span className="block mt-2 text-xs text-[var(--theme-text-secondary)]">{t('warehouse.spotCheckDesc')}</span>
+                    <span className="flex items-center gap-3 font-semibold text-[var(--theme-text-primary)] break-words"><Search size={20} className="shrink-0" />{t('warehouse.spotCheck')}</span>
+                    <span className="block mt-2 text-xs text-[var(--theme-text-secondary)] break-words">{t('warehouse.spotCheckDesc')}</span>
                 </button>
             </div>
         );
@@ -108,23 +108,23 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
                 const mayEnterCount = item.status === 'Pending' || item.canCount;
                 return (
                     <div key={item.productId} className="flex flex-wrap items-center justify-between gap-3 ui-card p-3 sm:p-4">
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)]">
                                 {product?.image ? <img src={product.image} alt="" className="h-full w-full object-cover" /> : <Package size={18} className="text-[var(--theme-text-secondary)]" />}
                             </div>
                             <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold text-[var(--theme-text-primary)]">{item.name}</p>
-                                <div className="flex items-center gap-1 font-mono text-xs text-[var(--theme-accent)] font-bold bg-[var(--theme-bg-subtle)] px-2 py-0.5 rounded border border-[var(--theme-border)] w-fit mt-1">
+                                <p className="break-words text-sm font-semibold text-[var(--theme-text-primary)]">{item.name}</p>
+                                <div className="flex flex-wrap items-center gap-1 font-mono text-xs text-[var(--theme-accent)] font-bold bg-[var(--theme-bg-subtle)] px-2 py-0.5 rounded border border-[var(--theme-border)] max-w-full w-fit mt-1">
                                     <MapPin size={11} className="shrink-0" />
-                                    <span>{item.location || t('warehouse.nA')}</span>
-                                    <span className="text-[var(--theme-text-secondary)] font-normal">· {item.sku}</span>
+                                    <span className="min-w-0 break-all">{item.location || t('warehouse.nA')}</span>
+                                    <span className="text-[var(--theme-text-secondary)] font-normal min-w-0 break-all">· {item.sku}</span>
                                 </div>
                                 {item.hasVariance && <p className="mt-1 text-xs font-semibold text-[var(--theme-status-warning-text)]">{t('warehouse.varianceDetectedRecount')}</p>}
                                 {item.status === 'Counted' && !item.hasVariance && <p className="mt-1 text-xs font-semibold text-[var(--theme-status-success-text)]">{t('warehouse.countRecorded')}</p>}
                             </div>
                         </div>
                         {mayEnterCount ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
                                 <input
                                     type="number" min="0" step="any" inputMode="decimal"
                                     aria-label={t('warehouse.physicalCountForSku', { sku: item.sku })}
@@ -142,7 +142,7 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
                                 <button
                                     type="button" disabled={savingId === item.productId || isLoading}
                                     onClick={() => void saveCount(item)}
-                                    className="min-h-[44px] rounded-xl bg-[var(--theme-accent)] px-3 text-sm font-semibold text-[var(--theme-text-primary)] disabled:opacity-60"
+                                    className="min-h-[44px] min-w-0 max-w-full rounded-xl bg-[var(--theme-accent)] px-3 text-sm font-semibold text-[var(--theme-text-primary)] break-words disabled:opacity-60"
                                 >
                                     {savingId === item.productId
                                         ? t('warehouse.savingProgress')
@@ -163,7 +163,7 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
 
             <div className="flex justify-end border-t border-[var(--theme-border)] pt-3">
                 <button type="button" disabled={!canFinish || isFinishing || isLoading} onClick={() => void finish()}
-                    className="flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--theme-accent)] px-5 font-semibold text-[var(--theme-text-primary)] disabled:cursor-not-allowed disabled:opacity-50">
+                    className="flex min-h-[44px] min-w-0 max-w-full items-center gap-2 rounded-xl bg-[var(--theme-accent)] px-5 font-semibold text-[var(--theme-text-primary)] break-words disabled:cursor-not-allowed disabled:opacity-50">
                     <Send size={16} />{isFinishing ? t('warehouse.submittingProgress') : t('warehouse.completeAndSubmitVariances')}
                 </button>
             </div>

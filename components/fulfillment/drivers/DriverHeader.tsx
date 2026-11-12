@@ -34,12 +34,12 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({
                         <Truck size={15} className="sm:w-[18px] sm:h-[18px]" />
                     </div>
                     <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 sm:gap-2">
-                            <h2 className="text-xs sm:text-base font-bold text-[var(--theme-text-primary)] tracking-tight leading-tight truncate">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+                            <h2 className="text-xs sm:text-base font-bold text-[var(--theme-text-primary)] tracking-tight leading-tight break-words min-w-0">
                                 {t('warehouse.driverHub.driverTitle')} {t('warehouse.driverHub.hubTitle')}
                             </h2>
                             {activeCount !== undefined ? (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] shrink-0">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] break-words">
                                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)]" />
                                     {t('warehouse.driverHub.activeCountSuffix', { count: activeCount })}
                                 </span>
@@ -47,7 +47,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({
                                 <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[var(--theme-status-success-bg)] shrink-0" />
                             )}
                         </div>
-                        <p className="hidden sm:block text-xs text-[var(--theme-text-secondary)] font-medium mt-0.5 truncate">
+                        <p className="hidden sm:block text-xs text-[var(--theme-text-secondary)] font-medium mt-0.5 break-words">
                             {user?.name || t('warehouse.driverFallback')} • {activeSite?.name || t('warehouse.centralOpsArea')}
                         </p>
                     </div>
@@ -63,12 +63,12 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({
                 </button>
             </div>
 
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-                {onDispatch && <button type="button" onClick={onDispatch} className="min-h-11 shrink-0 rounded-xl border border-[var(--theme-border)] px-3 text-xs font-semibold text-[var(--theme-primary)]">{t('warehouse.driverHub.outboundDispatch')}</button>}
-                <div className="bg-[var(--theme-bg-subtle)] p-0.5 sm:p-1 rounded-full border border-[var(--theme-border)] flex gap-1 w-full sm:w-auto flex-1 sm:flex-initial">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
+                {onDispatch && <button type="button" onClick={onDispatch} className="min-h-11 min-w-0 max-w-full w-full sm:w-auto rounded-xl border border-[var(--theme-border)] px-3 text-xs font-semibold text-[var(--theme-primary)] break-words">{t('warehouse.driverHub.outboundDispatch')}</button>}
+                <div className="bg-[var(--theme-bg-subtle)] p-0.5 sm:p-1 rounded-full border border-[var(--theme-border)] flex gap-1 w-full sm:w-auto min-w-0 flex-1 sm:flex-initial">
                     <button
                         onClick={() => setViewMode('Active')}
-                        className={`flex-1 sm:flex-initial min-h-[34px] sm:min-h-[44px] px-3 sm:px-4 py-1 sm:py-2 rounded-full text-xs font-semibold transition-all touch-manipulation flex items-center justify-center whitespace-nowrap cursor-pointer ${
+                        className={`flex-1 sm:flex-initial min-w-0 min-h-[34px] sm:min-h-[44px] px-3 sm:px-4 py-1 sm:py-2 rounded-full text-xs font-semibold break-words text-center transition-all touch-manipulation flex items-center justify-center cursor-pointer ${
                             viewMode === 'Active'
                                 ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
                                 : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)]'
@@ -78,7 +78,7 @@ export const DriverHeader: React.FC<DriverHeaderProps> = ({
                     </button>
                     <button
                         onClick={() => setViewMode('History')}
-                        className={`flex-1 sm:flex-initial min-h-[34px] sm:min-h-[44px] px-3 sm:px-4 py-1 sm:py-2 rounded-full text-xs font-semibold transition-all touch-manipulation flex items-center justify-center whitespace-nowrap cursor-pointer ${
+                        className={`flex-1 sm:flex-initial min-w-0 min-h-[34px] sm:min-h-[44px] px-3 sm:px-4 py-1 sm:py-2 rounded-full text-xs font-semibold break-words text-center transition-all touch-manipulation flex items-center justify-center cursor-pointer ${
                             viewMode === 'History'
                                 ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
                                 : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)]'

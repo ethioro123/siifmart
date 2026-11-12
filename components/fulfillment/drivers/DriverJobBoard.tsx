@@ -29,9 +29,9 @@ export const DriverJobBoard: React.FC<DriverJobBoardProps> = ({ filteredJobs, si
 
     return <section className="space-y-2">
         <button type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded}
-            className="flex min-h-11 w-full items-center justify-between rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 text-xs font-semibold text-[var(--theme-text-primary)]">
-            <span>{t('warehouse.driverHub.awaitingDispatchRelease', { count: jobs.length })}</span>
-            {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] px-3 text-xs font-semibold text-[var(--theme-text-primary)]">
+            <span className="min-w-0 break-words">{t('warehouse.driverHub.awaitingDispatchRelease', { count: jobs.length })}</span>
+            {expanded ? <ChevronUp size={16} className="shrink-0" /> : <ChevronDown size={16} className="shrink-0" />}
         </button>
         {expanded && <>
             <p className="px-1 text-xs text-[var(--theme-text-secondary)]">{t('warehouse.driverHub.dispatchNotice')}</p>
@@ -41,8 +41,8 @@ export const DriverJobBoard: React.FC<DriverJobBoardProps> = ({ filteredJobs, si
                 className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3 text-left text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-primary)]">
                 <Truck size={18} className="shrink-0 text-[var(--theme-primary)]" />
                 <span className="min-w-0 flex-1">
-                    <span className="block font-mono text-xs font-semibold">#{formatJobId(job)} · {getShipmentUnits(job)} units</span>
-                    <span className="block truncate text-xs text-[var(--theme-text-secondary)]">{sites.find(site => site.id === job.destSiteId)?.name || 'Customer'} · {job.location || 'Staging'}</span>
+                    <span className="block font-mono text-xs font-semibold break-all">#{formatJobId(job)} · {getShipmentUnits(job)} units</span>
+                    <span className="block break-words text-xs text-[var(--theme-text-secondary)]">{sites.find(site => site.id === job.destSiteId)?.name || 'Customer'} · {job.location || 'Staging'}</span>
                 </span>
                 <ArrowRight size={16} className="shrink-0" />
             </button>)}

@@ -144,7 +144,7 @@ export const DriversHistory: React.FC<DriversHistoryProps> = ({
                                     className="flex flex-col md:flex-row items-start md:items-center gap-3 md:gap-6 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:border-[var(--theme-primary)]/30 rounded-2xl p-4 transition-colors cursor-pointer shadow-xs w-full min-h-[52px] touch-manipulation"
                                 >
                                     <div className="w-full md:w-44 flex flex-col justify-center shrink-0">
-                                        <span className="text-xs font-mono font-semibold text-[var(--theme-primary)]">#{formatJobId(job)}</span>
+                                        <span className="text-xs font-mono font-semibold text-[var(--theme-primary)] break-all">#{formatJobId(job)}</span>
                                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">{formatDateTime(job.updatedAt || job.createdAt)}</p>
                                     </div>
 
@@ -156,10 +156,10 @@ export const DriversHistory: React.FC<DriversHistoryProps> = ({
                                         </div>
                                         <div className="min-w-0 flex-1">
                                             <p className="text-[11px] text-[var(--theme-text-secondary)] font-medium mb-0.5">{t('warehouse.driverHub.destination')}</p>
-                                            <h6 className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight truncate">{destSite?.name || t('warehouse.driverHub.customer')}</h6>
+                                            <h6 className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight break-words">{destSite?.name || t('warehouse.driverHub.customer')}</h6>
                                             <div className="flex items-center gap-1.5 mt-1 text-xs text-[var(--theme-text-secondary)]">
                                                 <UserCheck size={13} className="text-[var(--theme-primary)] shrink-0" />
-                                                <span className="truncate">
+                                                <span className="min-w-0 break-words">
                                                     {t('warehouse.driverHub.deliveredBy')}: {job.resolvedUser?.name || t('warehouse.driverHub.driver')}{job.resolvedUser?.displayId ? ` (${job.resolvedUser.displayId})` : ''}
                                                 </span>
                                             </div>

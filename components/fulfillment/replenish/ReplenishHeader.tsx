@@ -72,13 +72,13 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
     return (
         <div className="ui-card p-2 sm:p-5 shadow-xs mb-2">
             {/* Mobile compact top row */}
-            <div className="flex sm:hidden items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex sm:hidden flex-wrap items-center justify-between gap-2 mb-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <RefreshCw size={14} className="text-[var(--theme-accent)] shrink-0" />
-                    <span className="text-xs font-bold text-[var(--theme-text-primary)] truncate">
+                    <span className="text-xs font-bold text-[var(--theme-text-primary)] min-w-0 break-words">
                         {t('warehouse.replenish')}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] shrink-0">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] break-words">
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-warning-bg)]" />
                         {t('warehouse.alertsCount', { count: alertCount })}
                     </span>
@@ -104,13 +104,13 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <div className="flex flex-wrap items-center gap-2 w-full md:w-auto min-w-0">
                     {/* View Mode Segmented Control */}
                     {setViewMode && (
-                        <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] p-0.5 sm:p-1 rounded-lg sm:rounded-xl flex items-center">
+                        <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] p-0.5 sm:p-1 rounded-lg sm:rounded-xl flex flex-wrap items-center max-w-full min-w-0">
                             <button
                                 onClick={() => setViewMode('Process')}
-                                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors min-h-[30px] sm:min-h-[36px] ${
+                                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-xs font-semibold uppercase tracking-wider break-words transition-colors min-h-[30px] sm:min-h-[36px] max-w-full ${
                                     viewMode === 'Process'
                                         ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs'
                                         : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
@@ -120,7 +120,7 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
                             </button>
                             <button
                                 onClick={() => setViewMode('History')}
-                                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors min-h-[30px] sm:min-h-[36px] ${
+                                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-xs font-semibold uppercase tracking-wider break-words transition-colors min-h-[30px] sm:min-h-[36px] max-w-full ${
                                     viewMode === 'History'
                                         ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs'
                                         : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
@@ -134,20 +134,20 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
                     {viewMode === 'Process' && (
                         <>
                             {/* Status Filter Dropdown */}
-                            <div className="relative">
+                            <div className="relative min-w-0 max-w-full">
                                 <button
                                     onClick={() => setIsReplenishFilterDropdownOpen(!isReplenishFilterDropdownOpen)}
-                                    className="flex items-center gap-1.5 px-3 py-2 bg-[var(--theme-bg-card)] rounded-xl border border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider transition-colors min-h-[44px]"
+                                    className="flex items-center gap-1.5 px-3 py-2 bg-[var(--theme-bg-card)] rounded-xl border border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider transition-colors min-h-[44px] max-w-full min-w-0"
                                 >
                                     <Filter size={14} className={replenishFilter !== 'all' ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-text-secondary)]'} />
-                                    <span>{getFilterLabel(replenishFilter)}</span>
+                                    <span className="min-w-0 break-words">{getFilterLabel(replenishFilter)}</span>
                                     <ChevronDown size={14} className={`transition-transform duration-200 text-[var(--theme-text-secondary)] ${isReplenishFilterDropdownOpen ? 'rotate-180' : ''}`} />
                                 </button>
 
                                 {isReplenishFilterDropdownOpen && (
                                     <>
                                         <div className="fixed inset-0 z-[50]" onClick={() => setIsReplenishFilterDropdownOpen(false)} />
-                                        <div className="absolute top-full left-0 mt-2 w-48 ui-card p-1.5 shadow-xl z-[51] animate-in fade-in zoom-in-95 duration-150">
+                                        <div className="absolute top-full left-0 mt-2 w-48 max-w-[calc(100vw-2rem)] ui-card p-1.5 shadow-xl z-[51] animate-in fade-in zoom-in-95 duration-150">
                                             {(['all', 'critical', 'low', 'optimal'] as const).map(filter => (
                                                 <button
                                                     key={filter}
@@ -191,7 +191,7 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
                                     setSelectedReplenishItems(new Set(lowStock.map(p => p.id)));
                                     addNotification('info', t('warehouse.selectedForOptimization', { count: lowStock.length }));
                                 }}
-                                className="px-3.5 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card)] rounded-xl text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider transition-colors min-h-[44px]"
+                                className="px-3.5 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card)] rounded-xl text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider break-words transition-colors min-h-[44px] min-w-0 max-w-full"
                             >
                                 {t('warehouse.selectLowStock')}
                             </button>
@@ -242,7 +242,7 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
                                         setIsSubmitting(false);
                                     }
                                 }}
-                                className="px-4 py-2 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 rounded-xl text-xs font-semibold uppercase tracking-wider transition-opacity flex items-center gap-2 min-h-[44px] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="px-4 py-2 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 rounded-xl text-xs font-semibold uppercase tracking-wider break-words transition-opacity flex items-center gap-2 min-h-[44px] min-w-0 max-w-full shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
                                 {isSubmitting ? t('warehouse.processingProgress') : t('warehouse.executeCount', { count: selectedReplenishItems.size })}

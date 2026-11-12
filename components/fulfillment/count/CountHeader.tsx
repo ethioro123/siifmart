@@ -79,20 +79,20 @@ export const CountHeader: React.FC<CountHeaderProps> = ({
             </div>
 
             {/* Mobile compact single row */}
-            <div className="flex sm:hidden items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex sm:hidden flex-wrap items-center justify-between gap-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <ClipboardCheck size={14} className="text-[var(--theme-accent)] shrink-0" />
-                    <span className="text-xs font-bold text-[var(--theme-text-primary)] truncate">
+                    <span className="text-xs font-bold text-[var(--theme-text-primary)] min-w-0 break-words">
                         {t('warehouse.auditShort')}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] shrink-0">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] break-words">
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)]" />
                         {countSessionStatus}
                     </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] p-0.5 rounded-lg flex items-center">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
+                    <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] p-0.5 rounded-lg flex flex-wrap items-center max-w-full">
                         <button
                             onClick={() => setCountViewMode('Operations')}
                             className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors min-h-[30px] ${

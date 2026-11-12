@@ -52,3 +52,30 @@ for (const language of ['am', 'or']) {
         });
     }
 }
+
+for (const width of [320, 390]) {
+    for (const view of ['count-header', 'count-operations', 'replenish-header', 'replenish-list', 'driver-header', 'driver-board']) {
+        test(`${view} reflows at ${width}px with 200% text`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 844 });
+            await page.goto(`/tests/e2e/fulfillment-mobile-harness.html?view=${view}`);
+            await expect(page.locator('main')).toBeVisible();
+            if (view === 'count-operations' || view === 'replenish-list') await expect(page.getByText('Extra Long Baby Formula Product Name for the Narrowest Mobile Replenishment Screen')).toBeVisible();
+            if (view === 'driver-board') await expect(page.getByText(/Adama Regional Warehouse and Distribution Center/)).toBeVisible();
+            await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        });
+    }
+}
+
+for (const language of ['am', 'or']) {
+    for (const view of ['count-header', 'replenish-header', 'driver-header', 'driver-board']) {
+        test(`${view} reflows in ${language} at 320px`, async ({ page }) => {
+            await page.setViewportSize({ width: 320, height: 844 });
+            await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
+            await page.goto(`/tests/e2e/fulfillment-mobile-harness.html?view=${view}`);
+            await expect(page.locator('main')).toBeVisible();
+            await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+        });
+    }
+}

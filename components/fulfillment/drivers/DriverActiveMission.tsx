@@ -59,12 +59,12 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                             <div key={job.id} className={`group rounded-xl sm:rounded-2xl transition-colors border shadow-xs ${isPending ? 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] opacity-60' : isFirst ? 'bg-[var(--theme-bg-card)] border-[var(--theme-primary)]/40 ring-1 ring-[var(--theme-primary)]/20' : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)]'}`}>
                                 <div className="p-2.5 sm:p-4 flex flex-col gap-2 sm:gap-3">
                                     {/* Stop Header */}
-                                    <div className="flex justify-between items-center">
-                                        <div className="flex items-center gap-1.5 sm:gap-2">
+                                    <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
+                                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                                             <span className="px-2 py-0.2 sm:px-2.5 sm:py-0.5 rounded-full bg-[var(--theme-primary)]/10 text-[var(--theme-primary)] text-[10px] sm:text-xs font-semibold border border-[var(--theme-primary)]/20">
                                                 {t('warehouse.driverHub.stop')} {idx + 1}
                                             </span>
-                                            <span className="text-[10px] sm:text-xs font-mono font-medium text-[var(--theme-text-secondary)]">#{formatJobId(job)}</span>
+                                            <span className="text-[10px] sm:text-xs font-mono font-medium text-[var(--theme-text-secondary)] break-all">#{formatJobId(job)}</span>
                                         </div>
                                         <span className="px-2 py-0.2 sm:px-2.5 sm:py-0.5 rounded-full text-[10px] sm:text-xs font-semibold border bg-[var(--theme-primary)]/10 text-[var(--theme-primary)] border-[var(--theme-primary)]/20">
                                             {job.transferStatus === 'In-Transit' || job.transferStatus === 'Shipped' ? t('warehouse.driverHub.inTransit') : t('warehouse.active')}
@@ -73,10 +73,10 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
 
                                     {/* Destination & Address */}
                                     <div onClick={() => { setSelectedJob(job); setIsDetailsOpen(true); }} className="cursor-pointer hover:opacity-80 transition-opacity min-w-0">
-                                        <h3 className="text-xs sm:text-base font-semibold text-[var(--theme-text-primary)] leading-tight tracking-tight truncate">{destSite?.name || t('warehouse.driverHub.customer')}</h3>
-                                        <div className="flex items-start gap-1 text-[var(--theme-text-secondary)] mt-0.5 sm:mt-1">
+                                        <h3 className="text-xs sm:text-base font-semibold text-[var(--theme-text-primary)] leading-tight tracking-tight break-words">{destSite?.name || t('warehouse.driverHub.customer')}</h3>
+                                        <div className="flex items-start gap-1 text-[var(--theme-text-secondary)] mt-0.5 sm:mt-1 min-w-0">
                                             <MapPin size={12} className="mt-0.5 shrink-0 text-[var(--theme-primary)] sm:w-3.5 sm:h-3.5" />
-                                            <p className="text-[10px] sm:text-xs leading-relaxed truncate">
+                                            <p className="text-[10px] sm:text-xs leading-relaxed break-words min-w-0">
                                                 {destSite?.address || t('warehouse.driverHub.addressPending')}{job.location ? ` • ${job.location}` : ''}
                                             </p>
                                         </div>
@@ -92,8 +92,8 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                                                     {lineItems.slice(0, 3).map((item: any, idxItem: number) => {
                                                         const qty = getShipmentQuantity(item);
                                                         return (
-                                                            <span key={idxItem} className="inline-flex items-center gap-1 bg-[var(--theme-bg-card)] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-xs text-[var(--theme-text-secondary)] font-medium border border-[var(--theme-border)] max-w-[140px] sm:max-w-[170px] truncate">
-                                                                <span className="truncate">{item.name || item.sku}</span>
+                                                            <span key={idxItem} className="inline-flex items-center gap-1 bg-[var(--theme-bg-card)] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-xs text-[var(--theme-text-secondary)] font-medium border border-[var(--theme-border)] max-w-full min-w-0 sm:max-w-[170px]">
+                                                                <span className="min-w-0 break-words">{item.name || item.sku}</span>
                                                                 <span className="font-bold font-mono tabular-nums text-[var(--theme-text-primary)] shrink-0">x{qty}</span>
                                                             </span>
                                                         );
