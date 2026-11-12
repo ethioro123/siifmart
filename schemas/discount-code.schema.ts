@@ -11,7 +11,7 @@
 
 import { z } from 'zod';
 
-export const DiscountCodeSchema = z.object({
+export const DiscountCodeBaseSchema = z.object({
   id: z.string().optional(),
   code: z
     .string()
@@ -43,7 +43,9 @@ export const DiscountCodeSchema = z.object({
   description: z.string().max(500, 'Description cannot exceed 500 characters').optional(),
   createdBy: z.string().optional(),
   createdAt: z.string().optional(),
-}).refine((data) => {
+});
+
+export const DiscountCodeSchema = DiscountCodeBaseSchema.refine((data) => {
   if (data.type === 'PERCENTAGE' && data.value > 100) {
     return false;
   }
@@ -52,6 +54,24 @@ export const DiscountCodeSchema = z.object({
   message: 'Percentage discount cannot exceed 100%',
   path: ['value'],
 }).refine((data) => {
+  const from = new Date(data.validFrom).getTime();
+  const until = new Date(data.validUntil).getTime();
+  return isNaN(from) || isNaN(until) || until >= from;
+}, {
+  message: 'Valid Until date cannot be earlier than Valid From date',
+  path: ['validUntil'],
+});
+
+export const DiscountCodeUpdateSchema = DiscountCodeBaseSchema.partial().refine((data) => {
+  if (data.type === 'PERCENTAGE' && data.value !== undefined && data.value > 100) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'Percentage discount cannot exceed 100%',
+  path: ['value'],
+}).refine((data) => {
+  if (!data.validFrom || !data.validUntil) return true;
   const from = new Date(data.validFrom).getTime();
   const until = new Date(data.validUntil).getTime();
   return isNaN(from) || isNaN(until) || until >= from;

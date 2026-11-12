@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabase';
 import type { DiscountCode } from '../types';
 import { logger } from '../utils/logger';
-import { DiscountCodeSchema } from '../schemas/discount-code.schema';
+import { DiscountCodeSchema, DiscountCodeUpdateSchema } from '../schemas/discount-code.schema';
 
 export function mapDiscountCodeRow(row: any): DiscountCode {
   return {
@@ -203,7 +203,7 @@ export const discountCodesService = {
    * Update an existing discount code within its country partition using an explicit allowlist.
    */
   async update(id: string, rawInput: unknown, targetCountry?: string): Promise<void> {
-    const validated = DiscountCodeSchema.partial().parse(rawInput);
+    const validated = DiscountCodeUpdateSchema.parse(rawInput);
     const resolvedCountry = (targetCountry || validated.country || validated.country_code || '').trim().toUpperCase();
     if (!resolvedCountry) {
       throw new Error('Country scope is required to update a discount code');
