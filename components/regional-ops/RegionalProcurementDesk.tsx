@@ -84,43 +84,34 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
           <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
             Autonomous Procurement Desk (SOP-MGT-020)
           </h3>
-          <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+          <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
             Regional authority up to {formatCompactNumber(autonomousLimit, { currency: currencySymbol })} per PO. Above this limit, Country Finance clearance and country leadership approval are required. Orders above the country limit require Group Executive sign-off.
           </p>
         </div>
 
         {/* Tab switcher */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">
+        <div role="group" aria-label="Procurement queues" className="ui-segmented">
           <button
             type="button"
+            aria-pressed={activeTab === 'autonomous'}
             onClick={() => setActiveTab('autonomous')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
-              activeTab === 'autonomous'
-                ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-                : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-            }`}
+            className="ui-segment"
           >
             Autonomous Sign-Off ({pendingAutonomousPOs.length})
           </button>
           <button
             type="button"
+            aria-pressed={activeTab === 'escalated'}
             onClick={() => setActiveTab('escalated')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
-              activeTab === 'escalated'
-                ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-                : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-            }`}
+            className="ui-segment"
           >
             Country / group review ({pendingEscalatedPOs.length})
           </button>
           <button
             type="button"
+            aria-pressed={activeTab === 'expenses'}
             onClick={() => setActiveTab('expenses')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
-              activeTab === 'expenses'
-                ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-                : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-            }`}
+            className="ui-segment"
           >
             Store Petty Cash ({expenseCount})
           </button>
@@ -128,15 +119,15 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
       </div>
 
       {/* Monthly Budget Guardrail Card */}
-      <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] space-y-3">
-        <div className="flex items-center justify-between text-xs">
+      <div className="ui-panel space-y-3 p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <div className="flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-[var(--theme-accent)]" />
             <span className="font-semibold text-[var(--theme-text-primary)]">
               Regional Procurement Budget Ceiling
             </span>
           </div>
-          <span className="font-mono font-bold text-[var(--theme-text-primary)]">
+          <span className="font-semibold tabular-nums text-[var(--theme-text-primary)]">
             {formatCompactNumber(monthlySpent, { currency: currencySymbol })}
             {monthlyBudget > 0 && (
               <span className="text-[var(--theme-text-secondary)] font-normal">

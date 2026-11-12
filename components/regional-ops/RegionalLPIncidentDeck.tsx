@@ -63,14 +63,10 @@ export const RegionalLPIncidentDeck: React.FC<RegionalLPIncidentDeckProps> = ({
       addNotification?.('alert', 'Failed to resolve investigation');
     }
   };
-  // Managerial Override Velocity (SOP-MGT-020 guardrail: < 3% threshold)
+  // Only flagged breach records carry a measured override rate.
   const highestBreachRate = overrideVelocityBreaches && overrideVelocityBreaches.length > 0
     ? Math.max(...overrideVelocityBreaches.map(b => b.velocityRate))
     : null;
-  const totalAuditedShifts = Math.max(1, varianceShifts.length + 20);
-  const calculatedPercent = Number(((varianceShifts.length / totalAuditedShifts) * 100).toFixed(1));
-  const overrideVelocityPercent = highestBreachRate !== null ? highestBreachRate.toFixed(1) : calculatedPercent.toFixed(1);
-  const isVelocityBreached = (overrideVelocityBreaches && overrideVelocityBreaches.length > 0) || Number(overrideVelocityPercent) >= 3.0;
 
   return (
     <div className="space-y-5">
@@ -78,57 +74,51 @@ export const RegionalLPIncidentDeck: React.FC<RegionalLPIncidentDeckProps> = ({
         <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
           Loss Prevention & Supervisory Risk Guardrail
         </h3>
-        <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-          Real-time monitoring of managerial overrides, till cash variances, and blind receiving discrepancies
+        <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
+          Flagged managerial overrides, till cash variances, and blind receiving discrepancies
         </p>
       </div>
 
       {/* KPI Ticker Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="ui-panel grid gap-x-6 p-4 sm:grid-cols-3 sm:p-6">
         {/* Override Velocity */}
-        <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
-            <span>Override Velocity</span>
-            <span className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md border ${
-              isVelocityBreached
-                ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]'
-                : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
-            }`}>
-              {isVelocityBreached ? 'Breached' : 'Compliant'}
-            </span>
+        <div className="py-2">
+          <div className="flex items-center justify-between gap-2 text-sm text-[var(--theme-text-secondary)]">
+            <span>Highest flagged override rate</span>
+            {highestBreachRate !== null && <span className="text-[var(--theme-status-danger-text)]">Flagged</span>}
           </div>
-          <div className="text-xl font-bold font-mono text-[var(--theme-text-primary)] mt-2">
-            {overrideVelocityPercent}%
+          <div className="mt-2 text-2xl font-semibold tabular-nums text-[var(--theme-text-primary)]">
+            {highestBreachRate === null ? '—' : `${highestBreachRate.toFixed(1)}%`}
           </div>
-          <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1">
-            Ceiling: <strong>&lt; 3.0%</strong> (SOP-MGT-020)
+          <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
+            {highestBreachRate === null ? 'No rate supplied by flagged records' : 'Ceiling: < 3.0% (SOP-MGT-020)'}
           </p>
         </div>
 
         {/* Till Variances */}
-        <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
+        <div className="border-t border-[var(--theme-border)] py-4 sm:border-l sm:border-t-0 sm:pl-6 sm:py-2">
+          <div className="flex items-center justify-between text-sm text-[var(--theme-text-secondary)]">
             <span>Till Cash Discrepancies</span>
             <FileWarning className="w-4 h-4 text-[var(--theme-status-warning-text)]" />
           </div>
-          <div className="text-xl font-bold font-mono text-[var(--theme-text-primary)] mt-2">
+          <div className="mt-2 text-2xl font-semibold tabular-nums text-[var(--theme-text-primary)]">
             {varianceShifts.length}
           </div>
-          <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1">
+          <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
             Flagged shift reconciliations
           </p>
         </div>
 
         {/* Blind Receiving Discrepancies */}
-        <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)]">
+        <div className="border-t border-[var(--theme-border)] py-4 sm:border-l sm:border-t-0 sm:pl-6 sm:py-2">
+          <div className="flex items-center justify-between text-sm text-[var(--theme-text-secondary)]">
             <span>Receiving Variances</span>
             <ShieldCheck className="w-4 h-4 text-[var(--theme-status-success-text)]" />
           </div>
-          <div className="text-xl font-bold font-mono text-[var(--theme-text-primary)] mt-2">
+          <div className="mt-2 text-2xl font-semibold tabular-nums text-[var(--theme-text-primary)]">
             {discrepancyTransfers.length}
           </div>
-          <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1">
+          <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
             Blind stock transfer audits
           </p>
         </div>

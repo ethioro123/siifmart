@@ -151,14 +151,14 @@ export const RegionalWorkforceDesk: React.FC<RegionalWorkforceDeskProps> = ({
           <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
             Workforce Allocation & First-Tier Sign-Off
           </h3>
-          <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+          <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
             First-tier regional verification of frontline talent and 1-click emergency branch loaning within {regionCode}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setIsQuotaModalOpen(true)}
-          className="px-3.5 py-2 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 text-xs font-semibold flex items-center gap-2 transition-all shadow-sm shrink-0 cursor-pointer self-start sm:self-auto"
+          className="ui-action ui-action--secondary self-start sm:self-auto"
         >
           <TrendingUp className="w-4 h-4" />
           <span>Request Quota Surge</span>
@@ -178,9 +178,9 @@ export const RegionalWorkforceDesk: React.FC<RegionalWorkforceDeskProps> = ({
         </div>
 
         {pendingCandidates.length === 0 ? (
-          <div className="p-6 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)]">
+          <div className="ui-panel p-6 text-center">
             <UserCheck className="w-8 h-8 mx-auto text-[var(--theme-status-success-text)] opacity-60 mb-2" />
-            <p className="text-xs text-[var(--theme-text-secondary)]">
+            <p className="text-sm text-[var(--theme-text-secondary)]">
               No frontline candidate drafts awaiting regional certification. All store talent rosters verified.
             </p>
           </div>
@@ -191,7 +191,7 @@ export const RegionalWorkforceDesk: React.FC<RegionalWorkforceDeskProps> = ({
               return (
                 <div
                   key={candidate.id}
-                  className="p-4 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="ui-card flex min-w-0 flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
                 >
                   <div>
                     <div className="flex items-center gap-2">
@@ -214,7 +214,7 @@ export const RegionalWorkforceDesk: React.FC<RegionalWorkforceDeskProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCertifyCandidate(candidate)}
-                    className="px-3.5 py-1.5 rounded-lg bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 text-xs font-semibold flex items-center gap-1.5 transition-all self-end sm:self-center shadow-sm"
+                    className="ui-action ui-action--primary self-end sm:self-center"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Regional 1st-Tier Endorsement</span>
@@ -227,7 +227,7 @@ export const RegionalWorkforceDesk: React.FC<RegionalWorkforceDeskProps> = ({
       </div>
 
       {/* Desk Section 2: Emergency Branch Loaning / Redeployment */}
-      <div className="p-5 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] space-y-4">
+      <div className="ui-panel space-y-4 p-4 sm:p-6">
         <div>
           <h4 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
             <ArrowRightLeft className="w-4 h-4 text-[var(--theme-accent)]" />
@@ -247,7 +247,7 @@ export const RegionalWorkforceDesk: React.FC<RegionalWorkforceDeskProps> = ({
             <select
               value={selectedEmployeeId}
               onChange={e => setSelectedEmployeeId(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)]"
+              className="ui-input w-full"
             >
               <option value="">Choose worker to reassign...</option>
               {eligibleFrontlineWorkers.map(w => {
@@ -269,7 +269,7 @@ export const RegionalWorkforceDesk: React.FC<RegionalWorkforceDeskProps> = ({
             <select
               value={targetSiteId}
               onChange={e => setTargetSiteId(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)]"
+              className="ui-input w-full"
             >
               <option value="">Choose destination facility...</option>
               {regionalSites.map(s => (
@@ -285,7 +285,7 @@ export const RegionalWorkforceDesk: React.FC<RegionalWorkforceDeskProps> = ({
           type="button"
           onClick={handleRedeploy}
           disabled={!selectedEmployeeId || !targetSiteId || isRedeploying}
-          className="w-full py-2.5 px-4 rounded-xl bg-[var(--theme-accent)] hover:opacity-90 disabled:opacity-40 text-[var(--theme-text-primary)] text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-sm"
+          className="ui-action ui-action--primary w-full disabled:opacity-40"
         >
           <ArrowRightLeft className="w-4 h-4" />
           <span>{isRedeploying ? 'Reassigning Workforce...' : 'Execute 1-Click Regional Branch Loan'}</span>

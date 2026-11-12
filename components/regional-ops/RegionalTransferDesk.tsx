@@ -235,32 +235,26 @@ export const RegionalTransferDesk: React.FC<RegionalTransferDeskProps> = ({
           <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
             Intra-Regional Stock Dispatcher
           </h3>
-          <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+          <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
             Fast-track store rebalancing and dual-handshake transfers within {regionCode}
           </p>
         </div>
 
         {/* Tab Controls */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">
+        <div role="group" aria-label="Regional transfers" className="ui-segmented">
           <button
             type="button"
+            aria-pressed={activeTab === 'active'}
             onClick={() => setActiveTab('active')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
-              activeTab === 'active'
-                ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-                : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-            }`}
+            className="ui-segment"
           >
             In-Transit & Pending ({activeTransfers.length})
           </button>
           <button
             type="button"
+            aria-pressed={activeTab === 'completed'}
             onClick={() => setActiveTab('completed')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
-              activeTab === 'completed'
-                ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-                : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-            }`}
+            className="ui-segment"
           >
             Completed ({completedTransfers.length})
           </button>
@@ -277,11 +271,11 @@ export const RegionalTransferDesk: React.FC<RegionalTransferDeskProps> = ({
       )}
 
       {loading ? (
-        <div className="p-8 text-center text-xs text-[var(--theme-text-secondary)] animate-pulse">
+        <div role="status" className="ui-panel p-8 text-center text-sm text-[var(--theme-text-secondary)]">
           Loading regional transfers...
         </div>
       ) : displayedList.length === 0 ? (
-        <div className="p-8 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)]">
+        <div className="ui-panel p-8 text-center">
           <ArrowRightLeft className="w-10 h-10 mx-auto text-[var(--theme-text-secondary)] opacity-40 mb-3" />
           <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
             No {activeTab === 'active' ? 'Active' : 'Completed'} Transfers
