@@ -163,7 +163,7 @@ export default defineConfig(({ mode }) => {
         renderer()
       ] : isCapacitor ? [] : [
         VitePWA({
-          registerType: 'autoUpdate',
+          registerType: 'prompt',
           includeAssets: ['favicon.svg', 'robots.txt'],
           manifest: {
             name: 'SIIFMART Retail & Warehouse',
@@ -193,8 +193,8 @@ export default defineConfig(({ mode }) => {
           workbox: {
             maximumFileSizeToCacheInBytes: 6000000,
             cleanupOutdatedCaches: true,
-            clientsClaim: true,
-            skipWaiting: true,
+            clientsClaim: false,
+            skipWaiting: false,
             navigateFallback: '/index.html',
           },
           devOptions: {

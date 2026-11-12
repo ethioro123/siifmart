@@ -2,6 +2,11 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { posDB } from '../services/db/pos.db';
 import { salesService } from '../services/supabase.service';
 import { logger } from '../utils/logger';
+import {
+    acquireTransactionLock,
+    releaseTransactionLock,
+    setPendingSyncOperationCount,
+} from '../utils/updateSafety';
 
 export type SyncStatus = 'synced' | 'syncing' | 'offline' | 'error' | 'pending';
 
@@ -63,6 +68,7 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
         try {
             const pending = await posDB.getPendingOperations();
             setPendingCount(pending.length);
+            setPendingSyncOperationCount(pending.length);
 
             setSyncStatus(prev => {
                 if (pending.length > 0 && navigator.onLine && prev !== 'syncing') {
@@ -90,8 +96,10 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
 
         try {
             isSyncingRef.current = true;
+            acquireTransactionLock('pos:sync-in-progress', 'Synchronizing pending store sales');
             const pending = await posDB.getPendingOperations();
             setPendingCount(pending.length);
+            setPendingSyncOperationCount(pending.length);
 
             if (pending.length === 0) {
                 setSyncStatus('synced');
@@ -140,6 +148,7 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
             // Re-check status
             const remaining = await posDB.getPendingOperations();
             setPendingCount(remaining.length);
+            setPendingSyncOperationCount(remaining.length);
             setSyncStatus(remaining.length === 0 ? 'synced' : 'error');
             if (successfulSyncs > 0) setLastSyncedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
 
@@ -152,6 +161,7 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
             setSyncStatus('error');
         } finally {
             isSyncingRef.current = false;
+            releaseTransactionLock('pos:sync-in-progress');
         }
     }, [pingServer]);
 

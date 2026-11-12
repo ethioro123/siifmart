@@ -18,6 +18,7 @@ import { ReceiveReprintModal } from './receive/ReceiveReprintModal';
 import { ReceiveDetailsModal } from './receive/ReceiveDetailsModal';
 import { inventoryRequestsService } from '../../services/supabase.service';
 import { logger } from '../../utils/logger';
+import { useTransactionLock } from '../../hooks/useSafeUpdateGuard';
 import { useReceiveScan } from './receive/hooks/useReceiveScan';
 
 export const ReceiveTab: React.FC = () => {
@@ -68,6 +69,12 @@ export const ReceiveTab: React.FC = () => {
 
     const [reviewPO, setReviewPO] = useState<PurchaseOrder | null>(null);
     const [showReviewModal, setShowReviewModal] = useState(false);
+
+    useTransactionLock(
+        'fulfillment:receiving-workbench',
+        Boolean(receivingPO || isSplitReceiving || showReviewModal),
+        'PO receiving session in progress'
+    );
 
     const [reprintItem, setReprintItem] = useState<ReceivingPrintItem | null>(null);
     const [reprintSize, setReprintSize] = useState<'TINY' | 'SMALL' | 'MEDIUM' | 'LARGE' | 'XL'>('MEDIUM');

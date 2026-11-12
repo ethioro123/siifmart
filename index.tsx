@@ -9,6 +9,7 @@ import { RosterProvider } from './contexts/RosterContext';
 import { GamificationProvider } from './contexts/GamificationContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { GlobalErrorBoundary } from './components/GlobalErrorBoundary';
+import { consumeUserApprovedUpdate, getUpdateSafetySnapshot } from './utils/updateSafety';
 
 import { QueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
@@ -47,10 +48,17 @@ const canReloadOnce = (key: string) => {
   return true;
 };
 
-// 1. Recover from old mobile browser/PWA caches after a deployment changes chunk names.
+// 1. Recover from old mobile browser/PWA caches after a deployment changes chunk names,
+// but never interrupt an active POS/WMS transaction mid-session.
 if (typeof window !== 'undefined') {
   window.addEventListener('vite:preloadError', (event) => {
     event.preventDefault();
+    const safety = getUpdateSafetySnapshot();
+    if (!safety.safe) {
+      console.warn('Chunk load stalled during active work; deferring recovery reload until transaction completes.');
+      window.dispatchEvent(new CustomEvent('siifmart:update-ready'));
+      return;
+    }
     if (!canReloadOnce(ASSET_RECOVERY_KEY)) {
       console.error('Asset recovery stopped after a repeated chunk load failure.');
       return;
@@ -79,7 +87,7 @@ if (typeof window !== 'undefined') {
   });
 }
 
-// 2. Automatically activate updated Service Worker on live web and purge on Capacitor
+// 2. Register transaction-safe Service Worker handling on live web and purge on Capacitor
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   const isCapacitor = (window as any).Capacitor?.isNativePlatform?.() || (window as any).Capacitor?.getPlatform?.() === 'android';
   if (isCapacitor) {
@@ -90,6 +98,10 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     });
   } else {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      // Only reload when explicitly authorized at a safe transaction boundary.
+      if (!consumeUserApprovedUpdate()) {
+        return;
+      }
       if (!(window as any).__swReloading && canReloadOnce(SW_RELOAD_KEY)) {
         (window as any).__swReloading = true;
         window.location.reload();

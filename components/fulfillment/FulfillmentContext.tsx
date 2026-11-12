@@ -1,4 +1,5 @@
 import React, { createContext, useContext } from 'react';
+import { useTransactionLock } from '../../hooks/useSafeUpdateGuard';
 import { WMSJob, Product, PurchaseOrder, User, StockMovement, TransferRecord, SaleRecord, Site, WarehouseZone } from '../../types';
 
 export type OpTab = 'DOCKS' | 'RECEIVE' | 'PUTAWAY' | 'PICK' | 'PACK' | 'REPLENISH' | 'COUNT' | 'WASTE' | 'RETURNS' | 'ASSIGN' | 'LABELS' | 'TRANSFER' | 'DRIVER';
@@ -128,8 +129,15 @@ export const useFulfillment = () => {
 export const FulfillmentProvider: React.FC<{
     value: FulfillmentContextType;
     children: React.ReactNode;
-}> = ({ value, children }) => (
-    <FulfillmentContext.Provider value={value}>
-        {children}
-    </FulfillmentContext.Provider>
-);
+}> = ({ value, children }) => {
+    useTransactionLock(
+        'fulfillment:active-job',
+        Boolean(value.selectedJob) || Boolean(value.isSubmitting),
+        'Warehouse fulfillment task in progress'
+    );
+    return (
+        <FulfillmentContext.Provider value={value}>
+            {children}
+        </FulfillmentContext.Provider>
+    );
+};
