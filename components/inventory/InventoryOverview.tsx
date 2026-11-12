@@ -3,12 +3,13 @@ import {
     TrendingUp, RefreshCw, AlertTriangle, XCircle, BarChart3, PieChart as PieIcon
 } from 'lucide-react';
 import {
-    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
     PieChart, Pie, Cell
 } from 'recharts';
 import { formatCompactNumber } from '../../utils/formatting';
 import { CURRENCY_SYMBOL } from '../../constants';
 import { Product, ServerMetrics } from '../../types';
+import { MeasuredChart } from '../dashboard/shared/MeasuredChart';
 
 interface InventoryOverviewProps {
     totalInventoryValueCost: number;
@@ -131,7 +132,7 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                     </div>
                     {categoryData.length > 0 ? (
                         <div className="h-[220px] sm:h-[260px] w-full min-w-0">
-                            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                            <MeasuredChart>
                                 <BarChart data={categoryData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                     <XAxis
@@ -161,7 +162,7 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                                     />
                                     <Bar dataKey="value" fill="var(--chart-series-1)" radius={[4, 4, 0, 0]} maxBarSize={48} />
                                 </BarChart>
-                            </ResponsiveContainer>
+                            </MeasuredChart>
                         </div>
                     ) : (
                         <div className="h-[220px] sm:h-[260px] flex flex-col items-center justify-center text-center p-6 border border-dashed border-[var(--theme-border)] rounded-2xl bg-[var(--theme-bg-subtle)]">
@@ -183,7 +184,7 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                         </div>
                         {hasInventory ? (
                             <div className="h-[180px] w-full min-w-0">
-                                <ResponsiveContainer width="100%" height={180} minWidth={0} minHeight={180}>
+                                <MeasuredChart height={180}>
                                     <PieChart>
                                         <Pie
                                             data={abcData}
@@ -215,7 +216,7 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                                             labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
                                         />
                                     </PieChart>
-                                </ResponsiveContainer>
+                                </MeasuredChart>
                             </div>
                         ) : (
                             <div className="h-[180px] flex flex-col items-center justify-center text-center p-4 border border-dashed border-[var(--theme-border)] rounded-2xl bg-[var(--theme-bg-subtle)]">
