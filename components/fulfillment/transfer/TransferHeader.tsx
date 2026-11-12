@@ -1,6 +1,6 @@
 import React from 'react';
-import { Truck, AlertTriangle } from 'lucide-react';
-import { WMSJob, User, Site } from '../../../types';
+import { AlertTriangle, Truck } from 'lucide-react';
+import type { Site, User, WMSJob } from '../../../types';
 
 interface TransferHeaderProps {
     t: (key: string) => string;
@@ -15,123 +15,57 @@ interface TransferHeaderProps {
 }
 
 export const TransferHeader: React.FC<TransferHeaderProps> = ({
-    t,
-    viewMode,
-    setViewMode,
-    filteredJobs,
-    setShowTransferCenter,
-    setTransferCenterTab,
-    user,
-    activeSite
+    t, viewMode, setViewMode, filteredJobs, setShowTransferCenter,
+    setTransferCenterTab, user, activeSite,
 }) => {
-    return (
-        <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl sm:rounded-2xl p-2.5 sm:p-5 mb-2 sm:mb-4 shadow-sm">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 sm:gap-4 sm:mb-5">
-                {/* Title Section — hidden on mobile to maximize active job screen real estate */}
-                <div className="hidden sm:flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-accent)] shrink-0">
-                        <Truck size={20} />
-                    </div>
-                    <div>
-                        <h3 className="font-bold text-[var(--theme-text-primary)] text-lg tracking-tight uppercase">
-                            {t('warehouse.interSiteTransfers')}
-                        </h3>
-                        <p className="text-xs text-[var(--theme-text-secondary)] font-medium mt-0.5">
-                            {t('warehouse.requestManageTransfers')}
-                        </p>
-                    </div>
-                </div>
+    const transfers = filteredJobs.filter(job => job.type === 'TRANSFER');
+    const active = transfers.filter(job => !['Received', 'Cancelled'].includes(job.transferStatus || '')).length;
+    const inTransit = transfers.filter(job => {
+        let status = job.transferStatus || '';
+        const dispatch = filteredJobs.find(candidate => candidate.type === 'DISPATCH' &&
+            (candidate.orderRef === job.id || candidate.orderRef === job.jobNumber) && candidate.status !== 'Cancelled');
+        if (dispatch && ['Shipped', 'In-Transit'].includes(dispatch.transferStatus || '')) status = dispatch.transferStatus!;
+        return status === 'In-Transit' || status === 'Shipped';
+    }).length;
+    const completed = transfers.filter(job => job.transferStatus === 'Received').length;
+    const discrepancies = transfers.filter(job =>
+        ['Received', 'Delivered', 'Completed'].some(status => status === job.transferStatus || status === job.status) &&
+        (job.lineItems || []).some(item => item.receivedQty !== undefined &&
+            item.receivedQty !== (item.requestedMeasureQty !== undefined ? item.requestedMeasureQty : item.expectedQty) &&
+            !['Resolved', 'Completed'].includes(item.status))
+    ).length;
 
-                {/* Controls Bar */}
-                <div className="flex items-center justify-between gap-2 w-full md:w-auto">
-                    {/* View Mode Segmented Control */}
-                    <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] p-0.5 sm:p-1 rounded-xl flex items-center shrink-0">
-                        <button
-                            onClick={() => setViewMode('Process')}
-                            className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors min-h-[32px] sm:min-h-[36px] ${
-                                viewMode === 'Process'
-                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-                                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-                            }`}
-                        >
-                            {t('warehouse.activeTransfers').split(' ')[0]}
-                        </button>
-                        <button
-                            onClick={() => setViewMode('History')}
-                            className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors min-h-[32px] sm:min-h-[36px] ${
-                                viewMode === 'History'
-                                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
-                                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-                            }`}
-                        >
-                            {t('warehouse.history')}
-                        </button>
-                    </div>
+    const openTransferCenter = () => {
+        const isHQ = activeSite?.type === 'HQ' || activeSite?.type === 'Administration' ||
+            ['group_ceo', 'country_managing_director'].includes(user?.role || '');
+        const isWarehouse = activeSite?.type === 'Warehouse' || activeSite?.type === 'Distribution Center';
+        setTransferCenterTab(isHQ ? 'smart' : isWarehouse ? 'bulk' : 'request');
+        setShowTransferCenter(true);
+    };
 
-                    {/* Mobile Dot Numbers */}
-                    <div className="flex sm:hidden items-center gap-2 px-2.5 py-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-[11px] font-mono shrink-0">
-                        <span className="inline-flex items-center gap-1 text-[var(--theme-status-warning-text)] font-bold" title="Active">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-warning-bg)] animate-pulse" />
-                            {filteredJobs.filter(j => j.type === 'TRANSFER' && !['Received', 'Cancelled'].includes(j.transferStatus || '')).length}
-                        </span>
-                    </div>
-
-                    {user?.role !== 'receiver' && <button
-                        onClick={() => {
-                            const isHQ = activeSite?.type === 'HQ' || activeSite?.type === 'Administration' || ['group_ceo', 'country_managing_director'].includes(user?.role || '');
-                            const isWarehouse = activeSite?.type === 'Warehouse' || activeSite?.type === 'Distribution Center';
-                            setTransferCenterTab(isHQ ? 'smart' : isWarehouse ? 'bulk' : 'request');
-                            setShowTransferCenter(true);
-                        }}
-                        className="px-3 sm:px-4 py-1.5 sm:py-2 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 font-semibold rounded-xl transition-opacity flex items-center justify-center gap-1.5 shadow-sm min-h-[34px] sm:min-h-[44px] text-xs whitespace-nowrap shrink-0"
-                    >
-                        <Truck size={14} />
-                        <span>{t('warehouse.transferCenter')}</span>
-                    </button>}
-                </div>
+    return <header className="ui-panel min-w-0 p-4 sm:p-5">
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0">
+                <h2 className="text-lg font-semibold text-[var(--theme-text-primary)] break-words">{t('warehouse.interSiteTransfers')}</h2>
+                <p className="mt-1 text-sm text-[var(--theme-text-secondary)] break-words">{t('warehouse.requestManageTransfers')}</p>
             </div>
-
-            {/* Desktop Transfer Summary */}
-            <div className="hidden sm:flex items-center gap-5 text-xs flex-wrap pt-3 border-t border-[var(--theme-border)]">
-                <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[var(--theme-status-warning-bg)]" />
-                    <span className="text-[var(--theme-text-secondary)] font-medium">{t('warehouse.activeTransfers').split(' ')[0]}:</span>
-                    <span className="font-bold font-mono tabular-nums text-[var(--theme-text-primary)]">
-                        {filteredJobs.filter(j => j.type === 'TRANSFER' && !['Received', 'Cancelled'].includes(j.transferStatus || '')).length}
-                    </span>
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented min-w-0 max-w-full">
+                    <button type="button" onClick={() => setViewMode('Process')} aria-pressed={viewMode === 'Process'} className="ui-segment min-w-0 whitespace-normal">{t('warehouse.activeTransfers')}</button>
+                    <button type="button" onClick={() => setViewMode('History')} aria-pressed={viewMode === 'History'} className="ui-segment min-w-0 whitespace-normal">{t('warehouse.history')}</button>
                 </div>
-                <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[var(--theme-status-info-bg)]" />
-                    <span className="text-[var(--theme-text-secondary)] font-medium">{t('warehouse.inTransitLabel')}:</span>
-                    <span className="font-bold font-mono tabular-nums text-[var(--theme-text-primary)]">
-                        {filteredJobs.filter(j => {
-                            if (j.type !== 'TRANSFER') return false;
-                            let status = j.transferStatus || '';
-                            const child = filteredJobs.find(d => d.type === 'DISPATCH' && (d.orderRef === j.id || d.orderRef === j.jobNumber) && d.status !== 'Cancelled');
-                            if (child && ['Shipped', 'In-Transit'].includes(child.transferStatus || '')) status = child.transferStatus!;
-                            return status === 'In-Transit' || status === 'Shipped';
-                        }).length}
-                    </span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[var(--theme-status-success-bg)]" />
-                    <span className="text-[var(--theme-text-secondary)] font-medium">{t('warehouse.completed')}:</span>
-                    <span className="font-bold font-mono tabular-nums text-[var(--theme-text-primary)]">
-                        {filteredJobs.filter(j => j.type === 'TRANSFER' && j.transferStatus === 'Received').length}
-                    </span>
-                </div>
-                {filteredJobs.filter(j => j.type === 'TRANSFER' && ['Received', 'Delivered', 'Completed'].some(s => s === j.transferStatus || s === j.status) && (j.lineItems || []).some((item: any) => item.receivedQty !== undefined && item.receivedQty !== (item.requestedMeasureQty !== undefined ? item.requestedMeasureQty : item.expectedQty) && !['Resolved', 'Completed'].includes(item.status))).length > 0 && (
-                    <div className="flex items-center gap-1.5 text-[var(--theme-status-danger-text)] font-medium">
-                        <AlertTriangle size={14} className="text-[var(--theme-status-danger-text)] shrink-0" />
-                        <span>{t('warehouse.discrepancyCount')}:</span>
-                        <span className="font-bold font-mono tabular-nums">
-                            {filteredJobs.filter(j => j.type === 'TRANSFER' && ['Received', 'Delivered', 'Completed'].some(s => s === j.transferStatus || s === j.status) && (j.lineItems || []).some((item: any) => item.receivedQty !== undefined && item.receivedQty !== (item.requestedMeasureQty !== undefined ? item.requestedMeasureQty : item.expectedQty) && !['Resolved', 'Completed'].includes(item.status))).length}
-                        </span>
-                    </div>
-                )}
+                {user?.role !== 'receiver' && <button type="button" onClick={openTransferCenter} className="ui-action ui-action--primary min-h-11 min-w-0 max-w-full text-sm">
+                    <Truck size={16} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">{t('warehouse.transferCenter')}</span>
+                </button>}
             </div>
         </div>
-    );
+        <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--theme-border)] pt-4 text-sm tabular-nums">
+            <div className="flex gap-2"><dt className="text-[var(--theme-text-secondary)]">{t('warehouse.activeTransfers')}</dt><dd className="font-semibold">{active}</dd></div>
+            <div className="flex gap-2"><dt className="text-[var(--theme-text-secondary)]">{t('warehouse.inTransitLabel')}</dt><dd className="font-semibold">{inTransit}</dd></div>
+            <div className="flex gap-2"><dt className="text-[var(--theme-text-secondary)]">{t('warehouse.completed')}</dt><dd className="font-semibold">{completed}</dd></div>
+            {discrepancies > 0 && <div className="flex items-center gap-2 text-[var(--theme-status-danger-text)]"><AlertTriangle size={16} aria-hidden="true" /><dt>{t('warehouse.discrepancyCount')}</dt><dd className="font-semibold">{discrepancies}</dd></div>}
+        </dl>
+    </header>;
 };
 
 export default TransferHeader;
