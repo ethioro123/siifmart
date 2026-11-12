@@ -66,7 +66,9 @@ export const ReleaseControlPanel: React.FC = () => {
         setRolloutPaused(activePolicy.rolloutPaused);
         setPauseReason(activePolicy.pauseReason || '');
         setFeatureFlags(activePolicy.featureFlags);
-    }, [activePolicy]);
+    // Sync editor state only when switching channels or loading a new server policy revision
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedChannel, activePolicy?.id, activePolicy?.updatedAt]);
 
     useEffect(() => {
         setSelectedSiteId('');
