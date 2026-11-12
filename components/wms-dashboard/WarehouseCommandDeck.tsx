@@ -5,18 +5,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { METRIC_ROUTES } from '../../utils/metrics';
 import type { WarehouseAnalytics } from '../../hooks/useWarehouseDashboardMetrics';
 
-export interface WarehouseMetricsData {
-  totalRevenue: number;
-  active_alerts: number;
-  inboundPOs: number;
-  pendingPicks: number;
-  completedJobs: number;
-  criticalPicks: number;
-  avgCycleTime: string | number;
-  pickAccuracy: string;
-}
-
-export function WarehouseCommandDeck({ metrics }: { metrics: WarehouseAnalytics; dateRange?: string }) {
+export function WarehouseCommandDeck({ metrics }: { metrics: WarehouseAnalytics }) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const cards = [

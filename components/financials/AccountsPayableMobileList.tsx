@@ -8,6 +8,10 @@ import {
     Loader2
 } from 'lucide-react';
 import type { VendorInvoice } from '../../types';
+import {
+    getInvoiceRemainingBalance,
+    isInvoiceEligibleForPaymentRun
+} from '../../utils/accountsPayable';
 
 interface AccountsPayableMobileListProps {
     invoices: VendorInvoice[];
@@ -58,9 +62,9 @@ export const AccountsPayableMobileList: React.FC<AccountsPayableMobileListProps>
     return (
         <div className="space-y-3 p-3">
             {invoices.map((inv) => {
-                const isMatched = inv.matchStatus === 'Matched' || inv.matchStatus === 'Manual_Override';
                 const isDiscrepant = inv.matchStatus.startsWith('Discrepancy');
-                const canSelect = canCreatePaymentRun && isMatched && inv.status !== 'Paid';
+                const canSelect = canCreatePaymentRun && isInvoiceEligibleForPaymentRun(inv);
+                const remainingBalance = getInvoiceRemainingBalance(inv);
                 const isSelected = selectedInvoiceIds.includes(inv.id);
 
                 return (
@@ -112,6 +116,11 @@ export const AccountsPayableMobileList: React.FC<AccountsPayableMobileListProps>
                                 <span className="text-base font-bold font-mono tabular-nums text-[var(--theme-text-primary)]">
                                     {currencySymbol} {inv.totalAmount.toLocaleString()}
                                 </span>
+                                {inv.amountPaid > 0 && inv.status !== 'Paid' && (
+                                    <span className="block text-[11px] font-mono text-[var(--theme-text-secondary)]">
+                                        Due: {currencySymbol} {remainingBalance.toLocaleString()}
+                                    </span>
+                                )}
                             </div>
 
                             <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border ${

@@ -18,10 +18,23 @@ import type { VendorInvoice } from '../../types';
 import { InvoiceDetailsModal } from './InvoiceDetailsModal';
 import { InvoiceOverrideModal } from './InvoiceOverrideModal';
 import { AccountsPayableMobileList } from './AccountsPayableMobileList';
+import { PaymentRunsPanel } from './PaymentRunsPanel';
 import { isAdminSite } from '../../utils/countryAdmin';
+import {
+    calculateApSummaryStats,
+    getInvoiceRemainingBalance,
+    isInvoiceEligibleForPaymentRun
+} from '../../utils/accountsPayable';
 
 export const AccountsPayableTab: React.FC = () => {
-    const { user, currencySymbol, effectiveCountry, activeSite, addNotification } = useFinance();
+    const {
+        user,
+        currencySymbol,
+        countryProfile,
+        effectiveCountry,
+        activeSite,
+        addNotification
+    } = useFinance();
     const [invoices, setInvoices] = useState<VendorInvoice[]>([]);
     const [loading, setLoading] = useState(true);
     const [statusFilter, setStatusFilter] = useState<string>('All');
@@ -30,8 +43,15 @@ export const AccountsPayableTab: React.FC = () => {
     const [overrideModalOpen, setOverrideModalOpen] = useState(false);
     const [isActionLoading, setIsActionLoading] = useState(false);
     const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<string[]>([]);
+    const [runsRefreshToken, setRunsRefreshToken] = useState(0);
 
-    const canCreatePaymentRun = ['country_finance_director', 'country_managing_director', 'group_ceo', 'group_cfo'].includes(user?.role);
+    const canCreatePaymentRun = [
+        'country_finance_director',
+        'country_managing_director',
+        'group_ceo',
+        'group_cfo',
+        'cfo'
+    ].includes(user?.role);
     const canOverride = ['country_finance_director', 'regional_finance_manager', 'country_managing_director', 'group_cfo', 'group_ceo'].includes(user?.role);
 
     const loadInvoices = async () => {
@@ -79,15 +99,18 @@ export const AccountsPayableTab: React.FC = () => {
         setIsActionLoading(true);
         try {
             const channel = effectiveCountry === 'KE' ? 'M_Pesa' : 'Bank_Transfer';
+            const isoCurrency =
+                countryProfile?.currencyCode || (effectiveCountry === 'KE' ? 'KES' : 'ETB');
             const run = await accountsPayableService.createPaymentRun(
                 selectedInvoiceIds,
                 channel,
                 { id: user?.id || user?.employeeId || 'FIN-001', name: user?.name || 'Finance Staff' },
                 effectiveCountry,
-                currencySymbol
+                isoCurrency
             );
             addNotification('success', `Created Payment Run #${run.runNumber} for ${run.totalInvoices} invoices.`);
             setSelectedInvoiceIds([]);
+            setRunsRefreshToken(prev => prev + 1);
             loadInvoices();
         } catch (err: any) {
             addNotification('alert', err?.message || 'Failed to create payment run');
@@ -100,31 +123,11 @@ export const AccountsPayableTab: React.FC = () => {
         setSelectedInvoiceIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
     };
 
-    // Executive Metrics
-    const stats = useMemo(() => {
-        let totalOutstanding = 0;
-        let matchedCount = 0;
-        let matchedAmount = 0;
-        let discrepancyCount = 0;
-        let selectedAmount = 0;
-
-        for (const inv of invoices) {
-            if (inv.status !== 'Paid') {
-                totalOutstanding += inv.totalAmount || 0;
-            }
-            if (inv.matchStatus === 'Matched' || inv.matchStatus === 'Manual_Override') {
-                matchedCount++;
-                if (inv.status !== 'Paid') matchedAmount += inv.totalAmount || 0;
-            } else if (inv.matchStatus.startsWith('Discrepancy')) {
-                discrepancyCount++;
-            }
-            if (selectedInvoiceIds.includes(inv.id)) {
-                selectedAmount += inv.totalAmount || 0;
-            }
-        }
-
-        return { totalOutstanding, matchedCount, matchedAmount, discrepancyCount, selectedAmount };
-    }, [invoices, selectedInvoiceIds]);
+    // Executive Metrics (remaining unpaid balance)
+    const stats = useMemo(
+        () => calculateApSummaryStats(invoices, selectedInvoiceIds),
+        [invoices, selectedInvoiceIds]
+    );
 
     const filteredInvoices = useMemo(() => {
         const query = searchQuery.trim().toLowerCase();
@@ -321,7 +324,9 @@ export const AccountsPayableTab: React.FC = () => {
                                 </tr>
                             ) : (
                                 filteredInvoices.map((inv) => {
-                                    const isMatched = inv.matchStatus === 'Matched' || inv.matchStatus === 'Manual_Override';
+                                    const canSelect =
+                                        canCreatePaymentRun && isInvoiceEligibleForPaymentRun(inv);
+                                    const remainingBalance = getInvoiceRemainingBalance(inv);
                                     const isDiscrepant = inv.matchStatus.startsWith('Discrepancy');
 
                                     return (
@@ -331,7 +336,7 @@ export const AccountsPayableTab: React.FC = () => {
                                                     type="checkbox"
                                                     checked={selectedInvoiceIds.includes(inv.id)}
                                                     onChange={() => toggleSelect(inv.id)}
-                                                    disabled={!canCreatePaymentRun || !isMatched || inv.status === 'Paid'}
+                                                    disabled={!canSelect}
                                                     className="rounded text-[var(--theme-accent)] dark:text-[var(--theme-accent)] focus:ring-0 disabled:opacity-30 cursor-pointer"
                                                 />
                                             </td>
@@ -348,7 +353,12 @@ export const AccountsPayableTab: React.FC = () => {
                                                 {inv.receivingManifestNumber || 'N/A'}
                                             </td>
                                             <td className="py-3.5 px-4 text-xs text-right font-mono font-semibold text-[var(--theme-text-primary)] tabular-nums whitespace-nowrap">
-                                                {currencySymbol} {inv.totalAmount.toLocaleString()}
+                                                <div>{currencySymbol} {inv.totalAmount.toLocaleString()}</div>
+                                                {inv.amountPaid > 0 && inv.status !== 'Paid' && (
+                                                    <div className="text-[10px] font-normal text-[var(--theme-text-secondary)]">
+                                                        Due: {currencySymbol} {remainingBalance.toLocaleString()}
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="py-3.5 px-4 text-center whitespace-nowrap">
                                                 <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
@@ -399,6 +409,13 @@ export const AccountsPayableTab: React.FC = () => {
                     </span>
                 </div>
             </div>
+
+            {/* Payment Run Approval & Manual Settlement Queue */}
+            <PaymentRunsPanel
+                refreshToken={runsRefreshToken}
+                canManageRuns={canCreatePaymentRun}
+                onRunsUpdated={loadInvoices}
+            />
 
             {/* Line Item Match Details Modal */}
             <InvoiceDetailsModal

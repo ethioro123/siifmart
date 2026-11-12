@@ -35,7 +35,7 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
   const isCurrentSiteWarehouse = Boolean(activeSite && countryWarehouses.some(site => site.id === activeSite.id));
   const [selectedWarehouseId, setSelectedWarehouseId] = React.useState('');
   const effectiveWarehouse = isCurrentSiteWarehouse
-    ? activeSite
+    ? activeSite || null
     : countryWarehouses.find(site => site.id === selectedWarehouseId) || countryWarehouses[0] || null;
   const { dateRange, setDateRange, startDate, endDate } = useDateFilter('This Quarter');
   const metricsQuery = useWarehouseDashboardMetrics(effectiveWarehouse?.id, activeCountry, startDate, endDate);
@@ -51,13 +51,13 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
     move.siteId === effectiveWarehouse?.id || move.site_id === effectiveWarehouse?.id
   ), [movements, effectiveWarehouse?.id]);
   const siteLeaderboard = React.useMemo(() => {
-    if (!effectiveWarehouse?.id) return [];
+    if (!effectiveWarehouse?.id || effectiveWarehouse.id !== activeSite?.id) return [];
     const employeeIds = new Set(employees.filter(employee => employee.siteId === effectiveWarehouse.id).map(employee => employee.id));
     return getLeaderboard(effectiveWarehouse.id, 'week')
       .filter(worker => employeeIds.has(worker.employeeId) && worker.weeklyPoints > 0)
       .sort((a, b) => b.weeklyPoints - a.weeklyPoints)
       .slice(0, 5);
-  }, [employees, effectiveWarehouse?.id, getLeaderboard]);
+  }, [employees, effectiveWarehouse?.id, activeSite?.id, getLeaderboard]);
 
   const goToWork = (action: 'receive' | 'cycle') => navigate(`/wms-ops?tab=${action === 'receive' ? 'RECEIVE' : 'COUNT'}`);
   const lastUpdated = metricsQuery.dataUpdatedAt
@@ -76,14 +76,14 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
         countryWarehouses={countryWarehouses}
         onSelectWarehouse={setSelectedWarehouseId}
         activeAlerts={metrics?.active_alerts}
-        coldZone={metrics?.zone_data?.find(zone => zone.type?.toLowerCase() === 'cold' || Boolean(zone.temperature))}
+        coldZone={(() => { const zone = metrics?.zone_data?.find(item => item.type?.toLowerCase() === 'cold' || Boolean(item.temperature)); return zone ? { name: zone.name, temperature: zone.temperature || undefined } : null; })()}
         totalZonesCount={metrics?.zone_data?.length}
-        canOnboard={canOnboard}
+        canOnboard={canOnboard && activeSite?.id === effectiveWarehouse?.id}
         onOpenOnboardModal={() => setIsOnboardModalOpen(true)}
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
       />
-      <NewHireHandoverBanner />
+      {effectiveWarehouse?.id === activeSite?.id && <NewHireHandoverBanner />}
 
       {!effectiveWarehouse ? (
         <section className="ui-panel p-5 sm:p-6" role="status">
@@ -111,10 +111,10 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
             <p className="text-sm">{t('warehouse.dashboard.refreshFailed')}</p>
             <button type="button" className="ui-action ui-action--secondary" onClick={() => void metricsQuery.refetch()}>{t('warehouse.dashboard.retry')}</button>
           </div>}
-          <WarehouseCommandDeck metrics={metrics} dateRange={dateRange} />
+          <WarehouseCommandDeck metrics={metrics} />
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6 min-w-0">
-            <DashboardFlowDynamics data={metrics.flow_data || []} dateRange={dateRange} />
-            <NetworkLoadCard activeJobs={metrics.job_stats?.active} completedJobs={metrics.job_stats?.completed} dateRange={dateRange} onQuickAction={goToWork} />
+            <DashboardFlowDynamics data={metrics.flow_data || []} />
+            <NetworkLoadCard activeJobs={metrics.job_stats?.active} completedJobs={metrics.job_stats?.completed} onQuickAction={goToWork} />
           </div>
           <OperationalThroughputCard queueBreakdown={metrics.queue_breakdown} />
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6 min-w-0">
@@ -126,6 +126,9 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
             onOpenOnboardModal={() => setIsOnboardModalOpen(true)}
             siteLeaderboard={siteLeaderboard}
             activeSite={effectiveWarehouse}
+            currentSiteId={activeSite?.id}
+            pointsAvailable={effectiveWarehouse.id === activeSite?.id}
+            employees={employees}
           />
         </div>
       )}

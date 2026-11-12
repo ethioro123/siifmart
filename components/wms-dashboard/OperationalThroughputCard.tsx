@@ -1,107 +1,43 @@
-import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Activity, Package, Target, Box, Truck, ArrowRight,
-  ClipboardList, AlertTriangle
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
+import { useLanguage } from '../../contexts/LanguageContext';
 
-interface OperationalThroughputCardProps {
+interface Props {
   queueBreakdown?: Record<string, number>;
   onSelectQueue?: (key: string) => void;
 }
 
-const OPERATIONS = [
-  { label: 'Putaway', key: 'PUTAWAY', sub: 'Inbound Ingest', icon: Package, color: 'text-[var(--theme-accent)]', bg: 'bg-[var(--theme-accent)]/10/10' },
-  { label: 'Picking', key: 'PICK', sub: 'Outbound Flow', icon: Target, color: 'text-[var(--theme-status-warning-text)]', bg: 'bg-[var(--theme-status-warning-bg)]' },
-  { label: 'Packing', key: 'PACK', sub: 'QA Validated', icon: Box, color: 'text-[var(--theme-accent)] text-[var(--theme-accent)]', bg: 'bg-[var(--theme-accent-muted)]' },
-  { label: 'Dispatch', key: 'DISPATCH', sub: 'Postal Ready', icon: Truck, color: 'text-[var(--theme-status-success-text)]', bg: 'bg-[var(--theme-status-success-bg)]' },
-  { label: 'Internal', key: 'TRANSFER', sub: 'Cross-Network', icon: ArrowRight, color: 'text-[var(--theme-accent)] text-[var(--theme-accent)]', bg: 'bg-[var(--theme-accent-muted)]' },
-  { label: 'Audits', key: 'COUNT', sub: 'Purity Check', icon: ClipboardList, color: 'text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]', bg: 'bg-[var(--theme-status-success-bg)]' },
-  { label: 'Compliance', key: 'WASTE', sub: 'Resolution', icon: AlertTriangle, color: 'text-[var(--theme-status-danger-text)]', bg: 'bg-[var(--theme-status-danger-bg)]' },
-  { label: 'Returns', key: 'RETURNS', sub: 'Reverse Log', icon: ArrowRight, color: 'text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]', bg: 'bg-[var(--theme-status-warning-bg)]' },
-  { label: 'Resupply', key: 'REPLENISH', sub: 'Buffer Sync', icon: Activity, color: 'text-[var(--theme-accent)]', bg: 'bg-[var(--theme-accent)]/10' },
-];
+const workflows = [
+  ['RECEIVE', 'queueReceive'], ['PUTAWAY', 'queuePutaway'], ['PICK', 'queuePick'],
+  ['PACK', 'queuePack'], ['DISPATCH', 'queueDispatch'], ['TRANSFER', 'queueTransfer'],
+  ['COUNT', 'queueCount'], ['WASTE', 'queueWaste'], ['RETURNS', 'queueReturns'],
+  ['REPLENISH', 'queueReplenish'],
+] as const;
 
-export const OperationalThroughputCard: React.FC<OperationalThroughputCardProps> = ({
-  queueBreakdown,
-  onSelectQueue
-}) => {
+export function OperationalThroughputCard({ queueBreakdown, onSelectQueue }: Props) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
+  const total = Object.values(queueBreakdown || {}).reduce((sum, count) => sum + (Number(count) || 0), 0);
+  const openQueue = (key: string) => onSelectQueue ? onSelectQueue(key) : navigate(`/wms-ops?tab=${key}`);
 
-  const totalActiveJobs = React.useMemo(() => {
-    if (!queueBreakdown) return 0;
-    return Object.values(queueBreakdown).reduce((sum, val) => sum + (val || 0), 0);
-  }, [queueBreakdown]);
-
-  const handleQueueClick = (key: string) => {
-    if (onSelectQueue) {
-      onSelectQueue(key);
-    } else {
-      navigate(`/wms-ops?tab=${key}`);
-    }
-  };
-
-  return (
-    <div className={`${dashboardPanelClass} relative overflow-hidden`}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4 relative">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-            <Activity size={20} />
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
-              Operational Throughput
-            </h3>
-            <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-              Live queue velocity across fulfillment workflows
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-semibold bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-primary)]">
-            {totalActiveJobs} Active Tasks
-          </span>
-          <div className="flex items-center gap-2 px-3 py-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-full shrink-0">
-            <span className="w-2 h-2 rounded-full bg-[var(--theme-status-success)] animate-pulse" />
-            <span className="text-xs font-medium text-[var(--theme-text-secondary)]">Queue Synced</span>
-          </div>
-        </div>
+  return <section className={dashboardPanelClass} aria-labelledby="wms-queue-title">
+    <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+      <div>
+        <h2 id="wms-queue-title" className="text-base sm:text-lg font-semibold text-[var(--theme-text-primary)]">{t('warehouse.dashboard.queueTitle')}</h2>
+        <p className="mt-1 text-xs sm:text-sm text-[var(--theme-text-secondary)]">{t('warehouse.dashboard.queueDescription')}</p>
       </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 relative">
-        {OPERATIONS.map((cluster) => {
-          const Icon = cluster.icon;
-          const count = queueBreakdown?.[cluster.key] || 0;
-          return (
-            <button
-              key={cluster.key}
-              type="button"
-              onClick={() => handleQueueClick(cluster.key)}
-              className="w-full min-h-11 text-left bg-[var(--theme-bg-subtle)] p-4 rounded-xl border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card)] hover:border-[var(--theme-accent)]/30 transition-colors group relative cursor-pointer shadow-xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <div className={`w-8 h-8 rounded-lg ${cluster.bg} flex items-center justify-center transition-transform group-hover:scale-105`}>
-                  <Icon size={16} className={cluster.color} />
-                </div>
-                <div className="flex flex-col items-end">
-                  <span className="text-xl font-bold font-mono text-[var(--theme-text-primary)]">
-                    {count}
-                  </span>
-                  <span className="text-[10px] text-[var(--theme-text-secondary)] font-medium">Jobs</span>
-                </div>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-[var(--theme-text-primary)]">{cluster.label}</p>
-                <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5 truncate">{cluster.sub}</p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+      <span className="text-xs font-medium text-[var(--theme-text-secondary)] tabular-nums">{t('warehouse.dashboard.activeTasks', { count: total })}</span>
     </div>
-  );
-};
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-x-4">
+      {workflows.map(([key, label]) => <button type="button" key={key} onClick={() => openQueue(key)}
+        className="flex min-h-12 min-w-0 items-center justify-between gap-3 border-t border-[var(--theme-border)] py-2 text-left hover:text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] rounded-sm transition-colors">
+        <span className="min-w-0 text-sm font-medium break-words">{t(`warehouse.dashboard.${label}`)}</span>
+        <span className="flex shrink-0 items-center gap-2 text-sm tabular-nums"><strong>{queueBreakdown?.[key] ?? 0}</strong><ArrowRight size={14} className="text-[var(--theme-text-muted)]" aria-hidden="true" /></span>
+      </button>)}
+    </div>
+  </section>;
+}
 
 export default OperationalThroughputCard;

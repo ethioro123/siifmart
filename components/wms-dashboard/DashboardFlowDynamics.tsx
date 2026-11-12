@@ -1,95 +1,55 @@
-import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
+import { MeasuredChart } from '../dashboard/shared/MeasuredChart';
+import { useLanguage } from '../../contexts/LanguageContext';
+import type { WarehouseAnalytics } from '../../hooks/useWarehouseDashboardMetrics';
 
-interface DashboardFlowDynamicsProps {
-    data: any[];
-    inboundColor?: string;
-    outboundColor?: string;
-    t: (key: string) => string;
+interface Props {
+  data: WarehouseAnalytics['flow_data'];
+  dateRange?: string;
 }
 
-export const DashboardFlowDynamics: React.FC<DashboardFlowDynamicsProps> = ({
-    data,
-    inboundColor,
-    outboundColor,
-    t
-}) => {
-    const resolvedInbound = inboundColor || 'var(--chart-series-1)';
-    const resolvedOutbound = outboundColor || 'var(--chart-series-2)';
+export function DashboardFlowDynamics({ data }: Props) {
+  const { t } = useLanguage();
+  const shortDate = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
-    return (
-        <div className={`${dashboardPanelClass} lg:col-span-2 relative overflow-hidden bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-xs rounded-3xl p-4 sm:p-6`}>
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6 relative">
-                <div>
-                    <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">
-                        Flow Dynamics
-                    </h3>
-                    <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Daily item movement velocity</p>
-                </div>
-                <div className="flex items-center gap-1.5 p-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl">
-                    <div className="flex items-center gap-1.5 px-2.5 py-1">
-                        <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: resolvedInbound }} />
-                        <span className="text-[11px] font-medium text-[var(--theme-text-secondary)]">Inbound</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1">
-                        <div className="w-2.5 h-2.5 rounded-xs" style={{ backgroundColor: resolvedOutbound }} />
-                        <span className="text-[11px] font-medium text-[var(--theme-text-secondary)]">Outbound</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div className="h-[240px] sm:h-[300px] w-full relative touch-pan-y">
-                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0} initialDimension={{ width: 320, height: 300 }}>
-                    <BarChart data={data} barGap={10}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
-                        <XAxis
-                            dataKey="name"
-                            stroke="var(--theme-text-secondary)"
-                            fontSize={11}
-                            fontWeight={500}
-                            tickLine={false}
-                            axisLine={false}
-                            dy={10}
-                        />
-                        <YAxis
-                            stroke="var(--theme-text-secondary)"
-                            fontSize={11}
-                            fontWeight={500}
-                            tickLine={false}
-                            axisLine={false}
-                            dx={-10}
-                        />
-                        <Tooltip
-                            cursor={{ fill: 'color-mix(in srgb, var(--theme-bg-card-hover) 40%, transparent)' }}
-                            content={({ active, payload }) => {
-                                if (active && payload && payload.length) {
-                                    return (
-                                        <div className="p-3 rounded-xl shadow-md border bg-[var(--theme-bg-panel)] border-[var(--theme-border)]">
-                                            <p className="text-[11px] font-semibold text-[var(--theme-text-secondary)] mb-2">{payload[0].payload.date}</p>
-                                            <div className="space-y-1.5">
-                                                {payload.map((entry: any, i: number) => (
-                                                    <div key={i} className="flex items-center justify-between gap-6">
-                                                        <div className="flex items-center gap-2">
-                                                            <div className={`w-2 h-2 ${entry.name === 'Inbound' ? 'rounded-full' : 'rounded-xs'}`} style={{ backgroundColor: entry.name === 'Inbound' ? resolvedInbound : resolvedOutbound }} />
-                                                            <span className="text-xs font-medium text-[var(--theme-text-secondary)]">{entry.name}</span>
-                                                        </div>
-                                                        <span className="text-xs font-semibold tabular-nums text-[var(--theme-text-primary)]">{entry.value}</span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    );
-                                }
-                                return null;
-                            }}
-                        />
-                        <Bar name="Inbound" dataKey="inbound" fill={resolvedInbound} radius={[4, 4, 0, 0]} maxBarSize={40} />
-                        <Bar name="Outbound" dataKey="outbound" fill={resolvedOutbound} radius={[4, 4, 0, 0]} maxBarSize={40} />
-                    </BarChart>
-                </ResponsiveContainer>
-            </div>
+  return <section className={`${dashboardPanelClass} xl:col-span-2 min-w-0`} aria-labelledby="wms-flow-title">
+    <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+      <div className="min-w-0">
+        <h2 id="wms-flow-title" className="text-base sm:text-lg font-semibold text-[var(--theme-text-primary)]">{t('warehouse.dashboard.flowTitle')}</h2>
+        <p className="mt-1 text-xs sm:text-sm text-[var(--theme-text-secondary)]">{t('warehouse.dashboard.flowDescription')}</p>
+      </div>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--theme-text-secondary)]" aria-hidden="true">
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[var(--chart-series-1)]" />{t('warehouse.dashboard.inbound')}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[var(--chart-series-2)]" />{t('warehouse.dashboard.outbound')}</span>
+      </div>
+    </div>
+    {data.length === 0 ? <p className="flex min-h-60 items-center justify-center text-sm text-[var(--theme-text-secondary)]">{t('warehouse.dashboard.noFlowData')}</p> : <>
+      <MeasuredChart height={280}>
+        <BarChart data={data} barGap={6} margin={{ top: 8, right: 8, bottom: 8, left: -12 }}>
+          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+          <XAxis dataKey="date" tickFormatter={shortDate} tickLine={false} axisLine={false} stroke="var(--theme-text-secondary)" fontSize={12} minTickGap={24} />
+          <YAxis allowDecimals={false} tickLine={false} axisLine={false} stroke="var(--theme-text-secondary)" fontSize={12} />
+          <Tooltip cursor={{ fill: 'var(--theme-bg-subtle)' }} content={({ active, payload }) => active && payload?.length ? <div className="ui-panel p-3 text-xs shadow-sm">
+            <p className="font-semibold mb-2">{shortDate(String(payload[0].payload.date))}</p>
+            {payload.map(entry => <p key={String(entry.dataKey)} className="flex justify-between gap-5"><span>{entry.dataKey === 'inbound' ? t('warehouse.dashboard.inbound') : t('warehouse.dashboard.outbound')}</span><strong className="tabular-nums">{entry.value}</strong></p>)}
+          </div> : null} />
+          <Bar dataKey="inbound" name={t('warehouse.dashboard.inbound')} fill="var(--chart-series-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="outbound" name={t('warehouse.dashboard.outbound')} fill="var(--chart-series-2)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+        </BarChart>
+      </MeasuredChart>
+      <details className="mt-3 text-xs text-[var(--theme-text-secondary)]">
+        <summary className="min-h-11 inline-flex items-center cursor-pointer font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] rounded-lg">{t('warehouse.dashboard.viewFlowValues')}</summary>
+        <div className="max-h-64 overflow-auto mt-2 rounded-xl border border-[var(--theme-border)]">
+          <table className="w-full min-w-[280px] text-left tabular-nums">
+            <thead className="sticky top-0 bg-[var(--theme-bg-panel)]"><tr><th className="p-2">{t('warehouse.dashboard.date')}</th><th className="p-2">{t('warehouse.dashboard.inbound')}</th><th className="p-2">{t('warehouse.dashboard.outbound')}</th></tr></thead>
+            <tbody>{data.map(row => <tr key={row.date} className="border-t border-[var(--theme-border)]"><td className="p-2">{row.date}</td><td className="p-2">{row.inbound}</td><td className="p-2">{row.outbound}</td></tr>)}</tbody>
+          </table>
         </div>
-    );
-};
+      </details>
+    </>}
+  </section>;
+}
+
 export default DashboardFlowDynamics;

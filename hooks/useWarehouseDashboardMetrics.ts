@@ -18,8 +18,9 @@ export interface WarehouseAnalytics {
 }
 
 export function useWarehouseDashboardMetrics(siteId: string | undefined, country: string, startDate?: Date, endDate?: Date) {
-  const start = startDate?.toISOString().slice(0, 10);
-  const end = endDate?.toISOString().slice(0, 10);
+  const dateKey = (date?: Date) => date ? [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') : undefined;
+  const start = dateKey(startDate);
+  const end = dateKey(endDate);
   return useQuery({
     queryKey: ['warehouse-dashboard', country, siteId, start, end],
     enabled: Boolean(siteId),

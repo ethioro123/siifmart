@@ -2,13 +2,19 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
-describe('WMS Dashboard Apple HIG & Guidelines Compliance', () => {
+describe('WMS Dashboard design and scope', () => {
     const wmsDashboardFiles = [
         'pages/WMSDashboard.tsx',
         'components/wms-dashboard/DashboardFlowDynamics.tsx',
         'components/wms-dashboard/DashboardLeaderboard.tsx',
         'components/wms-dashboard/DashboardStreamMonitor.tsx',
         'components/wms-dashboard/ZoneOccupancyCard.tsx',
+        'components/wms-dashboard/WarehouseCommandDeck.tsx',
+        'components/wms-dashboard/OperationalThroughputCard.tsx',
+        'components/wms-dashboard/NetworkLoadCard.tsx',
+        'components/wms-dashboard/FacilityRosterSection.tsx',
+        'components/wms-dashboard/WMSHeaderBar.tsx',
+        'hooks/useWarehouseDashboardMetrics.ts',
         'components/SiteRoster.tsx',
         'components/RosterManager.tsx',
         'components/DateRangeSelector.tsx'
@@ -61,12 +67,14 @@ describe('WMS Dashboard Apple HIG & Guidelines Compliance', () => {
         expect(content).toContain('countryProfile={countryProfile}');
     });
 
-    it('verifies Apple HIG concentric radii and theme tokens', () => {
+    it('uses the shared dashboard workspace and keeps scoped data loading explicit', () => {
         const mainPath = path.resolve(__dirname, '../../pages/WMSDashboard.tsx');
         const content = fs.readFileSync(mainPath, 'utf-8');
-        expect(content).toContain('var(--theme-bg-card)');
-        expect(content).toContain('var(--theme-border)');
+        expect(content).toContain('dashboardWorkspaceClass');
+        expect(content).toContain('useWarehouseDashboardMetrics(effectiveWarehouse?.id, activeCountry');
+        expect(content).toContain('move.siteId === effectiveWarehouse?.id');
         expect(content).not.toContain('backdrop-blur-md');
         expect(content).not.toContain('backdrop-blur-2xl');
+        expect(content).not.toContain('WMS Core Synced');
     });
 });

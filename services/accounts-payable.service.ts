@@ -3,7 +3,21 @@ import type { VendorInvoice, InvoiceItem, PaymentRun, InvoiceMatchStatus } from 
 import { systemLogsService } from './system-logs.service';
 import { logger } from '../utils/logger';
 
+export function defaultCurrencyForCountry(countryCode?: string): 'KES' | 'ETB' {
+    return (countryCode || 'ET').toUpperCase() === 'KE' ? 'KES' : 'ETB';
+}
+
+export function normalizeCurrencyForCountry(countryCode: string, currency?: string): string {
+    const trimmed = currency?.trim();
+    if (!trimmed) return defaultCurrencyForCountry(countryCode);
+    const upper = trimmed.toUpperCase();
+    if (upper === 'KSH' || upper === 'KES') return 'KES';
+    if (upper === 'ETB' || upper === 'BR') return 'ETB';
+    return upper;
+}
+
 function mapInvoiceRow(row: any, items: InvoiceItem[] = []): VendorInvoice {
+    const countryCode = row.country_code || 'ET';
     return {
         id: row.id,
         invoiceNumber: row.invoice_number,
@@ -14,14 +28,14 @@ function mapInvoiceRow(row: any, items: InvoiceItem[] = []): VendorInvoice {
         receivingRecordId: row.receiving_record_id,
         receivingManifestNumber: row.receiving_manifest_number,
         siteId: row.site_id,
-        countryCode: row.country_code || 'ET',
+        countryCode,
         invoiceDate: row.invoice_date,
         dueDate: row.due_date,
         subtotal: Number(row.subtotal) || 0,
         taxAmount: Number(row.tax_amount) || 0,
         totalAmount: Number(row.total_amount) || 0,
         amountPaid: Number(row.amount_paid) || 0,
-        currency: row.currency || 'ETB',
+        currency: row.currency || defaultCurrencyForCountry(countryCode),
         matchStatus: (row.match_status as InvoiceMatchStatus) || 'Pending_Match',
         matchDiscrepancyNotes: row.match_discrepancy_notes,
         status: row.status || 'Draft',
@@ -31,6 +45,29 @@ function mapInvoiceRow(row: any, items: InvoiceItem[] = []): VendorInvoice {
         approvedAt: row.approved_at,
         overrideReason: row.override_reason,
         paymentRunId: row.payment_run_id,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at
+    };
+}
+
+function mapPaymentRunRow(row: any): PaymentRun {
+    const countryCode = row.country_code || 'ET';
+    return {
+        id: row.id,
+        runNumber: row.run_number,
+        countryCode,
+        currency: row.currency || defaultCurrencyForCountry(countryCode),
+        totalInvoices: Number(row.total_invoices) || 0,
+        totalAmount: Number(row.total_amount) || 0,
+        status: row.status,
+        createdById: row.created_by_id,
+        createdByName: row.created_by_name,
+        approvedById: row.approved_by_id,
+        approvedByName: row.approved_by_name,
+        approvedAt: row.approved_at,
+        bankReference: row.bank_reference,
+        paymentChannel: row.payment_channel,
+        notes: row.notes,
         createdAt: row.created_at,
         updatedAt: row.updated_at
     };
@@ -168,7 +205,7 @@ export const accountsPayableService = {
             tax_amount: taxAmount,
             total_amount: totalAmount,
             amount_paid: 0,
-            currency: invoice.currency || 'ETB',
+            currency: normalizeCurrencyForCountry(invoice.countryCode || 'ET', invoice.currency),
             match_status: matchResult.status,
             match_discrepancy_notes: matchResult.notes,
             status: matchResult.status === 'Matched' ? 'Pending_Approval' : 'Draft',
@@ -190,7 +227,7 @@ export const accountsPayableService = {
             user_name: creator.name,
             action: 'INVOICE_CREATED',
             module: 'Financials',
-            details: `Created Vendor Invoice ${invoice.invoiceNumber} (${invoice.vendorName}) for ${totalAmount} ${invoice.currency}. 3-Way Match: ${invData.match_status}.`
+            details: `Created Vendor Invoice ${invoice.invoiceNumber} (${invoice.vendorName}) for ${totalAmount} ${dbInvoice.currency}. 3-Way Match: ${invData.match_status}.`
         });
 
         const savedItems = (itemData || []).map((i: any) => ({
@@ -255,6 +292,37 @@ export const accountsPayableService = {
     },
 
     /**
+     * Fetch bounded AP Payment Runs for the active country
+     */
+    async getPaymentRuns(
+        countryCode: string = 'ET',
+        options?: { status?: string; limit?: number; offset?: number }
+    ): Promise<PaymentRun[]> {
+        const limit = Math.min(Math.max(options?.limit ?? 25, 1), 100);
+        const offset = Math.max(options?.offset ?? 0, 0);
+
+        let query = supabase
+            .from('payment_runs')
+            .select(
+                'id, run_number, country_code, currency, total_invoices, total_amount, status, created_by_id, created_by_name, approved_by_id, approved_by_name, approved_at, bank_reference, payment_channel, notes, created_at, updated_at'
+            )
+            .eq('country_code', countryCode || 'ET')
+            .order('created_at', { ascending: false })
+            .range(offset, offset + limit - 1);
+
+        if (options?.status && options.status !== 'All') {
+            query = query.eq('status', options.status);
+        }
+
+        const { data, error } = await query;
+        if (error) {
+            logger.error('accountsPayableService', 'getPaymentRuns failed:', error);
+            throw error;
+        }
+        return (data || []).map(mapPaymentRunRow);
+    },
+
+    /**
      * Create formal Payment Run for approved invoices
      */
     async createPaymentRun(
@@ -262,10 +330,11 @@ export const accountsPayableService = {
         paymentChannel: 'Bank_Transfer' | 'Telebirr' | 'CBE_Birr' | 'M_Pesa' | 'Check',
         creator: { id: string; name: string },
         countryCode: string = 'ET',
-        currency: string = 'ETB'
+        currency?: string
     ): Promise<PaymentRun> {
+        const resolvedCurrency = normalizeCurrencyForCountry(countryCode, currency);
         const { data: runData, error } = await supabase.rpc('create_payment_run_atomic', {
-            p_ids: invoiceIds, p_country: countryCode, p_currency: currency, p_channel: paymentChannel
+            p_ids: invoiceIds, p_country: countryCode, p_currency: resolvedCurrency, p_channel: paymentChannel
         });
         if (error) throw error;
         if (!runData?.id) throw new Error('Payment run confirmation is missing');
@@ -277,21 +346,118 @@ export const accountsPayableService = {
             user_name: creator.name,
             action: 'PAYMENT_RUN_CREATED',
             module: 'Financials',
-            details: `Created Payment Run ${runNumber} with ${invoiceCount} invoices totaling ${totalAmount} ${currency}.`
+            details: `Created Payment Run ${runNumber} with ${invoiceCount} invoices totaling ${totalAmount} ${resolvedCurrency}.`
         });
 
-        return {
-            id: runData.id,
-            runNumber: runData.run_number,
-            countryCode: runData.country_code,
-            currency: runData.currency,
-            totalInvoices: runData.total_invoices,
-            totalAmount: Number(runData.total_amount),
-            status: runData.status,
-            createdById: runData.created_by_id,
-            createdByName: runData.created_by_name,
-            paymentChannel: runData.payment_channel,
-            createdAt: runData.created_at
-        };
+        return mapPaymentRunRow(runData);
+    },
+
+    /**
+     * Approve a Pending_Approval payment run (4-eyes maker-checker enforced in DB)
+     */
+    async approvePaymentRun(
+        runId: string,
+        approver: { id: string; name: string },
+        notes?: string
+    ): Promise<PaymentRun> {
+        const { data, error } = await supabase.rpc('approve_payment_run_atomic', {
+            p_run_id: runId,
+            p_notes: notes?.trim() || null
+        });
+        if (error) throw error;
+        if (!data?.id) throw new Error('Payment run approval confirmation is missing');
+
+        const mapped = mapPaymentRunRow(data);
+        try {
+            await systemLogsService.create({
+                user_name: approver.name,
+                action: 'PAYMENT_RUN_APPROVED',
+                module: 'Financials',
+                details: `Approved Payment Run ${mapped.runNumber} totaling ${mapped.totalAmount} ${mapped.currency}.`
+            });
+        } catch (logErr) {
+            logger.warn('accountsPayableService', 'Audit log skipped after payment run approval', {
+                error: logErr instanceof Error ? logErr.message : String(logErr)
+            });
+        }
+
+        return mapped;
+    },
+
+    /**
+     * Settle an approved/pending payment run with manual bank or mobile money evidence
+     * and atomically mark all linked vendor_invoices as Paid.
+     */
+    async settlePaymentRun(
+        runId: string,
+        reference: string,
+        settler: { id: string; name: string },
+        notes?: string
+    ): Promise<PaymentRun> {
+        const trimmedRef = reference.trim();
+        if (trimmedRef.length < 4) {
+            throw new Error('Manual bank or mobile money settlement reference (min 4 characters) is required.');
+        }
+
+        const { data, error } = await supabase.rpc('settle_payment_run_atomic', {
+            p_run_id: runId,
+            p_reference: trimmedRef,
+            p_notes: notes?.trim() || null
+        });
+        if (error) throw error;
+        if (!data?.id) throw new Error('Payment run settlement confirmation is missing');
+
+        const mapped = mapPaymentRunRow(data);
+        try {
+            await systemLogsService.create({
+                user_name: settler.name,
+                action: 'PAYMENT_RUN_SETTLED',
+                module: 'Financials',
+                details: `Settled Payment Run ${mapped.runNumber} (${mapped.totalAmount} ${mapped.currency}). Ref: ${trimmedRef}.`
+            });
+        } catch (logErr) {
+            logger.warn('accountsPayableService', 'Audit log skipped after payment run settlement', {
+                error: logErr instanceof Error ? logErr.message : String(logErr)
+            });
+        }
+
+        return mapped;
+    },
+
+    /**
+     * Cancel an unsettled payment run and release linked vendor invoices back to AP queue.
+     */
+    async cancelPaymentRun(
+        runId: string,
+        reason: string,
+        actor: { id: string; name: string }
+    ): Promise<PaymentRun> {
+        const trimmedReason = reason.trim();
+        if (trimmedReason.length < 4) {
+            throw new Error('Cancellation reason (min 4 characters) is required.');
+        }
+
+        const { data, error } = await supabase.rpc('cancel_payment_run_atomic', {
+            p_run_id: runId,
+            p_reason: trimmedReason
+        });
+        if (error) throw error;
+        if (!data?.id) throw new Error('Payment run cancellation confirmation is missing');
+
+        const mapped = mapPaymentRunRow(data);
+        try {
+            await systemLogsService.create({
+                user_name: actor.name,
+                action: 'PAYMENT_RUN_CANCELLED',
+                module: 'Financials',
+                details: `Cancelled Payment Run ${mapped.runNumber}. Reason: ${trimmedReason}.`
+            });
+        } catch (logErr) {
+            logger.warn('accountsPayableService', 'Audit log skipped after payment run cancellation', {
+                error: logErr instanceof Error ? logErr.message : String(logErr)
+            });
+        }
+
+        return mapped;
     }
 };
