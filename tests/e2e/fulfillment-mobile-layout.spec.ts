@@ -53,6 +53,22 @@ for (const language of ['am', 'or']) {
     }
 }
 
+for (const language of ['en', 'am', 'or']) {
+    for (const width of [320, 390]) {
+        test(`receive-list keeps supplier and product details in ${width}px at 200% text in ${language}`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 844 });
+            await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
+            await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=receive-list');
+            const supplier = page.getByText('Regional Fresh Produce Cooperative with Extended Supplier Name');
+            await expect(supplier).toBeVisible();
+            await supplier.click();
+            await expect(page.getByText('Extra Long Baby Formula Product Name for the Narrowest Mobile Replenishment Screen')).toBeVisible();
+            await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        });
+    }
+}
+
 for (const width of [320, 390]) {
     for (const view of ['count-header', 'count-operations', 'replenish-header', 'replenish-list', 'driver-header', 'driver-board']) {
         test(`${view} reflows at ${width}px with 200% text`, async ({ page }) => {

@@ -6,6 +6,7 @@ import { PackHeader } from '../../components/fulfillment/pack/PackHeader';
 import { PackList } from '../../components/fulfillment/pack/PackList';
 import { PutawayHeader } from '../../components/fulfillment/putaway/PutawayHeader';
 import { PutawayList } from '../../components/fulfillment/putaway/PutawayList';
+import { ReceiveList } from '../../components/fulfillment/receive/ReceiveList';
 import { ScannerJobList } from '../../components/fulfillment/components/ScannerJobList';
 import { ReturnsHeader } from '../../components/fulfillment/returns/ReturnsHeader';
 import { ReturnsIntakeForm } from '../../components/fulfillment/returns/ReturnsIntakeForm';
@@ -76,6 +77,7 @@ const pickJob = { ...longJob, id: 'pick-list-1', type: 'PICK', status: 'In-Progr
 ] } as WMSJob;
 const packJob = { ...pickJob, id: 'pack-list-1', type: 'PACK', status: 'Pending', priority: 'Critical' } as WMSJob;
 const putawayJob = { ...pickJob, id: 'putaway-list-1', type: 'PUTAWAY', orderRef: 'PO-VERY-LONG-REFERENCE-2026-001', location: '', assignedTo: '', priority: 'Critical' } as WMSJob;
+const receiveOrder = { ...dockOrder, lineItems: [{ productId: product.id, productName: product.name, sku: product.sku, quantity: 12, receivedQty: 0, unit: 'each' }] } as PurchaseOrder;
 
 function Harness() {
     const { t: localeT } = useLanguage();
@@ -94,6 +96,7 @@ function Harness() {
             {view === 'pack-list' && <><PackList filteredPackJobs={[packJob]} paginatedPackJobs={[packJob]} sites={sites} setSelectedPackJob={job => setOpenedQueueJob(job.id)} packCurrentPage={1} setPackCurrentPage={() => undefined} packJobsTotalPages={1} PACK_ITEMS_PER_PAGE={25} packSortBy="priority" setPackSortBy={() => undefined} isPackSortDropdownOpen={false} setIsPackSortDropdownOpen={() => undefined} t={localeT} /><output data-opened-queue-job>{openedQueueJob}</output></>}
             {view === 'putaway' && <PutawayHeader filteredJobsCount={{ pending: 3, active: 2, completed: 1 }} putawaySearch={search} setPutawaySearch={setSearch} putawayStatusFilter="All" setPutawayStatusFilter={() => undefined} putawaySortBy="priority" setPutawaySortBy={() => undefined} isPutawaySortDropdownOpen={false} setIsPutawaySortDropdownOpen={() => undefined} refreshData={() => undefined} isSubmitting={false} viewMode={mode} setViewMode={setMode} onStartScanning={() => undefined} t={t} />}
             {view === 'putaway-list' && <><div className="grid min-w-0 grid-cols-1"><PutawayList sortedPutawayJobs={[putawayJob]} paginatedPutawayJobs={[putawayJob]} putawayCurrentPage={1} putawayTotalPages={1} setPutawayCurrentPage={() => undefined} putawayItemsPerPage={25} resolveOrderRef={ref => ref || ''} employees={[]} isSubmitting={false} onShowDetails={job => setOpenedQueueJob(job.id)} t={localeT} /></div><output data-opened-queue-job>{openedQueueJob}</output></>}
+            {view === 'receive-list' && <ReceiveList loadManifest={() => undefined} isLoadingManifest={() => false} manifestError={() => undefined} paginatedReceiveOrders={[receiveOrder]} receiveOrdersTotalPages={1} filteredReceiveOrdersLength={1} receiveCurrentPage={1} setReceiveCurrentPage={() => undefined} jobs={[]} receivedQuantities={{}} setReprintItem={() => undefined} setSplitReceivingItem={() => undefined} setSplitReceivingPO={() => undefined} setSplitVariants={() => undefined} setIsSplitReceiving={() => undefined} allProducts={[product]} finalizedSkus={{}} products={[product]} setReviewPO={() => undefined} setShowReviewModal={() => undefined} t={localeT} isSubmitting={false} itemsPerPage={25} />}
             {view === 'jobs' && <ScannerJobList myScannerJobs={[job]} sites={sites} formatJobId={() => 'PICK-VERY-LONG-REFERENCE-ET-2026-001'} setSelectedJob={() => undefined} setScannerStep={() => undefined} setIsScannerMode={() => undefined} t={t} />}
             {view === 'returns-header' && <ReturnsHeader returnViewMode={mode} setReturnViewMode={setMode} returnStep="Review" />}
             {view === 'returns-intake' && <ReturnsIntakeForm sale={sale} pending={false} lookupPending={false} onLookup={async () => undefined} onClear={() => undefined} onSubmit={async () => undefined} />}
