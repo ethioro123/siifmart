@@ -1,20 +1,16 @@
-import { dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
 import React from 'react';
-import {
-  Box, Activity, Users2, LayoutGrid, Cpu
-} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { dashboardWorkspaceClass } from '../components/dashboard/shared/DashboardLayout';
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
 import { useGamification } from '../contexts/GamificationContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { useDateFilter } from '../hooks/useDateFilter';
+import { useWarehouseDashboardMetrics } from '../hooks/useWarehouseDashboardMetrics';
+import { Country, getCountryProfile } from '../utils/localization';
+import { isManagerialRole } from '../utils/roles';
 import OnboardTalentModal from '../components/employees/OnboardTalentModal';
 import NewHireHandoverBanner from '../components/employees/NewHireHandoverBanner';
-import { isManagerialRole } from '../utils/roles';
-import { native } from '../utils/native';
-import { useDateFilter } from '../hooks/useDateFilter';
-import { Country, getCountryProfile } from '../utils/localization';
-
-// WMS Dashboard Subcomponents
 import WMSHeaderBar from '../components/wms-dashboard/WMSHeaderBar';
 import WarehouseCommandDeck from '../components/wms-dashboard/WarehouseCommandDeck';
 import OperationalThroughputCard from '../components/wms-dashboard/OperationalThroughputCard';
@@ -23,415 +19,118 @@ import DashboardFlowDynamics from '../components/wms-dashboard/DashboardFlowDyna
 import ZoneOccupancyCard from '../components/wms-dashboard/ZoneOccupancyCard';
 import DashboardStreamMonitor from '../components/wms-dashboard/DashboardStreamMonitor';
 import FacilityRosterSection from '../components/wms-dashboard/FacilityRosterSection';
-import { logger } from '../utils/logger';
-
-type ActivePanel = 'flow' | 'storage' | 'team' | 'all';
 
 export default function WMSDashboard({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { user } = useStore();
-  const { movements, addNotification, activeSite, sites, employees, settings, effectiveCountry } = useData();
+  const { movements, activeSite, sites, employees, settings, effectiveCountry } = useData();
   const { getLeaderboard } = useGamification();
-
-  // Sovereign country scoping
-  const activeCountry: Country = (activeSite?.country || effectiveCountry || settings?.country || 'ET') as Country;
+  const activeCountry = (activeSite?.country || effectiveCountry || settings?.country || 'ET') as Country;
   const countryProfile = getCountryProfile(activeCountry);
-
-  // Sovereign country warehouse facilities
-  const countryWarehouses = React.useMemo(() => {
-    return sites.filter(s =>
-      (s.country || 'ET').toUpperCase() === activeCountry.toUpperCase() &&
-      (s.type === 'Warehouse' || s.type === 'Distribution Center')
-    );
-  }, [sites, activeCountry]);
-
-  // Selected warehouse state for multi-warehouse HQ inspection
-  const isCurrentSiteWarehouse = activeSite?.type === 'Warehouse' || activeSite?.type === 'Distribution Center';
-  const [selectedWarehouseId, setSelectedWarehouseId] = React.useState<string>('');
-
-  const effectiveWarehouse = React.useMemo(() => {
-    if (isCurrentSiteWarehouse) return activeSite;
-    if (selectedWarehouseId) {
-      const match = countryWarehouses.find(w => w.id === selectedWarehouseId);
-      if (match) return match;
-    }
-    return countryWarehouses[0] || activeSite;
-  }, [isCurrentSiteWarehouse, activeSite, selectedWarehouseId, countryWarehouses]);
-
-  // Active Panel State (Apple Segmented Control)
-  const [activeTab, setActiveTab] = React.useState<ActivePanel>('flow');
-
-  // Apple HIG Theme-aware colors for Charts
-  const inboundColor = 'var(--theme-accent)';
-  const outboundColor = 'var(--theme-status-warning)';
-
-  // Date Filter
+  const countryWarehouses = React.useMemo(() => sites.filter(site =>
+    (site.country || 'ET').toUpperCase() === activeCountry.toUpperCase() &&
+    (site.type === 'Warehouse' || site.type === 'Distribution Center')
+  ), [sites, activeCountry]);
+  const isCurrentSiteWarehouse = Boolean(activeSite && countryWarehouses.some(site => site.id === activeSite.id));
+  const [selectedWarehouseId, setSelectedWarehouseId] = React.useState('');
+  const effectiveWarehouse = isCurrentSiteWarehouse
+    ? activeSite
+    : countryWarehouses.find(site => site.id === selectedWarehouseId) || countryWarehouses[0] || null;
   const { dateRange, setDateRange, startDate, endDate } = useDateFilter('This Quarter');
-
-  // Server metrics state
-  const [warehouseMetrics, setWarehouseMetrics] = React.useState<any>(null);
-  const [refreshing, setRefreshing] = React.useState(false);
+  const metricsQuery = useWarehouseDashboardMetrics(effectiveWarehouse?.id, activeCountry, startDate, endDate);
+  const metrics = metricsQuery.data;
   const [isOnboardModalOpen, setIsOnboardModalOpen] = React.useState(false);
-  const canOnboard = isManagerialRole(user?.role) && ['warehouse_manager', 'regional_supply_chain_manager', 'inventory_manager', 'dispatch_supervisor', 'shift_supervisor', 'group_ceo', 'country_managing_director', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
+  const canOnboard = isManagerialRole(user?.role) && [
+    'warehouse_manager', 'regional_supply_chain_manager', 'inventory_manager', 'dispatch_supervisor',
+    'shift_supervisor', 'group_ceo', 'country_managing_director', 'country_operations_director',
+    'regional_operations_manager',
+  ].includes(user?.role || '');
 
-  // Translate helper
-  const t = (key: string) => {
-    if (key === 'pos.cashSales') return 'Cash';
-    if (key === 'pos.cardSales') return 'Card';
-    if (key === 'pos.mobileSales') return 'Mobile Money';
-    if (key === 'posCommand.salesAmount') return 'Sales';
-    if (key === 'posCommand.unknownProduct') return 'Unknown Product';
-    if (key === 'posCommand.newProduct') return 'New Product';
-    return key;
-  };
-
-  // Sovereign metrics fetch: scoped strictly to country and effective warehouse
-  React.useEffect(() => {
-    const fetchMetrics = async () => {
-      setRefreshing(true);
-      try {
-        const { stockMovementsService } = await import('../services/supabase.service');
-        const targetSiteId = effectiveWarehouse?.id;
-        const simplifiedStart = startDate ? startDate.toISOString().split('T')[0] : undefined;
-
-        const metricsData = await stockMovementsService.getAnalytics(
-          targetSiteId,
-          simplifiedStart,
-          undefined,
-          activeCountry
-        );
-
-        if (metricsData) {
-          setWarehouseMetrics(metricsData);
-        }
-      } catch (e: any) {
-        logger.error('WMSDashboard', "Warehouse metrics fetch failed:", e);
-      } finally {
-        setRefreshing(false);
-      }
-    };
-    fetchMetrics();
-  }, [effectiveWarehouse?.id, activeCountry, dateRange, startDate, endDate]);
-
-  const INBOUND_OUTBOUND_DATA = warehouseMetrics?.flow_data || [];
-  const FAST_MOVERS = warehouseMetrics?.fast_movers || [];
-
-  // Metrics wrapper for Master Command Deck
-  const metrics = React.useMemo(() => {
-    const completedJobs = warehouseMetrics?.job_stats?.completed || 0;
-    const hasActivity = completedJobs > 0;
-
-    return {
-      totalRevenue: 0,
-      active_alerts: warehouseMetrics?.active_alerts || 0,
-      inboundPOs: warehouseMetrics?.inbound_pos || 0,
-      pendingPicks: warehouseMetrics?.job_stats?.pending_picks || 0,
-      completedJobs: completedJobs,
-      criticalPicks: warehouseMetrics?.job_stats?.critical_picks || 0,
-      avgCycleTime: hasActivity ? (warehouseMetrics?.job_stats?.avg_cycle_time || '--') : '--',
-      pickAccuracy: hasActivity ? (warehouseMetrics?.job_stats?.pick_accuracy || '0%') : 'N/A',
-    };
-  }, [warehouseMetrics]);
-
-  // Real cold chain telemetry from actual database zones
-  const coldZone = React.useMemo(() => {
-    return warehouseMetrics?.zone_data?.find((z: any) =>
-      z.type?.toLowerCase() === 'cold' || (z.temperature && z.temperature.trim() !== '')
-    );
-  }, [warehouseMetrics?.zone_data]);
-
-  // Operational throughput completion percentage
-  const networkLoadPercent = React.useMemo(() => {
-    const total = warehouseMetrics?.job_stats?.total || 0;
-    const completed = warehouseMetrics?.job_stats?.completed || 0;
-    if (total === 0) return 100;
-    return Math.min(100, Math.round((completed / total) * 100));
-  }, [warehouseMetrics?.job_stats]);
-
-  // Site-Specific Gamification Data scoped to effective warehouse
+  const siteMovements = React.useMemo(() => movements.filter(move =>
+    move.siteId === effectiveWarehouse?.id || move.site_id === effectiveWarehouse?.id
+  ), [movements, effectiveWarehouse?.id]);
   const siteLeaderboard = React.useMemo(() => {
-    const targetSiteId = effectiveWarehouse?.id;
-    if (!targetSiteId) return [];
-    const siteStaff = employees.filter(emp => emp.siteId === targetSiteId);
-    const pointsData = getLeaderboard(targetSiteId, 'week');
+    if (!effectiveWarehouse?.id) return [];
+    const employeeIds = new Set(employees.filter(employee => employee.siteId === effectiveWarehouse.id).map(employee => employee.id));
+    return getLeaderboard(effectiveWarehouse.id, 'week')
+      .filter(worker => employeeIds.has(worker.employeeId) && worker.weeklyPoints > 0)
+      .sort((a, b) => b.weeklyPoints - a.weeklyPoints)
+      .slice(0, 5);
+  }, [employees, effectiveWarehouse?.id, getLeaderboard]);
 
-    const fullList = siteStaff.map(emp => {
-      const existingPoints = pointsData.find(wp => wp.employeeId === emp.id);
-      if (existingPoints) return existingPoints;
-
-      return {
-        id: `temp-${emp.id}`,
-        employeeId: emp.id,
-        employeeName: emp.name,
-        siteId: emp.siteId,
-        level: 1,
-        levelTitle: 'Novice',
-        weeklyPoints: 0,
-        totalPoints: 0,
-        todayPoints: 0,
-        monthlyPoints: 0,
-        averageAccuracy: 0,
-        averageTimePerJob: 0,
-        achievements: [],
-        rank: 999
-      };
-    });
-
-    return fullList.sort((a, b) => b.weeklyPoints - a.weeklyPoints).map((worker, idx) => ({
-      ...worker,
-      rank: idx + 1
-    }));
-  }, [employees, getLeaderboard, effectiveWarehouse?.id]);
-
-  const handleViewAllLogs = () => {
-    navigate('/inventory');
-    addNotification('info', "Switching to Audit Log View...");
-  };
-
-  const handleQuickAction = (action: string) => {
-    if (native.isNative()) {
-      native.vibrate(30);
-    }
-
-    switch (action) {
-      case 'cycle':
-        navigate('/inventory');
-        setTimeout(() => addNotification('info', "Navigate to 'Stock Ops' tab to start Cycle Count"), 500);
-        break;
-      case 'receive':
-        navigate('/procurement');
-        break;
-      case 'staff':
-        if (canOnboard) {
-          setIsOnboardModalOpen(true);
-        } else {
-          addNotification('info', "Staff onboarding managed by facility supervisor.");
-        }
-        break;
-    }
-  };
+  const goToWork = (action: 'receive' | 'cycle') => navigate(`/wms-ops?tab=${action === 'receive' ? 'RECEIVE' : 'COUNT'}`);
+  const lastUpdated = metricsQuery.dataUpdatedAt
+    ? new Date(metricsQuery.dataUpdatedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+    : null;
 
   return (
-    <div className={dashboardWorkspaceClass}>
-      <div className="space-y-6">
+    <main className={dashboardWorkspaceClass} data-wms-dashboard>
+      <WMSHeaderBar
+        embedded={embedded}
+        countryProfile={countryProfile}
+        activeCountry={activeCountry}
+        refreshing={metricsQuery.isFetching}
+        isCurrentSiteWarehouse={isCurrentSiteWarehouse}
+        effectiveWarehouse={effectiveWarehouse}
+        countryWarehouses={countryWarehouses}
+        onSelectWarehouse={setSelectedWarehouseId}
+        activeAlerts={metrics?.active_alerts}
+        coldZone={metrics?.zone_data?.find(zone => zone.type?.toLowerCase() === 'cold' || Boolean(zone.temperature))}
+        totalZonesCount={metrics?.zone_data?.length}
+        canOnboard={canOnboard}
+        onOpenOnboardModal={() => setIsOnboardModalOpen(true)}
+        dateRange={dateRange}
+        onDateRangeChange={setDateRange}
+      />
+      <NewHireHandoverBanner />
 
-        {/* ===== TOP BAR (Apple Minimalist Operations Header) ===== */}
-        <WMSHeaderBar
-          embedded={embedded}
-          countryProfile={countryProfile}
-          activeCountry={activeCountry}
-          refreshing={refreshing}
-          isCurrentSiteWarehouse={isCurrentSiteWarehouse}
-          effectiveWarehouse={effectiveWarehouse}
-          countryWarehouses={countryWarehouses}
-          onSelectWarehouse={setSelectedWarehouseId}
-          activeAlerts={metrics.active_alerts}
-          coldZone={coldZone}
-          totalZonesCount={warehouseMetrics?.zone_data?.length || 0}
-          canOnboard={canOnboard}
-          onOpenOnboardModal={() => setIsOnboardModalOpen(true)}
-          dateRange={dateRange}
-          onDateRangeChange={setDateRange}
-        />
-
-        {/* ===== NEW RECRUIT HANDOVER BANNER ===== */}
-        <NewHireHandoverBanner />
-
-        {/* ===== MASTER WAREHOUSE COMMAND DECK (Hero Metric Cards) ===== */}
-        <WarehouseCommandDeck
-          metrics={metrics}
-          dateRange={dateRange}
-        />
-
-        {!embedded && <>
-        {/* ===== PANEL NAVIGATION TABS (Apple Segmented Control) ===== */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 pb-1 border-b border-[var(--theme-border)]">
-          <div role="group" aria-label="Warehouse dashboard panels" className="inline-flex items-center p-1 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] shadow-2xs gap-1 overflow-x-auto no-scrollbar">
-            {[
-              { id: 'flow', label: 'Fulfillment & Flow', icon: Activity },
-              { id: 'storage', label: 'Zones & Capacity', icon: Box },
-              { id: 'team', label: 'Roster & Team', icon: Users2 },
-              { id: 'all', label: 'All Panels', icon: LayoutGrid },
-            ].map(tab => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as ActivePanel)}
-                aria-pressed={activeTab === tab.id}
-                className={`min-h-11 px-3.5 sm:px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-                  activeTab === tab.id
-                    ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-2xs border border-[var(--theme-border)]'
-                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)]'
-                }`}
-              >
-                <tab.icon size={13} className={activeTab === tab.id ? 'text-[var(--theme-accent)]' : ''} />
-                <span>{tab.label}</span>
-              </button>
-            ))}
+      {!effectiveWarehouse ? (
+        <section className="ui-panel p-5 sm:p-6" role="status">
+          <h2 className="text-lg font-semibold">{t('warehouse.dashboard.noWarehouseTitle')}</h2>
+          <p className="mt-2 text-sm text-[var(--theme-text-secondary)]">{t('warehouse.dashboard.noWarehouseDescription')}</p>
+        </section>
+      ) : metricsQuery.isPending ? (
+        <section className="ui-panel p-5 sm:p-6" role="status" aria-live="polite">
+          <h2 className="text-lg font-semibold">{t('warehouse.dashboard.loadingTitle')}</h2>
+          <p className="mt-2 text-sm text-[var(--theme-text-secondary)]">{t('warehouse.dashboard.loadingDescription')}</p>
+        </section>
+      ) : !metrics ? (
+        <section className="ui-panel p-5 sm:p-6" role="alert">
+          <h2 className="text-lg font-semibold">{t('warehouse.dashboard.unavailableTitle')}</h2>
+          <p className="mt-2 text-sm text-[var(--theme-text-secondary)]">{t('warehouse.dashboard.unavailableDescription')}</p>
+          <button type="button" className="ui-action ui-action--secondary mt-4" onClick={() => void metricsQuery.refetch()}>{t('warehouse.dashboard.retry')}</button>
+        </section>
+      ) : (
+        <div className="space-y-5 sm:space-y-6 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--theme-text-secondary)]">
+            <span>{t('warehouse.dashboard.siteScope', { site: effectiveWarehouse.name })}</span>
+            {lastUpdated && <span>{t('warehouse.dashboard.updatedAt', { time: lastUpdated })}</span>}
           </div>
-
-          <div className="flex items-center gap-2 text-[11px] text-[var(--theme-text-secondary)] font-mono">
-            <span className="w-2 h-2 rounded-full bg-[var(--theme-status-success)] animate-pulse" />
-            <span>WMS Core Synced</span>
-            {effectiveWarehouse?.code && <span>• [{effectiveWarehouse.code}]</span>}
+          {metricsQuery.isError && <div className="ui-panel p-4 flex flex-wrap items-center justify-between gap-3" role="alert">
+            <p className="text-sm">{t('warehouse.dashboard.refreshFailed')}</p>
+            <button type="button" className="ui-action ui-action--secondary" onClick={() => void metricsQuery.refetch()}>{t('warehouse.dashboard.retry')}</button>
+          </div>}
+          <WarehouseCommandDeck metrics={metrics} dateRange={dateRange} />
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6 min-w-0">
+            <DashboardFlowDynamics data={metrics.flow_data || []} dateRange={dateRange} />
+            <NetworkLoadCard activeJobs={metrics.job_stats?.active} completedJobs={metrics.job_stats?.completed} dateRange={dateRange} onQuickAction={goToWork} />
           </div>
-        </div>
-
-        {/* ===== PANEL CONTENT ===== */}
-
-        </>}
-        {/* 1. Fulfillment & Flow Panel */}
-        {(embedded || activeTab === 'flow') && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <DashboardFlowDynamics
-                data={INBOUND_OUTBOUND_DATA}
-                inboundColor={inboundColor}
-                outboundColor={outboundColor}
-                t={t}
-              />
-              <div className="lg:col-span-1">
-                <NetworkLoadCard
-                  onQuickAction={handleQuickAction}
-                  loadPercent={networkLoadPercent}
-                />
-              </div>
-            </div>
-
-            <OperationalThroughputCard
-              queueBreakdown={warehouseMetrics?.queue_breakdown}
-            />
-
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              <DashboardStreamMonitor
-                movements={movements}
-                handleViewAllLogs={handleViewAllLogs}
-              />
-              <div className="lg:col-span-1">
-                <ZoneOccupancyCard
-                  warehouseMetrics={warehouseMetrics}
-                  fastMovers={FAST_MOVERS}
-                  t={t}
-                />
-              </div>
-            </div>
+          <OperationalThroughputCard queueBreakdown={metrics.queue_breakdown} />
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6 min-w-0">
+            <DashboardStreamMonitor movements={siteMovements} handleViewAllLogs={() => navigate('/inventory')} />
+            <ZoneOccupancyCard warehouseMetrics={metrics} fastMovers={metrics.fast_movers || []} />
           </div>
-        )}
-
-        {/* 2. Zones & Capacity Panel */}
-        {(!embedded && activeTab === 'storage') && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-1">
-                <ZoneOccupancyCard
-                  warehouseMetrics={warehouseMetrics}
-                  fastMovers={FAST_MOVERS}
-                  t={t}
-                />
-              </div>
-              <div className="lg:col-span-2">
-                <DashboardStreamMonitor
-                  movements={movements}
-                  handleViewAllLogs={handleViewAllLogs}
-                />
-              </div>
-            </div>
-
-            <OperationalThroughputCard
-              queueBreakdown={warehouseMetrics?.queue_breakdown}
-            />
-          </div>
-        )}
-
-        {/* 3. Roster & Team Panel */}
-        {(embedded || activeTab === 'team') && (
           <FacilityRosterSection
             canOnboard={canOnboard}
             onOpenOnboardModal={() => setIsOnboardModalOpen(true)}
             siteLeaderboard={siteLeaderboard}
             activeSite={effectiveWarehouse}
-            t={t}
           />
-        )}
+        </div>
+      )}
 
-        {/* 4. All Panels (Wall-to-Wall Floor Command) */}
-        {activeTab === 'all' && (
-          <div className="space-y-8">
-            {/* Section 1: Inbound & Storage Dynamics */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
-                <Activity size={14} className="text-[var(--theme-accent)]" />
-                <span>Flow Dynamics &amp; Spatial Density</span>
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <DashboardFlowDynamics
-                  data={INBOUND_OUTBOUND_DATA}
-                  inboundColor={inboundColor}
-                  outboundColor={outboundColor}
-                  t={t}
-                />
-                <ZoneOccupancyCard
-                  warehouseMetrics={warehouseMetrics}
-                  fastMovers={FAST_MOVERS}
-                  t={t}
-                />
-              </div>
-            </div>
-
-            {/* Section 2: Queue & Job Throughput */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
-                <Box size={14} className="text-[var(--theme-accent)]" />
-                <span>Operational Queue &amp; Fulfillment Stages</span>
-              </div>
-              <OperationalThroughputCard
-                queueBreakdown={warehouseMetrics?.queue_breakdown}
-              />
-            </div>
-
-            {/* Section 3: Facility Personnel & Scheduling */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
-                <Users2 size={14} className="text-[var(--theme-accent)]" />
-                <span>Facility Personnel &amp; Electronic Roster</span>
-              </div>
-              <FacilityRosterSection
-                canOnboard={canOnboard}
-                onOpenOnboardModal={() => setIsOnboardModalOpen(true)}
-                siteLeaderboard={siteLeaderboard}
-                activeSite={effectiveWarehouse}
-                t={t}
-              />
-            </div>
-
-            {/* Section 4: Live Inventory Stream & Diagnostics */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
-                <Cpu size={14} className="text-[var(--theme-accent)]" />
-                <span>Ledger Stream Monitor &amp; Network Health</span>
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                <DashboardStreamMonitor
-                  movements={movements}
-                  handleViewAllLogs={handleViewAllLogs}
-                />
-                <div className="lg:col-span-1">
-                  <NetworkLoadCard
-                    onQuickAction={handleQuickAction}
-                    loadPercent={networkLoadPercent}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Onboard Facility Talent Modal */}
-      <OnboardTalentModal
-        isOpen={isOnboardModalOpen}
-        onClose={() => setIsOnboardModalOpen(false)}
-      />
-    </div>
+      <OnboardTalentModal isOpen={isOnboardModalOpen} onClose={() => setIsOnboardModalOpen(false)} />
+    </main>
   );
 }

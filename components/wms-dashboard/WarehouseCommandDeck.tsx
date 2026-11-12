@@ -1,8 +1,9 @@
-import { dashboardPanelClass } from '../dashboard/shared/DashboardLayout';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Truck, ClipboardList, Clock, CheckCircle, ArrowRight } from 'lucide-react';
+import { AlertTriangle, ClipboardList, PackageCheck, Truck } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { METRIC_ROUTES } from '../../utils/metrics';
+import type { WarehouseAnalytics } from '../../hooks/useWarehouseDashboardMetrics';
 
 export interface WarehouseMetricsData {
   totalRevenue: number;
@@ -15,138 +16,33 @@ export interface WarehouseMetricsData {
   pickAccuracy: string;
 }
 
-interface WarehouseCommandDeckProps {
-  metrics: WarehouseMetricsData;
-  dateRange?: string;
-}
-
-export const WarehouseCommandDeck: React.FC<WarehouseCommandDeckProps> = ({
-  metrics,
-  dateRange = 'This Quarter'
-}) => {
+export function WarehouseCommandDeck({ metrics }: { metrics: WarehouseAnalytics; dateRange?: string }) {
   const navigate = useNavigate();
-
+  const { t } = useLanguage();
   const cards = [
-    {
-      title: 'Inbound Logistics',
-      category: 'Procurement & Docks',
-      value: metrics.inboundPOs,
-      badgeText: 'Dock Schedule',
-      badgeColor: 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]',
-      icon: Truck,
-      iconColor: 'text-[var(--theme-status-success-text)]',
-      iconBg: 'bg-[var(--theme-status-success-bg)]',
-      barColor: 'bg-[var(--theme-status-success)]',
-      barWidth: metrics.inboundPOs > 0 ? '70%' : '15%',
-      statusLeft: 'Dock Ready',
-      statusRight: 'Inbound Orders',
-      route: METRIC_ROUTES.procurement
-    },
-    {
-      title: 'Fulfillment Queue',
-      category: 'Picks & Orders',
-      value: metrics.pendingPicks,
-      badgeText: metrics.criticalPicks > 0 ? `${metrics.criticalPicks} Priority` : 'Active Orders',
-      badgeColor: metrics.criticalPicks > 0
-        ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]'
-        : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]',
-      icon: ClipboardList,
-      iconColor: 'text-[var(--theme-status-warning-text)]',
-      iconBg: 'bg-[var(--theme-status-warning-bg)]',
-      barColor: 'bg-[var(--theme-status-warning)]',
-      barWidth: `${Math.min(100, Math.max(15, metrics.pendingPicks * 10))}%`,
-      statusLeft: `${metrics.completedJobs} Dispatched`,
-      statusRight: 'Queue Flow',
-      route: METRIC_ROUTES.picks
-    },
-    {
-      title: 'Cycle Velocity',
-      category: 'Operational Pace',
-      value: metrics.avgCycleTime,
-      badgeText: 'Efficiency Target',
-      badgeColor: 'bg-[var(--theme-accent-subtle)] text-[var(--theme-accent)] border-[var(--theme-border-accent)]',
-      icon: Clock,
-      iconColor: 'text-[var(--theme-accent)]',
-      iconBg: 'bg-[var(--theme-accent-subtle)]',
-      barColor: 'bg-[var(--theme-accent)]',
-      barWidth: metrics.avgCycleTime !== '--' ? '82%' : '20%',
-      statusLeft: 'Target <15m',
-      statusRight: 'WMS Latency',
-      route: METRIC_ROUTES.wms
-    },
-    {
-      title: 'Pick Accuracy',
-      category: 'Quality Standard',
-      value: metrics.pickAccuracy,
-      badgeText: 'Quality SLA',
-      badgeColor: 'bg-[var(--theme-accent-subtle)] text-[var(--theme-accent)] border-[var(--theme-border-accent)]',
-      icon: CheckCircle,
-      iconColor: 'text-[var(--theme-accent)]',
-      iconBg: 'bg-[var(--theme-accent-subtle)]',
-      barColor: 'bg-[var(--theme-accent)]',
-      barWidth: metrics.pickAccuracy !== 'N/A' && metrics.pickAccuracy.endsWith('%') ? metrics.pickAccuracy : '96%',
-      statusLeft: 'Zero-Defect',
-      statusRight: 'QA Verified',
-      route: METRIC_ROUTES.picks
-    }
+    { label: t('warehouse.dashboard.openPOs'), value: metrics.inbound_pos, detail: t('warehouse.dashboard.currentOpenPOs'), icon: Truck, route: METRIC_ROUTES.procurement },
+    { label: t('warehouse.dashboard.pendingPicks'), value: metrics.job_stats.pending_picks, detail: t('warehouse.dashboard.currentPickQueue'), icon: ClipboardList, route: METRIC_ROUTES.picks },
+    { label: t('warehouse.dashboard.activeExceptions'), value: metrics.active_alerts, detail: t('warehouse.dashboard.criticalOrDiscrepant'), icon: AlertTriangle, route: METRIC_ROUTES.wms },
+    { label: t('warehouse.dashboard.completedJobs'), value: metrics.job_stats.completed, detail: t('warehouse.dashboard.selectedPeriod'), icon: PackageCheck, route: METRIC_ROUTES.wms },
   ];
 
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-      {cards.map((card, idx) => {
-        const Icon = card.icon;
-        return (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => navigate(card.route)}
-            className={`${dashboardPanelClass} group relative w-full text-left overflow-hidden transition-colors hover:border-[var(--theme-accent)]/40 flex flex-col justify-between cursor-pointer active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]`}
-          >
-            <div>
-              <div className="flex justify-between items-start mb-3">
-                <div className={`w-9 h-9 rounded-xl ${card.iconBg} ${card.iconColor} flex items-center justify-center shrink-0 transition-transform group-hover:scale-105`}>
-                  <Icon size={16} />
-                </div>
-                <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${card.badgeColor}`}>
-                  {card.badgeText}
-                </span>
-              </div>
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] mb-1">
-                {card.title}
-              </h3>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold font-mono tracking-tight text-[var(--theme-text-primary)] leading-none">
-                  {card.value}
-                </span>
-                <span className="text-xs text-[var(--theme-text-secondary)] font-medium">
-                  {card.category}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 pt-3 border-t border-[var(--theme-border)]">
-              <div className="relative h-1.5 bg-[var(--theme-bg-subtle)] rounded-full overflow-hidden mb-2">
-                <div
-                  className={`h-full ${card.barColor} rounded-full transition-all duration-500 ease-out`}
-                  style={{ width: card.barWidth }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-secondary)]">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)]" />
-                  {card.statusLeft}
-                </span>
-                <span className="text-[11px] text-[var(--theme-accent)] font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                  <span>{card.statusRight}</span>
-                  <ArrowRight size={12} />
-                </span>
-              </div>
-            </div>
-          </button>
-        );
-      })}
+  return <section className="ui-panel p-4 sm:p-6" aria-label={t('warehouse.dashboard.overview')}>
+    <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+      <h2 className="text-base sm:text-lg font-semibold text-[var(--theme-text-primary)]">{t('warehouse.dashboard.overview')}</h2>
+      <p className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.dashboard.currentAndPeriodNote')}</p>
     </div>
-  );
-};
+    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-4 divide-y min-[360px]:divide-y-0 divide-[var(--theme-border)]">
+      {cards.map(card => <button key={card.label} type="button" onClick={() => navigate(card.route)}
+        className="min-w-0 min-h-24 p-3 text-left rounded-xl hover:bg-[var(--theme-bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[var(--theme-text-secondary)]">
+          <card.icon size={16} className="shrink-0" aria-hidden="true" />
+          <span className="break-words">{card.label}</span>
+        </div>
+        <strong className="block mt-2 text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-[var(--theme-text-primary)]">{Number.isFinite(card.value) ? card.value.toLocaleString() : '—'}</strong>
+        <span className="block mt-1 text-xs text-[var(--theme-text-secondary)] break-words">{card.detail}</span>
+      </button>)}
+    </div>
+  </section>;
+}
 
 export default WarehouseCommandDeck;
