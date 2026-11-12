@@ -17,14 +17,11 @@ const baseSale: ReturnSale = {
   receiptNumber: 'ET-100042',
   items: [
     {
-      saleItemId: 'line-1',
+      id: 'line-1',
       productId: 'prod-coffee-1',
-      productName: 'Yirgacheffe Coffee 1kg',
-      sku: 'ET-COF-1',
-      quantitySold: 2.5,
-      returnedQuantity: 0,
-      remainingQuantity: 2.5,
-      unitPrice: 400,
+      name: 'Yirgacheffe Coffee 1kg',
+      quantity: 2.5,
+      price: 400,
     },
   ],
   total: 1000,
