@@ -179,7 +179,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
       {/* PO Lists */}
       {activeTab === 'autonomous' ? (
         pendingAutonomousPOs.length === 0 ? (
-          <div className="p-8 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)]">
+          <div className="ui-panel p-8 text-center">
             <CheckCircle2 className="w-10 h-10 mx-auto text-[var(--theme-status-success-text)] opacity-60 mb-3" />
             <h4 className="text-sm font-semibold text-[var(--theme-text-primary)]">
               No Pending Autonomous POs
@@ -193,7 +193,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
             {pendingAutonomousPOs.map(po => (
               <div
                 key={po.id}
-                className="p-4 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                className="ui-card flex min-w-0 flex-col justify-between gap-3 p-4 md:flex-row md:items-center"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -247,7 +247,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
                         type="button"
                         onClick={() => approvePOMutation.mutate(po)}
                         disabled={approvePOMutation.isPending}
-                        className="px-3.5 py-1.5 rounded-lg bg-[var(--theme-accent)] hover:opacity-90 disabled:opacity-50 text-[var(--theme-text-primary)] text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
+                        className="ui-action ui-action--primary disabled:opacity-50"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Approve PO</span>
@@ -261,7 +261,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
         )
       ) : activeTab === 'escalated' ? (
         pendingEscalatedPOs.length === 0 ? (
-          <div className="p-8 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)]">
+          <div className="ui-panel p-8 text-center">
             <CheckCircle2 className="w-10 h-10 mx-auto text-[var(--theme-status-success-text)] opacity-60 mb-3" />
             <h4 className="text-sm font-semibold text-[var(--theme-text-primary)]">
               No Escalated POs
@@ -275,7 +275,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
             {pendingEscalatedPOs.map(po => (
               <div
                 key={po.id}
-                className="p-4 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 opacity-90"
+                className="ui-card flex min-w-0 flex-col justify-between gap-3 p-4 md:flex-row md:items-center"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -317,7 +317,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
         ) : expenseList.isError ? (
           <div role="alert" className="p-8 text-center text-xs text-[var(--theme-status-danger-text)]">Regional expenses could not be loaded. Refresh to try again.</div>
         ) : pendingExpenses.length === 0 ? (
-          <div className="p-8 text-center bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)]">
+          <div className="ui-panel p-8 text-center">
             <CheckCircle2 className="w-10 h-10 mx-auto text-[var(--theme-status-success-text)] opacity-60 mb-3" />
             <h4 className="text-sm font-semibold text-[var(--theme-text-primary)]">
               No Pending Petty Cash Requests
@@ -336,7 +336,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
               return (
                 <div
                   key={expense.id}
-                  className="p-4 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] transition-all flex flex-col md:flex-row md:items-center justify-between gap-3"
+                  className="ui-card flex min-w-0 flex-col justify-between gap-3 p-4 md:flex-row md:items-center"
                 >
                   <div>
                     <div className="flex items-center gap-2">
@@ -374,7 +374,7 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
                           type="button"
                           onClick={() => handleApproveExpense(expense)}
                           disabled={approveExpense.isPending}
-                          className="px-3.5 py-1.5 rounded-lg bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
+                          className="ui-action ui-action--primary"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Authorize Petty Cash</span>
@@ -396,8 +396,8 @@ export const RegionalProcurementDesk: React.FC<RegionalProcurementDeskProps> = (
               );
             })}
             {expenseCount > 25 && <div className="flex gap-2 justify-end">
-              <button type="button" disabled={expensePage === 1} onClick={() => setExpensePage(page => page - 1)} className="min-h-11 px-3 rounded-lg border border-[var(--theme-border)] disabled:opacity-50">Previous</button>
-              <button type="button" disabled={expensePage * 25 >= expenseCount} onClick={() => setExpensePage(page => page + 1)} className="min-h-11 px-3 rounded-lg border border-[var(--theme-border)] disabled:opacity-50">Next</button>
+              <button type="button" disabled={expensePage === 1} onClick={() => setExpensePage(page => page - 1)} className="ui-action ui-action--secondary disabled:opacity-50">Previous</button>
+              <button type="button" disabled={expensePage * 25 >= expenseCount} onClick={() => setExpensePage(page => page + 1)} className="ui-action ui-action--secondary disabled:opacity-50">Next</button>
             </div>}
           </div>
         )

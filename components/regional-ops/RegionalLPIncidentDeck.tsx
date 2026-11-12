@@ -91,7 +91,7 @@ export const RegionalLPIncidentDeck: React.FC<RegionalLPIncidentDeckProps> = ({
             {highestBreachRate === null ? '—' : `${highestBreachRate.toFixed(1)}%`}
           </div>
           <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
-            {highestBreachRate === null ? 'No rate supplied by flagged records' : 'Ceiling: < 3.0% (SOP-MGT-020)'}
+            {highestBreachRate === null ? 'No flagged override rate available' : 'Ceiling: < 3.0% (SOP-MGT-020)'}
           </p>
         </div>
 

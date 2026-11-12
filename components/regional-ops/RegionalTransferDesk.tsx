@@ -293,7 +293,7 @@ export const RegionalTransferDesk: React.FC<RegionalTransferDeskProps> = ({
             return (
               <div
                 key={transfer.id}
-                className="p-4 rounded-xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="ui-card flex min-w-0 flex-col justify-between gap-4 p-4 md:flex-row md:items-center"
               >
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-accent)] shrink-0">
@@ -342,7 +342,7 @@ export const RegionalTransferDesk: React.FC<RegionalTransferDeskProps> = ({
                       return <span className="px-2.5 py-1 rounded-lg bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)] text-[11px] font-medium">Awaiting Logistics Sign-Off</span>;
                     }
                     return (
-                      <button type="button" onClick={() => handleApprove(transfer.id)} className="px-3 py-1.5 rounded-lg bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer">
+                      <button type="button" onClick={() => handleApprove(transfer.id)} className="ui-action ui-action--primary">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{isInter ? 'HQ Sign-Off' : 'Approve Rebalance'}</span>
                       </button>
@@ -350,7 +350,7 @@ export const RegionalTransferDesk: React.FC<RegionalTransferDeskProps> = ({
                   })()}
 
                   {transfer.status === 'Approved' && canManageTransfers && (
-                    <button type="button" onClick={() => setDispatchModalTransfer(transfer)} className="px-3 py-1.5 rounded-lg bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+                    <button type="button" onClick={() => setDispatchModalTransfer(transfer)} className="ui-action ui-action--primary">
                       <Truck className="w-3.5 h-3.5" />
                       <span>Dispatch Driver</span>
                     </button>

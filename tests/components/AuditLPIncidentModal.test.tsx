@@ -124,4 +124,14 @@ describe('AuditLPIncidentModal & LP Incident Deck', () => {
     fireEvent.click(auditBtn);
     expect(onAuditBreach).toHaveBeenCalledWith(mockBreach);
   });
+
+  it('does not invent an override rate when no breach telemetry is supplied', () => {
+    render(<RegionalLPIncidentDeck regionCode="ADA" regionalSites={[]}
+      varianceShifts={[]} discrepancyTransfers={[]} currencySymbol="ETB"
+      overrideVelocityBreaches={[]} />);
+
+    expect(screen.getByText('Highest flagged override rate')).toBeTruthy();
+    expect(screen.getByText('No flagged override rate available')).toBeTruthy();
+    expect(screen.queryByText('0.0%')).toBeNull();
+  });
 });
