@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshCw, MapPin, AlertTriangle, Plus, Loader2, CheckCircle, Package, ChevronDown } from 'lucide-react';
+import { RefreshCw, AlertTriangle, Plus, Loader2, CheckCircle, Package, ChevronDown } from 'lucide-react';
 import Pagination from '../../shared/Pagination';
 import { Product, WMSJob } from '../../../types';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -58,62 +58,44 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
     };
 
     return (
-        <div className="flex-1 overflow-y-auto space-y-3 custom-scrollbar">
+        <div className="min-w-0 flex-1 space-y-3 overflow-y-auto">
             {paginatedReplenishItems.map(p => {
                 const isExpanded = expandedReplenishItem === p.id;
                 const isChecked = selectedReplenishItems.has(p.id);
-                const minStock = p.minStock || 10;
-                const maxStock = p.maxStock || 100;
-                const restockQty = Math.min(maxStock - p.stock, 50);
+                const minStock = p.minStock ?? 0;
+                const maxStock = p.maxStock ?? 0;
+                const restockQty = Math.min(Math.max(maxStock - p.stock, 0), 50);
 
                 let urgencyLabel = 'Stable';
-                let urgencyBadgeClass = 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]';
+                let urgencyBadgeClass = 'text-[var(--theme-status-success-text)]';
 
                 if (p.stock === 0) {
                     urgencyLabel = 'Critical';
-                    urgencyBadgeClass = 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]';
+                    urgencyBadgeClass = 'text-[var(--theme-status-danger-text)]';
                 } else if (p.stock < minStock / 2) {
                     urgencyLabel = 'High';
-                    urgencyBadgeClass = 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]';
+                    urgencyBadgeClass = 'text-[var(--theme-status-warning-text)]';
                 } else if (p.stock < minStock) {
                     urgencyLabel = 'Low';
-                    urgencyBadgeClass = 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]';
+                    urgencyBadgeClass = 'text-[var(--theme-status-warning-text)]';
                 }
 
                 return (
                     <div
                         key={p.id}
-                        className={`ui-card transition-colors overflow-hidden shadow-sm ${
-                            isExpanded ? 'ring-1 ring-[var(--theme-accent)]/30' : 'hover:border-[var(--theme-accent)]/30'
-                        }`}
+                        className="ui-card min-w-0 overflow-hidden"
                     >
                         {/* Header Row */}
-                        <div
-                            className="p-4 flex flex-wrap items-center justify-between cursor-pointer gap-3 min-w-0"
-                            onClick={() => setExpandedReplenishItem(isExpanded ? null : p.id)}
-                        >
-                            <div className="flex flex-1 items-center gap-3.5 min-w-0">
-                                {/* Checkbox */}
-                                <div
-                                    className="relative cursor-pointer shrink-0"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        const next = new Set(selectedReplenishItems);
-                                        if (isChecked) next.delete(p.id); else next.add(p.id);
-                                        setSelectedReplenishItems(next);
-                                    }}
-                                >
-                                    <div
-                                        className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-colors min-w-[24px] ${
-                                            isChecked
-                                                ? 'bg-[var(--theme-accent)] border-[var(--theme-accent)] text-[var(--theme-text-primary)]'
-                                                : 'border-[var(--theme-border)] bg-[var(--theme-bg-subtle)]'
-                                        }`}
-                                    >
-                                        {isChecked && <CheckCircle size={14} className="text-[var(--theme-text-primary)]" />}
-                                    </div>
-                                </div>
-
+                        <div className="flex min-w-0 items-start gap-3 p-4">
+                            <label className="flex h-11 w-11 shrink-0 items-center justify-center">
+                                <input type="checkbox" checked={isChecked} onChange={() => {
+                                    const next = new Set(selectedReplenishItems);
+                                    if (isChecked) next.delete(p.id); else next.add(p.id);
+                                    setSelectedReplenishItems(next);
+                                }} aria-label={`${t('warehouse.selectItem')}: ${p.name}`} className="h-5 w-5 accent-[var(--theme-accent)]" />
+                            </label>
+                            <button type="button" aria-expanded={isExpanded} onClick={() => setExpandedReplenishItem(isExpanded ? null : p.id)} className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-between gap-3 text-left focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]">
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
                                 {/* Thumbnail */}
                                 <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] overflow-hidden flex items-center justify-center shrink-0">
                                     {p.image && !p.image.includes('placeholder.com') ? (
@@ -132,34 +114,31 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
 
                                 {/* Title & Details */}
                                 <div className="min-w-0">
-                                    <p className="text-sm font-semibold text-[var(--theme-text-primary)] tracking-tight leading-snug mb-1 uppercase break-words">
+                                    <p className="mb-1 break-words text-sm font-semibold leading-snug text-[var(--theme-text-primary)]">
                                         {p.name}
                                     </p>
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <span className="text-[11px] font-mono tabular-nums text-[var(--theme-text-secondary)] font-medium uppercase break-all">
+                                        <span className="break-all font-mono text-xs tabular-nums text-[var(--theme-text-secondary)]">
                                             {p.sku}
                                         </span>
-                                        <span className="w-1 h-1 rounded-full bg-[var(--theme-border)]" />
-                                        <span className="text-[11px] font-mono tabular-nums text-[var(--theme-accent)] font-semibold bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] px-2 py-0.5 rounded-md uppercase break-all">
-                                            {p.location || 'FLOOR-X'}
-                                        </span>
+                                        {p.location && <span className="break-all font-mono text-xs text-[var(--theme-text-secondary)]">{p.location}</span>}
                                     </div>
                                 </div>
                             </div>
 
                             {/* Right side indicators */}
                             <div className="flex items-center justify-between gap-4 sm:gap-6 min-w-0 w-full sm:w-auto sm:shrink-0">
-                                <div className="hidden sm:flex flex-col items-end">
-                                    <p className="text-[11px] text-[var(--theme-text-secondary)] font-medium uppercase tracking-wider mb-1">
+                                <div className="flex min-w-0 flex-col items-start sm:items-end">
+                                    <p className="mb-1 text-xs text-[var(--theme-text-secondary)]">
                                         {t('warehouse.statusLabel')}
                                     </p>
-                                    <span className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${urgencyBadgeClass}`}>
+                                    <span className={`text-xs font-semibold ${urgencyBadgeClass}`}>
                                         {getUrgencyDisplay(urgencyLabel)}
                                     </span>
                                 </div>
 
                                 <div className="text-right">
-                                    <p className="text-[11px] text-[var(--theme-text-secondary)] font-medium uppercase tracking-wider mb-1">
+                                    <p className="mb-1 text-xs text-[var(--theme-text-secondary)]">
                                         {t('warehouse.stockLevel')}
                                     </p>
                                     <div className="flex items-baseline gap-1 justify-end font-mono tabular-nums">
@@ -170,38 +149,29 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
                                     </div>
                                 </div>
 
-                                <div className={`w-8 h-8 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)] transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`}>
+                                <div className={`flex h-8 w-8 shrink-0 items-center justify-center text-[var(--theme-text-secondary)] transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
                                     <ChevronDown size={16} />
                                 </div>
                             </div>
+                            </button>
                         </div>
 
                         {/* Details Intelligence Dashboard */}
                         {isExpanded && (
-                            <div className="px-4 pb-4 pt-2 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)]/30 animate-in slide-in-from-top-2 duration-200">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-2">
-                                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl p-3.5 shadow-sm">
-                                        <p className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                            <div className="border-t border-[var(--theme-border)] px-4 pb-4 pt-3">
+                                <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                    <div className="min-w-0 rounded-xl bg-[var(--theme-bg-subtle)] p-4">
+                                        <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-text-secondary)]">
                                             <RefreshCw size={12} className="text-[var(--theme-accent)]" /> {t('warehouse.optimizationStrategy')}
                                         </p>
-                                        <p className="text-xs text-[var(--theme-text-primary)] font-semibold mb-1">
-                                            {t('warehouse.targetRestock')} <span className="text-[var(--theme-accent)] font-mono tabular-nums">{t('warehouse.targetRestockUnits', { units: restockQty })}</span>
-                                        </p>
-                                        <p className="text-[11px] text-[var(--theme-text-secondary)]">{t('warehouse.autoCalculatedCeiling', { maxStock })}</p>
+                                        {restockQty > 0 && <p className="mb-1 break-words text-sm font-semibold text-[var(--theme-text-primary)]">
+                                            {t('warehouse.targetRestock')} <span className="font-mono tabular-nums text-[var(--theme-accent)]">{t('warehouse.targetRestockUnits', { units: restockQty })}</span>
+                                        </p>}
+                                        <p className="text-xs text-[var(--theme-text-secondary)]">{maxStock > 0 ? t('warehouse.autoCalculatedCeiling', { maxStock }) : t('warehouse.replenishStockCeilingMissing')}</p>
                                     </div>
 
-                                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl p-3.5 shadow-sm">
-                                        <p className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                                            <MapPin size={12} className="text-[var(--theme-accent)]" /> {t('warehouse.sourceLocation')}
-                                        </p>
-                                        <p className="text-xs text-[var(--theme-text-primary)] font-semibold mb-1">
-                                            {t('warehouse.bulkStorage')} <span className="text-[var(--theme-accent)] font-mono tabular-nums">ZONE-B-041</span>
-                                        </p>
-                                        <p className="text-[11px] text-[var(--theme-text-secondary)]">{t('warehouse.standardPallets')}</p>
-                                    </div>
-
-                                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl p-3.5 shadow-sm">
-                                        <p className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                    <div className="min-w-0 rounded-xl bg-[var(--theme-bg-subtle)] p-4">
+                                        <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-text-secondary)]">
                                             <AlertTriangle size={12} className="text-[var(--theme-status-warning-text)]" /> {t('warehouse.velocityAlerts')}
                                         </p>
                                         {(() => {
@@ -211,17 +181,18 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
                                             ).length;
                                             return (
                                                 <>
-                                                    <p className="text-xs text-[var(--theme-text-primary)] font-semibold mb-1">
+                                                    <p className="mb-1 text-sm font-semibold text-[var(--theme-text-primary)]">
                                                         {t('warehouse.statusLabel')}: <span className={pendingOrders > 0 ? 'text-[var(--theme-status-warning-text)]' : 'text-[var(--theme-status-success-text)]'}>{pendingOrders > 0 ? t('warehouse.backlogged') : t('warehouse.stable')}</span>
                                                     </p>
-                                                    <p className="text-[11px] text-[var(--theme-text-secondary)] font-mono tabular-nums">{t('warehouse.ordersAwaitingResupply', { count: pendingOrders })}</p>
+                                                    <p className="font-mono text-xs tabular-nums text-[var(--theme-text-secondary)]">{t('warehouse.ordersAwaitingResupply', { count: pendingOrders })}</p>
                                                 </>
                                             );
                                         })()}
                                     </div>
 
-                                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl p-3.5 shadow-sm flex flex-col justify-center items-center">
+                                    <div className="flex min-w-0 items-center">
                                         <button
+                                            type="button"
                                             onClick={async (e) => {
                                                 e.stopPropagation();
                                                 setCreatingReplenishTask(p.id);
@@ -237,7 +208,7 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
                                                         type: 'REPLENISH',
                                                         status: 'Pending',
                                                         priority: urgencyLabel as any,
-                                                        location: p.location || 'Warehouse Floor',
+                                                        location: p.location || '',
                                                         assignedTo: '',
                                                         items: 1,
                                                         lineItems: [{
@@ -249,7 +220,7 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
                                                             pickedQty: 0,
                                                             status: 'Pending'
                                                         }],
-                                                        jobNumber: (p.sku || 'UNKNOWN').toUpperCase(),
+                                                        jobNumber: String(p.sku || '').toUpperCase(),
                                                         orderRef: `REPLENISH-${p.sku}`
                                                     };
                                                     await wmsJobsService.create(job);
@@ -258,7 +229,8 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
                                                     setCreatingReplenishTask(null);
                                                 }
                                             }}
-                                            className="w-full bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 rounded-xl text-xs font-semibold py-2.5 px-3 min-h-[44px] flex items-center justify-center gap-2 shadow-sm transition-opacity"
+                                            disabled={creatingReplenishTask !== null || restockQty <= 0 || !activeSite?.id || !p.sku}
+                                            className="ui-btn ui-btn-primary flex min-h-11 w-full min-w-0 items-center justify-center gap-2 text-sm disabled:opacity-50"
                                         >
                                             {creatingReplenishTask === p.id ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                                             <span>{t('warehouse.initializeOptimization')}</span>
@@ -280,20 +252,18 @@ export const ReplenishList: React.FC<ReplenishListProps> = ({
                         itemsPerPage={REPLENISH_ITEMS_PER_PAGE}
                         onPageChange={setReplenishCurrentPage}
                         isLoading={false}
-                        itemName={t('warehouse.itemsWord') || 'items'}
+                        itemName={t('warehouse.itemsWord')}
                     />
                 </div>
             )}
 
             {sortedReplenishItems.length === 0 && (
-                <div className="py-16 px-4 flex flex-col items-center justify-center text-center ui-card shadow-sm">
-                    <div className="w-14 h-14 bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] rounded-full flex items-center justify-center mb-3 text-[var(--theme-status-success-text)]">
-                        <CheckCircle size={28} />
-                    </div>
-                    <h3 className="text-base font-bold text-[var(--theme-text-primary)] uppercase tracking-tight">
+                <div className="ui-panel min-w-0 p-6 text-center sm:p-8">
+                    <CheckCircle size={24} className="mx-auto text-[var(--theme-status-success-text)]" aria-hidden="true" />
+                    <h3 className="mt-3 text-base font-semibold text-[var(--theme-text-primary)]">
                         {t('warehouse.systemOptimized')}
                     </h3>
-                    <p className="text-xs text-[var(--theme-text-secondary)] font-medium max-w-sm mt-1">
+                    <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--theme-text-secondary)]">
                         {t('warehouse.noReplenishRequired')}
                     </p>
                 </div>

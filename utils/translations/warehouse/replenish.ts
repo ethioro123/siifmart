@@ -36,6 +36,7 @@ export const replenish: any = {
     targetRestock: { en: 'Target Restock:', am: 'የታለመው ማሟያ፡', or: 'Hanga Guutuu Kaayyeffatame:' },
     targetRestockUnits: { en: '+{units} Units', am: '+{units} አሃዶች', or: '+{units} Qodaa' },
     autoCalculatedCeiling: { en: 'Auto-calculated ({maxStock} unit ceiling)', am: 'በራስ-ሰር የተሰላ (ከፍተኛው {maxStock} አሃድ)', or: 'Ofiin kan shallagame (hanga ol\'aanaa qodaa {maxStock})' },
+    replenishStockCeilingMissing: { en: 'Set a maximum stock level before creating a task.', am: 'ስራ ከመፍጠርዎ በፊት ከፍተኛውን የክምችት መጠን ያስቀምጡ።', or: 'Hojii uumuu dura daangaa kuusaa ol\'aanaa murteessi.' },
     sourceLocation: { en: 'Source Location', am: 'የመነሻ ቦታ', or: 'Iddoo Maddaa' },
     bulkStorage: { en: 'Bulk Storage:', am: 'የጅምላ ማከማቻ፡', or: 'Kuusaa Tuulaa:' },
     standardPallets: { en: 'Standard warehouse pallets', am: 'መደበኛ የመጋዘን ፓሌቶች', or: 'Paaleetii kuusaa idilee' },

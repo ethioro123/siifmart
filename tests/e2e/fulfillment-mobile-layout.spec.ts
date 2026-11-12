@@ -153,3 +153,30 @@ for (const language of ['am', 'or']) {
         });
     }
 }
+
+test('replenishment details open from the keyboard without invented storage locations', async ({ page }) => {
+    await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=replenish-list');
+    const row = page.getByRole('button', { name: /Extra Long Baby Formula Product Name/ });
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('ZONE-B-041')).toHaveCount(0);
+    await expect(page.getByText('FLOOR-X')).toHaveCount(0);
+});
+
+test('replenishment requires a configured stock ceiling to create a task', async ({ page }) => {
+    await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=replenish-missing-ceiling');
+    await expect(page.getByRole('button', { name: /Initialize Optimization/i })).toBeDisabled();
+    await expect(page.getByText('Set a maximum stock level before creating a task.')).toBeVisible();
+});
+
+for (const language of ['en', 'am', 'or']) {
+    test(`expanded replenishment details fit 320px at 200% text in ${language}`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 844 });
+        await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
+        await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=replenish-list');
+        await page.getByRole('button', { name: /Extra Long Baby Formula Product Name/ }).click();
+        await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    });
+}
