@@ -3,7 +3,6 @@ import { getPayrollReviewExport } from '../services/payroll-review-export.servic
 import { downloadPayrollReview } from '../utils/payrollReviewExport';
 import { useState, useMemo } from 'react';
 import { ExpenseRecord, Employee } from '../types';
-import { expensesService } from '../services/expenses.service';
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
 import { DateRangeOption } from '../hooks/useDateFilter';
@@ -17,7 +16,8 @@ import {
    isWithinRange,
    calculateEmployeeBonus,
    calculateApAging,
-   computeWeeklyCashflow
+   computeWeeklyCashflow,
+   isRecognizedExpense
 } from './financialsHelpers';
 import {
    exportPnLReportJson,
@@ -26,6 +26,7 @@ import {
 } from './financialsExportHelpers';
 import { useFinancialPayrollState } from './useFinancialPayrollState';
 import { useFinancialsDataFetch } from './useFinancialsDataFetch';
+import { useExpenseActions } from './useExpenseActions';
 
 const EXPENSES_PER_PAGE = 20;
 
@@ -57,10 +58,6 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
    const [activeTab, setActiveTab] = useState<any>(initialTab);
    const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
    const [isSubmitting, setIsSubmitting] = useState(false);
-
-   // Zero-Trust Void Modal State (Soft-void replacing hard delete)
-   const [isVoidExpenseModalOpen, setIsVoidExpenseModalOpen] = useState(false);
-   const [expenseToVoid, setExpenseToVoid] = useState<ExpenseRecord | null>(null);
 
    // Legacy compatibility modal hooks
    const [isDeleteExpenseModalOpen, setIsDeleteExpenseModalOpen] = useState(false);
@@ -136,11 +133,15 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
       return targetExpenses.filter(e => localIsWithinRange(e.date));
    }, [targetExpenses, dateRange]);
 
+   const approvedFilteredExpenses = useMemo(() => {
+      return filteredExpenses.filter(isRecognizedExpense);
+   }, [filteredExpenses]);
+
    const filteredSales = useMemo(() => {
       return targetSales.filter(s => localIsWithinRange(s.created_at || s.date || new Date().toISOString()));
    }, [targetSales, dateRange]);
 
-   // Expense Breakdown
+   // Expense Breakdown (Strictly Approved & Paid OpEx)
    const expenseBreakdownData = useMemo(() => {
       if (serverFinancials?.expense_breakdown && serverFinancials.expense_breakdown.length > 0) {
          return serverFinancials.expense_breakdown.map((item: any, _: number, arr: any[]) => {
@@ -151,7 +152,7 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
             };
          });
       }
-      const expensesByCategory = filteredExpenses.reduce((acc: Record<string, number>, exp: any) => {
+      const expensesByCategory = approvedFilteredExpenses.reduce((acc: Record<string, number>, exp: any) => {
          const cat = exp.category || 'Other';
          acc[cat] = (acc[cat] || 0) + (Number(exp.amount) || 0);
          return acc;
@@ -162,7 +163,7 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
          name,
          value: totalRecordedExpenses > 0 ? parseFloat(((value / totalRecordedExpenses) * 100).toFixed(1)) : 0
       }));
-   }, [filteredExpenses, serverFinancials]);
+   }, [approvedFilteredExpenses, serverFinancials]);
 
    // Cashflow Trend
    const cashflowData = useMemo(() => {
@@ -179,8 +180,8 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
             };
          });
       }
-      return computeWeeklyCashflow(filteredSales, filteredExpenses);
-   }, [filteredSales, filteredExpenses, serverFinancials]);
+      return computeWeeklyCashflow(filteredSales, approvedFilteredExpenses);
+   }, [filteredSales, approvedFilteredExpenses, serverFinancials]);
 
    // Bonus and Salary Calculations
    const localCalculateEmployeeBonus = (emp: Employee) => calculateEmployeeBonus(emp, sites, getStorePoints, settings);
@@ -199,8 +200,8 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
 
    const totalOpEx = useMemo(() => {
       if (serverFinancials?.total_expenses !== undefined) return serverFinancials.total_expenses;
-      return filteredExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-   }, [filteredExpenses, serverFinancials]);
+      return approvedFilteredExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+   }, [approvedFilteredExpenses, serverFinancials]);
 
    const totalBonuses = useMemo(() => {
       return employees.reduce((sum, emp) => sum + localCalculateEmployeeBonus(emp), 0);
@@ -260,116 +261,23 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
       'var(--theme-text-muted)'
    ];
 
-   // Zero-Trust Expense Creation (Strictly Pending, Captures Creator)
-   const handleAddExpense = async () => {
-      if (!newExpData.description || !newExpData.amount) return;
-      setIsSubmitting(true);
-      try {
-         const expensePayload: any = {
-            siteId: activeSite?.id || 'SITE-0001',
-            countryCode: activeCountry,
-            date: newExpData.date || new Date().toISOString().split('T')[0],
-            category: (newExpData.category as any) || 'Other',
-            description: newExpData.description,
-            amount: Number(newExpData.amount),
-            status: 'Pending',
-            createdById: user?.id || user?.employeeId,
-            createdByName: user?.name || 'Staff Member',
-            creatorUser: {
-               id: user?.id || user?.employeeId || 'STAFF-001',
-               name: user?.name || 'Staff Member',
-               role: user?.role || 'staff'
-            },
-            thresholdLimit: settings?.expenseApprovalLimit || 50000
-         };
+   const expenseActions = useExpenseActions({
+      user,
+      activeSiteId: activeSite?.id,
+      activeCountry,
+      effectiveCountry,
+      thresholdLimit: settings?.expenseApprovalLimit,
+      localExpenses,
+      setLocalExpenses,
+      newExpData,
+      setNewExpData,
+      setIsAddExpenseOpen,
+      setIsSubmitting,
+      addNotification
+   });
 
-         const saved = await expensesService.create(expensePayload);
-         setLocalExpenses(prev => [saved, ...prev]);
-         setIsAddExpenseOpen(false);
-         setNewExpData({ category: 'Other', status: 'Pending', date: new Date().toISOString().split('T')[0] });
-         addNotification('success', `Expense submitted (${saved.escalatedToCeo ? 'Escalated to CEO' : 'Pending Approval'}).`);
-      } catch (error: any) {
-         logger.error('useFinancialsState', 'caught error', error as Error);
-         addNotification('alert', error?.message || 'Failed to log expense');
-      } finally {
-         setIsSubmitting(false);
-      }
-   };
-
-   // Maker/Checker Expense Approval
-   const handleApproveExpense = async (id: string) => {
-      setIsSubmitting(true);
-      try {
-         const approverUser = {
-            id: user?.id || user?.employeeId || 'FIN-MGR-001',
-            name: user?.name || 'Country Finance Director',
-            role: user?.role || 'country_finance_director',
-            countryCode: user?.country_code || (user as any)?.countryCode || (user as any)?.country || effectiveCountry || 'ET'
-         };
-         const updated = await expensesService.approve(id, approverUser);
-         setLocalExpenses(prev => prev.map(e => e.id === id ? updated : e));
-         addNotification('success', `Expense approved by ${approverUser.name}`);
-      } catch (error: any) {
-         logger.error('useFinancialsState', 'Failed to approve expense', error as Error);
-         addNotification('alert', error?.message || 'Failed to approve expense');
-      } finally {
-         setIsSubmitting(false);
-      }
-   };
-
-   // Expense Rejection
-   const handleRejectExpense = async (id: string, reason?: string) => {
-      setIsSubmitting(true);
-      try {
-         const rejectorUser = {
-            id: user?.id || user?.employeeId || 'FIN-MGR-001',
-            name: user?.name || 'Country Finance Director',
-            role: user?.role || 'country_finance_director',
-            reason
-         };
-         const updated = await expensesService.reject(id, rejectorUser);
-         setLocalExpenses(prev => prev.map(e => e.id === id ? updated : e));
-         addNotification('info', `Expense marked as rejected by ${rejectorUser.name}`);
-      } catch (error: any) {
-         logger.error('useFinancialsState', 'Failed to reject expense', error as Error);
-         addNotification('alert', error?.message || 'Failed to reject expense');
-      } finally {
-         setIsSubmitting(false);
-      }
-   };
-
-   // Zero-Trust Soft-Void Action (Replaces Delete)
-   const handleTriggerVoidExpense = (exp: ExpenseRecord | string) => {
-      const record = typeof exp === 'string'
-         ? localExpenses.find(e => e.id === exp) || ({ id: exp, amount: 0, category: 'Other', description: '' } as ExpenseRecord)
-         : exp;
-      setExpenseToVoid(record);
-      setIsVoidExpenseModalOpen(true);
-   };
-
-   const handleConfirmVoidExpense = async (reason: string) => {
-      if (!expenseToVoid) return;
-      setIsSubmitting(true);
-      try {
-         const voided = await expensesService.voidExpense(expenseToVoid.id, {
-            reason,
-            voidedById: user?.id || user?.employeeId || 'FIN-MGR-001',
-            voidedByName: user?.name || 'Country Finance Director'
-         });
-         setLocalExpenses(prev => prev.map(e => e.id === expenseToVoid.id ? voided : e));
-         setIsVoidExpenseModalOpen(false);
-         setExpenseToVoid(null);
-         addNotification('success', `Expense #${expenseToVoid.id.slice(0, 8)} voided successfully.`);
-      } catch (error: any) {
-         logger.error('useFinancialsState', 'Failed to void expense', error as Error);
-         addNotification('alert', error?.message || 'Failed to void expense');
-      } finally {
-         setIsSubmitting(false);
-      }
-   };
-
-   const handleDeleteExpense = (id: string) => handleTriggerVoidExpense(id);
-   const handleConfirmDeleteExpense = () => handleConfirmVoidExpense('Administrative Correction');
+   const handleDeleteExpense = (id: string) => expenseActions.handleTriggerVoidExpense(id);
+   const handleConfirmDeleteExpense = () => expenseActions.handleConfirmVoidExpense('Administrative Correction');
 
    // Reporting & Disbursements
    const handleExportPnL = () => {
@@ -458,8 +366,7 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
       user, theme, accentColor, employees, sales, expenses, allProducts, addExpense, deleteExpense: handleDeleteExpense, processPayroll,
       activeSite, addNotification, settings, sites, getStorePoints, activeTab, setActiveTab, isAddExpenseOpen,
       setIsAddExpenseOpen, isSubmitting, setIsSubmitting, isDeleteExpenseModalOpen, setIsDeleteExpenseModalOpen,
-      expenseToDelete, setExpenseToDelete, deleteInput, setDeleteInput, isVoidExpenseModalOpen, setIsVoidExpenseModalOpen,
-      expenseToVoid, setExpenseToVoid, isPayrollModalOpen, setIsPayrollModalOpen,
+      expenseToDelete, setExpenseToDelete, deleteInput, setDeleteInput, isPayrollModalOpen, setIsPayrollModalOpen,
       effectiveCountry: activeCountry, countryProfile, currencySymbol, currentTaxConfig, newExpData, setNewExpData,
       dateRange, setDateRange, localExpenses, setLocalExpenses, expensesLoading, setExpensesLoading, totalExpensesCount,
       setTotalExpensesCount, currentExpensesPage, setCurrentExpensesPage, serverFinancials, setServerFinancials,
@@ -467,9 +374,9 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
       totalOpEx, calculateEmployeeBonus: localCalculateEmployeeBonus, totalBonuses, totalInventoryValue, totalExpenses,
       totalRefunds, estimatedTaxLiability, inputTaxCredit, netTaxPayable, netProfit, profitMargin, forecastData, COLORS,
       EXPENSES_PER_PAGE, apAging, getQuarterProgress, getDateRangeLabels: localGetDateRangeLabels,
-      getQuarterInfo: localGetQuarterInfo, handleAddExpense, handleDeleteExpense, handleConfirmDeleteExpense,
-      handleTriggerVoidExpense, handleConfirmVoidExpense,
-      handleApproveExpense, handleRejectExpense, handleExportPnL, handleProcessPayroll, handleConfirmPayroll,
+      getQuarterInfo: localGetQuarterInfo, handleDeleteExpense, handleConfirmDeleteExpense,
+      ...expenseActions,
+      handleExportPnL, handleProcessPayroll, handleConfirmPayroll,
       handleGenerateFiling, handleDownloadBankFile, handleGenerateReport
    };
 }

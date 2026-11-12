@@ -301,8 +301,8 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
             />
 
             {/* MAIN CONTENT AREA */}
-            <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
+            <div className="min-w-0 flex-1 overflow-y-auto pb-4">
+                <div className="grid min-w-0 grid-cols-1 gap-3 pb-4">
                     {viewMode === 'Process' ? (
                         <PutawayList
                             sortedPutawayJobs={sortedPutawayJobs}
@@ -312,13 +312,8 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
                             setPutawayCurrentPage={setPutawayCurrentPage}
                             putawayItemsPerPage={PUTAWAY_ITEMS_PER_PAGE}
                             resolveOrderRef={resolveOrderRef}
-                            selectedJob={selectedJob}
-                            setSelectedJob={setSelectedJob}
                             employees={employees}
-                            user={user}
                             isSubmitting={isSubmitting}
-                            setIsSubmitting={setIsSubmitting}
-                            handleStartJob={handleStartJob}
                             onShowDetails={handleShowDetails}
                             t={t}
                         />

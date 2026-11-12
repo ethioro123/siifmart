@@ -192,6 +192,11 @@ export function calculateApAging(orders: PurchaseOrder[]): ApAgingSummary {
     return summary;
 }
 
+export function isRecognizedExpense(expense: { status?: string } | null | undefined): boolean {
+    const status = expense?.status;
+    return status === 'Approved' || status === 'Paid';
+}
+
 export function computeWeeklyCashflow(filteredSales: any[], filteredExpenses: any[]) {
     const getWeekNumber = (d: Date) => {
         d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -207,7 +212,7 @@ export function computeWeeklyCashflow(filteredSales: any[], filteredExpenses: an
         return acc;
     }, {} as Record<string, number>);
 
-    const expensesByWeek = filteredExpenses.reduce((acc, e) => {
+    const expensesByWeek = filteredExpenses.filter(isRecognizedExpense).reduce((acc, e) => {
         const date = new Date(e.date || new Date());
         const week = `W${getWeekNumber(date)}`;
         acc[week] = (acc[week] || 0) + (Number(e.amount) || 0);

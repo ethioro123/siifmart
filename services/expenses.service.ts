@@ -243,51 +243,43 @@ export const expensesService = {
         id: string,
         payment: { paymentRef: string; paidById: string; paidByName: string }
     ) {
-        const existing = await this.getById(id);
-        if (!existing) {
-            throw new Error(`Expense record not found: ${id}`);
+        const cleanRef = (payment.paymentRef || '').trim();
+        if (cleanRef.length < 4) {
+            throw new Error('Payment reference required: Must provide at least 4 characters.');
         }
 
-        const now = new Date().toISOString();
-        const { data, error } = await supabase
-            .from('expenses')
-            .update({
-                status: 'Paid',
-                payment_ref: payment.paymentRef,
-                updated_at: now
-            })
-            .eq('id', id)
-            .select(EXPENSE_COLUMNS)
-            .single();
+        const { data, error } = await supabase.rpc('settle_expense', {
+            p_expense_id: id,
+            p_payment_ref: cleanRef
+        });
 
         if (error) {
             logger.error('expensesService', 'recordPayment failed:', error);
             throw error;
         }
+        if (!data?.success || data.status !== 'Paid') {
+            throw new Error('Expense settlement was not confirmed.');
+        }
 
-        await systemLogsService.create({
-            user_name: payment.paidByName,
-            action: 'EXPENSE_SETTLED',
-            module: 'Financials',
-            details: `Settled expense #${id.slice(0, 8)} (${existing.amount}). Payment ref: ${payment.paymentRef}.`
-        });
-
-        return mapExpenseRow(data);
+        const fresh = await this.getById(id);
+        if (!fresh || fresh.status !== 'Paid') {
+            throw new Error('Settled expense could not be verified.');
+        }
+        return fresh;
     },
 
     async update(id: string, updates: Record<string, any>) {
+        if (updates.status !== undefined || updates.approvedBy !== undefined || updates.voidReason !== undefined) {
+            throw new Error('Expense status transitions must use approve(), reject(), recordPayment(), or voidExpense().');
+        }
+
         const dbUpdates: Record<string, any> = {
             updated_at: new Date().toISOString()
         };
-        if (updates.status) dbUpdates.status = updates.status;
-        if (updates.approvedBy) {
-            dbUpdates.approved_by = updates.approvedBy;
-            dbUpdates.approved_by_name = updates.approvedBy;
-            dbUpdates.approved_at = new Date().toISOString();
-        }
         if (updates.category) dbUpdates.category = updates.category;
-        if (updates.amount) dbUpdates.amount = updates.amount;
+        if (updates.amount !== undefined) dbUpdates.amount = updates.amount;
         if (updates.description) dbUpdates.description = updates.description;
+        if (updates.date || updates.expense_date) dbUpdates.expense_date = updates.date || updates.expense_date;
 
         const { data, error } = await supabase
             .from('expenses')
@@ -324,43 +316,29 @@ export const expensesService = {
         id: string,
         voidData: { reason: string; voidedById: string; voidedByName: string }
     ) {
-        if (!voidData.reason || voidData.reason.trim().length < 5) {
+        const cleanReason = (voidData.reason || '').trim();
+        if (cleanReason.length < 5) {
             throw new Error('Mandatory void reason required: Must provide at least 5 characters explaining the void.');
         }
 
-        const existing = await this.getById(id);
-        if (!existing) {
-            throw new Error(`Expense record not found: ${id}`);
-        }
-
-        const now = new Date().toISOString();
-        const { data, error } = await supabase
-            .from('expenses')
-            .update({
-                status: 'Voided',
-                void_reason: voidData.reason.trim(),
-                voided_by_id: voidData.voidedById,
-                voided_by_name: voidData.voidedByName,
-                voided_at: now,
-                updated_at: now
-            })
-            .eq('id', id)
-            .select(EXPENSE_COLUMNS)
-            .single();
+        const { data, error } = await supabase.rpc('void_expense', {
+            p_expense_id: id,
+            p_reason: cleanReason
+        });
 
         if (error) {
             logger.error('expensesService', 'voidExpense failed:', error);
             throw error;
         }
+        if (!data?.success || data.status !== 'Voided') {
+            throw new Error('Expense void was not confirmed.');
+        }
 
-        await systemLogsService.create({
-            user_name: voidData.voidedByName,
-            action: 'EXPENSE_VOIDED',
-            module: 'Financials',
-            details: `Voided expense #${id.slice(0, 8)} (${existing.amount} - ${existing.category}). Reason: "${voidData.reason}".`
-        });
-
-        return mapExpenseRow(data);
+        const fresh = await this.getById(id);
+        if (!fresh || fresh.status !== 'Voided') {
+            throw new Error('Voided expense could not be verified.');
+        }
+        return fresh;
     },
 
     /**

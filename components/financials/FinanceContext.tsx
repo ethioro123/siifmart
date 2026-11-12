@@ -34,11 +34,19 @@ export interface FinanceContextType {
     isSubmitting: boolean;
     setIsSubmitting: (sub: boolean) => void;
 
-    // Zero-Trust Void Modal State
+    // Zero-Trust Void, Reject & Settle Modal State
     isVoidExpenseModalOpen: boolean;
     setIsVoidExpenseModalOpen: (open: boolean) => void;
     expenseToVoid: ExpenseRecord | null;
     setExpenseToVoid: (exp: ExpenseRecord | null) => void;
+    isRejectExpenseModalOpen?: boolean;
+    setIsRejectExpenseModalOpen?: (open: boolean) => void;
+    expenseToReject?: ExpenseRecord | null;
+    setExpenseToReject?: (exp: ExpenseRecord | null) => void;
+    isSettleExpenseModalOpen?: boolean;
+    setIsSettleExpenseModalOpen?: (open: boolean) => void;
+    expenseToSettle?: ExpenseRecord | null;
+    setExpenseToSettle?: (exp: ExpenseRecord | null) => void;
 
     isDeleteExpenseModalOpen: boolean;
     setIsDeleteExpenseModalOpen: (open: boolean) => void;
@@ -115,7 +123,11 @@ export interface FinanceContextType {
     getQuarterInfo: (d?: Date) => { q: number; year: number; start: Date; end: Date };
     handleAddExpense: () => Promise<void>;
     handleApproveExpense: (id: string) => Promise<void>;
-    handleRejectExpense: (id: string) => Promise<void>;
+    handleRejectExpense: (id: string, reason?: string) => Promise<void>;
+    handleTriggerRejectExpense?: (exp: ExpenseRecord | string) => void;
+    handleConfirmRejectExpense?: (reason: string) => Promise<void>;
+    handleTriggerSettleExpense?: (exp: ExpenseRecord | string) => void;
+    handleConfirmSettleExpense?: (paymentRef: string) => Promise<void>;
     handleDeleteExpense: (id: string) => void;
     handleConfirmDeleteExpense: () => Promise<void>;
     handleTriggerVoidExpense: (exp: ExpenseRecord | string) => void;

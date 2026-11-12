@@ -79,3 +79,61 @@ for (const language of ['am', 'or']) {
         });
     }
 }
+
+for (const width of [320, 390]) {
+    for (const language of ['en', 'am', 'or']) {
+        for (const view of ['dock-inbound', 'dock-outbound', 'dock-inbound-history', 'dock-outbound-history', 'transfer-header', 'transfer-list', 'waste-header']) {
+            test(`${view} fits ${width}px at 200% text in ${language}`, async ({ page }) => {
+                await page.setViewportSize({ width, height: 844 });
+                await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
+                await page.goto(`/tests/e2e/fulfillment-mobile-harness.html?view=${view}`);
+                await expect(page.locator('main')).toBeVisible();
+                await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+                expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+            });
+        }
+    }
+}
+
+test('transfer row opens from the keyboard', async ({ page }) => {
+    await page.goto('/tests/e2e/fulfillment-mobile-harness.html?view=transfer-list');
+    const row = page.getByRole('button', { name: /PICK-VERY-LONG-REFERENCE-ET-2026-001/ });
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-opened-transfer]')).toHaveText('transfer-1');
+});
+
+for (const view of ['pick-list', 'pack-list', 'putaway-list']) {
+    for (const width of [320, 390, 768]) {
+        test(`${view} keeps full job identity in ${width}px viewport`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 844 });
+            await page.goto(`/tests/e2e/fulfillment-mobile-harness.html?view=${view}`);
+        await expect(page.getByText('PICK-VERY-LONG-REFERENCE-ET-2026-001')).toBeVisible();
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+            await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        });
+    }
+    test(`${view} opens from the keyboard`, async ({ page }) => {
+        await page.goto(`/tests/e2e/fulfillment-mobile-harness.html?view=${view}`);
+        const card = view === 'putaway-list'
+            ? page.getByRole('button', { name: /Job Details/i })
+            : page.getByRole('button', { name: /PICK-VERY-LONG-REFERENCE-ET-2026-001/ });
+        await card.focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('[data-opened-queue-job]')).toHaveText(view === 'pick-list' ? 'pick-list-1' : view === 'pack-list' ? 'pack-list-1' : 'putaway-list-1');
+    });
+}
+
+for (const language of ['am', 'or']) {
+    for (const view of ['pick-list', 'pack-list', 'putaway-list']) {
+        test(`${view} reflows in ${language} at 320px with 200% text`, async ({ page }) => {
+            await page.setViewportSize({ width: 320, height: 844 });
+            await page.addInitScript(lang => localStorage.setItem('siifmart_language', lang), language);
+            await page.goto(`/tests/e2e/fulfillment-mobile-harness.html?view=${view}`);
+            await expect(page.getByText('PICK-VERY-LONG-REFERENCE-ET-2026-001')).toBeVisible();
+            await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+        });
+    }
+}

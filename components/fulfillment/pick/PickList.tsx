@@ -1,26 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Package, AlertTriangle, MapPin, Clock, List, ArrowRight, ChevronRight } from 'lucide-react';
+import React from 'react';
+import { AlertTriangle, Clock, List, MapPin, Package, ArrowRight } from 'lucide-react';
 import Pagination from '../../shared/Pagination';
-import { SortDropdown, isUUID } from '../FulfillmentShared';
-import { WMSJob, Employee, Site } from '../../../types';
+import { SortDropdown } from '../FulfillmentShared';
+import type { Employee, Site, WMSJob } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
-import { useFulfillment } from '../FulfillmentContext';
-import { useStore } from '../../../contexts/CentralStore';
-
-/** Returns true when viewport < 768 px (md breakpoint). SSR-safe. */
-function useIsMobile(): boolean {
-    const [isMobile, setIsMobile] = useState(() =>
-        typeof window !== 'undefined' ? window.innerWidth < 768 : false
-    );
-    useEffect(() => {
-        const mq = window.matchMedia('(max-width: 767px)');
-        setIsMobile(mq.matches);
-        const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-        mq.addEventListener('change', handler);
-        return () => mq.removeEventListener('change', handler);
-    }, []);
-    return isMobile;
-}
 
 interface PickListProps {
     filteredPickJobs: WMSJob[];
@@ -40,279 +23,65 @@ interface PickListProps {
 }
 
 export const PickList: React.FC<PickListProps> = ({
-    filteredPickJobs,
-    paginatedPickJobs,
-    pickSortBy,
-    setPickSortBy,
-    isPickSortDropdownOpen,
-    setIsPickSortDropdownOpen,
-    pickCurrentPage,
-    setPickCurrentPage,
-    pickJobsTotalPages,
-    PICK_ITEMS_PER_PAGE,
-    handleStartJob,
-    sites,
-    employees,
-    t
+    filteredPickJobs, paginatedPickJobs, pickSortBy, setPickSortBy,
+    isPickSortDropdownOpen, setIsPickSortDropdownOpen, pickCurrentPage,
+    setPickCurrentPage, pickJobsTotalPages, PICK_ITEMS_PER_PAGE,
+    handleStartJob, sites, employees, t,
 }) => {
-    const { deleteJob } = useFulfillment();
-    const { user } = useStore();
-    const isMobile = useIsMobile();
+    const priorityRank: Record<string, number> = { Critical: 4, High: 3, Medium: 2, Normal: 1, Low: 0 };
+    const displayedJobs = [...paginatedPickJobs].sort((a, b) => {
+        const inProgress = Number(b.status === 'In-Progress') - Number(a.status === 'In-Progress');
+        if (inProgress) return inProgress;
+        if (pickSortBy === 'priority') return (priorityRank[b.priority] || 0) - (priorityRank[a.priority] || 0);
+        if (pickSortBy === 'date') return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+        if (pickSortBy === 'items') return (b.lineItems?.length || 0) - (a.lineItems?.length || 0);
+        const siteName = (job: WMSJob) => sites.find(site => site.id === job.destSiteId)?.name || '';
+        return siteName(a).localeCompare(siteName(b));
+    });
 
-    return (
-        <>
-            {/* Sort Controls */}
-            <div className="hidden md:flex justify-end px-1">
-                <SortDropdown
-                    label={t('warehouse.sortByLabel')}
-                    options={[
-                        { id: 'priority' as const, label: t('warehouse.prioritySort'), icon: <AlertTriangle size={12} /> },
-                        { id: 'site' as const, label: t('warehouse.storeSort'), icon: <MapPin size={12} /> },
-                        { id: 'date' as const, label: t('warehouse.timeSort'), icon: <Clock size={12} /> },
-                        { id: 'items' as const, label: t('warehouse.sizeSort'), icon: <List size={12} /> }
-                    ]}
-                    value={pickSortBy}
-                    onChange={(val) => setPickSortBy(val)}
-                    isOpen={isPickSortDropdownOpen}
-                    setIsOpen={setIsPickSortDropdownOpen}
-                />
-            </div>
-
-            {/* Job Cards Grid */}
-            <div className="flex-1 overflow-y-auto">
-                {filteredPickJobs.length > 0 ? (
-                    <>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 pb-20 md:pb-0">
-                            {[...paginatedPickJobs].sort((a, b) => {
-                                const activeOrder = Number(b.status === 'In-Progress') - Number(a.status === 'In-Progress');
-                                if (activeOrder !== 0) return activeOrder;
-                                switch (pickSortBy) {
-                                    case 'priority': {
-                                        const p: Record<string, number> = { 'Critical': 4, 'High': 3, 'Medium': 2, 'Normal': 1, 'Low': 0 };
-                                        return (p[b.priority] || 1) - (p[a.priority] || 1);
-                                    }
-                                    case 'date':
-                                        return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-                                    case 'items':
-                                        return (b.lineItems?.length || 0) - (a.lineItems?.length || 0);
-                                    case 'site': {
-                                        const siteA = sites.find(s => s.id === a.destSiteId)?.name || '';
-                                        const siteB = sites.find(s => s.id === b.destSiteId)?.name || '';
-                                        return siteA.localeCompare(siteB);
-                                    }
-                                    default:
-                                        return 0;
-                                }
-                            }).map(job => {
-                                const lineItems = job.lineItems || (job as any).line_items || [];
-                                const totalItems = lineItems.length;
-                                const pickedItems = lineItems.filter((i: any) => i.status === 'Picked').length;
-                                const progress = totalItems > 0 ? (pickedItems / totalItems) * 100 : 0;
-                                const isCompleted = job.status === 'Completed';
-
-                                // Conditional render for mobile
-                                if (isMobile) {
-                                    return (
-                                        <div
-                                            key={job.id}
-                                            className={`flex items-center gap-2.5 bg-[var(--theme-bg-card)] border rounded-xl p-2.5 min-h-[48px] active:scale-[0.98] transition-transform cursor-pointer shadow-xs ${
-                                                job.priority === 'Critical'
-                                                    ? 'border-[var(--theme-status-danger-border)]'
-                                                    : job.status === 'In-Progress'
-                                                        ? 'border-[var(--theme-accent)]/60 bg-[var(--theme-accent)]/5 ring-1 ring-[var(--theme-accent)]/20'
-                                                        : 'border-[var(--theme-border)]'
-                                            }`}
-                                            onClick={() => handleStartJob(job)}
-                                        >
-                                            <div className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold font-mono shrink-0 border ${
-                                                progress >= 100
-                                                    ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)]'
-                                                    : 'bg-[var(--theme-accent)]/10 border-[var(--theme-accent)]/20 text-[var(--theme-accent)]'
-                                            }`}>
-                                                {Math.round(progress)}%
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <div className="flex items-center gap-1.5">
-                                                    <span className="text-xs font-bold text-[var(--theme-text-primary)] font-mono tracking-wide uppercase truncate">
-                                                        {formatJobId(job)}
-                                                    </span>
-                                                    {job.priority === 'Critical' && (
-                                                        <span className="bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-primary)] text-[10px] font-semibold px-1 rounded-full uppercase shrink-0">
-                                                            !
-                                                        </span>
-                                                    )}
-                                                    {job.status === 'In-Progress' && (
-                                                        <span className="inline-flex items-center gap-1 bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] text-[10px] font-semibold px-1.5 py-0.2 rounded-full uppercase border border-[var(--theme-accent)]/20 shrink-0">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
-                                                            {t('warehouse.activeLabel')}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <div className="flex items-center gap-1.5 text-[10px] text-[var(--theme-text-secondary)] font-medium uppercase tracking-wider truncate mt-0.5 font-mono">
-                                                    <span>{totalItems} {t('warehouse.itemPlural')}</span>
-                                                    {lineItems[0]?.sku && (
-                                                        <>
-                                                            <span className="opacity-40">•</span>
-                                                            <span className="truncate">{lineItems[0].sku}</span>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <ChevronRight size={15} className="text-[var(--theme-text-secondary)] shrink-0" />
-                                        </div>
-                                    );
-                                }
-
-                                return (
-                                    <div
-                                        key={job.id}
-                                        onClick={() => handleStartJob(job)}
-                                        className={`bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] border rounded-2xl p-5 sm:p-6 transition-colors cursor-pointer flex flex-col justify-between ${
-                                            job.priority === 'Critical'
-                                                ? 'border-[var(--theme-status-danger-border)]'
-                                                : job.status === 'In-Progress'
-                                                    ? 'border-[var(--theme-accent)]/50'
-                                                    : 'border-[var(--theme-border)]'
-                                        }`}
-                                    >
-                                        <div>
-                                            <div className="flex justify-between items-start mb-4 w-full">
-                                                <div className="flex-1 pr-3">
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <span className="text-sm font-bold text-[var(--theme-text-primary)] font-mono tracking-wide uppercase">
-                                                            {formatJobId(job)}
-                                                        </span>
-                                                        {job.priority === 'Critical' && (
-                                                            <div className="flex items-center gap-1 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[11px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider border border-[var(--theme-status-danger-border)]">
-                                                                <AlertTriangle size={10} className="fill-current" />
-                                                                {t('warehouse.urgentLabel')}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex flex-wrap items-center gap-2 mt-2 font-mono">
-                                                        <div className="flex items-center gap-1.5 px-2 py-0.5 bg-[var(--theme-bg-subtle)] rounded-lg border border-[var(--theme-border)]">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
-                                                            <span className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">
-                                                                {totalItems} {t('warehouse.itemPlural')}
-                                                            </span>
-                                                        </div>
-                                                        <span className="text-[11px] text-[var(--theme-text-secondary)] opacity-40">/</span>
-                                                        <span className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider truncate max-w-[90px]">
-                                                            {lineItems[0]?.sku || t('warehouse.picking.noSKU')}
-                                                        </span>
-                                                        <span className="text-[11px] text-[var(--theme-text-secondary)] opacity-40">/</span>
-                                                        <span className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">
-                                                            {(() => {
-                                                                const loc = (job as any).zone || job.location;
-                                                                if (!loc) return t('warehouse.unassigned');
-                                                                if (loc.toLowerCase().startsWith('zone')) return loc;
-                                                                return `${t('warehouse.zonePrefix')} ${loc}`;
-                                                            })()}
-                                                        </span>
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex items-center gap-1.5 shrink-0">
-                                                    <span className={`text-[11px] px-2.5 py-1 rounded-full font-semibold whitespace-nowrap border uppercase tracking-wider ${
-                                                        job.status === 'In-Progress'
-                                                            ? 'bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border-[var(--theme-accent)]/20'
-                                                            : job.priority === 'High'
-                                                                ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
-                                                                : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]'
-                                                    }`}>
-                                                        {job.status === 'In-Progress' ? t('warehouse.activeLabel') : job.priority}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="space-y-3 mt-4">
-                                                <div className="flex justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)]">
-                                                    <span>{t('warehouse.putaway.progress')}</span>
-                                                    <span className={`font-mono ${progress >= 100 ? 'text-[var(--theme-status-success-text)]' : 'text-[var(--theme-accent)]'}`}>
-                                                        {Math.round(progress)}%
-                                                    </span>
-                                                </div>
-
-                                                <div className="w-full h-1.5 bg-[var(--theme-bg-subtle)] rounded-full overflow-hidden border border-[var(--theme-border)]">
-                                                    <div
-                                                        className={`h-full transition-all duration-500 ${progress >= 100 ? 'bg-[var(--theme-status-success-bg)]' : 'bg-[var(--theme-accent)]'}`}
-                                                        style={{ width: `${Math.round(progress)}%` }}
-                                                    />
-                                                </div>
-
-                                                <div className="flex items-center justify-between pt-1">
-                                                    <div className="flex items-center gap-2">
-                                                        {(() => {
-                                                            const targetUserId = (isCompleted && (job.completedBy || (job as any).completed_by))
-                                                                ? (job.completedBy || (job as any).completed_by)
-                                                                : job.assignedTo;
-                                                            const workerRoleLabel = (isCompleted || (job.completedBy || (job as any).completed_by))
-                                                                ? (t('warehouse.completedBy') || 'Completed By')
-                                                                : (t('warehouse.assignedTo') || 'Assigned To');
-
-                                                            if (targetUserId) {
-                                                                const employee = employees.find(e => e.id === targetUserId || e.name === targetUserId || e.email === targetUserId || e.code === targetUserId);
-                                                                const displayId = employee?.code || (isUUID(targetUserId) ? targetUserId.slice(-4).toUpperCase() : '');
-                                                                const displayName = employee?.name ? `${employee.name} (${displayId})` : (isUUID(targetUserId) ? `User (${displayId})` : `${targetUserId} (${displayId})`);
-                                                                const displayInitial = (employee?.name || targetUserId).charAt(0).toUpperCase();
-
-                                                                return (
-                                                                    <>
-                                                                        <div className="w-6 h-6 rounded-full bg-[var(--theme-accent)]/10 border border-[var(--theme-accent)]/20 flex items-center justify-center shrink-0">
-                                                                            <span className="text-[11px] font-bold text-[var(--theme-accent)] font-mono">{displayInitial}</span>
-                                                                        </div>
-                                                                        <div className="flex flex-col min-w-0">
-                                                                            <span className="text-[10px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider leading-none">{workerRoleLabel}</span>
-                                                                            <span className="text-xs text-[var(--theme-text-primary)] font-semibold truncate leading-tight">{displayName}</span>
-                                                                        </div>
-                                                                    </>
-                                                                );
-                                                            }
-
-                                                            return (
-                                                                <span className="text-xs text-[var(--theme-text-secondary)] italic">{t('warehouse.unassigned')}</span>
-                                                            );
-                                                        })()}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-4 pt-3 border-t border-[var(--theme-border)]">
-                                            <button className="w-full py-2.5 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all min-h-[44px]">
-                                                <span>{job.status === 'In-Progress' ? t('warehouse.continueArrow') : t('warehouse.startArrow')}</span>
-                                                <ArrowRight size={14} />
-                                            </button>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                        {/* PICK Pagination Controls */}
-                        <Pagination
-                            currentPage={pickCurrentPage}
-                            totalPages={pickJobsTotalPages}
-                            totalItems={filteredPickJobs.length}
-                            itemsPerPage={PICK_ITEMS_PER_PAGE}
-                            onPageChange={setPickCurrentPage}
-                            itemName={t('warehouse.jobs') || 'jobs'}
-                        />
-                    </>
-                ) : (
-                    /* Empty State */
-                    <div className="flex flex-col items-center justify-center py-16 bg-[var(--theme-bg-card)] rounded-2xl border border-dashed border-[var(--theme-border)] text-center m-4">
-                        <div className="w-12 h-12 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center mb-3 text-[var(--theme-text-secondary)]">
-                            <Package size={24} />
-                        </div>
-                        <div>
-                            <p className="text-sm font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">{t('warehouse.noPendingJobs')}</p>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] font-medium uppercase tracking-wider mt-1">
-                                {t('warehouse.jobsAppearAfterReceive')}
-                            </p>
-                        </div>
-                    </div>
-                )}
-            </div>
-        </>
-    );
+    return <section className="min-w-0 flex-1 space-y-4 overflow-y-auto" aria-label={t('warehouse.tabs.pick')}>
+        <div className="flex justify-end">
+            <SortDropdown label={t('warehouse.sortByLabel')} options={[
+                { id: 'priority' as const, label: t('warehouse.prioritySort'), icon: <AlertTriangle size={16} /> },
+                { id: 'site' as const, label: t('warehouse.storeSort'), icon: <MapPin size={16} /> },
+                { id: 'date' as const, label: t('warehouse.timeSort'), icon: <Clock size={16} /> },
+                { id: 'items' as const, label: t('warehouse.sizeSort'), icon: <List size={16} /> },
+            ]} value={pickSortBy} onChange={setPickSortBy} isOpen={isPickSortDropdownOpen} setIsOpen={setIsPickSortDropdownOpen} />
+        </div>
+        {filteredPickJobs.length === 0 ? <div className="ui-panel min-w-0 p-6 sm:p-8 text-center">
+            <Package size={24} className="mx-auto text-[var(--theme-text-secondary)]" aria-hidden="true" />
+            <p className="mt-3 text-base font-semibold">{t('warehouse.noPendingJobs')}</p>
+            <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">{t('warehouse.jobsAppearAfterReceive')}</p>
+        </div> : <>
+            <ul className="grid min-w-0 grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-2 xl:grid-cols-3">
+                {displayedJobs.map(job => {
+                    const items = job.lineItems || [];
+                    const picked = items.filter(item => item.status === 'Picked').length;
+                    const assigned = employees.find(employee => employee.id === job.assignedTo);
+                    const site = sites.find(candidate => candidate.id === job.destSiteId);
+                    const urgent = job.priority === 'Critical';
+                    return <li key={job.id} className="min-w-0">
+                        <button type="button" onClick={() => handleStartJob(job)} className={`ui-card flex min-h-24 w-full min-w-0 flex-col justify-between gap-3 p-4 text-left transition-colors hover:bg-[var(--theme-bg-card-hover)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] ${urgent ? 'border-[var(--theme-status-danger-border)]' : ''}`}>
+                            <span className="flex w-full min-w-0 flex-wrap items-start justify-between gap-2">
+                                <span className="min-w-0 break-all font-mono text-sm font-semibold">{formatJobId(job)}</span>
+                                {(urgent || job.status === 'In-Progress' || job.priority === 'High') && <span className={`shrink-0 text-xs font-medium ${urgent ? 'text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-text-secondary)]'}`}>
+                                    {urgent ? t('warehouse.urgentLabel') : job.status === 'In-Progress' ? t('warehouse.activeLabel') : t('warehouse.picking.highPriority')}
+                                </span>}
+                            </span>
+                            <span className="flex w-full min-w-0 flex-wrap gap-x-3 gap-y-1 text-sm text-[var(--theme-text-secondary)]">
+                                <span>{t('warehouse.items')}: <strong className="font-medium text-[var(--theme-text-primary)] tabular-nums">{picked}/{items.length}</strong></span>
+                                {site?.name && <span className="min-w-0 break-words">{site.name}</span>}
+                                {assigned?.name && <span className="min-w-0 break-words">{assigned.name}</span>}
+                            </span>
+                            <span className="flex w-full items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3 text-sm font-semibold">
+                                <span>{job.status === 'In-Progress' ? t('warehouse.continue') : t('warehouse.startJob')}</span>
+                                <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+                            </span>
+                        </button>
+                    </li>;
+                })}
+            </ul>
+            <Pagination currentPage={pickCurrentPage} totalPages={pickJobsTotalPages} totalItems={filteredPickJobs.length} itemsPerPage={PICK_ITEMS_PER_PAGE} onPageChange={setPickCurrentPage} itemName={t('warehouse.jobs')} />
+        </>}
+    </section>;
 };

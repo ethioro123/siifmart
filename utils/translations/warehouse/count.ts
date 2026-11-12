@@ -7,7 +7,7 @@ export const count: any = {
     or: 'Lakkoofsa Meeshaa',
 
     inventoryAuditTitle: {
-        en: 'Inventory Audit & Cycle Counting',
+        en: 'Inventory audit and cycle counting',
         am: 'የዕቃ ቆጠራ እና የዑደት ቆጠራ',
         or: 'Qorannoo Kuusaa & Lakkoofsa Marsaa'
     },
@@ -17,9 +17,9 @@ export const count: any = {
         or: 'Yeroo lakkoofsaa haaraa jalqabi'
     },
     blindCountInProgress: {
-        en: 'BLIND COUNT IN PROGRESS',
+        en: 'Blind count in progress',
         am: 'ዕውር ቆጠራ በመካሄድ ላይ ነው',
-        or: 'LAKKOOFSA IJA-CUFAA HOJII IRRA JIRA'
+        or: 'Lakkoofsa ija-cufaa hojii irra jira'
     },
     reviewApproveVariances: {
         en: 'Review & Approve Variances',

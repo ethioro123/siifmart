@@ -186,16 +186,6 @@ describe('Zero-Trust Hardened Expenses Service', () => {
     });
 
     it('records zero-trust soft-void with mandatory reason code', async () => {
-        vi.spyOn(expensesService, 'getById').mockResolvedValue({
-            id: 'EXP-400',
-            siteId: 'ST-001',
-            date: '2026-10-04',
-            category: 'Marketing',
-            description: 'Ad Campaign',
-            amount: 8000,
-            status: 'Pending'
-        });
-
         await expect(
             expensesService.voidExpense('EXP-400', {
                 reason: 'bad', // Too short (< 5 chars)
@@ -204,31 +194,30 @@ describe('Zero-Trust Hardened Expenses Service', () => {
             })
         ).rejects.toThrow('Mandatory void reason required');
 
-        const updateMock = vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-                select: vi.fn().mockReturnValue({
-                    single: vi.fn().mockResolvedValue({
-                        data: {
-                            id: 'EXP-400',
-                            amount: 8000,
-                            category: 'Marketing',
-                            description: 'Ad Campaign',
-                            status: 'Voided',
-                            site_id: 'ST-001',
-                            country_code: 'ET',
-                            expense_date: '2026-10-04',
-                            void_reason: 'Duplicate campaign invoice submitted in error',
-                            voided_by_id: 'EMP-FIN-01',
-                            voided_by_name: 'Fatuma Finance',
-                            voided_at: '2026-10-04T00:00:00Z'
-                        },
-                        error: null
-                    })
-                })
-            })
-        });
+        vi.mocked(supabase.rpc).mockResolvedValueOnce({
+            data: {
+                success: true,
+                expense_id: 'EXP-400',
+                status: 'Voided',
+                void_reason: 'Duplicate campaign invoice submitted in error'
+            },
+            error: null
+        } as never);
 
-        (supabase.from as any).mockReturnValue({ update: updateMock });
+        vi.spyOn(expensesService, 'getById').mockResolvedValueOnce({
+            id: 'EXP-400',
+            siteId: 'ST-001',
+            countryCode: 'ET',
+            date: '2026-10-04',
+            category: 'Marketing',
+            description: 'Ad Campaign',
+            amount: 8000,
+            status: 'Voided',
+            voidReason: 'Duplicate campaign invoice submitted in error',
+            voidedById: 'EMP-FIN-01',
+            voidedByName: 'Fatuma Finance',
+            voidedAt: '2026-10-04T00:00:00Z'
+        });
 
         const voided = await expensesService.voidExpense('EXP-400', {
             reason: 'Duplicate campaign invoice submitted in error',
@@ -236,13 +225,11 @@ describe('Zero-Trust Hardened Expenses Service', () => {
             voidedByName: 'Fatuma Finance'
         });
 
+        expect(supabase.rpc).toHaveBeenCalledWith('void_expense', {
+            p_expense_id: 'EXP-400',
+            p_reason: 'Duplicate campaign invoice submitted in error'
+        });
         expect(voided.status).toBe('Voided');
         expect(voided.voidReason).toBe('Duplicate campaign invoice submitted in error');
-        expect(systemLogsService.create).toHaveBeenCalledWith(
-            expect.objectContaining({
-                action: 'EXPENSE_VOIDED',
-                module: 'Financials'
-            })
-        );
     });
 });

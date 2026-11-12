@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    CheckCircle2, Clock, AlertCircle, Ban, Check, X,
+    CheckCircle2, Clock, AlertCircle, Ban, Check, X, CreditCard,
     Crown, ShieldCheck, FileText, ArrowUpRight
 } from 'lucide-react';
 import { ExpenseRecord } from '../../types/expense';
@@ -11,10 +11,12 @@ interface ExpensesMobileListProps {
     currencySymbol: string;
     user: any;
     canApproveRole: boolean;
+    canSettleRole?: boolean;
     isSubmitting: boolean;
     onInspectExpense: (exp: ExpenseRecord) => void;
     onApproveExpense: (id: string) => void;
     onRejectExpense: (id: string) => void;
+    onTriggerSettleExpense?: (exp: ExpenseRecord) => void;
     onTriggerVoidExpense: (exp: ExpenseRecord) => void;
 }
 
@@ -24,10 +26,12 @@ export const ExpensesMobileList: React.FC<ExpensesMobileListProps> = ({
     currencySymbol,
     user,
     canApproveRole,
+    canSettleRole = false,
     isSubmitting,
     onInspectExpense,
     onApproveExpense,
     onRejectExpense,
+    onTriggerSettleExpense,
     onTriggerVoidExpense
 }) => {
     if (expensesLoading) {
@@ -205,9 +209,13 @@ export const ExpensesMobileList: React.FC<ExpensesMobileListProps> = ({
                                         <button
                                             type="button"
                                             onClick={() => onRejectExpense(exp.id)}
-                                            disabled={isSubmitting}
-                                            className="min-h-11 px-3 rounded-xl text-xs font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] flex items-center gap-1 transition-all disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)]"
-                                            title="Reject Expense"
+                                            disabled={approveDisabled}
+                                            className={`min-h-11 px-3 rounded-xl text-xs font-semibold border flex items-center gap-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)] ${
+                                                approveDisabled
+                                                    ? 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)]/40 cursor-not-allowed'
+                                                    : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]'
+                                            }`}
+                                            title={approveDisabled ? approveTooltip : 'Reject Expense (Reason Required)'}
                                         >
                                             <X size={14} />
                                             <span>Reject</span>
@@ -215,7 +223,20 @@ export const ExpensesMobileList: React.FC<ExpensesMobileListProps> = ({
                                     </>
                                 )}
 
-                                {exp.status !== 'Voided' && (
+                                {exp.status === 'Approved' && canSettleRole && !isCrossBorder && onTriggerSettleExpense && (
+                                    <button
+                                        type="button"
+                                        onClick={() => onTriggerSettleExpense(exp)}
+                                        disabled={isSubmitting}
+                                        className="min-h-11 px-2.5 rounded-xl text-xs font-medium bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)] flex items-center gap-1 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)]"
+                                        title="Record Payment Reference"
+                                    >
+                                        <CreditCard size={13} />
+                                        <span>Pay</span>
+                                    </button>
+                                )}
+
+                                {exp.status !== 'Voided' && exp.status !== 'Rejected' && (exp.status !== 'Paid' || userIsCountryDirector) && (
                                     <button
                                         type="button"
                                         onClick={() => onTriggerVoidExpense(exp)}

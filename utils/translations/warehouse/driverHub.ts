@@ -150,6 +150,7 @@ export const driverHub: TranslationBlock = {
     driverFallback: { en: 'Driver', am: 'አሽከርካሪ', or: 'Konkolaachisaa' },
     centralOpsArea: { en: 'Central Ops Area', am: 'ማዕከላዊ የሥራ ቦታ', or: 'Wiirtuu Hojii Gidduugaleessaa' },
     refreshMissionData: { en: 'REFRESH MISSION DATA', am: 'የተልዕኮ መረጃን አድስ', or: 'ODEEFFANNOO ERGAMAA HAAROMSI' },
+    refreshDeliveries: { en: 'Refresh deliveries', am: 'ማድረሶችን አድስ', or: 'Geejjiba haaromsi' },
     completedCaps: { en: 'COMPLETED', am: 'ተጠናቋል', or: 'XUMURAMEERA' },
     readyCaps: { en: 'READY', am: 'ዝግጁ', or: 'QOPHAA\'AA' },
 

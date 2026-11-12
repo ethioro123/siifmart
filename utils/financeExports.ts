@@ -33,8 +33,9 @@ export function exportPnLToPDF(
     const totalRefunds = sales.filter(s => s.status === 'Refunded').reduce((sum, s) => sum + s.total, 0);
     const netRevenue = totalRevenue - totalRefunds;
 
+    const recognizedExpenses = expenses.filter(e => e.status === 'Approved' || e.status === 'Paid');
     const totalSalaries = employees.reduce((sum, e) => sum + (e.salary || 0), 0);
-    const totalOpEx = expenses.reduce((sum, e) => sum + e.amount, 0);
+    const totalOpEx = recognizedExpenses.reduce((sum, e) => sum + e.amount, 0);
     const totalExpenses = totalSalaries + totalOpEx;
 
     const netProfit = netRevenue - totalExpenses - taxData.netTaxPayable;
@@ -90,7 +91,7 @@ export function exportPnLToPDF(
     doc.setFont('helvetica', 'normal');
 
     // Group expenses by category
-    const expensesByCategory = expenses.reduce((acc, exp) => {
+    const expensesByCategory = recognizedExpenses.reduce((acc, exp) => {
         acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
         return acc;
     }, {} as Record<string, number>);

@@ -102,13 +102,11 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
     }, [filteredHistory, currentPage]);
 
     return (
-        <div className="ui-card p-4 sm:p-6 relative overflow-hidden shadow-sm">
+        <div className="ui-panel min-w-0 p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                <h3 className="text-base sm:text-lg font-bold text-[var(--theme-text-primary)] tracking-tight uppercase flex items-center gap-3">
-                    <div className="p-2 bg-primary/10 rounded-xl border border-primary/20">
-                        <HistoryIcon className="text-primary" size={18} />
-                    </div>
-                    {t('warehouse.docks.outboundSchedule')}
+                <h3 className="text-base sm:text-lg font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
+                    <HistoryIcon className="shrink-0 text-[var(--theme-text-secondary)]" size={18} aria-hidden="true" />
+                    {t('warehouse.docks.outboundHistory')}
                 </h3>
 
                 <div className="relative w-full sm:w-64">
@@ -117,25 +115,24 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                         type="text"
                         value={search}
                         onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-                        placeholder="Search Shipment, Site..."
-                        aria-label="Search Shipment or Site"
-                        title="Search Shipment or Site"
-                        className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl pl-10 pr-3.5 py-2 text-xs text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-muted)] focus:outline-none focus:border-primary transition-colors min-h-[44px]"
+                        placeholder={t('warehouse.docks.searchOutboundHistory')}
+                        aria-label={t('warehouse.docks.searchOutboundHistory')}
+                        className="ui-input w-full min-h-11 pl-10 pr-3.5 text-sm"
                     />
                 </div>
             </div>
 
-            <div className="overflow-x-auto -mx-4 sm:mx-0">
+            <div className="overflow-x-auto -mx-4 sm:mx-0" role="region" aria-label={t('warehouse.docks.outboundHistory')} tabIndex={0}>
                 <table className="w-full min-w-[700px]">
                     <thead>
                         <tr className="border-b border-[var(--theme-border)]">
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Shipped At</th>
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Job ID</th>
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Destination</th>
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Driver</th>
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Dispatcher</th>
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Items</th>
-                            <th className="px-4 py-3 text-right text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Status</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.lastUpdated')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.jobId')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.destinationLabel')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.driverLabel')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.dispatcherLabel')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.items')}</th>
+                            <th className="px-4 py-3 text-right text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.status')}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--theme-border)]">
@@ -166,11 +163,7 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                                 return (
                                     <tr
                                         key={job.id}
-                                        className="hover:bg-[var(--theme-bg-subtle)] transition-colors group cursor-pointer touch-manipulation"
-                                        onClick={() => {
-                                            setSelectedJob(job);
-                                            setIsDetailsOpen(true);
-                                        }}
+                                        className="hover:bg-[var(--theme-bg-subtle)] transition-colors group"
                                     >
                                         <td className="px-4 py-3.5">
                                             <div className="flex items-center gap-1.5 text-[var(--theme-text-muted)]">
@@ -181,31 +174,31 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                                             </div>
                                         </td>
                                         <td className="px-4 py-3.5">
-                                            <span className="text-xs font-mono font-semibold text-[var(--theme-text-primary)]">{formatJobId(job)}</span>
+                                            <button type="button" onClick={() => { setSelectedJob(job); setIsDetailsOpen(true); }} className="min-h-11 text-left text-sm font-mono font-semibold text-[var(--theme-text-primary)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]">{formatJobId(job)}</button>
                                         </td>
                                         <td className="px-4 py-3.5">
-                                            <span className="text-xs font-medium text-[var(--theme-text-secondary)]">{destSite ? `${destSite.name} (${destSite.code || destSite.id})` : 'Unknown'}</span>
+                                            <span className="text-xs font-medium text-[var(--theme-text-secondary)]">{destSite?.name || t('warehouse.docks.unknownDestination')}</span>
                                         </td>
                                         <td className="px-4 py-3.5">
                                             <span className="text-xs font-medium text-[var(--theme-text-secondary)]">
-                                                {job.deliveryMethod === 'External' ? (job.externalCarrierName || 'Unlabeled External') : `${resolvedCarrier.name} (${resolvedCarrier.code || resolvedCarrier.displayId})`}
+                                                {job.deliveryMethod === 'External' ? (job.externalCarrierName || t('warehouse.docks.externalCarrier')) : resolvedCarrier.name}
                                             </span>
                                         </td>
                                         <td className="px-4 py-3.5">
-                                            <span className="text-xs font-semibold text-primary uppercase tracking-tight">
+                                            <span className="text-xs font-medium text-[var(--theme-text-primary)]">
                                                 {resolvedDispatcher.name} {resolvedDispatcher.code ? `(${resolvedDispatcher.code})` : ''}
                                             </span>
                                         </td>
                                         <td className="px-4 py-3.5">
-                                            <span className="text-xs font-mono tabular-nums text-[var(--theme-text-muted)]">{job.items || job.lineItems?.length || 0} items</span>
+                                            <span className="text-xs tabular-nums text-[var(--theme-text-secondary)]">{job.items || job.lineItems?.length || 0}</span>
                                         </td>
                                         <td className="px-4 py-3.5 text-right">
                                             <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider ${
-                                                job.status === 'Completed' || job.transferStatus === 'Shipped' ? 'bg-primary/10 text-primary border border-primary/20' :
+                                                job.status === 'Completed' || job.transferStatus === 'Shipped' ? 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)]' :
                                                 job.status === 'Cancelled' ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]' :
                                                 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-muted)] border border-[var(--theme-border)]'
                                             }`}>
-                                                {job.transferStatus || job.status}
+                                                {job.transferStatus === 'Shipped' ? t('warehouse.docks.statusShipped') : job.status === 'Completed' ? t('warehouse.docks.statusCompleted') : job.status === 'Cancelled' ? t('warehouse.docks.statusCancelled') : job.transferStatus || job.status}
                                             </span>
                                         </td>
                                     </tr>

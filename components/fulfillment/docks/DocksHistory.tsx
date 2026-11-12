@@ -55,13 +55,11 @@ export const DocksHistory: React.FC<DocksHistoryProps> = ({ orders, t }) => {
     }, [filteredHistory, currentPage]);
 
     return (
-        <div className="lg:col-span-3 ui-card p-4 sm:p-6 mt-4 shadow-sm relative overflow-hidden">
+        <div className="ui-panel min-w-0 p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                <h3 className="text-base sm:text-lg font-bold text-[var(--theme-text-primary)] tracking-tight uppercase flex items-center gap-3">
-                    <div className="p-2 bg-primary/10 rounded-xl border border-primary/20">
-                        <HistoryIcon className="text-primary" size={18} />
-                    </div>
-                    {t('warehouse.docks.history') || 'Dock History'}
+                <h3 className="text-base sm:text-lg font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
+                    <HistoryIcon className="shrink-0 text-[var(--theme-text-secondary)]" size={18} aria-hidden="true" />
+                    {t('warehouse.docks.inboundHistory')}
                 </h3>
 
                 <div className="relative w-full sm:w-64">
@@ -70,31 +68,30 @@ export const DocksHistory: React.FC<DocksHistoryProps> = ({ orders, t }) => {
                         type="text"
                         value={search}
                         onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-                        placeholder="Search PO, Supplier..."
-                        aria-label="Search PO or Supplier"
-                        title="Search PO or Supplier"
-                        className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl pl-10 pr-3.5 py-2 text-xs text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-muted)] focus:outline-none focus:border-primary transition-colors min-h-[44px]"
+                        placeholder={t('warehouse.docks.searchInboundHistory')}
+                        aria-label={t('warehouse.docks.searchInboundHistory')}
+                        className="ui-input w-full min-h-11 pl-10 pr-3.5 text-sm"
                     />
                 </div>
             </div>
 
-            <div className="overflow-x-auto -mx-4 sm:mx-0">
+            <div className="overflow-x-auto -mx-4 sm:mx-0" role="region" aria-label={t('warehouse.docks.inboundHistory')} tabIndex={0}>
                 <table className="w-full min-w-[640px]">
                     <thead>
                         <tr className="border-b border-[var(--theme-border)]">
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Receipt recorded at</th>
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">PO Number</th>
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Supplier</th>
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Approved By</th>
-                            <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Items</th>
-                            <th className="px-4 py-3 text-right text-[11px] font-semibold text-[var(--theme-text-muted)] uppercase tracking-wider">Status</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.receiptRecordedAt')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.poNumber')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.supplierName')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.receivedBy')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.items')}</th>
+                            <th className="px-4 py-3 text-right text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.status')}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--theme-border)]">
                         {paginatedHistory.length === 0 ? (
                             <tr>
                                 <td colSpan={6} className="px-4 py-10 text-center text-[var(--theme-text-muted)] text-xs font-semibold">
-                                    No recorded receipts found.
+                                    {t('warehouse.docks.noRecordedReceipts')}
                                 </td>
                             </tr>
                         ) : (
@@ -104,7 +101,7 @@ export const DocksHistory: React.FC<DocksHistoryProps> = ({ orders, t }) => {
                                         <div className="flex items-center gap-1.5 text-[var(--theme-text-muted)]">
                                             <Clock size={12} />
                                             <span className="text-[11px] font-mono tabular-nums">
-                                                {po.receivedAt ? new Date(po.receivedAt).toLocaleString() : 'Not recorded'}
+                                                {po.receivedAt ? new Date(po.receivedAt).toLocaleString() : t('warehouse.docks.notRecorded')}
                                             </span>
                                         </div>
                                     </td>
@@ -116,7 +113,7 @@ export const DocksHistory: React.FC<DocksHistoryProps> = ({ orders, t }) => {
                                     </td>
                                     <td className="px-4 py-3.5">
                                         {(() => {
-                                            const approver = resolveFulfillmentWorker({
+                                            const receiver = resolveFulfillmentWorker({
                                                 userId: po.receivedBy,
                                                 job: null,
                                                 employees: [],
@@ -125,26 +122,26 @@ export const DocksHistory: React.FC<DocksHistoryProps> = ({ orders, t }) => {
                                             });
                                             return (
                                                 <div className="flex items-center gap-2">
-                                                    <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
-                                                        <UserIcon size={11} className="text-primary" />
+                                                    <div className="w-5 h-5 rounded-full bg-[var(--theme-bg-subtle)] flex items-center justify-center shrink-0">
+                                                        <UserIcon size={11} className="text-[var(--theme-text-secondary)]" aria-hidden="true" />
                                                     </div>
                                                     <span className="text-xs font-medium text-[var(--theme-text-secondary)] break-words leading-tight">
-                                                        {po.receivedBy ? approver.name : 'Not recorded'}
+                                                        {po.receivedBy ? receiver.name : t('warehouse.docks.notRecorded')}
                                                     </span>
                                                 </div>
                                             );
                                         })()}
                                     </td>
                                     <td className="px-4 py-3.5">
-                                        <span className="text-xs font-mono tabular-nums text-[var(--theme-text-muted)]">{po.lineItems?.length || 0} items</span>
+                                        <span className="text-xs tabular-nums text-[var(--theme-text-secondary)]">{po.lineItems?.length || 0}</span>
                                     </td>
                                     <td className="px-4 py-3.5 text-right">
                                         <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider ${
-                                            po.status === 'Approved' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]' :
-                                            po.status === 'Received' ? 'bg-primary/10 text-primary border border-primary/20' :
+                                            po.status === 'Approved' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]' :
+                                            po.status === 'Received' ? 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)]' :
                                             'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-muted)] border border-[var(--theme-border)]'
                                         }`}>
-                                            {po.status}
+                                            {po.status === 'Approved' ? t('warehouse.docks.statusApproved') : po.status === 'Received' ? t('warehouse.docks.statusReceived') : po.status === 'Partially Received' ? t('warehouse.docks.statusPartial') : po.status}
                                         </span>
                                     </td>
                                 </tr>

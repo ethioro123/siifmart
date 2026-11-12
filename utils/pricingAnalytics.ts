@@ -42,8 +42,10 @@ export function calculateProfitAnalysis(
     const grossProfit = revenue - cogs;
     const grossMargin = revenue > 0 ? (grossProfit / revenue) * 100 : 0;
 
-    // Calculate total expenses
-    const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+    // Calculate total recognized operating expenses (Approved & Paid only)
+    const totalExpenses = expenses
+        .filter(exp => exp.status === 'Approved' || exp.status === 'Paid')
+        .reduce((sum, exp) => sum + exp.amount, 0);
 
     // Calculate net profit
     const netProfit = grossProfit - totalExpenses;

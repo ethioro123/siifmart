@@ -60,15 +60,15 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                     <div className="flex flex-wrap items-center gap-1.5 min-w-0 w-full sm:w-auto">
                         <MapPin size={13} className="text-[var(--theme-accent)] shrink-0" />
                         <span className="font-medium text-[var(--theme-text-secondary)] break-words">
-                            {t('warehouse.receivingAt') || 'Receiving Location'}:
+                            {t('warehouse.receivingAt')}:
                         </span>
                         <span className="font-semibold text-[var(--theme-text-primary)] min-w-0 break-words text-sm">
-                            {activeSite?.name || 'Inbound Dock'}
+                            {activeSite?.name || t('warehouse.noAssignedSite')}
                         </span>
                     </div>
-                    <span className="font-mono text-xs text-[var(--theme-text-secondary)] max-w-full break-all px-1.5 py-0.5 rounded bg-[var(--theme-bg-card)]">
-                        {activeSite?.code || 'DOCK-1'}
-                    </span>
+                    {activeSite?.code && <span className="font-mono text-xs text-[var(--theme-text-secondary)] max-w-full break-all px-1.5 py-0.5 rounded bg-[var(--theme-bg-card)]">
+                        {activeSite.code}
+                    </span>}
                 </div>
 
                 {/* Unified Smart Scan & Search Bar */}
@@ -86,7 +86,7 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                             onFocus={(e) => {
                                 const target = e.currentTarget;
                                 setTimeout(() => {
-                                    target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+                                    target?.scrollIntoView?.({ block: 'nearest' });
                                 }, 150);
                             }}
                             onKeyDown={(e) => {

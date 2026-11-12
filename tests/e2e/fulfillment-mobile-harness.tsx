@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PickHeader } from '../../components/fulfillment/pick/PickHeader';
+import { PickList } from '../../components/fulfillment/pick/PickList';
 import { PackHeader } from '../../components/fulfillment/pack/PackHeader';
+import { PackList } from '../../components/fulfillment/pack/PackList';
 import { PutawayHeader } from '../../components/fulfillment/putaway/PutawayHeader';
+import { PutawayList } from '../../components/fulfillment/putaway/PutawayList';
 import { ScannerJobList } from '../../components/fulfillment/components/ScannerJobList';
 import { ReturnsHeader } from '../../components/fulfillment/returns/ReturnsHeader';
 import { ReturnsIntakeForm } from '../../components/fulfillment/returns/ReturnsIntakeForm';
@@ -17,9 +20,14 @@ import { ReplenishHeader } from '../../components/fulfillment/replenish/Replenis
 import { ReplenishList } from '../../components/fulfillment/replenish/ReplenishList';
 import { DriverHeader } from '../../components/fulfillment/drivers/DriverHeader';
 import { DriverJobBoard } from '../../components/fulfillment/drivers/DriverJobBoard';
+import { DocksInboundView } from '../../components/fulfillment/docks/DocksInboundView';
+import { OutboundDockCard } from '../../components/fulfillment/docks/components/OutboundDockCard';
+import { TransferHeader } from '../../components/fulfillment/transfer/TransferHeader';
+import { TransferActiveList } from '../../components/fulfillment/transfer/TransferActiveList';
+import { DocksOutboundHistory } from '../../components/fulfillment/docks/DocksOutboundHistory';
 import type { ReturnSale } from '../../services/fulfillment-returns.service';
 import type { WMSCountSession } from '../../services/wms-counts.service';
-import type { Product, Site, WMSJob } from '../../types';
+import type { Product, PurchaseOrder, Site, WMSJob } from '../../types';
 import '../../index.css';
 
 const labels: Record<string, string> = {
@@ -57,6 +65,17 @@ const countSession: WMSCountSession = {
         countedQty: null, status: 'Pending', hasVariance: false, recountsDone: 0, canCount: true }],
 };
 const readyJob = { ...longJob, id: 'dispatch-1', type: 'DISPATCH', transferStatus: 'Packed', location: 'Dock D1' } as WMSJob;
+const dockOrder = { id: 'order-1', siteId: 'site-1', poNumber: 'PO-VERY-LONG-REFERENCE-2026-001',
+    supplierName: 'Regional Fresh Produce Cooperative with Extended Supplier Name', status: 'Approved', expectedDelivery: '2026-11-13', dockSlot: '' } as PurchaseOrder;
+const receivedOrder = { ...dockOrder, status: 'Received', receivedAt: '2026-11-13T10:00:00Z' } as PurchaseOrder;
+const completedDispatch = { ...readyJob, status: 'Completed', transferStatus: 'Received', updatedAt: '2026-11-13T10:00:00Z' } as WMSJob;
+const transferJob = { ...longJob, id: 'transfer-1', type: 'TRANSFER', transferStatus: 'Requested', status: 'Pending', createdAt: '2026-11-13T10:00:00Z' } as WMSJob;
+const pickJob = { ...longJob, id: 'pick-list-1', type: 'PICK', status: 'In-Progress', lineItems: [
+    { productId: 'product-1', name: product.name, sku: product.sku, expectedQty: 4, pickedQty: 1, status: 'Picked' },
+    { productId: 'product-2', name: 'Coffee', sku: 'ET-COFFEE', expectedQty: 2, pickedQty: 0, status: 'Pending' },
+] } as WMSJob;
+const packJob = { ...pickJob, id: 'pack-list-1', type: 'PACK', status: 'Pending', priority: 'Critical' } as WMSJob;
+const putawayJob = { ...pickJob, id: 'putaway-list-1', type: 'PUTAWAY', orderRef: 'PO-VERY-LONG-REFERENCE-2026-001', location: '', assignedTo: '', priority: 'Critical' } as WMSJob;
 
 function Harness() {
     const { t: localeT } = useLanguage();
@@ -64,12 +83,17 @@ function Harness() {
     const [filter, setFilter] = useState<'all' | 'pending' | 'in-progress' | 'completed'>('all');
     const [search, setSearch] = useState('');
     const [filterOpen, setFilterOpen] = useState(false);
+    const [openedTransfer, setOpenedTransfer] = useState('');
+    const [openedQueueJob, setOpenedQueueJob] = useState('');
     const view = new URLSearchParams(window.location.search).get('view');
     return (
         <main className="w-full min-w-0 p-2">
             {view === 'pick' && <PickHeader pendingCount={3} inProgressCount={2} completedCount={1} viewMode={mode} setViewMode={setMode} t={t} pickSearch={search} setPickSearch={setSearch} />}
+            {view === 'pick-list' && <><PickList filteredPickJobs={[pickJob]} paginatedPickJobs={[pickJob]} pickSortBy="priority" setPickSortBy={() => undefined} isPickSortDropdownOpen={false} setIsPickSortDropdownOpen={() => undefined} pickCurrentPage={1} setPickCurrentPage={() => undefined} pickJobsTotalPages={1} PICK_ITEMS_PER_PAGE={25} handleStartJob={job => setOpenedQueueJob(job.id)} sites={sites} employees={[]} t={localeT} /><output data-opened-queue-job>{openedQueueJob}</output></>}
             {view === 'pack' && <PackHeader viewMode={mode} setViewMode={setMode} packJobFilter={filter} setPackJobFilter={setFilter} isPackFilterDropdownOpen={filterOpen} setIsPackFilterDropdownOpen={setFilterOpen} packSortBy="priority" setPackSortBy={() => undefined} isPackSortDropdownOpen={false} setIsPackSortDropdownOpen={() => undefined} packSearch={search} setPackSearch={setSearch} t={t} filteredJobsCount={{ pending: 3, active: 2, completed: 1 }} />}
+            {view === 'pack-list' && <><PackList filteredPackJobs={[packJob]} paginatedPackJobs={[packJob]} sites={sites} setSelectedPackJob={job => setOpenedQueueJob(job.id)} packCurrentPage={1} setPackCurrentPage={() => undefined} packJobsTotalPages={1} PACK_ITEMS_PER_PAGE={25} packSortBy="priority" setPackSortBy={() => undefined} isPackSortDropdownOpen={false} setIsPackSortDropdownOpen={() => undefined} t={localeT} /><output data-opened-queue-job>{openedQueueJob}</output></>}
             {view === 'putaway' && <PutawayHeader filteredJobsCount={{ pending: 3, active: 2, completed: 1 }} putawaySearch={search} setPutawaySearch={setSearch} putawayStatusFilter="All" setPutawayStatusFilter={() => undefined} putawaySortBy="priority" setPutawaySortBy={() => undefined} isPutawaySortDropdownOpen={false} setIsPutawaySortDropdownOpen={() => undefined} refreshData={() => undefined} isSubmitting={false} viewMode={mode} setViewMode={setMode} onStartScanning={() => undefined} t={t} />}
+            {view === 'putaway-list' && <><div className="grid min-w-0 grid-cols-1"><PutawayList sortedPutawayJobs={[putawayJob]} paginatedPutawayJobs={[putawayJob]} putawayCurrentPage={1} putawayTotalPages={1} setPutawayCurrentPage={() => undefined} putawayItemsPerPage={25} resolveOrderRef={ref => ref || ''} employees={[]} isSubmitting={false} onShowDetails={job => setOpenedQueueJob(job.id)} t={localeT} /></div><output data-opened-queue-job>{openedQueueJob}</output></>}
             {view === 'jobs' && <ScannerJobList myScannerJobs={[job]} sites={sites} formatJobId={() => 'PICK-VERY-LONG-REFERENCE-ET-2026-001'} setSelectedJob={() => undefined} setScannerStep={() => undefined} setIsScannerMode={() => undefined} t={t} />}
             {view === 'returns-header' && <ReturnsHeader returnViewMode={mode} setReturnViewMode={setMode} returnStep="Review" />}
             {view === 'returns-intake' && <ReturnsIntakeForm sale={sale} pending={false} lookupPending={false} onLookup={async () => undefined} onClear={() => undefined} onSubmit={async () => undefined} />}
@@ -82,6 +106,12 @@ function Harness() {
             {view === 'replenish-list' && <ReplenishList sortedReplenishItems={[product]} paginatedReplenishItems={[product]} replenishCurrentPage={1} replenishTotalPages={1} REPLENISH_ITEMS_PER_PAGE={10} setReplenishCurrentPage={() => undefined} selectedReplenishItems={new Set()} setSelectedReplenishItems={() => undefined} expandedReplenishItem={null} setExpandedReplenishItem={() => undefined} creatingReplenishTask={null} setCreatingReplenishTask={() => undefined} sales={[]} wmsJobsService={{}} addNotification={() => undefined} activeSite={sites[0]} />}
             {view === 'driver-header' && <DriverHeader t={localeT} user={null} employees={[]} activeSite={sites[0]} viewMode="Active" setViewMode={() => undefined} isSubmitting={false} refreshData={async () => undefined} activeCount={12} onDispatch={() => undefined} />}
             {view === 'driver-board' && <DriverJobBoard filteredJobs={[readyJob]} sites={sites} setSelectedJob={() => undefined} setIsDetailsOpen={() => undefined} globalSearch="" />}
+            {view === 'dock-inbound' && <DocksInboundView orders={[dockOrder]} arrivals={[dockOrder]} assignDock={() => undefined} openReceiving={() => undefined} busy={false} viewMode="Process" t={localeT} />}
+            {view === 'dock-outbound' && <OutboundDockCard dock="Staging" job={readyJob} destination={sites[0].name} drivers={[]} canManage={false} busy={false} onOpen={() => undefined} onAction={async () => undefined} />}
+            {view === 'transfer-header' && <TransferHeader t={localeT} viewMode={mode} setViewMode={setMode} filteredJobs={[]} setShowTransferCenter={() => undefined} setTransferCenterTab={() => undefined} user={null} activeSite={sites[0]} />}
+            {view === 'transfer-list' && <><TransferActiveList filteredJobs={[transferJob]} sites={sites} setSelectedJob={job => setOpenedTransfer(job?.id || '')} setIsDetailsOpen={() => undefined} t={localeT} /><output data-opened-transfer>{openedTransfer}</output></>}
+            {view === 'dock-inbound-history' && <DocksInboundView orders={[receivedOrder]} arrivals={[]} assignDock={() => undefined} openReceiving={() => undefined} busy={false} viewMode="History" t={localeT} />}
+            {view === 'dock-outbound-history' && <DocksOutboundHistory jobs={[completedDispatch]} sites={sites} employees={[]} setSelectedJob={() => undefined} setIsDetailsOpen={() => undefined} formatJobId={() => 'DISPATCH-VERY-LONG-REFERENCE-2026-001'} />}
         </main>
     );
 }

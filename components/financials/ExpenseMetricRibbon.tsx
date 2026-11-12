@@ -25,7 +25,7 @@ export const ExpenseMetricRibbon: React.FC<ExpenseMetricRibbonProps> = ({
                     {currencySymbol} {stats.totalOutlay.toLocaleString()}
                 </h4>
                 <p className="text-[11px] text-[var(--theme-text-secondary)] mt-1">
-                    Excluding soft-voided vouchers
+                    Approved &amp; settled vouchers
                 </p>
             </div>
 

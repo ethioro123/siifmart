@@ -32,6 +32,7 @@ export const ExpensesTab: React.FC = () => {
         expensesLoading,
         setIsAddExpenseOpen,
         handleTriggerVoidExpense,
+        handleTriggerSettleExpense,
         handleApproveExpense,
         handleRejectExpense,
         isSubmitting,
@@ -57,7 +58,18 @@ export const ExpensesTab: React.FC = () => {
         'super_admin'
     ].includes(user?.role?.toLowerCase() || '');
 
-    // Summary metrics
+    const canSettleRole = [
+        'group_ceo',
+        'group_cfo',
+        'cfo',
+        'country_managing_director',
+        'country_finance_director',
+        'regional_finance_manager',
+        'treasury_officer',
+        'accountant'
+    ].includes(user?.role?.toLowerCase() || '');
+
+    // Summary metrics (totalOutlay counts only recognized Approved & Paid expenses)
     const stats = useMemo(() => {
         let totalOutlay = 0;
         let pendingCount = 0;
@@ -65,7 +77,7 @@ export const ExpensesTab: React.FC = () => {
         let voidedCount = 0;
 
         for (const exp of localExpenses) {
-            if (exp.status !== 'Voided') {
+            if (exp.status === 'Approved' || exp.status === 'Paid') {
                 totalOutlay += Number(exp.amount) || 0;
             }
             if (exp.status === 'Pending') pendingCount++;
@@ -160,10 +172,12 @@ export const ExpensesTab: React.FC = () => {
                         currencySymbol={currencySymbol}
                         user={user}
                         canApproveRole={canApproveRole}
+                        canSettleRole={canSettleRole}
                         isSubmitting={isSubmitting}
                         onInspectExpense={setInspectingExpense}
                         onApproveExpense={handleApproveExpense}
                         onRejectExpense={handleRejectExpense}
+                        onTriggerSettleExpense={handleTriggerSettleExpense}
                         onTriggerVoidExpense={handleTriggerVoidExpense}
                     />
                 </div>
@@ -340,7 +354,7 @@ export const ExpensesTab: React.FC = () => {
                                                                 className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)] ${
                                                                     approveDisabled
                                                                         ? 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)]/40 cursor-not-allowed'
-                                                                        : 'bg-[var(--theme-status-success-bg)] bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
+                                                                        : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
                                                                 }`}
                                                                 title={approveTooltip}
                                                                 aria-label="Approve Expense"
@@ -349,9 +363,13 @@ export const ExpensesTab: React.FC = () => {
                                                             </button>
                                                             <button
                                                                 onClick={() => handleRejectExpense(exp.id)}
-                                                                disabled={isSubmitting}
-                                                                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] transition-all disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)]"
-                                                                title="Reject Expense"
+                                                                disabled={approveDisabled}
+                                                                className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)] ${
+                                                                    approveDisabled
+                                                                        ? 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)]/40 cursor-not-allowed'
+                                                                        : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]'
+                                                                }`}
+                                                                title={approveDisabled ? approveTooltip : 'Reject Expense (Reason Required)'}
                                                                 aria-label="Reject Expense"
                                                             >
                                                                 <X size={14} />
@@ -359,12 +377,25 @@ export const ExpensesTab: React.FC = () => {
                                                         </>
                                                     )}
 
+                                                    {/* Settlement Action (Approved -> Paid) */}
+                                                    {exp.status === 'Approved' && canSettleRole && !isCrossBorder && handleTriggerSettleExpense && (
+                                                        <button
+                                                            onClick={() => handleTriggerSettleExpense(exp)}
+                                                            disabled={isSubmitting}
+                                                            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)] transition-all disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)]"
+                                                            title="Record Payment / Mark Paid"
+                                                            aria-label="Settle Expense Payment"
+                                                        >
+                                                            <CreditCard size={14} />
+                                                        </button>
+                                                    )}
+
                                                     {/* Soft Void Trigger */}
-                                                    {exp.status !== 'Voided' && (
+                                                    {exp.status !== 'Voided' && exp.status !== 'Rejected' && (exp.status !== 'Paid' || userIsCountryDirector) && (
                                                         <button
                                                             onClick={() => handleTriggerVoidExpense(exp)}
                                                             disabled={isSubmitting}
-                                                            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-secondary)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)]"
+                                                            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-border-focus)]"
                                                             title="Void Expense (Audit Reason Required)"
                                                             aria-label="Void Expense"
                                                         >

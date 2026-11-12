@@ -15,6 +15,7 @@ export const picking: any = {
     timeSort: { en: 'Time', am: 'ጊዜ', or: 'Yeroo' },
     sizeSort: { en: 'Size', am: 'መጠን', or: 'Hanga' },
     urgentLabel: { en: 'URGENT', am: 'አስቸኳይ', or: 'ARIIFATAA' },
+    highPriority: { en: 'High priority', am: 'ከፍተኛ ቅድሚያ', or: 'Dursa olaanaa' },
     activeLabel: { en: 'ACTIVE', am: 'ንቁ', or: 'HOJII IRRA' },
     zonePrefix: { en: 'Zone', am: 'ዞን', or: 'Naannoo' },
     unassigned: { en: 'Unassigned', am: 'ያልተመደበ', or: 'Hin Ramadamne' },

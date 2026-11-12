@@ -37,6 +37,8 @@ import RoleWorkbenchTab from '../components/financials/RoleWorkbenchTab';
 import PayrollTab from '../components/financials/PayrollTab';
 import TaxTab from '../components/financials/TaxTab';
 import AddExpenseModal from '../components/financials/AddExpenseModal';
+import RejectExpenseModal from '../components/financials/RejectExpenseModal';
+import SettleExpenseModal from '../components/financials/SettleExpenseModal';
 import VoidExpenseModal from '../components/financials/VoidExpenseModal';
 import PayrollModal from '../components/financials/PayrollModal';
 import { useStore } from '../contexts/CentralStore';
@@ -263,6 +265,8 @@ export default function Finance() {
 
             {/* Modals */}
             <AddExpenseModal />
+            <RejectExpenseModal />
+            <SettleExpenseModal />
             <VoidExpenseModal />
             <PayrollModal />
          </div>

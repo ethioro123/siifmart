@@ -75,16 +75,14 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
 
     if (filteredReceiveOrdersLength === 0) {
         return (
-            <div className="flex flex-col items-center justify-center py-6 sm:py-16 text-center space-y-2 sm:space-y-4 bg-[var(--theme-bg-card)] border border-dashed border-[var(--theme-border)] rounded-xl sm:rounded-2xl shadow-xs">
-                <div className="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-secondary)]">
-                    <Package size={20} className="sm:w-8 sm:h-8" />
-                </div>
+            <div className="ui-panel min-w-0 p-6 text-center sm:p-8">
+                <Package size={24} className="mx-auto text-[var(--theme-text-secondary)]" aria-hidden="true" />
                 <div>
-                    <p className="text-xs sm:text-sm font-semibold text-[var(--theme-text-primary)]">
+                    <p className="mt-3 text-base font-semibold text-[var(--theme-text-primary)]">
                         {t('warehouse.noApprovedManifests')}
                     </p>
-                    <p className="text-[11px] sm:text-xs text-[var(--theme-text-secondary)] font-medium mt-0.5 sm:mt-1">
-                        {t('warehouse.approvedPOsNotice') || 'Approved POs appear at their destination warehouse or DC. Receivers see tasks assigned to them; ask the warehouse manager to assign the RECEIVE task in Fulfillment → Assign.'}
+                    <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
+                        {t('warehouse.approvedPOsNotice')}
                     </p>
                 </div>
             </div>
@@ -92,8 +90,8 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
     }
 
     return (
-        <div className="flex-1 overflow-y-auto pr-1 sm:pr-2 custom-scrollbar space-y-2 sm:space-y-4 pb-6">
-            <div className="grid grid-cols-1 gap-2 sm:gap-4">
+        <div className="min-w-0 flex-1 space-y-3 overflow-y-auto pb-6">
+            <div className="grid min-w-0 grid-cols-1 gap-3">
                 {paginatedReceiveOrders.map(po => {
                     const isActiveReceiveJob = jobs.some(job =>
                         job.type === 'RECEIVE' &&
@@ -111,49 +109,37 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                         <details
                             key={po.id}
                             open={!isMobile || isActiveReceiveJob}
-                            className={`group bg-[var(--theme-bg-card)] p-2 sm:p-5 md:p-6 rounded-lg sm:rounded-2xl border transition-all shadow-xs ${
+                            className={`ui-card group min-w-0 p-4 sm:p-5 ${
                                 allItemsReceived
-                                    ? 'border-[var(--theme-status-success-border)] border-[var(--theme-status-success-border)] ring-1 ring-[var(--theme-status-success-border)]'
+                                    ? 'border-[var(--theme-status-success-border)]'
                                     : isActiveReceiveJob
-                                        ? 'border-[var(--theme-accent)]/60 bg-[var(--theme-accent)]/5 ring-1 ring-[var(--theme-accent)]/20'
-                                    : 'border-[var(--theme-border)] hover:border-[var(--theme-border-strong)]'
+                                        ? 'border-[var(--theme-accent)]'
+                                        : ''
                             }`}
                         >
-                            <summary className="list-none cursor-pointer min-h-[44px] flex flex-col sm:flex-row justify-between items-start gap-1.5 sm:gap-2 md:gap-4 mb-1.5 sm:mb-5">
-                                <div className="flex items-center gap-2.5 sm:gap-3.5 flex-1 min-w-0">
-                                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 border transition-all ${
-                                        allItemsReceived
-                                            ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
-                                            : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]'
-                                    }`}>
-                                        <Layers size={20} />
-                                    </div>
+                            <summary className="flex min-h-11 min-w-0 cursor-pointer list-none flex-wrap items-start justify-between gap-3 focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]">
+                                <div className="flex min-w-0 flex-1 items-start gap-3">
+                                    <Layers size={20} className="mt-0.5 shrink-0 text-[var(--theme-text-secondary)]" aria-hidden="true" />
                                     <div className="min-w-0 flex-1">
-                                        <h3 className="text-base md:text-lg font-semibold text-[var(--theme-text-primary)] tracking-tight truncate">
+                                        <h3 className="break-words text-base font-semibold text-[var(--theme-text-primary)]">
                                             {po.supplierName}
                                         </h3>
-                                        <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                            <span className="text-[11px] text-[var(--theme-text-secondary)] font-mono tabular-nums">
+                                        <div className="mt-1 flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--theme-text-secondary)]">
+                                            <span className="min-w-0 break-all font-mono tabular-nums">
                                                 #{po.po_number || po.id.slice(0, 8)}
                                             </span>
-                                            <span className="w-1 h-1 rounded-full bg-[var(--theme-border)]" />
-                                            <span className="text-[11px] text-[var(--theme-text-secondary)] font-medium">
+                                            <span>
                                                 {po.lineItems?.length || po.itemsCount || 0} {t('warehouse.itemPlural')}
                                             </span>
                                             {isActiveReceiveJob && (
-                                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-accent)] uppercase">
-                                                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--theme-accent)]" />
-                                                    {t('warehouse.activeBadge') || 'Active'}
+                                                <span className="font-medium text-[var(--theme-accent)]">
+                                                    {t('warehouse.activeBadge')}
                                                 </span>
                                             )}
                                         </div>
                                     </div>
                                 </div>
-                                <div className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border shadow-xs transition-all ${
-                                    allItemsReceived
-                                        ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
-                                        : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]'
-                                }`}>
+                                <div className={`text-xs font-medium ${allItemsReceived ? 'text-[var(--theme-status-success-text)]' : 'text-[var(--theme-text-secondary)]'}`}>
                                     {allItemsReceived ? (
                                         <span className="inline-flex items-center gap-1.5">
                                             <CheckCircle size={13} />
@@ -166,10 +152,10 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                             </summary>
 
                             {!po.lineItems?.length && <div className="mb-4 space-y-2">
-                                <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.openManifestItemsPrompt') || 'Open this manifest’s items to begin receiving. Stock changes only after you confirm the receipt.'}</p>
-                                {manifestError(po.id) && <p role="alert" className="text-sm text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)]">{manifestError(po.id)}</p>}
-                                <button type="button" onClick={() => loadManifest(po.id)} disabled={isLoadingManifest(po.id)} className="min-h-11 px-4 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-sm font-semibold disabled:opacity-50">
-                                    {isLoadingManifest(po.id) ? (t('warehouse.loadingItems') || 'Loading items…') : (t('warehouse.loadItemsToReceive') || 'Load items to receive')}
+                                <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.openManifestItemsPrompt')}</p>
+                                {manifestError(po.id) && <p role="alert" className="text-sm text-[var(--theme-status-danger-text)]">{manifestError(po.id)}</p>}
+                                <button type="button" onClick={() => loadManifest(po.id)} disabled={isLoadingManifest(po.id)} className="ui-btn ui-btn-primary min-h-11 disabled:opacity-50">
+                                    {isLoadingManifest(po.id) ? t('warehouse.loadingItems') : t('warehouse.loadItemsToReceive')}
                                 </button>
                             </div>}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 sm:gap-3 md:gap-4">
