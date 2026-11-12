@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PickHeader } from '../../components/fulfillment/pick/PickHeader';
 import { PickList } from '../../components/fulfillment/pick/PickList';
 import { PackHeader } from '../../components/fulfillment/pack/PackHeader';
@@ -11,6 +12,8 @@ import { ScannerJobList } from '../../components/fulfillment/components/ScannerJ
 import { ReturnsHeader } from '../../components/fulfillment/returns/ReturnsHeader';
 import { ReturnsIntakeForm } from '../../components/fulfillment/returns/ReturnsIntakeForm';
 import { WasteHeader } from '../../components/fulfillment/waste/WasteHeader';
+import { WasteLog } from '../../components/fulfillment/waste/WasteLog';
+import { WasteHistory } from '../../components/fulfillment/waste/WasteHistory';
 import { AssignJobCard } from '../../components/fulfillment/assign/AssignJobCard';
 import { DockAssignModal } from '../../components/fulfillment/docks/components/DockAssignModal';
 import { LanguageProvider } from '../../contexts/LanguageContext';
@@ -28,7 +31,7 @@ import { TransferActiveList } from '../../components/fulfillment/transfer/Transf
 import { DocksOutboundHistory } from '../../components/fulfillment/docks/DocksOutboundHistory';
 import type { ReturnSale } from '../../services/fulfillment-returns.service';
 import type { WMSCountSession } from '../../services/wms-counts.service';
-import type { Product, PurchaseOrder, Site, WMSJob } from '../../types';
+import type { Product, PurchaseOrder, Site, StockMovement, WMSJob } from '../../types';
 import '../../index.css';
 
 const labels: Record<string, string> = {
@@ -60,6 +63,10 @@ const product = {
     sku: 'ET-VERY-LONG-BABY-FORMULA-SKU-2026-001', location: 'FORWARD-PICK-VERY-LONG-LOCATION-ABC',
     stock: 0, minStock: 12, maxStock: 100,
 } as Product;
+const wasteProduct = { ...product, siteId: 'site-1', price: 1200, stock: 12 } as Product;
+const wasteMovement = { id: 'movement-very-long-2026-001', siteId: 'site-1', productId: wasteProduct.id,
+    productName: wasteProduct.name, type: 'OUT', quantity: 2, date: '2026-11-13T10:00:00Z',
+    performedBy: 'warehouse-worker', reason: 'Waste: Expired' } as StockMovement;
 const countSession: WMSCountSession = {
     id: 'count-1', siteId: 'site-1', countryCode: 'ET', countType: 'Cycle', status: 'Active',
     items: [{ productId: product.id, name: product.name, sku: product.sku, location: product.location || null,
@@ -88,6 +95,7 @@ function Harness() {
     const [openedTransfer, setOpenedTransfer] = useState('');
     const [openedQueueJob, setOpenedQueueJob] = useState('');
     const [expandedReplenishItem, setExpandedReplenishItem] = useState<string | null>(null);
+    const [openedWasteMovement, setOpenedWasteMovement] = useState('');
     const view = new URLSearchParams(window.location.search).get('view');
     return (
         <main className="w-full min-w-0 p-2">
@@ -102,6 +110,8 @@ function Harness() {
             {view === 'returns-header' && <ReturnsHeader returnViewMode={mode} setReturnViewMode={setMode} returnStep="Review" />}
             {view === 'returns-intake' && <ReturnsIntakeForm sale={sale} pending={false} lookupPending={false} onLookup={async () => undefined} onClear={() => undefined} onSubmit={async () => undefined} />}
             {view === 'waste-header' && <WasteHeader wasteViewMode="Log" setWasteViewMode={() => undefined} />}
+            {view === 'waste-log' && <QueryClientProvider client={new QueryClient()}><WasteLog products={[wasteProduct]} user={null} addNotification={() => undefined} /></QueryClientProvider>}
+            {view === 'waste-history' && <><WasteHistory movements={[wasteMovement]} products={[wasteProduct]} setSelectedJob={item => setOpenedWasteMovement(item.id)} setIsDetailsOpen={() => undefined} /><output data-opened-waste-movement>{openedWasteMovement}</output></>}
             {view === 'assign-card' && <AssignJobCard job={longJob} isAssigned={false} isSelected={false} setSelectedJob={() => undefined} setIsDetailsOpen={() => undefined} sites={sites} employees={[]} />}
             {view === 'dock-modal' && <DockAssignModal isOpen onClose={() => undefined} targetDock="OUTBOUND-VERY-LONG-DOCK-REFERENCE" stagingJobs={[longJob]} sites={sites} employees={[]} formatJobId={() => 'PICK-VERY-LONG-REFERENCE-ET-2026-001'} onAssignJobToDock={async () => undefined} />}
             {view === 'count-header' && <CountHeader countViewMode="Operations" setCountViewMode={() => undefined} countSessionStatus="Active" onCancelSession={() => undefined} isSubmitting={false} />}

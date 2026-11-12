@@ -49,20 +49,20 @@ export const WasteHistory: React.FC<WasteHistoryProps> = ({
     }, [filteredHistory, currentPage]);
 
     return (
-        <div className="border-t border-[var(--theme-border)] mt-4 pt-6 pb-8">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
+        <div className="min-w-0 space-y-4 pb-8">
+            <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
-                    <h4 className="text-sm font-bold text-[var(--theme-text-primary)] flex items-center gap-2 uppercase tracking-wide">
-                        <HistoryIcon size={18} className="text-[var(--theme-text-secondary)]" />
+                    <h4 className="flex items-center gap-2 text-base font-semibold text-[var(--theme-text-primary)]">
+                        <HistoryIcon size={18} className="text-[var(--theme-text-secondary)]" aria-hidden="true" />
                         {t('warehouse.wasteLogsTitle')}
                     </h4>
-                    <p className="text-[var(--theme-text-secondary)] text-[11px]">
+                    <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
                         {t('warehouse.wasteHistorySubtitle')}
                     </p>
                 </div>
 
                 {/* History Search */}
-                <div className="relative w-full md:w-72">
+                <div className="relative w-full min-w-0 md:w-72">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)]" size={15} />
                     <input
                         type="text"
@@ -70,16 +70,20 @@ export const WasteHistory: React.FC<WasteHistoryProps> = ({
                         aria-label={t('warehouse.searchHistoryPlaceholder')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="w-full min-h-[44px] bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl pl-10 pr-4 py-2 text-xs text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)] focus:outline-none focus:border-primary transition-all touch-manipulation"
+                        className="ui-input min-h-11 w-full min-w-0 pl-10 pr-4 text-sm"
                     />
                 </div>
             </div>
 
             {paginatedHistory.length > 0 ? (
                 <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div className="grid min-w-0 grid-cols-1 gap-2 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
                         {paginatedHistory.map((m: any) => {
                             const product = products.find(p => p.id === m.productId);
+                            const rawReason = String(m.reason || '').replace(/^Waste:\s*/i, '');
+                            const reasonName = /^(Expired|Damaged|Spoiled|Theft|Other)\b/i.exec(rawReason)?.[1];
+                            const reasonKey = reasonName ? `warehouse.reason${reasonName[0].toUpperCase()}${reasonName.slice(1).toLowerCase()}` : '';
+                            const reasonLabel = reasonKey ? `${t(reasonKey)}${rawReason.slice(reasonName?.length || 0)}` : rawReason;
                             const rawUser = m.userId || m.user_id || m.userName || m.user;
                             const resolved = resolveFulfillmentWorker({
                                 userId: rawUser,
@@ -91,35 +95,36 @@ export const WasteHistory: React.FC<WasteHistoryProps> = ({
                             const workerName = resolved.code ? `${resolved.name} (${resolved.code})` : resolved.name;
 
                             return (
-                                <div
+                                <button
+                                    type="button"
                                     key={m.id}
                                     onClick={() => {
                                         setSelectedJob(m);
                                         setIsDetailsOpen(true);
                                     }}
-                                    className="ui-card p-4 hover:border-primary/40 transition-all group cursor-pointer shadow-xs touch-manipulation"
+                                    className="ui-card min-w-0 p-4 text-left transition-colors hover:bg-[var(--theme-bg-card-hover)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
                                 >
-                                    <div className="flex justify-between items-start mb-2.5">
-                                        <span className="text-[11px] font-mono text-primary font-bold">{m.id.slice(0, 8)}</span>
-                                        <span className="text-[11px] px-2 py-0.5 rounded-lg uppercase font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]">
-                                            {m.reason.replace('Waste: ', '')}
+                                    <div className="mb-2 flex min-w-0 flex-wrap items-start justify-between gap-2">
+                                        <span className="break-all font-mono text-xs text-[var(--theme-text-secondary)]">{m.id.slice(0, 8)}</span>
+                                        <span className="break-words text-xs font-medium text-[var(--theme-status-danger-text)]">
+                                            {reasonLabel}
                                         </span>
                                     </div>
-                                    <div className="space-y-1 mb-2.5">
-                                        <p className="text-sm font-bold text-[var(--theme-text-primary)] break-words">{product?.name || m.productName || t('warehouse.unknownItem')}</p>
-                                        <p className="text-[11px] text-[var(--theme-text-secondary)] font-mono">{product?.sku || 'SKU N/A'}</p>
+                                    <div className="mb-2 min-w-0 space-y-1">
+                                        <p className="break-words text-sm font-semibold text-[var(--theme-text-primary)]">{product?.name || m.productName || t('warehouse.unknownItem')}</p>
+                                        {product?.sku && <p className="break-all font-mono text-xs text-[var(--theme-text-secondary)]">{product.sku}</p>}
                                     </div>
-                                    <div className="flex items-center justify-between text-[11px] pt-2 border-t border-[var(--theme-border)]">
-                                        <div className="flex items-center gap-1 text-[var(--theme-text-secondary)] min-w-0 pr-2">
-                                            <UserCheck size={12} className="shrink-0 text-primary" />
+                                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-2 text-xs">
+                                        <div className="flex min-w-0 items-center gap-1 text-[var(--theme-text-secondary)]">
+                                            <UserCheck size={14} className="shrink-0" aria-hidden="true" />
                                             <span className="break-words leading-tight">{t('warehouse.byWorker', { name: workerName })}</span>
                                         </div>
-                                        <div className="text-right text-[var(--theme-text-primary)] font-mono font-bold text-xs tabular-nums shrink-0">
-                                            {m.quantity} <span className="text-[11px] text-[var(--theme-text-secondary)] font-normal">{t('warehouse.unitsWord')}</span>
+                                        <div className="shrink-0 font-mono text-sm font-semibold tabular-nums text-[var(--theme-text-primary)]">
+                                            {m.quantity} <span className="text-xs font-normal text-[var(--theme-text-secondary)]">{t('warehouse.unitsWord')}</span>
                                         </div>
                                     </div>
-                                    <p className="text-[11px] text-[var(--theme-text-secondary)] font-mono mt-1 text-right">{formatDateTime(m.date)}</p>
-                                </div>
+                                    <p className="mt-1 text-xs text-[var(--theme-text-secondary)]">{formatDateTime(m.date)}</p>
+                                </button>
                             );
                         })}
                     </div>
@@ -129,12 +134,12 @@ export const WasteHistory: React.FC<WasteHistoryProps> = ({
                         totalItems={filteredHistory.length}
                         itemsPerPage={WASTE_HISTORY_PER_PAGE}
                         onPageChange={setCurrentPage}
-                        itemName={t('warehouse.historyItemName') || 'history'}
+                        itemName={t('warehouse.historyItemName')}
                     />
                 </>
             ) : (
-                <div className="text-center py-12 bg-[var(--theme-bg-subtle)] rounded-2xl border border-dashed border-[var(--theme-border)]">
-                    <p className="text-[var(--theme-text-secondary)] text-xs">
+                <div className="ui-panel min-w-0 p-6 text-center sm:p-8">
+                    <p className="text-sm text-[var(--theme-text-secondary)]">
                         {t('warehouse.noMatchingWasteHistory')}
                     </p>
                 </div>
