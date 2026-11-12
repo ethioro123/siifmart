@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { DiscountCodeSchema } from '../../schemas/discount-code.schema';
-import { renderHook } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { useDiscountCodesState } from '../../contexts/hooks/useDiscountCodesState';
 
 describe('Discount & Promotional Code Multi-Country Isolation & Validation', () => {
@@ -103,6 +103,35 @@ describe('Discount & Promotional Code Multi-Country Isolation & Validation', () 
 
       const validSubtotal = result.current.validateDiscountCode('MASHUJAA50', 'site-ke-1', 300, 'KE');
       expect(validSubtotal.valid).toBe(true);
+    });
+
+    it('enforces perCustomerLimit and ignores Cancelled sales', () => {
+      const { result } = renderHook(() => useDiscountCodesState({ addNotification: () => {} }));
+      act(() => {
+        result.current.addDiscountCode({
+          ...result.current.discountCodes[0],
+          id: 'DC-ET-ONCE',
+          code: 'ONCEONLY',
+          country: 'ET',
+          country_code: 'ET',
+          perCustomerLimit: 1,
+        });
+      });
+
+      const noCustomer = result.current.validateDiscountCode('ONCEONLY', 'site-et-1', 500, 'ET');
+      expect(noCustomer.valid).toBe(false);
+      expect(noCustomer.error).toBe('Customer selection is required for this discount code');
+
+      const cancelledOnly = result.current.validateDiscountCode('ONCEONLY', 'site-et-1', 500, 'ET', 'cust-1', [
+        { customerId: 'cust-1', discountCodeId: 'DC-ET-ONCE', status: 'Cancelled' },
+      ]);
+      expect(cancelledOnly.valid).toBe(true);
+
+      const usedOnce = result.current.validateDiscountCode('ONCEONLY', 'site-et-1', 500, 'ET', 'cust-1', [
+        { customerId: 'cust-1', discountCodeId: 'DC-ET-ONCE', status: 'Completed' },
+      ]);
+      expect(usedOnce.valid).toBe(false);
+      expect(usedOnce.error).toBe('Discount code usage limit reached for this customer');
     });
   });
 });
