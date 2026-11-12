@@ -196,12 +196,15 @@ describe('Cost Price & Margin RBAC Redaction in Diff Views (Item 7)', () => {
 
     const editRequest: PendingInventoryChange = {
         id: 'req-1',
+        siteId: 'site-1',
         productId: 'prod-oil',
         productName: 'Pure Cooking Oil 2L',
         productSku: 'ETOL001',
         changeType: 'edit',
         status: 'pending',
+        adjustmentReason: 'PRICE_CHANGE: Repricing',
         requestedBy: 'Merchandiser',
+        requestedAt: '2026-11-13T10:00:00Z',
         proposedChanges: {
             price: 550,
             costPrice: 345,

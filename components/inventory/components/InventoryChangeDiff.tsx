@@ -135,7 +135,7 @@ export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestF
                                     {origSelling !== undefined ? origSelling.toLocaleString() : 'N/A'}
                                 </p>
                                 <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
-                                    Margin: <span className="font-semibold text-[var(--theme-text-primary)] tabular-nums">{origMargin !== null ? `${origMargin.toFixed(1)}%` : 'N/A'}</span>
+                                    Margin: <span className="font-semibold text-[var(--theme-text-primary)] tabular-nums">{origMargin !== null ? `${Math.round(origMargin)}%` : 'N/A'}</span>
                                 </p>
                             </div>
                             <div className="p-3 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">
@@ -145,7 +145,7 @@ export const DetailedComparison: React.FC<DetailedComparisonProps> = ({ requestF
                                 </p>
                                 <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
                                     Margin: <span className={`font-semibold tabular-nums ${isBelowFloor ? 'text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-status-success-text)]'}`}>
-                                        {proposedMargin !== null ? `${proposedMargin.toFixed(1)}%` : 'N/A'}
+                                        {proposedMargin !== null ? `${Math.round(proposedMargin)}%` : 'N/A'}
                                     </span>
                                 </p>
                             </div>
