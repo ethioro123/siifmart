@@ -72,7 +72,7 @@ export async function createProduct(product: Omit<Product, 'id' | 'created_at' |
         name: product.name,
         sku: cleanSku,
         category: product.category,
-        price: product.price || 0,
+        price: product.price ? Math.round(Number(product.price)) : 0,
         cost_price: product.costPrice ?? (product as any).cost ?? 0,
         stock: product.stock || 0,
         status: _calculateStatus(product.stock || 0, product.minStock, product.status),
@@ -252,8 +252,11 @@ export async function updateProduct(id: string, updates: Partial<Product>) {
     if (updates.name !== undefined) dbUpdates.name = updates.name;
     if (updates.sku !== undefined) dbUpdates.sku = updates.sku.replace(/[-\s]/g, '').toUpperCase();
     if (updates.category !== undefined) dbUpdates.category = updates.category;
-    if (updates.price !== undefined) dbUpdates.price = updates.price;
-    if (updates.salePrice !== undefined || u.sale_price !== undefined) dbUpdates.sale_price = updates.salePrice ?? u.sale_price;
+    if (updates.price !== undefined) dbUpdates.price = Math.round(Number(updates.price) || 0);
+    if (updates.salePrice !== undefined || u.sale_price !== undefined) {
+        const rawSale = updates.salePrice ?? u.sale_price;
+        dbUpdates.sale_price = rawSale !== null && rawSale !== undefined ? Math.round(Number(rawSale) || 0) : null;
+    }
     if (updates.isOnSale !== undefined || u.is_on_sale !== undefined) dbUpdates.is_on_sale = updates.isOnSale ?? u.is_on_sale;
     if (updates.stock !== undefined) dbUpdates.stock = updates.stock;
     if (updates.status !== undefined && dbUpdates.status === undefined) dbUpdates.status = updates.status;
@@ -272,7 +275,10 @@ export async function updateProduct(id: string, updates: Partial<Product>) {
     if (updates.expiryDate !== undefined || u.expiry_date !== undefined) dbUpdates.expiry_date = updates.expiryDate ?? u.expiry_date;
     if (updates.batchNumber !== undefined || u.batch_number !== undefined) dbUpdates.batch_number = updates.batchNumber ?? u.batch_number;
     if (updates.shelfPosition !== undefined || u.shelf_position !== undefined) dbUpdates.shelf_position = updates.shelfPosition ?? u.shelf_position;
-    if (updates.competitorPrice !== undefined || u.competitor_price !== undefined) dbUpdates.competitor_price = updates.competitorPrice ?? u.competitor_price;
+    if (updates.competitorPrice !== undefined || u.competitor_price !== undefined) {
+        const rawComp = updates.competitorPrice ?? u.competitor_price;
+        dbUpdates.competitor_price = rawComp !== null && rawComp !== undefined ? Math.round(Number(rawComp) || 0) : null;
+    }
     if (updates.salesVelocity !== undefined || u.sales_velocity !== undefined) dbUpdates.sales_velocity = updates.salesVelocity ?? u.sales_velocity;
     if (updates.posReceivedAt !== undefined || u.pos_received_at !== undefined) dbUpdates.pos_received_at = updates.posReceivedAt ?? u.pos_received_at;
     if (updates.posReceivedBy !== undefined || u.pos_received_by !== undefined) dbUpdates.pos_received_by = updates.posReceivedBy ?? u.pos_received_by;
@@ -314,13 +320,14 @@ export async function updateProduct(id: string, updates: Partial<Product>) {
             .single();
 
         if (currentProduct) {
-            const currentEffectivePrice = currentProduct.is_on_sale && Number(currentProduct.sale_price) > 0
+            const rawEffective = currentProduct.is_on_sale && Number(currentProduct.sale_price) > 0
                 ? Number(currentProduct.sale_price)
                 : Number(currentProduct.price);
-            const nextPrice = updates.price ?? Number(currentProduct.price);
-            const nextSalePrice = updates.salePrice ?? Number(currentProduct.sale_price);
-            const nextIsOnSale = updates.isOnSale ?? currentProduct.is_on_sale;
-            const nextEffectivePrice = nextIsOnSale && Number(nextSalePrice) > 0 ? Number(nextSalePrice) : Number(nextPrice);
+            const currentEffectivePrice = Math.round(rawEffective);
+            const nextPrice = dbUpdates.price ?? Math.round(Number(currentProduct.price));
+            const nextSalePrice = dbUpdates.sale_price !== undefined ? Number(dbUpdates.sale_price || 0) : Math.round(Number(currentProduct.sale_price));
+            const nextIsOnSale = dbUpdates.is_on_sale ?? currentProduct.is_on_sale;
+            const nextEffectivePrice = nextIsOnSale && nextSalePrice > 0 ? nextSalePrice : nextPrice;
             if (nextEffectivePrice !== currentEffectivePrice) {
                 dbUpdates.price_updated_at = new Date().toISOString();
                 dbUpdates.old_price = currentEffectivePrice;
@@ -437,7 +444,8 @@ export async function adjustStock(
 }
 
 export async function updatePriceBySku(sku: string, siteId: string, newPrice: number) {
-    if (!sku || !newPrice || newPrice <= 0) return [];
+    const roundedPrice = Math.round(Number(newPrice) || 0);
+    if (!sku || !roundedPrice || roundedPrice <= 0) return [];
     const nowStr = new Date().toISOString();
 
     const { data: currentProducts, error: fetchError } = await supabase
@@ -451,12 +459,12 @@ export async function updatePriceBySku(sku: string, siteId: string, newPrice: nu
         return [];
     }
 
-    const changedProducts = (currentProducts || []).filter(product => Number(product.price) !== newPrice);
+    const changedProducts = (currentProducts || []).filter(product => Math.round(Number(product.price)) !== roundedPrice);
     try {
         return await Promise.all(changedProducts.map(async product => {
-            const oldEffectivePrice = product.is_on_sale && Number(product.sale_price) > 0 ? Number(product.sale_price) : Number(product.price);
-            const newEffectivePrice = product.is_on_sale && Number(product.sale_price) > 0 ? Number(product.sale_price) : newPrice;
-            const updatePayload: Record<string, number | string> = { price: newPrice };
+            const oldEffectivePrice = Math.round(product.is_on_sale && Number(product.sale_price) > 0 ? Number(product.sale_price) : Number(product.price));
+            const newEffectivePrice = product.is_on_sale && Number(product.sale_price) > 0 ? Math.round(Number(product.sale_price)) : roundedPrice;
+            const updatePayload: Record<string, number | string> = { price: roundedPrice };
             if (oldEffectivePrice !== newEffectivePrice) {
                 updatePayload.old_price = oldEffectivePrice;
                 updatePayload.price_updated_at = nowStr;

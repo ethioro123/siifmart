@@ -65,8 +65,8 @@ export function useApproveInventoryRequestMutation(createPutawayJob?: Function) 
                 return { success: true, change };
             }
             else if (change.changeType === 'delete') {
-                await productsService.cascadeDelete(change.productId);
-                success = true;
+                await inventoryRequestsService.applyDeleteRequest(change.id);
+                return { success: true, change };
             }
             else if (change.changeType === 'stock_adjustment') {
                 await inventoryRequestsService.applyStockRequest(change.id);
