@@ -57,7 +57,18 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
     ): Promise<{ saleId: string; receiptNumber: string; offlineReceiptNumber?: string; pointsResult?: any }> => {
         try {
             const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            const taxRate = settings.taxRate || 0;
+            const saleCountry = (activeSite?.country || settings?.country || 'ET') as 'ET' | 'KE';
+            const countryCfg = settings?.countryConfigs?.[saleCountry];
+            const isSellingTaxEnabled = Boolean(
+                countryCfg?.taxOnSelling ??
+                (settings?.country === saleCountry ? settings?.taxOnSelling : false)
+            );
+            const configuredTaxRate = Number(
+                countryCfg?.taxRate ??
+                (settings?.country === saleCountry ? settings?.taxRate : 0) ??
+                0
+            );
+            const taxRate = isSellingTaxEnabled ? configuredTaxRate : 0;
             const tax = subtotal * (taxRate / 100);
             // Use the rounded total from POS if provided (includes rounding-to-5 adjustment)
             const total = roundedTotal !== undefined ? roundedTotal : subtotal + tax;

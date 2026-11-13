@@ -444,25 +444,26 @@ export const ViewPOModal: React.FC<ViewPOModalProps> = ({ isOpen, onClose, po, o
                             1. CEO/Country Commercial Director can Edit/Delete anything NOT fully Received.
                             2. Other staff can ONLY Edit/Delete their own Draft POs.
                         */}
+                        {!reviewOnly && (po.status === 'Draft' || po.status === 'Pending') && (canFullDelete ||
+                          (!isFinanceRole && po.status === 'Draft' && (po.createdBy === user?.name || po.requestedBy === user?.name))) && (
+                            <button
+                                onClick={() => {
+                                    onEdit(po);
+                                    onClose();
+                                }}
+                                className="h-10 px-4 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-full border border-[var(--theme-border)] transition-all flex items-center justify-center gap-1.5 font-medium text-xs active:scale-[0.98]"
+                            >
+                                <Edit3 size={14} /> Edit
+                            </button>
+                        )}
                         {!reviewOnly && ((canFullDelete && po.status !== 'Received') ||
                           (!isFinanceRole && po.status === 'Draft' && (po.createdBy === user?.name || po.requestedBy === user?.name))) && (
-                            <>
-                                <button
-                                    onClick={() => {
-                                        onEdit(po);
-                                        onClose();
-                                    }}
-                                    className="h-10 px-4 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-primary)] rounded-full border border-[var(--theme-border)] transition-all flex items-center justify-center gap-1.5 font-medium text-xs active:scale-[0.98]"
-                                >
-                                    <Edit3 size={14} /> Edit
-                                </button>
-                                <button
-                                    onClick={handleDeletePO}
-                                    className="h-10 px-4 bg-[var(--theme-bg-subtle)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] rounded-full border border-[var(--theme-border)] border-[var(--theme-status-danger-border)] transition-all flex items-center justify-center gap-1.5 font-medium text-xs active:scale-[0.98]"
-                                >
-                                    <Trash2 size={14} /> Delete
-                                </button>
-                            </>
+                            <button
+                                onClick={handleDeletePO}
+                                className="h-10 px-4 bg-[var(--theme-bg-subtle)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] rounded-full border border-[var(--theme-border)] border-[var(--theme-status-danger-border)] transition-all flex items-center justify-center gap-1.5 font-medium text-xs active:scale-[0.98]"
+                            >
+                                <Trash2 size={14} /> Delete
+                            </button>
                         )}
 
                         <button

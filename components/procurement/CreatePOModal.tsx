@@ -50,8 +50,18 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
     const isRegionalUser = procurementScope.kind === 'regional';
     const activeRegionCode = procurementScope.regionCode;
 
-    const isPurchasingTaxEnabled = Boolean(settings?.countryConfigs?.[activeCountry]?.taxOnPurchasing ?? settings?.taxOnPurchasing);
-    const defaultTaxRate = isPurchasingTaxEnabled ? (countryProfile.taxRate ?? (activeCountry === 'KE' ? 16 : 15)) : 0;
+    const activeCountryConfig = settings?.countryConfigs?.[activeCountry];
+    const isPurchasingTaxEnabled = Boolean(
+        activeCountryConfig?.taxOnPurchasing ??
+        (settings?.country === activeCountry ? settings?.taxOnPurchasing : false)
+    );
+    const configuredTaxRate = Number(
+        activeCountryConfig?.taxRate ??
+        (settings?.country === activeCountry ? settings?.taxRate : undefined) ??
+        countryProfile.taxRate ??
+        (activeCountry === 'KE' ? 16 : 15)
+    );
+    const defaultTaxRate = isPurchasingTaxEnabled ? configuredTaxRate : 0;
     const regionalAutonomousPoLimit = Number((settings?.countryConfigs?.[activeCountry] as any)?.regionalAutonomousPoLimit ?? (settings as any)?.regionalAutonomousPoLimit ?? 0);
     const isEditMode = Boolean(editingPO?.id);
     const enableAutoSave = (settings?.enablePoDraftAutoSave ?? true) && !initialDraft;
@@ -96,8 +106,9 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
     // Computed purchase totals retain cents and account for multi-hub per-store multiplication
     const hubCount = !isEditMode && destinationSiteIds.length > 1 ? destinationSiteIds.length : 1;
     const perStoreMultiplier = hubCount > 1 && quantityDistribution === 'per-store' ? hubCount : 1;
+    const effectiveTaxRate = isPurchasingTaxEnabled ? taxRate : 0;
     const singleHubSubtotal = purchaseAmount(newPOItems.reduce((sum, item) => sum + item.totalCost, 0));
-    const singleHubTax = purchaseAmount(singleHubSubtotal * (taxRate / 100));
+    const singleHubTax = purchaseAmount(singleHubSubtotal * (effectiveTaxRate / 100));
     const singleHubDiscount = purchaseAmount(singleHubSubtotal * (discountRate / 100));
     const singleHubTotal = purchaseAmount(singleHubSubtotal + singleHubTax + shippingCost - singleHubDiscount);
 
@@ -195,7 +206,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
             setShippingCost(sourcePO.shippingCost || 0);
 
             const poItemsSubtotal = items.reduce((sum, item) => sum + (item.totalCost || item.quantity * item.unitCost), 0);
-            setTaxRate(sourcePO.taxAmount !== undefined && poItemsSubtotal > 0 ? Math.round((sourcePO.taxAmount / poItemsSubtotal) * 10000) / 100 : defaultTaxRate);
+            setTaxRate(isPurchasingTaxEnabled ? (sourcePO.taxAmount !== undefined && poItemsSubtotal > 0 ? Math.round((sourcePO.taxAmount / poItemsSubtotal) * 10000) / 100 : defaultTaxRate) : 0);
             setDiscountRate(sourcePO.discount !== undefined && poItemsSubtotal > 0 ? Math.round((sourcePO.discount / poItemsSubtotal) * 10000) / 100 : 0);
         };
 
@@ -227,7 +238,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
             setIncoterms(d.incoterms || '');
             setShippingCost(d.shippingCost || 0);
             setDiscountRate(d.discountRate || 0);
-            setTaxRate(d.taxRate !== undefined ? d.taxRate : defaultTaxRate);
+            setTaxRate(isPurchasingTaxEnabled ? (d.taxRate !== undefined ? d.taxRate : defaultTaxRate) : 0);
         } else {
             setDestinationSiteIds(resolvePOReceivingSelection(countryWarehouses, user?.siteId));
             setTaxRate(defaultTaxRate);
@@ -330,7 +341,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
 
             const generatedPOs = buildPurchaseOrders({
                 destinationSiteIds, processedItems: [...newPOItems], quantityDistribution,
-                shippingCost, discountRate, taxRate, editingPO, sites, currencySymbol,
+                shippingCost, discountRate, taxRate: effectiveTaxRate, editingPO, sites, currencySymbol,
                 vendorId, vendorName, expectedDate, ...poDelivery, poNotes, paymentTerms,
                 incoterms, poPriority, userName: user?.name, poRequestedBy,
                 isRegionalUser, regionalAutonomousPoLimit,
@@ -456,7 +467,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                     setShippingCost={setShippingCost}
                     discountRate={discountRate}
                     setDiscountRate={setDiscountRate}
-                    taxRate={taxRate}
+                    taxRate={effectiveTaxRate}
                     setTaxRate={setTaxRate}
                     poSubtotal={poSubtotal}
                     poTax={poTax}

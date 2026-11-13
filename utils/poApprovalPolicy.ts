@@ -75,7 +75,7 @@ export function getPoApprovalPolicy({
             canApprove = financeCleared && (isCountryExecutive || isGlobalExecutive);
         } else if (isGroupTier) {
             // Level 4 & 5: Country MD recommendation -> Group Finance clearance -> Group CFO / Group CEO approves
-            canApprove = financeCleared && (countryMdRecommended || role === 'group_ceo' || role === 'super_admin') && isGlobalExecutive;
+            canApprove = financeCleared && (countryMdRecommended || role === 'super_admin') && isGlobalExecutive;
         }
     }
 

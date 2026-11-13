@@ -40,6 +40,20 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
     const { t } = useLanguage();
     const canViewFullCustomerPII = isAdmin(user?.role) || user?.role === 'country_finance_director';
 
+    const saleSite = sites.find(s => s.id === selectedSale?.siteId);
+    const saleCountry = ((selectedSale as any)?.countryCode || (selectedSale as any)?.country_code || saleSite?.country || settings?.country || 'ET') as 'ET' | 'KE';
+    const saleCountryCfg = settings?.countryConfigs?.[saleCountry];
+    const isSellingTaxEnabled = Boolean(
+        saleCountryCfg?.taxOnSelling ??
+        (settings?.country === saleCountry ? settings?.taxOnSelling : false)
+    );
+    const configuredTaxRate = Number(
+        saleCountryCfg?.taxRate ??
+        (settings?.country === saleCountry ? settings?.taxRate : 0) ??
+        0
+    );
+    const shouldShowTax = (isSellingTaxEnabled && configuredTaxRate > 0) || Number(selectedSale?.tax ?? 0) > 0;
+
     return (
         <Modal
             isOpen={!!selectedSale}
@@ -173,10 +187,12 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                         <span>Subtotal</span>
                                         <span className="font-mono tabular-nums">{(selectedSale.subtotal ?? selectedSale.total ?? 0).toLocaleString()}</span>
                                     </div>
-                                    <div className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)]">
-                                        <span>Tax ({settings?.taxRate || 0}%)</span>
-                                        <span className="font-mono tabular-nums">{(selectedSale.tax ?? 0).toLocaleString()}</span>
-                                    </div>
+                                    {shouldShowTax && (
+                                        <div className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)]">
+                                            <span>Tax ({configuredTaxRate}%)</span>
+                                            <span className="font-mono tabular-nums">{(selectedSale.tax ?? 0).toLocaleString()}</span>
+                                        </div>
+                                    )}
                                     <div className="flex justify-between font-bold text-sm border-t border-[color-mix(in_srgb,var(--theme-print-text)_30%,transparent)] pt-2 mt-2 text-[var(--theme-print-text)]">
                                         <span>TOTAL</span>
                                         <span className="font-mono tabular-nums">{currencySymbol} {(selectedSale.total ?? 0).toLocaleString()}</span>

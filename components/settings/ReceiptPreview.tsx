@@ -46,6 +46,25 @@ export function ReceiptPreview({ settings }: ReceiptPreviewProps) {
   const countryProfile = getCountryProfile(settings as { country?: string; currency?: string });
   const RECEIPT_CURRENCY = countryProfile.currencySymbol;
   const isKenya = settings?.country === 'KE' || settings?.currency === 'KES' || settings?.currency === 'KSh';
+  const previewCountry = (settings?.country || (isKenya ? 'KE' : 'ET')) as 'ET' | 'KE';
+  const previewCountryCfg = settings?.countryConfigs?.[previewCountry];
+  const isSellingTaxEnabled = Boolean(
+    previewCountryCfg?.taxOnSelling ??
+    settings?.taxOnSelling ??
+    false
+  );
+  const configuredTaxRate = Number(
+    previewCountryCfg?.taxRate ??
+    settings?.taxRate ??
+    0
+  );
+  const effectiveTaxRate = isSellingTaxEnabled ? configuredTaxRate : 0;
+  const sampleSubtotal = 2657;
+  const sampleTax = Number((sampleSubtotal * (effectiveTaxRate / 100)).toFixed(2));
+  const sampleTotal = (sampleSubtotal + sampleTax).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 
   const displayStoreName = escapeHtml(storeName || 'SIIFMART');
   const displayLogo = posReceiptLogo || logoUrl;
@@ -161,7 +180,7 @@ export function ReceiptPreview({ settings }: ReceiptPreviewProps) {
             ${cleanEmail ? `<p>Email: ${cleanEmail}</p>` : ''}
           </div>
           ${cleanTaxId ? `<p class="font-bold">${isKenya ? 'KRA PIN' : 'TIN'}: ${cleanTaxId}</p>` : ''}
-          ${isKenya ? '<p class="text-[8px] opacity-70">eTIMS Compliant - Valid Tax Invoice</p>' : ''}
+          ${isKenya && isSellingTaxEnabled ? '<p class="text-[8px] opacity-70">eTIMS Compliant - Valid Tax Invoice</p>' : ''}
         </div>
 
         <div class="text-[10px] space-y-1 mb-4">
@@ -189,14 +208,14 @@ export function ReceiptPreview({ settings }: ReceiptPreviewProps) {
 
         <div class="space-y-1 text-right mb-4">
           <div class="flex justify-between text-[10px] opacity-60"><span>Subtotal</span><span>${RECEIPT_CURRENCY}2,657.00</span></div>
-          <div class="flex justify-between text-[10px] opacity-60"><span>Tax (${settings.taxRate || 0}%)</span><span>${RECEIPT_CURRENCY}${(2657 * (settings.taxRate || 0) / 100).toFixed(2)}</span></div>
-          <div class="flex justify-between font-black text-base border-t-black pt-2 mt-2"><span>TOTAL</span> <span>${RECEIPT_CURRENCY}3,055.55</span></div>
+          ${isSellingTaxEnabled && effectiveTaxRate > 0 ? `<div class="flex justify-between text-[10px] opacity-60"><span>Tax (${effectiveTaxRate}%)</span><span>${RECEIPT_CURRENCY}${sampleTax.toFixed(2)}</span></div>` : ''}
+          <div class="flex justify-between font-black text-base border-t-black pt-2 mt-2"><span>TOTAL</span> <span>${RECEIPT_CURRENCY}${sampleTotal}</span></div>
         </div>
 
         <div class="text-[10px] font-bold border-t-dashed pt-4 mb-4">
           <div class="flex justify-between">
             <span>PAID (CARD)</span>
-            <span>${RECEIPT_CURRENCY}3,055.55</span>
+            <span>${RECEIPT_CURRENCY}${sampleTotal}</span>
           </div>
         </div>
 

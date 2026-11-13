@@ -5,6 +5,8 @@ export function generateReprintReceiptHtml(
     siteName: string = 'SIIFMART',
     cashierName: string = 'Staff'
 ): string {
+    const receiptCurrency = lastSale?.currency || ((lastSale?.countryCode || lastSale?.country_code) === 'KE' ? 'KSh' : CURRENCY_SYMBOL);
+    const saleTax = Number(lastSale?.tax || 0);
     return `
       <!DOCTYPE html>
       <html>
@@ -31,31 +33,33 @@ export function generateReprintReceiptHtml(
           ${(lastSale.items || []).map((item: any) => `
             <div class="flex justify-between py-1">
               <span>${item.quantity}x ${item.name}</span>
-              <span class="font-bold">${CURRENCY_SYMBOL} ${Math.round(item.price * item.quantity).toLocaleString()}</span>
+              <span class="font-bold">${receiptCurrency} ${Math.round(item.price * item.quantity).toLocaleString()}</span>
             </div>
           `).join('')}
         </div>
         <div class="border-b my-2"></div>
         <div class="flex justify-between py-1">
           <span>Subtotal:</span>
-          <span>${CURRENCY_SYMBOL} ${(lastSale.subtotal || lastSale.total).toLocaleString()}</span>
+          <span>${receiptCurrency} ${(lastSale.subtotal || lastSale.total).toLocaleString()}</span>
         </div>
+        ${saleTax > 0 ? `
         <div class="flex justify-between py-1">
           <span>Tax:</span>
-          <span>${CURRENCY_SYMBOL} ${(lastSale.tax || 0).toLocaleString()}</span>
+          <span>${receiptCurrency} ${saleTax.toLocaleString()}</span>
         </div>
+        ` : ''}
         <div class="flex justify-between py-1 font-black" style="font-size: 13px;">
           <span>TOTAL:</span>
-          <span>${CURRENCY_SYMBOL} ${lastSale.total.toLocaleString()}</span>
+          <span>${receiptCurrency} ${lastSale.total.toLocaleString()}</span>
         </div>
         <div class="flex justify-between py-1">
           <span>Payment (${lastSale.method}):</span>
-          <span>${CURRENCY_SYMBOL} ${(lastSale.amountTendered || lastSale.total).toLocaleString()}</span>
+          <span>${receiptCurrency} ${(lastSale.amountTendered || lastSale.total).toLocaleString()}</span>
         </div>
         ${lastSale.change ? `
           <div class="flex justify-between py-1">
             <span>Change:</span>
-            <span>${CURRENCY_SYMBOL} ${lastSale.change.toLocaleString()}</span>
+            <span>${receiptCurrency} ${lastSale.change.toLocaleString()}</span>
           </div>
         ` : ''}
         <div class="border-b my-2"></div>

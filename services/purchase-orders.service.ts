@@ -285,16 +285,21 @@ export const purchaseOrdersService = {
         await validateWarehouseDestination(updates.siteId || currentPO?.siteId);
 
         // Map camelCase to snake_case for scalar fields.
-        // Note: guard_procurement_order_decision forbids mutating (site_id, country_code, region_code, created_by) on existing POs.
+        // Note: guard_procurement_order_decision forbids mutating (site_id, country_code, region_code, created_by, requested_by) on existing POs.
         if (!currentPO && updates.siteId !== undefined) { dbUpdates.site_id = updates.siteId; }
-        if (updates.supplierId !== undefined) { dbUpdates.supplier_id = updates.supplierId === 'UNSPECIFIED' ? null : updates.supplierId; }
-        if (updates.supplierName !== undefined) { dbUpdates.supplier_name = updates.supplierName; }
-        if (updates.totalAmount !== undefined) { dbUpdates.total_amount = updates.totalAmount; }
-        if (updates.itemsCount !== undefined) { dbUpdates.items_count = updates.itemsCount; }
+        if (!isSettled) {
+            if (updates.supplierId !== undefined) { dbUpdates.supplier_id = updates.supplierId === 'UNSPECIFIED' ? null : updates.supplierId; }
+            if (updates.supplierName !== undefined) { dbUpdates.supplier_name = updates.supplierName; }
+            if (updates.totalAmount !== undefined) { dbUpdates.total_amount = updates.totalAmount; }
+            if (updates.itemsCount !== undefined) { dbUpdates.items_count = updates.itemsCount; }
+            if (updates.shippingCost !== undefined) { dbUpdates.shipping_cost = updates.shippingCost; }
+            if (updates.taxAmount !== undefined) { dbUpdates.tax_amount = updates.taxAmount; }
+            if (updates.paymentTerms !== undefined) { dbUpdates.payment_terms = updates.paymentTerms; }
+            if (updates.discount !== undefined) { dbUpdates.discount = updates.discount; }
+            if (updates.incoterms !== undefined) { dbUpdates.incoterms = updates.incoterms; }
+            if (updates.currency !== undefined) { dbUpdates.currency = updates.currency; }
+        }
         if (updates.expectedDelivery !== undefined) { dbUpdates.expected_delivery = updates.expectedDelivery; }
-        if (updates.shippingCost !== undefined) { dbUpdates.shipping_cost = updates.shippingCost; }
-        if (updates.taxAmount !== undefined) { dbUpdates.tax_amount = updates.taxAmount; }
-        if (updates.paymentTerms !== undefined) { dbUpdates.payment_terms = updates.paymentTerms; }
         if (updates.tempReq !== undefined) { dbUpdates.temp_req = updates.tempReq; }
         if (updates.shelfLife !== undefined) { dbUpdates.shelf_life = updates.shelfLife; }
         if (updates.dockSlot !== undefined) {
@@ -305,16 +310,13 @@ export const purchaseOrdersService = {
             }
         }
         if (!currentPO && updates.createdBy !== undefined) { dbUpdates.created_by = updates.createdBy; }
-        if (updates.requestedBy !== undefined) { dbUpdates.requested_by = updates.requestedBy; }
+        if (!currentPO && updates.requestedBy !== undefined) { dbUpdates.requested_by = updates.requestedBy; }
         if (updates.receivedBy !== undefined) { dbUpdates.received_by = updates.receivedBy; }
         if (updates.poNumber !== undefined) { dbUpdates.po_number = updates.poNumber; }
         if (updates.notes !== undefined && !dbUpdates.notes) { dbUpdates.notes = updates.notes; }
         if (updates.date !== undefined) { dbUpdates.order_date = updates.date; }
         if (updates.destination !== undefined) { dbUpdates.destination = updates.destination; }
-        if (updates.discount !== undefined) { dbUpdates.discount = updates.discount; }
-        if (updates.incoterms !== undefined) { dbUpdates.incoterms = updates.incoterms; }
         if (updates.priority !== undefined) { dbUpdates.priority = updates.priority; }
-        if (updates.currency !== undefined) { dbUpdates.currency = updates.currency; }
         if (!currentPO) {
             if (updates.countryCode !== undefined) { dbUpdates.country_code = updates.countryCode; }
             if (updates.country_code !== undefined) { dbUpdates.country_code = updates.country_code; }
