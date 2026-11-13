@@ -68,6 +68,7 @@ export const localJournal = {
             try {
                 const persistedNative = await appendToNativeJournal('ENQUEUED', opId, payload);
                 if (!queuedInIdb && persistedNative) {
+                    window.dispatchEvent(new Event('siifmart:queue-changed'));
                     return true;
                 }
             } catch (err) {
@@ -78,6 +79,7 @@ export const localJournal = {
             }
         }
 
+        if (queuedInIdb && typeof window !== 'undefined') window.dispatchEvent(new Event('siifmart:queue-changed'));
         return queuedInIdb;
     },
 
@@ -87,9 +89,7 @@ export const localJournal = {
             if (!nativeState) return 0;
 
             if (!nativeState.validChain || nativeState.corruptedLines > 0) {
-                logger.warn('localJournal', 'Native journal integrity anomaly detected during recovery', {
-                    corruptedLines: nativeState.corruptedLines
-                });
+                throw new Error('Native journal integrity verification failed; recovery was stopped.');
             }
             if (!nativeState.pendingOperations.length) {
                 return 0;
@@ -111,6 +111,7 @@ export const localJournal = {
                     continue;
                 }
                 const payload = (entry.payload || {}) as JournalRecordPayload;
+                if (payload.id && payload.id !== entry.operationId) throw new Error('Journal operation identity mismatch');
                 if (!payload.id) payload.id = entry.operationId;
                 const ok = await posDB.enqueueOperation('CREATE_SALE', payload);
                 if (ok) recovered++;
@@ -120,7 +121,7 @@ export const localJournal = {
             logger.warn('localJournal', 'Failed to inspect native journal for recovery', {
                 error: err instanceof Error ? err.message : String(err)
             });
-            return 0;
+            throw err;
         }
     },
 

@@ -168,7 +168,12 @@ ipcMain.handle('updater:check', async () => {
     return checkForDesktopUpdates(mainWindow);
 });
 
-ipcMain.handle('updater:apply', () => {
+ipcMain.handle('updater:apply', async (event) => {
+    if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return { applied: false };
+    const journal = getDesktopJournal().readPending();
+    if (!journal.validChain || journal.pendingOperations.length > 0) return { applied: false };
+    const safe: boolean = await mainWindow.webContents.executeJavaScript('window.__SIIFMART_UPDATE_SAFETY__?.safe === true');
+    if (!safe) return { applied: false };
     return applyDesktopUpdate(mainWindow);
 });
 

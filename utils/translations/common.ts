@@ -60,6 +60,7 @@ export const common: TranslationBlock = {
     processing: { en: 'Processing', am: 'በማስኬድ ላይ', or: 'Adeemsisaa jira' },
     verify: { en: 'Verify', am: 'አረጋግጥ', or: 'Mirkaneessi' },
     actions: { en: 'Actions', am: 'ድርጊቶች', or: 'Gochaalee' },
+    updateActivationFailed: { en: 'The update was not activated. Please try again.', am: 'ዝማኔው አልተተገበረም። እንደገና ይሞክሩ።', or: 'Haaromsi hin hojiirra oolle. Irra deebi’ii yaali.' },
     updateReady: { en: 'Update ready', am: 'ዝማኔ ዝግጁ ነው', or: 'Haaromsi qophaa’eera' },
     updateRestartToApply: { en: 'Restart to apply', am: 'ለመተግበር እንደገና ያስጀምሩ', or: 'Hojiirra oolchuuf deebisi' },
     updateApplyWhenIdle: { en: 'Apply when done', am: 'ሲጨርስ ይተግብሩ', or: 'Yoo xumurame hojiirra oolchi' },

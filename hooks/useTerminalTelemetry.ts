@@ -28,6 +28,7 @@ export function useTerminalTelemetry() {
     const { pendingCount, failedCount, lastSyncError, lastSyncedAtIso } = state.queue;
 
     useEffect(() => {
+        setTerminalServerSnapshot(null, null);
         if (!actorId || !activeSiteId) return;
 
         let cancelled = false;
@@ -72,6 +73,7 @@ export function useTerminalTelemetry() {
 
         return () => {
             cancelled = true;
+            setTerminalServerSnapshot(null, null);
             window.clearTimeout(initialTimer);
             window.clearInterval(intervalId);
             window.removeEventListener('online', handleOnline);

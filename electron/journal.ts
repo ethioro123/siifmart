@@ -51,6 +51,7 @@ export class DurableDiskJournal {
     private lastSeq = 0;
     private lastHash = GENESIS_HASH;
     private initialized = false;
+    private appendAllowed = true;
 
     constructor(userDataDir: string, fileName = 'pos-transaction-journal.jsonl') {
         this.filePath = path.join(userDataDir, fileName);
@@ -65,15 +66,20 @@ export class DurableDiskJournal {
         }
         const raw = fs.readFileSync(this.filePath, 'utf8');
         const lines = raw.split('\n').filter(line => line.trim().length > 0);
+        let expectedHash = GENESIS_HASH;
+        let expectedSeq = 1;
         for (const line of lines) {
             try {
                 const parsed = JSON.parse(line) as DiskJournalEntry;
+                if (parsed.seq !== expectedSeq || parsed.prevHash !== expectedHash || parsed.entryHash !== computeEntryHash(parsed)) this.appendAllowed = false;
+                expectedSeq++;
+                expectedHash = parsed.entryHash;
                 if (typeof parsed.seq === 'number' && typeof parsed.entryHash === 'string') {
                     this.lastSeq = Math.max(this.lastSeq, parsed.seq);
                     this.lastHash = parsed.entryHash;
                 }
             } catch {
-                // Ignore trailing partial line during crash recovery
+                this.appendAllowed = false;
             }
         }
         this.initialized = true;
@@ -81,6 +87,7 @@ export class DurableDiskJournal {
 
     append(eventType: JournalEventType, operationId: string, payload?: unknown): DiskJournalEntry {
         this.ensureLoaded();
+        if (!this.appendAllowed) throw new Error('Journal integrity requires recovery before appending');
         const seq = this.lastSeq + 1;
         const timestamp = new Date().toISOString();
         const prevHash = this.lastHash;
@@ -126,6 +133,7 @@ export class DurableDiskJournal {
         const lines = raw.split('\n').filter(line => line.trim().length > 0);
 
         let expectedPrevHash = GENESIS_HASH;
+        let expectedSeq = 1;
         let validChain = true;
         let corruptedLines = 0;
 
@@ -153,10 +161,11 @@ export class DurableDiskJournal {
                 payload: entry.payload
             });
 
-            if (entry.prevHash !== expectedPrevHash || entry.entryHash !== expectedHash) {
+            if (entry.seq !== expectedSeq || entry.prevHash !== expectedPrevHash || entry.entryHash !== expectedHash) {
                 validChain = false;
             }
             expectedPrevHash = entry.entryHash;
+            expectedSeq++;
 
             if (entry.eventType === 'ENQUEUED') {
                 pendingMap.set(entry.operationId, {

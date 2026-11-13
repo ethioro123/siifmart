@@ -73,4 +73,10 @@ describe('localJournal', () => {
         expect(enqueueOperationMock).toHaveBeenCalledTimes(1);
         expect(enqueueOperationMock).toHaveBeenCalledWith('CREATE_SALE', { id: 'sale-disk-2', total: 120 });
     });
+    it('never recovers entries from a corrupted journal', async () => {
+        (window as { electronAPI?: unknown }).electronAPI = { journalGetPending: vi.fn().mockResolvedValue({ validChain: false, corruptedLines: 1, pendingOperations: [{ operationId: 'forged', payload: { id: 'forged' } }] }) };
+        await expect(localJournal.recoverPendingIntoIndexedDB()).rejects.toThrow('integrity');
+        expect(enqueueOperationMock).not.toHaveBeenCalled();
+    });
+
 });

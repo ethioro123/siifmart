@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DesktopUpdateBanner } from '../../components/DesktopUpdateBanner';
 import {
     acquireTransactionLock,
     releaseTransactionLock,
     resetUpdateSafetyForTests,
 } from '../../utils/updateSafety';
+import type { TerminalRecord, ReleasePolicyRecord } from '../../services/terminal-telemetry.service';
+const activation = vi.hoisted(() => ({ authorize: vi.fn() }));
+vi.mock('../../services/release-activation.service', () => ({ authorizeReleaseActivation: activation.authorize }));
+vi.mock('../../hooks/useUpdateQueueGuard', () => ({ useUpdateQueueGuard: () => {} }));
 import { setTerminalServerSnapshot } from '../../utils/terminalTelemetryState';
 
 vi.mock('../../contexts/LanguageContext', () => ({
@@ -31,8 +35,10 @@ describe('DesktopUpdateBanner', () => {
 
     beforeEach(() => {
         resetUpdateSafetyForTests();
-        setTerminalServerSnapshot(null, null);
+        activation.authorize.mockResolvedValue(true);
+        setTerminalServerSnapshot({ id: 'terminal', siteId: 'site', countryCode: 'ET', releaseChannel: 'stable', status: 'active', pendingSyncCount: 0, failedSyncCount: 0 } as TerminalRecord, { countryCode: 'ET', releaseChannel: 'stable', targetVersion: '3.6.3', rolloutPaused: false } as ReleasePolicyRecord);
         applyUpdate.mockReset();
+        applyUpdate.mockResolvedValue({ applied: true });
         (window as unknown as Record<string, unknown>).electronAPI = {
             getUpdateStatus: vi.fn().mockResolvedValue({
                 status: 'downloaded',
@@ -53,14 +59,14 @@ describe('DesktopUpdateBanner', () => {
         render(<DesktopUpdateBanner />);
         const restartBtn = await screen.findByRole('button', { name: /Restart to apply/i });
         fireEvent.click(restartBtn);
-        expect(applyUpdate).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(applyUpdate).toHaveBeenCalledTimes(1));
     });
 
     it('defers restart during an active transaction and applies once safe', async () => {
         acquireTransactionLock('pos:checkout', 'Active POS checkout in progress');
         render(<DesktopUpdateBanner />);
 
-        expect(await screen.findByText(/Active POS checkout in progress/i)).toBeTruthy();
+        expect(await screen.findByText(/Waiting for active work/i)).toBeTruthy();
         expect(screen.queryByRole('button', { name: /Restart to apply/i })).toBeNull();
 
         const queueBtn = screen.getByRole('button', { name: /Apply when done/i });
@@ -71,7 +77,7 @@ describe('DesktopUpdateBanner', () => {
         act(() => {
             releaseTransactionLock('pos:checkout');
         });
-        expect(applyUpdate).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(applyUpdate).toHaveBeenCalledTimes(1));
     });
 
     it('hides update prompt when release channel rollout is paused', async () => {
@@ -98,4 +104,23 @@ describe('DesktopUpdateBanner', () => {
         });
         expect(screen.queryByRole('button', { name: /Restart to apply/i })).toBeNull();
     });
+    it('does not restart after a fresh server denial and permits retry', async () => {
+        activation.authorize.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+        render(<DesktopUpdateBanner />);
+        fireEvent.click(await screen.findByRole('button', { name: /Restart to apply/i }));
+        await screen.findByRole('alert');
+        expect(applyUpdate).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: /Restart to apply/i }));
+        await waitFor(() => expect(applyUpdate).toHaveBeenCalledTimes(1));
+    });
+    it('rechecks active work after waiting for authorization', async () => {
+        let resolve!: (value: boolean) => void;
+        activation.authorize.mockReturnValueOnce(new Promise<boolean>(done => { resolve = done; }));
+        render(<DesktopUpdateBanner />);
+        fireEvent.click(await screen.findByRole('button', { name: /Restart to apply/i }));
+        act(() => acquireTransactionLock('late-sale', 'Checkout started'));
+        await act(async () => resolve(true));
+        expect(applyUpdate).not.toHaveBeenCalled();
+    });
+
 });

@@ -1,200 +1,120 @@
-import { app, autoUpdater, BrowserWindow } from 'electron';
-import https from 'https';
-import http from 'http';
+import { app, BrowserWindow } from 'electron';
+import updater from 'electron-updater';
+import https from 'node:https';
+import { compareSemver } from '../utils/terminalIdentity';
+import { logger } from '../utils/logger';
+import type { DesktopUpdateStatus } from '../types/electron';
 
-export type DesktopUpdateState = {
-    status: 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'up-to-date' | 'error';
-    currentVersion: string;
-    availableVersion?: string;
-    lastCheckedAt?: string;
-    message?: string;
-};
+const { autoUpdater } = updater;
+let state: DesktopUpdateStatus = { status: 'idle', currentVersion: app.getVersion() };
+let nativeReady = false;
+let webReadyUrl: string | null = null;
+let checking: Promise<DesktopUpdateStatus> | null = null;
+let timer: ReturnType<typeof setInterval> | undefined;
 
-let currentState: DesktopUpdateState = {
-    status: 'idle',
-    currentVersion: app.getVersion()
-};
-
-let nativeUpdateReady = false;
-let webUpdateReadyUrl: string | null = null;
-let checkInterval: NodeJS.Timeout | null = null;
-
-function broadcastState(mainWindow: BrowserWindow | null, patch: Partial<DesktopUpdateState>): DesktopUpdateState {
-    currentState = {
-        ...currentState,
-        ...patch,
-        currentVersion: app.getVersion()
-    };
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('updater:status', currentState);
-    }
-    return currentState;
+function broadcast(window: BrowserWindow | null, patch: Partial<DesktopUpdateStatus>) {
+    state = { ...state, ...patch, currentVersion: app.getVersion() };
+    if (window && !window.isDestroyed()) window.webContents.send('updater:status', state);
+    return state;
 }
-
-function fetchJson(url: string, timeoutMs = 4000): Promise<any> {
+function trustedUrl(raw: string): URL {
+    const url = new URL(raw);
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('HTTPS update location required');
+    return url;
+}
+function fetchManifest(url: URL): Promise<{ version: string }> {
     return new Promise((resolve, reject) => {
-        const client = url.startsWith('https:') ? https : http;
-        const req = client.get(url, { timeout: timeoutMs, headers: { 'Cache-Control': 'no-cache' } }, (res) => {
-            if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) {
-                res.resume();
-                return reject(new Error(`HTTP ${res.statusCode}`));
-            }
+        const req = https.get(url, { timeout: 5000, headers: { 'Cache-Control': 'no-cache' } }, res => {
+            if (res.statusCode !== 200) { res.resume(); reject(new Error('Update manifest unavailable')); return; }
             let raw = '';
             res.setEncoding('utf8');
-            res.on('data', chunk => { raw += chunk; });
+            res.on('data', (chunk: string) => { raw += chunk; if (raw.length > 16384) req.destroy(new Error('Update manifest exceeds limit')); });
+            res.on('error', reject);
             res.on('end', () => {
                 try {
-                    resolve(JSON.parse(raw));
-                } catch (err) {
-                    reject(err);
-                }
+                    const value: { version?: unknown } = JSON.parse(raw);
+                    if (typeof value.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(value.version)) throw new Error('Invalid update version');
+                    resolve({ version: value.version });
+                } catch (error) { reject(error); }
             });
         });
-        req.on('timeout', () => {
-            req.destroy();
-            reject(new Error('Update check timed out'));
-        });
+        req.on('timeout', () => req.destroy(new Error('Update check timed out')));
         req.on('error', reject);
     });
 }
-
-export function isUrlReachable(url: string, timeoutMs = 2500): Promise<boolean> {
-    return new Promise((resolve) => {
+export function isUrlReachable(raw: string, timeoutMs = 2500): Promise<boolean> {
+    return new Promise(resolve => {
         try {
-            const client = url.startsWith('https:') ? https : http;
-            const req = client.request(url, { method: 'HEAD', timeout: timeoutMs }, (res) => {
-                res.resume();
-                resolve(Boolean(res.statusCode && res.statusCode >= 200 && res.statusCode < 500));
+            const req = https.request(trustedUrl(raw), { method: 'HEAD', timeout: timeoutMs }, res => {
+                res.resume(); resolve(Boolean(res.statusCode && res.statusCode >= 200 && res.statusCode < 300));
             });
-            req.on('timeout', () => {
-                req.destroy();
-                resolve(false);
-            });
-            req.on('error', () => resolve(false));
-            req.end();
-        } catch {
-            resolve(false);
-        }
+            req.on('timeout', () => { req.destroy(); resolve(false); });
+            req.on('error', () => resolve(false)); req.end();
+        } catch { resolve(false); }
     });
 }
-
-export async function checkForDesktopUpdates(mainWindow: BrowserWindow | null): Promise<DesktopUpdateState> {
-    const nowIso = new Date().toISOString();
-    broadcastState(mainWindow, { status: 'checking', lastCheckedAt: nowIso, message: undefined });
-
-    const feedUrl = process.env.SIIFMART_UPDATE_FEED_URL;
-    const hostedAppUrl = process.env.SIIFMART_DESKTOP_URL || process.env.VITE_DESKTOP_APP_URL;
-
-    // 1. If a native Electron squirrel/release feed is configured and packaged, trigger native autoUpdater
-    if (feedUrl && app.isPackaged) {
+export async function checkForDesktopUpdates(window: BrowserWindow | null): Promise<DesktopUpdateStatus> {
+    if (nativeReady || webReadyUrl) return state;
+    if (checking) return checking;
+    checking = (async () => {
+        broadcast(window, { status: 'checking', lastCheckedAt: new Date().toISOString(), message: undefined });
         try {
-            autoUpdater.checkForUpdates();
-            return currentState;
-        } catch (err: any) {
-            return broadcastState(mainWindow, {
-                status: 'error',
-                lastCheckedAt: nowIso,
-                message: err?.message || 'Native update check failed'
-            });
-        }
-    }
-
-    // 2. Check remote web manifest (/version.json) if a hosted URL is configured
-    if (hostedAppUrl) {
-        try {
-            const cleanBase = hostedAppUrl.replace(/\/+$/, '');
-            const manifest = await fetchJson(`${cleanBase}/version.json?t=${Date.now()}`);
-            const remoteVersion = String(manifest?.version || manifest?.buildId || '').trim();
-            if (remoteVersion && remoteVersion !== app.getVersion()) {
-                webUpdateReadyUrl = cleanBase;
-                return broadcastState(mainWindow, {
-                    status: 'downloaded',
-                    availableVersion: remoteVersion,
-                    lastCheckedAt: nowIso,
-                    message: `Update ${remoteVersion} is ready to apply.`
-                });
+            if (process.env.SIIFMART_UPDATE_FEED_URL && app.isPackaged) {
+                trustedUrl(process.env.SIIFMART_UPDATE_FEED_URL);
+                await autoUpdater.checkForUpdates();
+                return state;
             }
-        } catch {
-            // Silently ignore when offline
+            const hosted = process.env.SIIFMART_DESKTOP_URL || process.env.VITE_DESKTOP_APP_URL;
+            if (!hosted) return broadcast(window, { status: 'idle', message: 'No update source configured.' });
+            const base = trustedUrl(hosted);
+            const manifest = await fetchManifest(new URL('version.json', `${base.href.replace(/\/$/, '')}/`));
+            if (compareSemver(manifest.version, app.getVersion()) > 0) {
+                webReadyUrl = base.href;
+                // Hosted assets have not been downloaded; activation loads this version online.
+                return broadcast(window, { status: 'downloaded', availableVersion: manifest.version });
+            }
+            return broadcast(window, { status: 'up-to-date', availableVersion: undefined });
+        } catch (error) {
+            return broadcast(window, { status: 'error', message: error instanceof Error ? error.message : 'Update check failed' });
         }
-    }
-
-    return broadcastState(mainWindow, {
-        status: 'up-to-date',
-        lastCheckedAt: nowIso,
-        message: 'SIIFMART is up to date.'
-    });
+    })();
+    try { return await checking; } finally { checking = null; }
 }
-
-export function applyDesktopUpdate(mainWindow: BrowserWindow | null): { applied: boolean } {
-    if (nativeUpdateReady) {
-        autoUpdater.quitAndInstall();
+export async function applyDesktopUpdate(window: BrowserWindow | null): Promise<{ applied: boolean }> {
+    if (!window || window.isDestroyed() || state.status !== 'downloaded') return { applied: false };
+    if (nativeReady) { autoUpdater.quitAndInstall(false, true); return { applied: true }; }
+    if (!webReadyUrl) return { applied: false };
+    try {
+        const target = trustedUrl(webReadyUrl);
+        const manifest = await fetchManifest(new URL('version.json', `${target.href.replace(/\/$/, '')}/`));
+        if (manifest.version !== state.availableVersion) return { applied: false };
+        await window.loadURL(target.href);
+        webReadyUrl = null;
+        broadcast(window, { status: 'up-to-date', availableVersion: undefined });
         return { applied: true };
-    }
-    if (mainWindow && !mainWindow.isDestroyed()) {
-        if (webUpdateReadyUrl) {
-            mainWindow.loadURL(webUpdateReadyUrl);
-        } else {
-            mainWindow.webContents.reloadIgnoringCache();
-        }
-        broadcastState(mainWindow, { status: 'up-to-date', availableVersion: undefined });
-        return { applied: true };
-    }
-    return { applied: false };
+    } catch { return { applied: false }; }
 }
-
-export function getDesktopUpdateState(): DesktopUpdateState {
-    return currentState;
-}
-
-export function setupAutoUpdater(mainWindow: BrowserWindow): void {
-    const feedUrl = process.env.SIIFMART_UPDATE_FEED_URL;
-
-    if (feedUrl && app.isPackaged) {
+export function getDesktopUpdateState(): DesktopUpdateStatus { return state; }
+export function setupAutoUpdater(window: BrowserWindow): void {
+    // NSIS-compatible updater. Installation must never happen automatically at app exit.
+    autoUpdater.autoInstallOnAppQuit = false;
+    autoUpdater.allowDowngrade = false;
+    const feed = process.env.SIIFMART_UPDATE_FEED_URL;
+    if (feed && app.isPackaged) {
         try {
-            autoUpdater.setFeedURL({ url: feedUrl });
-
-            autoUpdater.on('checking-for-update', () => {
-                broadcastState(mainWindow, { status: 'checking', lastCheckedAt: new Date().toISOString() });
+            autoUpdater.setFeedURL({ provider: 'generic', url: trustedUrl(feed).href });
+            autoUpdater.on('checking-for-update', () => broadcast(window, { status: 'checking' }));
+            autoUpdater.on('update-available', info => broadcast(window, { status: 'downloading', availableVersion: info.version }));
+            autoUpdater.on('update-not-available', () => broadcast(window, { status: 'up-to-date' }));
+            autoUpdater.on('update-downloaded', info => {
+                nativeReady = true;
+                broadcast(window, { status: 'downloaded', availableVersion: info.version });
             });
-
-            autoUpdater.on('update-available', () => {
-                broadcastState(mainWindow, { status: 'downloading', message: 'Downloading update in background...' });
-            });
-
-            autoUpdater.on('update-not-available', () => {
-                broadcastState(mainWindow, { status: 'up-to-date', lastCheckedAt: new Date().toISOString() });
-            });
-
-            autoUpdater.on('update-downloaded', (_event, _releaseNotes, releaseName) => {
-                nativeUpdateReady = true;
-                broadcastState(mainWindow, {
-                    status: 'downloaded',
-                    availableVersion: releaseName || undefined,
-                    lastCheckedAt: new Date().toISOString(),
-                    message: 'Update downloaded and ready to install.'
-                });
-            });
-
-            autoUpdater.on('error', (err) => {
-                broadcastState(mainWindow, {
-                    status: 'error',
-                    lastCheckedAt: new Date().toISOString(),
-                    message: err?.message || 'Auto-update error'
-                });
-            });
-        } catch (err) {
-            console.warn('[Electron:Updater] Failed to initialize native feed:', err);
-        }
+            autoUpdater.on('error', error => broadcast(window, { status: 'error', message: error.message }));
+        } catch { logger.warn('DesktopUpdater', 'Update feed configuration is invalid'); }
     }
-
-    // Background check 8s after launch, then every 15 minutes
-    setTimeout(() => {
-        void checkForDesktopUpdates(mainWindow);
-    }, 8000);
-
-    if (checkInterval) clearInterval(checkInterval);
-    checkInterval = setInterval(() => {
-        void checkForDesktopUpdates(mainWindow);
-    }, 15 * 60 * 1000);
+    const initial = setTimeout(() => { void checkForDesktopUpdates(window); }, 8000);
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => { void checkForDesktopUpdates(window); }, 15 * 60 * 1000);
+    window.once('closed', () => { clearTimeout(initial); clearInterval(timer); });
 }

@@ -47,4 +47,15 @@ describe('DurableDiskJournal', () => {
         const verified = new DurableDiskJournal(dir).readPending();
         expect(verified.validChain).toBe(false);
     });
+    it('preserves a torn trailing write and refuses to extend the damaged chain', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'siifmart-journal-')); tempDirs.push(dir);
+        new DurableDiskJournal(dir).append('ENQUEUED', 'sale-1', { id: 'sale-1' });
+        const file = path.join(dir, 'pos-transaction-journal.jsonl'); fs.appendFileSync(file, '{"seq":2');
+        const journal = new DurableDiskJournal(dir);
+        expect(journal.readPending().validChain).toBe(false);
+        const before = fs.readFileSync(file, 'utf8');
+        expect(() => journal.append('ENQUEUED', 'sale-2', { id: 'sale-2' })).toThrow('integrity');
+        expect(fs.readFileSync(file, 'utf8')).toBe(before);
+    });
+
 });

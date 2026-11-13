@@ -1,3 +1,7 @@
+import { useUpdateQueueGuard } from '../hooks/useUpdateQueueGuard';
+import { useReleaseActivation } from '../hooks/useReleaseActivation';
+import { isReleaseEligible } from '../utils/releaseEligibility';
+import { getUpdateSafetySnapshot } from '../utils/updateSafety';
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Clock, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import type { DesktopUpdateStatus } from '../types/electron';
@@ -8,14 +12,17 @@ import { getTerminalTelemetryState, subscribeSyncQueueTelemetry } from '../utils
 
 export const DesktopUpdateBanner: React.FC = () => {
     const { t } = useLanguage();
+    useUpdateQueueGuard();
     const safety = useSafeUpdateGuard();
     const telemetry = useSyncExternalStore(
         subscribeSyncQueueTelemetry,
         getTerminalTelemetryState,
         getTerminalTelemetryState
     );
-    const rolloutPaused = Boolean(telemetry.policy?.rolloutPaused);
+    const { authorize, failed } = useReleaseActivation();
     const [updateState, setUpdateState] = useState<DesktopUpdateStatus | null>(null);
+    const eligible = isReleaseEligible(telemetry, updateState?.availableVersion);
+    const [activationFailed, setActivationFailed] = useState(false);
     const [dismissed, setDismissed] = useState(false);
     const [queuedForIdle, setQueuedForIdle] = useState(false);
     const waitingWorkerRef = useRef<ServiceWorker | null>(null);
@@ -43,14 +50,16 @@ export const DesktopUpdateBanner: React.FC = () => {
             });
         }
 
-        const onSwInstalled = (waitingSw?: ServiceWorker | null) => {
+        const onSwInstalled = async (waitingSw?: ServiceWorker | null) => {
             if (waitingSw) waitingWorkerRef.current = waitingSw;
-            setDismissed(false);
-            setUpdateState({
-                status: 'downloaded',
-                currentVersion: '',
-                message: 'A new version of SIIFMART is ready.',
-            });
+            try {
+                const response = await fetch(new URL('version.json', window.location.href), { cache: 'no-store' });
+                if (!response.ok) return;
+                const manifest: { version?: string } = await response.json();
+                if (!manifest.version || !/^\d+\.\d+\.\d+$/.test(manifest.version)) return;
+                setDismissed(false);
+                setUpdateState({ status: 'downloaded', currentVersion: '', availableVersion: manifest.version });
+            } catch { /* No claim of readiness without a verified manifest. */ }
         };
 
         const onCustomUpdateReady = () => {
@@ -94,32 +103,32 @@ export const DesktopUpdateBanner: React.FC = () => {
         };
     }, []);
 
-    const applyNow = useCallback(() => {
-        if (applyingRef.current || !safety.safe) return;
+    const applyNow = useCallback(async () => {
+        if (applyingRef.current || !getUpdateSafetySnapshot().safe || !eligible) return;
         applyingRef.current = true;
-        markUserApprovedUpdate();
-
-        if (window.electronAPI?.applyUpdate) {
-            void window.electronAPI.applyUpdate();
-            return;
-        }
-
-        if (waitingWorkerRef.current) {
-            waitingWorkerRef.current.postMessage({ type: 'SKIP_WAITING' });
-            return;
-        }
-
-        window.location.reload();
-    }, [safety.safe]);
+        setActivationFailed(false);
+        setQueuedForIdle(false);
+        try {
+            if (!await authorize(updateState?.availableVersion)) { setActivationFailed(true); return; }
+            markUserApprovedUpdate();
+            if (window.electronAPI?.applyUpdate) {
+                const result = await window.electronAPI.applyUpdate();
+                if (!result?.applied) setActivationFailed(true);
+            } else if (waitingWorkerRef.current) {
+                waitingWorkerRef.current.postMessage({ type: 'SKIP_WAITING' });
+            } else { window.location.reload(); }
+        } catch { setActivationFailed(true); }
+        finally { applyingRef.current = false; }
+    }, [authorize, eligible, updateState?.availableVersion]);
 
     // Automatically activate queued update once active transactions and offline syncs finish.
     useEffect(() => {
-        if (queuedForIdle && safety.safe && !rolloutPaused && updateState?.status === 'downloaded') {
+        if (queuedForIdle && safety.safe && eligible && updateState?.status === 'downloaded') {
             applyNow();
         }
-    }, [queuedForIdle, safety.safe, rolloutPaused, updateState?.status, applyNow]);
+    }, [queuedForIdle, safety.safe, eligible, updateState?.status, applyNow]);
 
-    if (!updateState || updateState.status !== 'downloaded' || dismissed || rolloutPaused) {
+    if (!updateState || updateState.status !== 'downloaded' || dismissed || !eligible) {
         return null;
     }
 
@@ -188,9 +197,10 @@ export const DesktopUpdateBanner: React.FC = () => {
                 </div>
             </div>
 
+            {(failed || activationFailed) && <p role="alert">{t('common.updateActivationFailed')}</p>}
             {!safety.safe && (
                 <p className="text-[11px] leading-snug text-[var(--theme-text-secondary)]">
-                    {pausedLabel}: {safety.reasons[0]}
+                    {pausedLabel}
                 </p>
             )}
         </div>

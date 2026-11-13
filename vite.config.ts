@@ -149,7 +149,7 @@ export default defineConfig(({ mode }) => {
               build: {
                 outDir: 'dist-electron',
                 rollupOptions: {
-                  external: ['electron']
+                  external: ['electron', 'electron-updater']
                 }
               }
             }
@@ -163,7 +163,7 @@ export default defineConfig(({ mode }) => {
               build: {
                 outDir: 'dist-electron',
                 rollupOptions: {
-                  external: ['electron']
+                  external: ['electron', 'electron-updater']
                 }
               }
             }

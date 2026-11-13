@@ -99,7 +99,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   } else {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       // Only reload when explicitly authorized at a safe transaction boundary.
-      if (!consumeUserApprovedUpdate()) {
+      if (!getUpdateSafetySnapshot().safe || !consumeUserApprovedUpdate()) {
         return;
       }
       if (!(window as any).__swReloading && canReloadOnce(SW_RELOAD_KEY)) {

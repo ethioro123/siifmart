@@ -73,6 +73,7 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
         try {
             await localJournal.recoverPendingIntoIndexedDB();
             const pending = await posDB.getPendingOperations();
+            releaseTransactionLock('pos:queue-unverified');
             const failedItems = pending.filter(op => (op.retryCount || 0) > 0 || Boolean(op.lastError));
             setPendingCount(pending.length);
             setPendingSyncOperationCount(pending.length);
@@ -91,6 +92,7 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
                 return prev;
             });
         } catch (err: any) {
+            acquireTransactionLock('pos:queue-unverified', 'Local transaction queue requires verification');
             setSyncStatus('error');
             logger.warn('usePosSync', 'POS sync queue check failed');
         }
@@ -111,6 +113,7 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
             acquireTransactionLock('pos:sync-in-progress', 'Synchronizing pending store sales');
             await localJournal.recoverPendingIntoIndexedDB();
             const pending = await posDB.getPendingOperations();
+            releaseTransactionLock('pos:queue-unverified');
             const failedItems = pending.filter(op => (op.retryCount || 0) > 0 || Boolean(op.lastError));
             setPendingCount(pending.length);
             setPendingSyncOperationCount(pending.length);
@@ -162,6 +165,8 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
 
                         // Customer points/spending are posted atomically by the sale RPC.
 
+                    } else {
+                        throw new Error('Unsupported queued operation remains pending');
                     }
 
                     // Remove from queue upon success
@@ -202,6 +207,7 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
             }
 
         } catch (err: any) {
+            acquireTransactionLock('pos:queue-unverified', 'Local transaction queue requires verification');
             logger.error('usePosSync', 'Core POS sync process failed', err as Error);
             setSyncStatus('error');
         } finally {

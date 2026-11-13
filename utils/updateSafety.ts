@@ -134,3 +134,10 @@ export function resetUpdateSafetyForTests(): void {
     }
     notify();
 }
+
+// Main-process activation can read current state without trusting a stale button render.
+if (typeof window !== 'undefined') {
+    Object.defineProperty(window, '__SIIFMART_UPDATE_SAFETY__', {
+        configurable: true, get: getUpdateSafetySnapshot
+    });
+}
