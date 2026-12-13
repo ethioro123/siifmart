@@ -49,9 +49,15 @@ jobs:
         run: npx vitest run
 
       - name: Build Web PWA bundle
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://ci-build-placeholder.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'ci-build-placeholder-anon-key' }}
         run: npm run build
 
       - name: Build Electron desktop bundle
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://ci-build-placeholder.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'ci-build-placeholder-anon-key' }}
         run: ELECTRON=true npx vite build
 
   package-desktop:
@@ -75,6 +81,8 @@ jobs:
       - name: Build Windows installer without auto-publishing
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           SIIFMART_RELEASE_CHANNEL: ${{ github.event.inputs.channel || 'canary' }}
         run: npm run electron:build:win -- --publish never
 
