@@ -69,12 +69,7 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
 
     const quickTabs = React.useMemo(() => {
         const primary: OpTab[] = [];
-        const leadTab = visibleTabs.includes(activeTab)
-            ? activeTab
-            : (visibleTabs.includes(defaultTab) ? defaultTab : visibleTabs[0]);
-        if (leadTab) primary.push(leadTab);
-
-        if (visibleTabs.includes(defaultTab) && !primary.includes(defaultTab)) {
+        if (visibleTabs.includes(defaultTab)) {
             primary.push(defaultTab);
         }
 
@@ -94,7 +89,7 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
         }
 
         return primary;
-    }, [visibleTabs, activeTab, defaultTab]);
+    }, [visibleTabs, defaultTab]);
 
     const otherTabs = visibleTabs.filter(t => !quickTabs.includes(t));
     const isQuickActive = quickTabs.includes(activeTab);
@@ -154,7 +149,7 @@ export const MobileTabSelector: React.FC<TabSelectorProps> = ({
             {isMobileTabMenuOpen && (
                 <>
                     <div aria-hidden="true" className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] z-[65]" onClick={() => setIsMobileTabMenuOpen(false)} />
-                    <div id="fulfillment-mobile-tab-menu" role="group" aria-label={t('warehouse.moreOperations')} className="ui-popover absolute top-full left-0 right-0 mt-2 p-3 sm:p-4 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 sm:gap-3 z-[70] max-h-[70vh] overflow-y-auto custom-scrollbar">
+                    <div id="fulfillment-mobile-tab-menu" role="group" aria-label={t('warehouse.moreOperations')} className="ui-popover absolute top-full left-0 right-0 mt-2 p-3 sm:p-4 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 sm:gap-3 z-[70] max-h-[70dvh] overflow-y-auto custom-scrollbar">
                         {visibleTabs.map((tab) => {
                             const isActive = activeTab === tab;
                             const count = getTabActiveCount(tab);

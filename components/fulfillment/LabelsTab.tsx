@@ -14,7 +14,7 @@ export const LabelsTab: React.FC = () => {
     } = useFulfillment();
 
     return (
-        <div className="min-w-0 w-full flex-1 overflow-y-auto space-y-4 sm:space-y-5">
+        <div className="min-w-0 w-full space-y-4 sm:space-y-5">
             {activeSite?.id ? (
                 <>
                 {zonesError && <button type="button" onClick={refreshJobs} className="ui-action ui-action--secondary min-h-11">{t('warehouse.recoveryRetry')}</button>}

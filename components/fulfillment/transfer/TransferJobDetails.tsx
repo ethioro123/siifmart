@@ -132,7 +132,7 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
 
     return (
         <div className="workspace-modal fixed inset-0 z-[150] flex items-center justify-center p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)]">
-            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.transferDetails')} className="ui-dialog w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden relative">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.transferDetails')} className="ui-dialog w-full max-w-4xl max-h-[90dvh] flex flex-col overflow-hidden relative">
                 {/* Header */}
                 <div className="px-5 sm:px-6 py-4 border-b border-[var(--theme-border)] bg-[var(--theme-bg-card)] shrink-0 z-10">
                     <div className="flex justify-between items-center gap-3 min-w-0">

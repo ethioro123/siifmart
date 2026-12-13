@@ -114,7 +114,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
 
     return (
         <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-0 md:p-4 overflow-x-hidden">
-            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-4xl h-[100dvh] md:h-auto md:max-h-[90vh] rounded-none md:rounded-[24px] flex flex-col overflow-hidden relative">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-4xl h-[100dvh] md:h-auto md:max-h-[90dvh] rounded-none md:rounded-[24px] flex flex-col overflow-hidden relative">
 
                 {/* Header */}
                 <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start gap-2 bg-[var(--theme-bg-card)] shrink-0 min-w-0">

@@ -62,7 +62,7 @@ export default function Modal({
     const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const focusFirst = window.requestAnimationFrame(() => {
       const first = dialogRef.current?.querySelector<HTMLElement>(focusableSelector);
-      (first || dialogRef.current)?.focus();
+      (first || dialogRef.current)?.focus({ preventScroll: true });
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -91,7 +91,7 @@ export default function Modal({
       inertedSiblings.forEach(({ element, wasInert }) => { element.inert = wasInert; });
       openDialogCount = Math.max(0, openDialogCount - 1);
       if (openDialogCount === 0) document.body.style.overflow = bodyOverflowBeforeDialogs;
-      previouslyFocused?.focus();
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [isOpen, closeOnEscape]);
 
@@ -111,11 +111,11 @@ export default function Modal({
 
   const modalContent = (
     <div
-      style={{
-        paddingTop: isSide ? undefined : 'max(1rem, calc(var(--app-top-inset, 0px) + env(safe-area-inset-top, 0px) + 1rem))',
-        paddingBottom: isSide ? undefined : 'max(1rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))',
-        paddingLeft: isSide ? undefined : 'max(0.75rem, calc(env(safe-area-inset-left, 0px) + 0.75rem))',
-        paddingRight: isSide ? undefined : 'max(0.75rem, calc(env(safe-area-inset-right, 0px) + 0.75rem))'
+      style={isSide || mobileFullScreen ? undefined : {
+        paddingTop: 'max(1rem, calc(var(--app-top-inset, 0px) + env(safe-area-inset-top, 0px) + 1rem))',
+        paddingBottom: 'max(1rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))',
+        paddingLeft: 'max(0.75rem, calc(env(safe-area-inset-left, 0px) + 0.75rem))',
+        paddingRight: 'max(0.75rem, calc(env(safe-area-inset-right, 0px) + 0.75rem))'
       }}
       className={`fixed inset-0 ${zIndex} flex ${isSide ? 'justify-end' : 'items-center justify-center'} ${mobileFullScreen ? 'p-0 sm:p-6' : 'p-3 sm:p-6'} overflow-hidden print:static print:block print:p-0 print:bg-[var(--theme-bg-card)]`}
     >
@@ -128,14 +128,14 @@ export default function Modal({
       {/* Modal Content */}
       <div
         style={{
-          maxHeight: isSide ? '100%' : 'calc(100dvh - var(--app-top-inset, 0px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem)'
+          maxHeight: isSide || mobileFullScreen ? '100dvh' : 'calc(100dvh - var(--app-top-inset, 0px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.5rem)'
         }}
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`ui-dialog ${isWorkspaceModal ? 'workspace-modal' : ''} ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} relative w-full overflow-hidden ${isSide ? 'h-full max-w-md rounded-l-3xl rounded-r-none animate-in slide-in-from-right duration-300' : `${sizeClasses[size]} ${mobileFullScreen ? 'h-[100dvh] sm:h-auto rounded-none sm:rounded-3xl' : ''} animate-in fade-in zoom-in duration-200`} transform transition-all flex flex-col my-auto print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-none print:rounded-none print:bg-[var(--theme-bg-card)]`}
+        className={`ui-dialog ${isWorkspaceModal ? 'workspace-modal' : ''} ${surfaceStyle === 'soft' ? 'ui-dialog--soft' : ''} relative w-full overflow-hidden ${isSide ? 'h-full max-w-md rounded-l-3xl rounded-r-none animate-in slide-in-from-right duration-300' : `${sizeClasses[size]} ${mobileFullScreen ? 'h-[100dvh] sm:h-auto sm:max-h-[90dvh] rounded-none sm:rounded-3xl' : ''} animate-in fade-in zoom-in duration-200`} transform transition-all flex flex-col my-auto print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-none print:rounded-none print:bg-[var(--theme-bg-card)]`}
       >
 
         {/* Header */}

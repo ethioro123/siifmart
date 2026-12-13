@@ -302,7 +302,7 @@ export const PackTab: React.FC = () => {
 
     return (
         <>
-            <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col gap-4 sm:gap-5 overflow-hidden">
+            <div className="flex min-w-0 w-full flex-col gap-3 sm:gap-5">
                 <PackHeader
                     viewMode={viewMode}
                     setViewMode={setViewMode}
@@ -324,10 +324,10 @@ export const PackTab: React.FC = () => {
                     onGlobalScan={handleGlobalScan}
                 />
 
-                <div className="flex-1 overflow-hidden flex flex-col">
+                <div className="flex flex-col min-w-0">
                     <PackRecoveryLookup siteId={activeSite?.id} country={activeSite?.country}/>
                     {viewMode === 'Process' ? (
-                        <div className="flex-1 overflow-hidden">
+                        <div className="min-w-0">
                                 <PackList
                                     filteredPackJobs={filteredPackJobs}
                                     paginatedPackJobs={paginatedPackJobs}

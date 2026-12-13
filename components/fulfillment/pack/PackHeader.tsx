@@ -164,12 +164,6 @@ export const PackHeader: React.FC<PackHeaderProps> = ({
                             title={t('warehouse.scanPrompt') || 'Scan barcode or search product, SKU, order'}
                             value={packSearch}
                             onChange={(e) => setPackSearch(e.target.value)}
-                            onFocus={(e) => {
-                                const target = e.currentTarget;
-                                setTimeout(() => {
-                                    target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-                                }, 150);
-                            }}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                     const val = packSearch.trim();

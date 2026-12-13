@@ -111,7 +111,7 @@ export const AssignAvailableWorkers: React.FC<AssignAvailableWorkersProps> = ({ 
                 </select>
             </div>
         </header>
-        <div className="max-h-[65vh] overflow-y-auto divide-y divide-[var(--theme-border)]">
+        <div className="max-h-[65dvh] overflow-y-auto divide-y divide-[var(--theme-border)]">
             {visible.map(employee => {
                 const eligibility = selectedJob ? !verification.ready ? {eligible:false,reason:t('warehouse.checkingIndependentVerifier')} : verification.excluded.includes(employee.id) ? {eligible:false,reason:t('warehouse.handledAnotherStageReason')} : getJobAssignmentEligibility(employee.role, selectedJob.type) : null;
                 const initials = employee.name.replace(/^\[TEST\]\s*/,'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(word => word[0]).join('');

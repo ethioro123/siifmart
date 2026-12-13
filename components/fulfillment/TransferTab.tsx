@@ -309,7 +309,7 @@ export const TransferTab: React.FC<TransferTabProps> = ({
     if (activeTab !== 'TRANSFER') return null;
 
     return (
-        <div className="min-w-0 w-full flex-1 overflow-y-auto space-y-4 sm:space-y-5">
+        <div className="min-w-0 w-full space-y-4 sm:space-y-5">
             {!transferReceiveMode ? (
                 <>
                     {/* Header */}

@@ -101,7 +101,7 @@ export const CountTab: React.FC<CountTabProps> = ({
     const countStatus = session ? 'Active' : 'Idle';
 
     return (
-        <div className="min-w-0 w-full flex-1 space-y-4 sm:space-y-5 overflow-y-auto">
+        <div className="min-w-0 w-full space-y-4 sm:space-y-5">
             <CountHeader
                 countViewMode={countViewMode}
                 setCountViewMode={setCountViewMode}

@@ -61,7 +61,7 @@ export const ReceiveReviewModal: React.FC<ReceiveReviewModalProps> = ({
 
     return (
         <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center p-2 sm:p-4 z-[150] overflow-x-hidden">
-            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.finalizeManifest')} className="ui-dialog w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] relative">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.finalizeManifest')} className="ui-dialog w-full max-w-2xl overflow-hidden flex flex-col max-h-[90dvh] relative">
                 {/* Header */}
                 <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start gap-2 bg-[var(--theme-bg-subtle)] min-w-0">
                     <div className="min-w-0 flex-1">

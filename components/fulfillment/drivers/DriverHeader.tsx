@@ -18,7 +18,7 @@ interface DriverHeaderProps {
 export const DriverHeader: React.FC<DriverHeaderProps> = ({
     t, user, activeSite, viewMode, setViewMode, isSubmitting,
     refreshData, activeCount, onDispatch,
-}) => <header className="ui-panel sticky top-0 z-40 min-w-0 p-4 sm:p-5">
+}) => <header className="ui-panel md:sticky md:top-0 z-40 min-w-0 p-4 sm:p-5">
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
             <h2 className="flex min-w-0 items-center gap-2 text-lg font-semibold text-[var(--theme-text-primary)]">

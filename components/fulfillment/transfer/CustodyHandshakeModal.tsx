@@ -61,7 +61,7 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
 
     const modalContent = (
         <div className="workspace-modal fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)]">
-            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.receiptAccountability')} className="ui-dialog max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.receiptAccountability')} className="ui-dialog max-w-xl w-full overflow-hidden flex flex-col max-h-[90dvh]">
 
                 {/* Header */}
                 <div className="px-6 py-4 border-b border-[var(--theme-border)] flex items-center justify-between bg-[var(--theme-bg-subtle)]">

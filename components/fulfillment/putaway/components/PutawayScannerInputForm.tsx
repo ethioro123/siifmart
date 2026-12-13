@@ -71,12 +71,6 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
                     title="Scan location or SKU barcode"
                     value={inputVal}
                     onChange={(e) => setInputVal(e.target.value)}
-                    onFocus={(e) => {
-                        const target = e.currentTarget;
-                        setTimeout(() => {
-                            target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-                        }, 150);
-                    }}
                     onKeyDown={step !== 'QUANTITY' ? scanOnlyHandlers.onKeyDown : undefined}
                     onPaste={step !== 'QUANTITY' ? scanOnlyHandlers.onPaste : undefined}
                     className={`w-full bg-[var(--theme-bg-card)] border-2 rounded-2xl py-3 sm:py-4 px-4 text-center text-xl sm:text-3xl font-bold font-mono text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)] focus:outline-none transition-colors scroll-mt-20 scroll-mb-20 min-h-[52px] sm:min-h-[64px] ${
@@ -91,7 +85,6 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
                                 ? t('warehouse.putaway.scanSkuPlaceholder')
                                 : t('warehouse.putaway.enterCountMax', { max: currentItem?.expectedQty || 1 }) || `Enter count (max ${currentItem?.expectedQty || 1})`
                     }
-                    autoFocus
                     disabled={isProcessing || showSuccess}
                 />
             </div>

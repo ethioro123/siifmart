@@ -100,7 +100,7 @@ export const ReplenishTab: React.FC<ReplenishTabProps> = ({
     }, [replenishSearch, replenishFilter, replenishSortBy]);
 
     return (
-        <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col gap-4 sm:gap-5 overflow-hidden">
+        <div className="flex min-w-0 w-full flex-col gap-3 sm:gap-5">
             <ReplenishHeader
                 viewMode={viewMode}
                 setViewMode={setViewMode}
@@ -125,7 +125,7 @@ export const ReplenishTab: React.FC<ReplenishTabProps> = ({
                 activeSite={activeSite}
             />
 
-            <div className="flex-1 overflow-hidden flex flex-col">
+            <div className="flex flex-col min-w-0">
                 {viewMode === 'Process' ? (
                     <ReplenishList
                         sortedReplenishItems={sortedReplenishItems}

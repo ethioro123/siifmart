@@ -19,6 +19,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   useOperationalDataDemand(!['/', '/dashboard', '/admin', '/site-command', '/group-command', '/country-command', '/regional-ops'].includes(location.pathname));
+  const isFulfillment = location.pathname === '/wms-ops';
   const isStoreDashboard = location.pathname === '/dashboard' && activeSite?.type === 'Store';
   const hasMounted = useRef(false);
   const prevSiteIdRef = useRef<string | undefined>(activeSite?.id);
@@ -47,8 +48,8 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <GhostModeBanner />
         <TopBar />
-        <main className={`flex-1 min-w-0 overflow-y-auto ${isStoreDashboard ? 'p-2 sm:p-3 lg:p-4 pb-20 md:pb-4' : 'p-3 sm:p-4 lg:p-6 pb-20 md:pb-6'} scroll-smooth`}>
-          <div className="w-full min-w-0 space-y-6">
+        <main className={`flex-1 min-w-0 overflow-y-auto overscroll-contain ${isFulfillment ? 'p-2 sm:p-4 lg:p-6 pb-[max(env(safe-area-inset-bottom,0px),1rem)] md:pb-6' : isStoreDashboard ? 'p-2 sm:p-3 lg:p-4 pb-[max(env(safe-area-inset-bottom,0px),0.75rem)] md:pb-4' : 'p-3 sm:p-4 lg:p-6 pb-[max(env(safe-area-inset-bottom,0px),1rem)] md:pb-6'}`}>
+          <div className="w-full min-w-0 flex flex-col gap-3 sm:gap-5">
             <TerminalStatusNotice />
             <ApprovalInboxNotice />
             {children}

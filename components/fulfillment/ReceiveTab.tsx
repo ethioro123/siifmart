@@ -20,6 +20,7 @@ import { inventoryRequestsService } from '../../services/supabase.service';
 import { logger } from '../../utils/logger';
 import { useTransactionLock } from '../../hooks/useSafeUpdateGuard';
 import { useReceiveScan } from './receive/hooks/useReceiveScan';
+import { focusWithoutScroll } from '../../utils/mobileFocus';
 
 export const ReceiveTab: React.FC = () => {
     const {
@@ -99,8 +100,8 @@ export const ReceiveTab: React.FC = () => {
 
     // --- EFFECTS ---
     useEffect(() => {
-        if (activeTab === 'RECEIVE' && scanInputRef.current) {
-            scanInputRef.current.focus();
+        if (activeTab === 'RECEIVE') {
+            focusWithoutScroll(scanInputRef.current, true);
         }
     }, [activeTab]);
 
@@ -210,7 +211,7 @@ export const ReceiveTab: React.FC = () => {
 
     // --- RENDER ---
     return (
-        <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col gap-4 sm:gap-5 overflow-hidden">
+        <div className="flex min-w-0 w-full flex-col gap-3 sm:gap-5">
             <ReceiveHeader
                 scanInputRef={scanInputRef}
                 handleGlobalScan={handleGlobalScan}
@@ -269,7 +270,7 @@ export const ReceiveTab: React.FC = () => {
                     }}
                 />
             ) : (
-                <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                <div className="min-w-0">
                     <ReceiveHistory
                         orders={orders}
                         historicalJobs={historicalJobs}

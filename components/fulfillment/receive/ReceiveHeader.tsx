@@ -53,8 +53,8 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
 
     return (
         <div className="space-y-1.5 sm:space-y-4 shrink-0 mb-1.5 sm:mb-2">
-            {/* UNIFIED RECEIVE HEADER CARD - Sticky on mobile */}
-            <div className="ui-panel p-3 sm:p-4 md:p-5 shrink-0 relative sticky top-0 z-20">
+            {/* UNIFIED RECEIVE HEADER CARD - Sticky on desktop */}
+            <div className="ui-panel p-3 sm:p-4 md:p-5 shrink-0 relative md:sticky md:top-0 z-20">
                 {/* Mobile Active Receiving Location Indicator */}
                 <div className="flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--theme-bg-subtle)] text-sm mb-3 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 min-w-0 w-full sm:w-auto">
@@ -79,16 +79,9 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                         </div>
                         <input
                             ref={scanInputRef}
-                            autoFocus
                             type="text"
                             value={receiveSearch}
                             onChange={(e) => setReceiveSearch(e.target.value)}
-                            onFocus={(e) => {
-                                const target = e.currentTarget;
-                                setTimeout(() => {
-                                    target?.scrollIntoView?.({ block: 'nearest' });
-                                }, 150);
-                            }}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                     handleSubmit();

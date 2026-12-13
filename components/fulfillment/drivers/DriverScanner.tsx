@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, ScanLine } from 'lucide-react';
 import type { WMSJob } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { focusWithoutScroll } from '../../../utils/mobileFocus';
 
 interface DriverScannerProps {
     jobs: WMSJob[];
@@ -15,6 +16,10 @@ export const DriverScanner: React.FC<DriverScannerProps> = ({ jobs, onClose, onS
     const { t } = useLanguage();
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
+    const inputRef = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        focusWithoutScroll(inputRef.current, true);
+    }, []);
     return <div role="dialog" aria-modal="true" aria-labelledby="driver-scan-title"
         className="fixed inset-0 z-[110] flex items-start pt-6 sm:items-center sm:pt-0 justify-center bg-[var(--theme-bg-app)] p-4 overflow-y-auto h-[100dvh] max-h-[100dvh]">
         <div className="w-full max-w-md space-y-4">
@@ -32,13 +37,7 @@ export const DriverScanner: React.FC<DriverScannerProps> = ({ jobs, onClose, onS
                 onSelect(job);
             }}>
                 <label className="block text-xs font-medium text-[var(--theme-text-primary)]" htmlFor="shipment-scan-code">{t('warehouse.driverHub.shipmentOrTrackingCode')}</label>
-                <input id="shipment-scan-code" autoFocus autoComplete="off" value={code} onChange={event => { setCode(event.target.value); setError(''); }}
-                    onFocus={(e) => {
-                        const target = e.currentTarget;
-                        setTimeout(() => {
-                            target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-                        }, 150);
-                    }}
+                <input ref={inputRef} id="shipment-scan-code" autoComplete="off" value={code} onChange={event => { setCode(event.target.value); setError(''); }}
                     className="min-h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3 font-mono text-sm text-[var(--theme-text-primary)] focus:outline-2 focus:outline-[var(--theme-primary)] scroll-mt-16 scroll-mb-16" />
                 {error && <p role="alert" className="text-xs text-[var(--theme-text-secondary)]">{error}</p>}
                 <button type="submit" className="min-h-11 w-full rounded-xl bg-[var(--theme-primary)] px-4 text-sm font-semibold text-[var(--theme-primary-text)]">{t('warehouse.driverHub.openManifest')}</button>

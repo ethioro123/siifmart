@@ -28,7 +28,7 @@ export const DockAssignModal: React.FC<DockAssignModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] animate-in fade-in duration-200">
-            <div className="ui-card w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[85vh]" role="dialog" aria-modal="true" aria-labelledby="dock-assign-title">
+            <div className="ui-card w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[85dvh]" role="dialog" aria-modal="true" aria-labelledby="dock-assign-title">
                 {/* Header */}
                 <div className="p-4 sm:p-5 border-b border-[var(--theme-border)] flex justify-between items-center gap-2 bg-[var(--theme-bg-subtle)]">
                     <div className="min-w-0">

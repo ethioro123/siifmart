@@ -138,7 +138,7 @@ export const DriverTab: React.FC<DriverTabProps> = ({
     const activeJobsCount = filteredJobs.filter(j => j.status !== 'Completed').length;
 
     return (
-        <div className="min-w-0 w-full flex-1 overflow-y-auto space-y-4 sm:space-y-5 pr-1 custom-scrollbar pb-12">
+        <div className="min-w-0 w-full space-y-4 sm:space-y-5 pb-4">
             {/* COMPACT DRIVER HEADER */}
             <DriverHeader
                 t={t}

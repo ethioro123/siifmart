@@ -16,6 +16,7 @@ import { PutawayScannerStatusOrb } from './components/PutawayScannerStatusOrb';
 import { PutawayScannerWarnings } from './components/PutawayScannerWarnings';
 import { PutawayScannerInputForm } from './components/PutawayScannerInputForm';
 import { resolveFulfillmentScanningPolicy } from '../../../utils/receivingPolicy';
+import { focusWithoutScroll } from '../../../utils/mobileFocus';
 
 import { PutawayRoutingSuggestions, PutawayRoutingState } from './components/PutawayRoutingSuggestions';
 
@@ -79,7 +80,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
 
     useEffect(() => {
         const timeout = setTimeout(() => {
-            if (inputRef.current) inputRef.current.focus();
+            focusWithoutScroll(inputRef.current, true);
         }, 100);
         return () => clearTimeout(timeout);
     }, [step, isProcessing]);
@@ -345,7 +346,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
 
             {/* Main View Area */}
             <div className="flex-1 min-h-0 relative w-full overflow-x-hidden overflow-y-auto custom-scrollbar">
-                <div className="relative w-full min-w-0 min-h-full flex flex-col items-center justify-start p-3 sm:p-6 pb-32 max-w-lg mx-auto">
+                <div className="relative w-full min-w-0 min-h-full flex flex-col items-center justify-start p-3 sm:p-6 pb-6 max-w-lg mx-auto">
                     {/* Mobile Pinned Scanner Bar: Always visible above keyboard and content on mobile */}
                     <div className="md:hidden sticky top-0 z-30 w-full mb-3 bg-[var(--theme-bg-app)] pt-1 pb-1">
                         <PutawayScannerInputForm
@@ -372,13 +373,15 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                     </div>
 
                     {/* Status Orb */}
-                    <PutawayScannerStatusOrb
-                        showSuccess={showSuccess}
-                        showError={showError}
-                        step={step}
-                    />
+                    <div className="hidden sm:block">
+                        <PutawayScannerStatusOrb
+                            showSuccess={showSuccess}
+                            showError={showError}
+                            step={step}
+                        />
+                    </div>
 
-                    <h1 className={`text-xl sm:text-2xl md:text-3xl font-bold text-[var(--theme-text-primary)] text-center uppercase tracking-tight break-words mb-3 sm:mb-4 transition-colors ${isStrictlyValid ? 'text-[var(--theme-accent)]' : showError ? 'text-[var(--theme-status-danger-text)]' : ''}`}>
+                    <h1 className={`text-base sm:text-2xl md:text-3xl font-bold text-[var(--theme-text-primary)] text-center uppercase tracking-tight break-words mb-2 sm:mb-4 transition-colors ${isStrictlyValid ? 'text-[var(--theme-accent)]' : showError ? 'text-[var(--theme-status-danger-text)]' : ''}`}>
                         {showSuccess ? (t('warehouse.putaway.success') || 'Success!') : showError ? (t('warehouse.putaway.scanError') || 'Scan Error') : step === 'LOCATION' ? (isStrictlyValid ? t('warehouse.putaway.confirmLocation') : t('warehouse.scanLocation')) : step === 'ITEM' ? t('warehouse.scanSkuToConfirm') : (t('warehouse.putaway.enterShelvedQuantity') || 'Enter Shelved Quantity')}
                     </h1>
 

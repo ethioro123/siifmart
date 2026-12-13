@@ -16,6 +16,7 @@ import { resolveFulfillmentScanningPolicy } from '../../../utils/receivingPolicy
 import { isPickLineResolved, remainingPickQuantity, resolvePickProduct } from '../../../utils/pickProgress';
 import { PickScannerHeader } from './components/PickScannerHeader';
 import { PickScannerForm } from './components/PickScannerForm';
+import { focusWithoutScroll } from '../../../utils/mobileFocus';
 
 interface PickScannerProps {
     job: WMSJob;
@@ -101,9 +102,9 @@ export const PickScanner: React.FC<PickScannerProps> = ({
     useEffect(() => {
         const timeout = setTimeout(() => {
             if (step === 'QUANTITY') {
-                if (qtyRef.current) qtyRef.current.focus();
+                focusWithoutScroll(qtyRef.current, true);
             } else {
-                if (inputRef.current) inputRef.current.focus();
+                focusWithoutScroll(inputRef.current);
             }
         }, 100);
         return () => clearTimeout(timeout);
@@ -362,15 +363,6 @@ export const PickScanner: React.FC<PickScannerProps> = ({
                 </div>
             </div>
 
-            {onReportDiscrepancy && (
-                <button
-                    type="button"
-                    onClick={onReportDiscrepancy}
-                    className="min-h-[44px] border-b border-[var(--theme-border)] px-4 text-sm text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] transition-colors touch-manipulation cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
-                >
-                    {t('warehouse.picking.physicalDiscrepancyReconciliation') || 'Physical discrepancy / supervisor reconciliation'}
-                </button>
-            )}
             {/* Main View */}
             <div className="flex-1 min-h-0 relative w-full overflow-hidden flex flex-col">
                 <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center px-2 py-2 sm:p-6 w-full max-w-full">
@@ -392,6 +384,15 @@ export const PickScanner: React.FC<PickScannerProps> = ({
                         t={t}
                     />
                     {currentItem&&<div className="mt-3 w-full max-w-2xl shrink-0"><PickLotVerification batch={currentItem.batchNumber ?? currentProduct?.batchNumber} expiry={currentItem.expiryDate ?? currentProduct?.expiryDate} location={currentItem.location} value={lotProof} onChange={setLotProof} disabled={step==='LOCATION'||isProcessing||isSubmitting}/></div>}
+                    {onReportDiscrepancy && (
+                        <button
+                            type="button"
+                            onClick={onReportDiscrepancy}
+                            className="mt-3 w-full max-w-2xl min-h-[44px] rounded-xl border border-[var(--theme-border)] px-4 text-sm text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] transition-colors touch-manipulation cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] shrink-0"
+                        >
+                            {t('warehouse.picking.physicalDiscrepancyReconciliation') || 'Physical discrepancy / supervisor reconciliation'}
+                        </button>
+                    )}
                 </div>
                 <div className="shrink-0 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card)] px-3 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:px-6 sm:py-4">
                     <div className="mx-auto w-full max-w-2xl">

@@ -247,7 +247,7 @@ export const AssignPendingJobs: React.FC<AssignPendingJobsProps> = ({
                 </button>
             </div>
         )}
-        <div className="max-h-[65vh] min-w-0 overflow-y-auto">{filteredActiveJobs.length > 0 ? (
+        <div className="max-h-[65dvh] min-w-0 overflow-y-auto">{filteredActiveJobs.length > 0 ? (
                     filteredActiveJobs.map(job => {
                         const bestMatchEmployee = employees
                             .filter(e => e.status?.toLowerCase() === 'active' && e.role?.toLowerCase() !== 'group_ceo' && canWorkerPerformJob(e.role, job.type))

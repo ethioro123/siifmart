@@ -281,7 +281,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
     };
 
     return (
-        <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col gap-4 sm:gap-5 overflow-hidden">
+        <div className="flex min-w-0 w-full flex-col gap-3 sm:gap-5">
             {/* PUTAWAY CONTROL HUB */}
             <PutawayHeader
                 filteredJobsCount={filteredJobsCount}
@@ -301,7 +301,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
             />
 
             {/* MAIN CONTENT AREA */}
-            <div className="min-w-0 flex-1 overflow-y-auto pb-4">
+            <div className="min-w-0 pb-4">
                 <div className="grid min-w-0 grid-cols-1 gap-3 pb-4">
                     {viewMode === 'Process' ? (
                         <PutawayList

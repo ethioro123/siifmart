@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Loader2, CheckCircle, X, ScanLine } from 'lucide-react';
 import { useScanOnly } from '../../../../hooks/useScanOnly';
+import { focusWithoutScroll } from '../../../../utils/mobileFocus';
 
 interface PackGlobalScanBarProps {
     scanInput: string;
@@ -24,11 +25,9 @@ export const PackGlobalScanBar: React.FC<PackGlobalScanBarProps> = ({
     const scanInputRef = useRef<HTMLInputElement>(null);
     const scanOnlyHandlers = useScanOnly(setScanInput);
 
-    // Auto-focus scan input when component mounts
+    // Auto-focus scan input on desktop/fine-pointer devices without scrolling
     useEffect(() => {
-        if (scanInputRef.current) {
-            scanInputRef.current.focus();
-        }
+        focusWithoutScroll(scanInputRef.current, true);
     }, []);
 
     return (
@@ -55,12 +54,6 @@ export const PackGlobalScanBar: React.FC<PackGlobalScanBarProps> = ({
                         type="text"
                         value={scanInput}
                         onChange={e => setScanInput(e.target.value)}
-                        onFocus={(e) => {
-                            const target = e.currentTarget;
-                            setTimeout(() => {
-                                target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-                            }, 150);
-                        }}
                         onKeyDown={scanOnlyHandlers.onKeyDown}
                         onPaste={scanOnlyHandlers.onPaste}
                         disabled={isScanning}
@@ -82,7 +75,7 @@ export const PackGlobalScanBar: React.FC<PackGlobalScanBarProps> = ({
                 </div>
                 {/* Status Messages */}
                 {(scanSuccess || scanError) && (
-                    <div className={`absolute -bottom-5 sm:-bottom-6 left-3 sm:left-4 text-[10px] sm:text-xs font-semibold tracking-wide ${scanSuccess ? 'text-[var(--theme-status-success-text)]' : 'text-[var(--theme-status-danger-text)]'}`}>
+                    <div className={`mt-1.5 px-1 text-xs font-semibold tracking-wide ${scanSuccess ? 'text-[var(--theme-status-success-text)]' : 'text-[var(--theme-status-danger-text)]'}`}>
                         {scanSuccess || scanError}
                     </div>
                 )}

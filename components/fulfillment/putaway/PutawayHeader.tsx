@@ -62,7 +62,7 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
 }) => {
     const isMobile = useIsMobile();
     return (
-        <div className="ui-panel p-3 md:p-5 mb-2 md:mb-4 relative sticky top-0 z-20">
+        <div className="ui-panel p-3 md:p-5 mb-2 md:mb-4 relative md:sticky md:top-0 z-20">
             {/* DESKTOP: Full header with title + stats */}
             <div className="hidden md:flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative z-10">
                 <div className="flex items-center gap-4">
@@ -142,12 +142,6 @@ export const PutawayHeader: React.FC<PutawayHeaderProps> = ({
                             title={t('warehouse.putaway.search')}
                             value={putawaySearch}
                             onChange={(e) => setPutawaySearch(e.target.value)}
-                            onFocus={(e) => {
-                                const target = e.currentTarget;
-                                setTimeout(() => {
-                                    target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-                                }, 150);
-                            }}
                             className="ui-input w-full pl-9 pr-4 min-h-11 scroll-mt-20 scroll-mb-20"
                         />
                     </div>

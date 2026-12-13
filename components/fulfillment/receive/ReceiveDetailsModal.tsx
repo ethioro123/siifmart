@@ -109,7 +109,7 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
 
     return (
         <div className="workspace-modal fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[200] p-2 sm:p-4 overflow-x-hidden">
-            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden relative">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={data.reference} className="ui-dialog w-full max-w-2xl flex flex-col max-h-[90dvh] overflow-hidden relative">
                 {/* Header */}
                 <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-start gap-2 bg-[var(--theme-bg-subtle)] min-w-0">
                     <div className="flex gap-3 md:gap-4 relative z-10 min-w-0 flex-1">

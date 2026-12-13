@@ -85,7 +85,7 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
             }}
         >
             <div
-                className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-t-3xl md:rounded-2xl w-full md:max-w-2xl max-h-[85vh] overflow-hidden shadow-xl flex flex-col relative"
+                className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-t-3xl md:rounded-2xl w-full md:max-w-2xl max-h-[85dvh] overflow-hidden shadow-xl flex flex-col relative"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="assign-job-details-title"

@@ -120,7 +120,7 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
     return (
         <div className="flex flex-col h-full">
             {/* Header - Sticky on mobile */}
-            <div className="ui-card p-4 sm:p-5 mb-3 sm:mb-5 shadow-xs sticky top-0 z-20">
+            <div className="ui-card p-4 sm:p-5 mb-3 sm:mb-5 shadow-xs md:sticky md:top-0 z-20">
                 <div className="flex items-center justify-between gap-4">
                     <div>
                         <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-lg tracking-tight">

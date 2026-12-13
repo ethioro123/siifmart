@@ -10,6 +10,7 @@ import { PackScannerStatusView } from './PackScannerStatusView';
 import { PackScannerItemTally } from './PackScannerItemTally';
 import { isExactPackQuantity, matchesPackItemScan } from '../../../utils/packScanValidation';
 import { getProductForItem, getItemMeasureQty as getItemMeasureQtyShared } from './utils/packItemHelpers';
+import { focusWithoutScroll } from '../../../utils/mobileFocus';
 
 interface PackScannerProps {
     job: WMSJob;
@@ -88,9 +89,9 @@ export const PackScanner: React.FC<PackScannerProps> = ({
     useEffect(() => {
         const timeout = setTimeout(() => {
             if (step === 'CONFIRM_QTY') {
-                if (qtyRef.current) qtyRef.current.focus();
+                focusWithoutScroll(qtyRef.current, true);
             } else {
-                if (inputRef.current) inputRef.current.focus();
+                focusWithoutScroll(inputRef.current);
             }
         }, 100);
         return () => clearTimeout(timeout);
@@ -117,7 +118,7 @@ export const PackScanner: React.FC<PackScannerProps> = ({
         const cur = parseFloat(qtyVal) || 0;
         const next = Math.max(0, Number((cur + delta).toFixed(3)));
         setQtyVal(String(next));
-        if (qtyRef.current) qtyRef.current.focus();
+        focusWithoutScroll(qtyRef.current, true);
     };
 
     const handleScan = async (e: React.FormEvent) => {
@@ -364,15 +365,8 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                                                 title={t('warehouse.confirmQty') || 'Confirm quantity'}
                                                 value={qtyVal}
                                                 onChange={(e) => setQtyVal(e.target.value)}
-                                                onFocus={(e) => {
-                                                    const target = e.currentTarget;
-                                                    setTimeout(() => {
-                                                        target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-                                                    }, 150);
-                                                }}
                                                 className="flex-1 min-w-0 bg-transparent py-2.5 px-3 text-center text-3xl sm:text-4xl font-mono tabular-nums font-bold text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)]/30 outline-none min-h-[58px] scroll-mt-20 scroll-mb-20"
                                                 placeholder={t('warehouse.qty') || 'QTY'}
-                                                autoFocus
                                             />
                                             <div className="bg-[var(--theme-bg-subtle)] text-[var(--theme-accent)] border-l border-[var(--theme-border)] px-3.5 py-2.5 text-xs font-mono font-bold uppercase flex items-center justify-center shrink-0">
                                                 {unitLabel}
@@ -396,7 +390,7 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                                                 type="button"
                                                 onClick={() => {
                                                     setQtyVal('');
-                                                    if (qtyRef.current) qtyRef.current.focus();
+                                                    focusWithoutScroll(qtyRef.current, true);
                                                 }}
                                                 disabled={isProcessing || isSubmitting}
                                                 className="py-2 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-app)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] text-xs font-bold uppercase tracking-wider transition-transform active:scale-95 touch-manipulation min-h-[44px]"
@@ -413,12 +407,6 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                                         title={t('warehouse.scanBarcode') || 'Scan barcode'}
                                         value={inputVal}
                                         onChange={(e) => setInputVal(e.target.value)}
-                                        onFocus={(e) => {
-                                            const target = e.currentTarget;
-                                            setTimeout(() => {
-                                                target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-                                            }, 150);
-                                        }}
                                         onKeyDown={scanOnlyHandlers.onKeyDown}
                                         onPaste={scanOnlyHandlers.onPaste}
                                         inputMode="none"
