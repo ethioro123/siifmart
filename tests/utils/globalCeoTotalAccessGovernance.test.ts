@@ -70,7 +70,8 @@ describe('Global CEO Total Access, Control & Sovereignty Engine', () => {
             expect(canSwitchCountry({ role: 'group_ceo' })).toBe(true);
             expect(canSwitchCountry({ role: 'group_ceo' })).toBe(true);
             expect(canSwitchCountry({ role: 'group_ceo' })).toBe(true);
-            expect(canSwitchCountry({ title: 'Chief Executive Officer' })).toBe(true);
+            // Title-only spoofing without a canonical executive role is rejected
+            expect(canSwitchCountry({ title: 'Chief Executive Officer' })).toBe(false);
         });
 
         it('strictly denies cross-border switching to regional, site, and frontline roles', () => {

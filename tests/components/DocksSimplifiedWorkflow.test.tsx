@@ -13,13 +13,13 @@ const shipment: WMSJob = { id: 'shipment-1', type: 'DISPATCH', priority: 'Normal
 describe('simplified dock workflows', () => {
  it('opens blind receiving without assigning a bay and never displays expected quantities', () => {
   const open = vi.fn(); const assign = vi.fn();
-  render(<DocksInboundView orders={[po]} arrivals={[{ ...po, lineItems: [{ productName: 'Juice', quantity: 98765 }] } as PurchaseOrder]} assignDock={assign} openReceiving={open} busy={false} viewMode="Process" t={key => key} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Open blind receiving' }));
+  render(<DocksInboundView orders={[po]} arrivals={[{ ...po, lineItems: [{ productName: 'Juice', quantity: 98765 }] } as PurchaseOrder]} assignDock={assign} openReceiving={open} busy={false} viewMode="Process" t={(key, params) => (params?.reference ? `${key}:${params.reference}` : key)} />);
+  fireEvent.click(screen.getByRole('button', { name: 'warehouse.docks.openReceiving' }));
   expect(open).toHaveBeenCalledTimes(1);
   expect(assign).not.toHaveBeenCalled();
   expect(screen.queryByText(/98765/)).toBeNull();
   expect(screen.queryByText('Expected Goods')).toBeNull();
-  fireEvent.change(screen.getByRole('combobox', { name: 'Bay for PO-1' }), { target: { value: 'D2' } });
+  fireEvent.change(screen.getByRole('combobox', { name: 'warehouse.docks.bayForReference:PO-1' }), { target: { value: 'D2' } });
   expect(assign).toHaveBeenCalledWith('D2', expect.objectContaining({ id: 'po-1' }));
  });
  it('recognizes summary-only approved orders without reopening completed or foreign orders', () => {

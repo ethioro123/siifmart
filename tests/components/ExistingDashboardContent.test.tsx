@@ -19,14 +19,14 @@ it.each([
  ['store_manager',false,false,'Store','Store reconciliation and charts · true'],
  ['warehouse_manager',false,false,'Warehouse','Warehouse flow and roster · true']
 ] as const)('preserves existing content for %s on the unified page',async(role,countryWide,territorial,type,label)=>{
- state.type=type;const data={user:{role:role as UserRole},countryWide,territorial,workplace:{allowed:!territorial,site:{id:'own'}}} as unknown as ReturnType<typeof useDashboardData>;
+ state.type=type;const data={user:{role:role as UserRole},countryWide,territorial,complete:true,workplace:{allowed:!territorial,site:{id:'own'}}} as unknown as ReturnType<typeof useDashboardData>;
  render(<ExistingDashboardContent data={data}/>);expect(await screen.findByText(label)).toBeTruthy();
  expect(screen.queryByRole('heading',{level:1})).toBeNull();
 });
 
 it('does not mount original store actions for a different operational site',()=>{
  state.type='Store';
- const data={user:{role:'store_manager'},countryWide:false,territorial:false,workplace:{allowed:true,site:{id:'different'}}} as unknown as ReturnType<typeof useDashboardData>;
+ const data={user:{role:'store_manager'},countryWide:false,territorial:false,complete:true,workplace:{allowed:true,site:{id:'different'}}} as unknown as ReturnType<typeof useDashboardData>;
  const {container}=render(<ExistingDashboardContent data={data}/>);
  expect(container.textContent).toBe('');
 });

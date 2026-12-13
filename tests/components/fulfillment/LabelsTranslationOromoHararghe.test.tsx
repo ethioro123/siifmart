@@ -38,7 +38,7 @@ describe('WMS Operations - Labels Tab East Hararghe (Harargee Bahaa) Localizatio
         // Root Labels: Mallattoo Meeshaa
         expect(dict.or).toContain('Mallattoo Meeshaa');
         expect(getOr('labelPrintingHub')).toBe('Wiirtuu Maxxansa Mallattoo');
-        expect(getOr('managementAndIdentitySystems')).toBe('Sirna Hoggana fi Eenyummaa Meeshaa');
+        expect(getOr('managementAndIdentitySystems')).toBe('Mallattoo oomishaa fi iddoo kuusaa maxxansi');
         expect(getOr('productsMode')).toBe('Oomishoota');
         expect(getOr('baysMode')).toBe('Iddoo Kuusaa');
 
@@ -46,7 +46,7 @@ describe('WMS Operations - Labels Tab East Hararghe (Harargee Bahaa) Localizatio
         expect(getOr('zoneTitle')).toBe('Zoonii');
         expect(getOr('aisleTitle')).toBe('Daandii Kuusaa');
         expect(getOr('bayTitle')).toContain('Iddoo');
-        expect(getOr('generateLocationLabelButton')).toContain('MALLATTOO IDDOO UUMI');
+        expect(getOr('generateLocationLabelButton')).toContain('Mallattoo iddoo uumi');
 
         // Product search & matching
         expect(getOr('searchProductOrScanSku')).toContain('Maqaa Oomishaa');

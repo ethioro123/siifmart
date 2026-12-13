@@ -21,7 +21,7 @@ describe('Product control tabs', () => {
         expect(screen.getByRole('dialog', { name: product.name })).toBeTruthy();
         expect(screen.getAllByRole('tab')).toHaveLength(5);
         expect(screen.getByRole('tab', { name: 'Pricing' }).getAttribute('aria-selected')).toBe('true');
-        expect(screen.getByText('6.7%')).toBeTruthy();
+        expect(screen.getByText('7%')).toBeTruthy();
         expect(screen.getByText('Required below 15% margin')).toBeTruthy();
     });
     it('retains all product barcodes and disables an invalid profile submission', () => {

@@ -11,10 +11,10 @@ describe('Regional Authority & Lens Scoping', () => {
             expect(canSwitchRegion({ role: 'country_operations_director' })).toBe(true);
             expect(canSwitchRegion({ role: 'country_finance_director' })).toBe(true);
             expect(canSwitchRegion({ role: 'auditor' })).toBe(true);
-            expect(canSwitchRegion({ title: 'Chief Executive Officer' })).toBe(true);
         });
 
-        it('denies decentralized regional staff and branch floor staff from switching regional lenses', () => {
+        it('denies decentralized regional staff, title-only spoofing, and branch floor staff from switching regional lenses', () => {
+            expect(canSwitchRegion({ title: 'Chief Executive Officer' })).toBe(false);
             expect(canSwitchRegion({ role: 'regional_operations_manager' })).toBe(false);
             expect(canSwitchRegion({ role: 'regional_procurement_manager' })).toBe(false);
             expect(canSwitchRegion({ role: 'regional_finance_manager' })).toBe(false);

@@ -113,7 +113,7 @@ describe('Financials Country Isolation & Sovereign Accounting', () => {
                 { created_at: '2026-08-10T14:00:00Z', total: 500 }
             ];
             const expenses = [
-                { date: '2026-08-10T11:00:00Z', amount: 300 }
+                { date: '2026-08-10T11:00:00Z', amount: 300, status: 'Approved' }
             ];
 
             const cashflow = computeWeeklyCashflow(sales, expenses);

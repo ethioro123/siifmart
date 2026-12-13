@@ -16,8 +16,8 @@ describe('Regional Department Managers Operational Governance Engine', () => {
             expect(canAccessModule('regional_procurement_manager', 'settings')).toBe(false);
         });
 
-        it('routes by default to /regional-ops command center', () => {
-            expect(getRoleDashboardRoute('regional_procurement_manager')).toBe('/regional-ops');
+        it('routes by default to unified /dashboard command center', () => {
+            expect(getRoleDashboardRoute('regional_procurement_manager')).toBe('/dashboard');
         });
 
         it('locks sovereign country switching to CEO and Country Managing Director', () => {
@@ -45,8 +45,8 @@ describe('Regional Department Managers Operational Governance Engine', () => {
             expect(canAccessModule('regional_merchandising_manager', 'settings')).toBe(false);
         });
 
-        it('routes by default to /regional-ops command center', () => {
-            expect(getRoleDashboardRoute('regional_merchandising_manager')).toBe('/regional-ops');
+        it('routes by default to unified /dashboard command center', () => {
+            expect(getRoleDashboardRoute('regional_merchandising_manager')).toBe('/dashboard');
         });
 
         it('locks sovereign country switching to CEO and Country Managing Director', () => {
@@ -68,8 +68,8 @@ describe('Regional Department Managers Operational Governance Engine', () => {
             expect(canAccessModule('regional_finance_manager', 'settings')).toBe(false);
         });
 
-        it('routes by default to /regional-ops command center', () => {
-            expect(getRoleDashboardRoute('regional_finance_manager')).toBe('/regional-ops');
+        it('routes by default to unified /dashboard command center', () => {
+            expect(getRoleDashboardRoute('regional_finance_manager')).toBe('/dashboard');
         });
 
         it('locks sovereign country switching to CEO and Country Managing Director', () => {
@@ -91,8 +91,8 @@ describe('Regional Department Managers Operational Governance Engine', () => {
             expect(canAccessModule('regional_hr_manager', 'settings')).toBe(false);
         });
 
-        it('routes by default to /regional-ops command center', () => {
-            expect(getRoleDashboardRoute('regional_hr_manager')).toBe('/regional-ops');
+        it('routes by default to unified /dashboard command center', () => {
+            expect(getRoleDashboardRoute('regional_hr_manager')).toBe('/dashboard');
         });
 
         it('locks sovereign country switching to CEO and Country Managing Director', () => {
@@ -114,8 +114,8 @@ describe('Regional Department Managers Operational Governance Engine', () => {
             expect(canAccessModule('regional_security_manager', 'pricing')).toBe(false);
         });
 
-        it('routes by default to /regional-ops command center', () => {
-            expect(getRoleDashboardRoute('regional_security_manager')).toBe('/regional-ops');
+        it('routes by default to unified /dashboard command center', () => {
+            expect(getRoleDashboardRoute('regional_security_manager')).toBe('/dashboard');
         });
 
         it('locks sovereign country switching to CEO and Country Managing Director', () => {
@@ -151,8 +151,8 @@ describe('Regional Department Managers Operational Governance Engine', () => {
             expect(canAccessModule('regional_logistics_manager', 'pricing')).toBe(false);
         });
 
-        it('routes by default to /regional-ops command center', () => {
-            expect(getRoleDashboardRoute('regional_logistics_manager')).toBe('/regional-ops');
+        it('routes by default to unified /dashboard command center', () => {
+            expect(getRoleDashboardRoute('regional_logistics_manager')).toBe('/dashboard');
         });
 
         it('locks sovereign country switching to CEO and Country Managing Director', () => {

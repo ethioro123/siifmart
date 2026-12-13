@@ -85,7 +85,8 @@ describe('Fulfillment Zones A through J and Location Label Printing', () => {
         expect(screen.getByText('Leafy Greens')).toBeTruthy();
 
         // Verify layout banner and active button
-        expect(screen.getByText(/Zones A–J Active/i)).toBeTruthy();
+        expect(screen.getByText(/Facility inventory layout active \(10 zones configured\)/i)).toBeTruthy();
+        expect(screen.getByText(/Zones A–J/i)).toBeTruthy();
         const generateBtn = screen.getByRole('button', { name: /generate location label/i }) as HTMLButtonElement;
         expect(generateBtn.disabled).toBe(false);
     });

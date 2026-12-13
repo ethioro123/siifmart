@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { authService } from '../../services/auth.service';
 import { canAccessModule, hasPermission } from '../../utils/permissions';
 import { APPROVAL_WORKFLOWS } from '../../services/permissions.service';
+import { REGIONAL_PO_LIMIT_DEFAULT, COUNTRY_PO_LIMIT_DEFAULT, getPoApprovalPolicy } from '../../utils/poApprovalPolicy';
+import type { PurchaseOrder } from '../../types';
 
 describe('Head of Finance Role & Fiscal Governance Engine (SOP-MGT-022)', () => {
     describe('Module Access Controls', () => {
@@ -55,13 +57,31 @@ describe('Head of Finance Role & Fiscal Governance Engine (SOP-MGT-022)', () => 
     });
 
     describe('Approval Workflow Thresholds (SOP-MGT-022)', () => {
-        it('includes head_of_finance in purchase order approval workflows above 10,000 threshold', () => {
+        it('requires head_of_finance clearance on purchase order approval workflows above regional threshold', () => {
             const poWorkflow = APPROVAL_WORKFLOWS.purchase_order;
-            const midTier = poWorkflow.levels.find(l => l.threshold === 50000);
-            expect(midTier?.roles).toContain('country_finance_director');
+            const tier1 = poWorkflow.levels.find(l => l.threshold === REGIONAL_PO_LIMIT_DEFAULT);
+            const tier2 = poWorkflow.levels.find(l => l.threshold === COUNTRY_PO_LIMIT_DEFAULT);
+            const tier3 = poWorkflow.levels.find(l => l.threshold === Infinity);
 
-            const highTier = poWorkflow.levels.find(l => l.threshold === Infinity);
-            expect(highTier?.roles).toContain('country_finance_director');
+            expect(tier1?.roles).toContain('group_cfo');
+            expect(tier2?.roles).toContain('group_cfo');
+            expect(tier3?.roles).toContain('group_cfo');
+
+            const policy = getPoApprovalPolicy({
+                po: {
+                    id: 'po-fin-1',
+                    siteId: 'site-1',
+                    totalAmount: REGIONAL_PO_LIMIT_DEFAULT + 1,
+                    status: 'Pending'
+                } as PurchaseOrder,
+                role: 'country_finance_director',
+                actorName: 'Finance Director',
+                actorCountryCode: 'ET',
+                regions: [],
+                sites: []
+            });
+            expect(policy.needsFinanceClearance).toBe(true);
+            expect(policy.canClearFinance).toBe(true);
         });
 
         it('includes head_of_finance in expense approval workflows above 1,000 threshold', () => {

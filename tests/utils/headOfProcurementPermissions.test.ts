@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { authService } from '../../services/auth.service';
 import { canAccessModule, hasPermission } from '../../utils/permissions';
 import { APPROVAL_WORKFLOWS } from '../../services/permissions.service';
+import { REGIONAL_PO_LIMIT_DEFAULT, COUNTRY_PO_LIMIT_DEFAULT } from '../../utils/poApprovalPolicy';
 import { canEmployRole, canViewCostPrice } from '../../utils/roles';
 import { canWorkerPerformJob } from '../../utils/fulfillmentRoles';
 
@@ -138,16 +139,18 @@ describe('Head of Procurement Role & Sourcing Governance Engine (SOP-MGT-024)', 
     });
 
     describe('Approval Workflow Thresholds (SOP-MGT-024)', () => {
-        it('includes head_of_procurement as primary authority for purchase orders', () => {
+        it('includes head_of_procurement as primary authority for regional and country purchase orders', () => {
             const poWorkflow = APPROVAL_WORKFLOWS.purchase_order;
-            const tier1 = poWorkflow.levels.find(l => l.threshold === 10000);
+            const tier1 = poWorkflow.levels.find(l => l.threshold === REGIONAL_PO_LIMIT_DEFAULT);
             expect(tier1?.roles).toContain('country_commercial_director');
 
-            const tier2 = poWorkflow.levels.find(l => l.threshold === 50000);
+            const tier2 = poWorkflow.levels.find(l => l.threshold === COUNTRY_PO_LIMIT_DEFAULT);
             expect(tier2?.roles).toContain('country_commercial_director');
 
             const tier3 = poWorkflow.levels.find(l => l.threshold === Infinity);
-            expect(tier3?.roles).toContain('country_commercial_director');
+            expect(tier3?.roles).toContain('group_cfo');
+            expect(tier3?.roles).toContain('group_ceo');
+            expect(tier3?.roles).not.toContain('country_commercial_director');
         });
     });
 
@@ -157,7 +160,7 @@ describe('Head of Procurement Role & Sourcing Governance Engine (SOP-MGT-024)', 
             expect(authService.checkPermission('country_managing_director', 'procurement.view')).toBe(true);
             expect(authService.checkPermission('country_managing_director', 'procurement.create_po')).toBe(true);
             expect(authService.checkPermission('country_managing_director', 'procurement.edit_po')).toBe(true);
-            expect(authService.checkPermission('country_managing_director', 'procurement.approve_po')).toBe(false);
+            expect(authService.checkPermission('country_managing_director', 'procurement.approve_po')).toBe(true);
             expect(authService.checkPermission('country_managing_director', 'procurement.delete_po')).toBe(true);
 
             expect(hasPermission('country_managing_director', 'ACCESS_PROCUREMENT')).toBe(true);

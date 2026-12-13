@@ -39,9 +39,9 @@ describe('PackHeader search bar appearance', () => {
         const input = screen.getByRole('textbox', { name: /scan/i });
         expect(input).toBeDefined();
 
-        // Must have seamless background class and rounded border matching Putaway
-        expect(input.className).toContain('!bg-[var(--theme-bg-subtle)]');
-        expect(input.className).toContain('border-[var(--theme-border)]');
-        expect(input.className).toContain('rounded-xl');
+        // Must use design-system ui-input styling matching Putaway
+        expect(input.className).toContain('ui-input');
+        expect(input.className).toContain('w-full');
+        expect(input.className).toContain('min-h-[52px]');
     });
 });

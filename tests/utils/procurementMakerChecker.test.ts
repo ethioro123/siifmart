@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { APPROVAL_WORKFLOWS } from '../../services/permissions.service';
+import { REGIONAL_PO_LIMIT_DEFAULT, COUNTRY_PO_LIMIT_DEFAULT } from '../../utils/poApprovalPolicy';
 import { authService } from '../../services/auth.service';
 import { hasPermission } from '../../utils/permissions';
 import { getRoleHierarchy } from '../../utils/roles';
@@ -43,26 +44,25 @@ describe('Procurement Maker-Checker & Segregation of Duties', () => {
     describe('2. Multi-Tier PO Approval Thresholds (APPROVAL_WORKFLOWS.purchase_order)', () => {
         const poWorkflow = APPROVAL_WORKFLOWS.purchase_order;
 
-        it('requires Head of Procurement sign-off for standard POs (up to 10,000)', () => {
-            const tier1 = poWorkflow.levels.find(l => l.threshold === 10000);
+        it('requires Regional Procurement or Head of Procurement sign-off for regional POs (up to regional threshold)', () => {
+            const tier1 = poWorkflow.levels.find(l => l.threshold === REGIONAL_PO_LIMIT_DEFAULT);
+            expect(tier1?.roles).toContain('regional_procurement_manager');
             expect(tier1?.roles).toContain('country_commercial_director');
             expect(tier1?.roles).not.toContain('buyer');
         });
 
-        it('requires dual sign-off (Procurement + Head of Finance) for medium POs (up to 50,000)', () => {
-            const tier2 = poWorkflow.levels.find(l => l.threshold === 50000);
+        it('requires country leadership sign-off for country-tier POs (up to country threshold)', () => {
+            const tier2 = poWorkflow.levels.find(l => l.threshold === COUNTRY_PO_LIMIT_DEFAULT);
             expect(tier2?.roles).toContain('country_commercial_director');
-            expect(tier2?.roles).toContain('country_finance_director');
+            expect(tier2?.roles).toContain('country_managing_director');
             expect(tier2?.roles).not.toContain('buyer');
         });
 
-        it('requires executive sign-off for large POs (> 50,000)', () => {
+        it('requires group executive sign-off for large POs above country threshold', () => {
             const tier3 = poWorkflow.levels.find(l => l.threshold === Infinity);
-            expect(tier3?.roles).toContain('country_commercial_director');
-            expect(tier3?.roles).toContain('country_finance_director');
-            expect(tier3?.roles).toContain('regional_operations_manager');
-            expect(tier3?.roles).toContain('country_operations_director');
+            expect(tier3?.roles).toContain('group_cfo');
             expect(tier3?.roles).toContain('group_ceo');
+            expect(tier3?.roles).not.toContain('buyer');
         });
     });
 

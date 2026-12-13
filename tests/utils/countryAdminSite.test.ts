@@ -169,6 +169,7 @@ describe('Country Administration Central HQ System', () => {
             renderHook(() =>
                 useCountryScoping({
                     country: 'KE',
+                    user: { id: 'ceo-1', role: 'group_ceo' },
                     sites: sitesWithAdmin,
                     activeSiteId: 'et-1', // was in Ethiopia
                     setActiveSiteId,
