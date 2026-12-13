@@ -87,10 +87,12 @@ export default function App() {
     if (native.isNative()) {
       native.toast('Welcome to SIIFMART Native App');
     }
-
-    // Run auto-migration once
-    runAutoMigration();
   }, []);
+
+  React.useEffect(() => {
+    if (!user?.id) return;
+    runAutoMigration();
+  }, [user?.id]);
 
   // Keyboard shortcut: Ctrl+Shift+H (or Cmd+Shift+H on Mac) to cleanup HQ products
   React.useEffect(() => {
@@ -107,27 +109,17 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [cleanupAdminProducts]);
 
-  // Prevent scaling, pinch-to-zoom, and trackpad zoom on mobile/hybrid browsers
+  // Prevent trackpad/Ctrl+wheel zoom on desktop; touch pinch-zoom is handled via CSS touch-action
   React.useEffect(() => {
-    const preventPinchZoom = (e: TouchEvent) => {
-      if (e.touches.length > 1) {
-        e.preventDefault();
-      }
-    };
-
     const preventWheelZoom = (e: WheelEvent) => {
       if (e.ctrlKey) {
         e.preventDefault();
       }
     };
 
-    document.addEventListener('touchstart', preventPinchZoom, { passive: false });
-    document.addEventListener('touchmove', preventPinchZoom, { passive: false });
     document.addEventListener('wheel', preventWheelZoom, { passive: false });
 
     return () => {
-      document.removeEventListener('touchstart', preventPinchZoom);
-      document.removeEventListener('touchmove', preventPinchZoom);
       document.removeEventListener('wheel', preventWheelZoom);
     };
   }, []);
