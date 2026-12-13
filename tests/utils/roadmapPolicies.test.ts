@@ -8,7 +8,8 @@ import {
   ARCHITECTURE_POLICIES,
   MANAGER_ROLE_POLICIES,
   REPORTING_LINE_POLICIES,
-  CORPORATE_MERCHANDISING_POLICIES
+  CORPORATE_MERCHANDISING_POLICIES,
+  ANTI_THEFT_BUYING_ROADMAP
 } from '../../components/roadmap/defaultRoadmapPolicies';
 
 describe('Roadmap Policies Registry & Traceability', () => {
@@ -21,7 +22,8 @@ describe('Roadmap Policies Registry & Traceability', () => {
       ARCHITECTURE_POLICIES.length +
       MANAGER_ROLE_POLICIES.length +
       REPORTING_LINE_POLICIES.length +
-      CORPORATE_MERCHANDISING_POLICIES.length;
+      CORPORATE_MERCHANDISING_POLICIES.length +
+      ANTI_THEFT_BUYING_ROADMAP.length;
     expect(DEFAULT_ROADMAP_POLICIES.length).toBe(totalExpected);
   });
 
@@ -34,6 +36,7 @@ describe('Roadmap Policies Registry & Traceability', () => {
     expect(MANAGER_ROLE_POLICIES.length).toBeGreaterThanOrEqual(6);
     expect(REPORTING_LINE_POLICIES.length).toBe(1);
     expect(CORPORATE_MERCHANDISING_POLICIES.length).toBe(1);
+    expect(ANTI_THEFT_BUYING_ROADMAP.length).toBe(1);
     expect(DEFAULT_ROADMAP_POLICIES).toEqual([
       ...SECURITY_POLICIES,
       ...FULFILLMENT_POLICIES,
@@ -42,7 +45,8 @@ describe('Roadmap Policies Registry & Traceability', () => {
       ...ARCHITECTURE_POLICIES,
       ...MANAGER_ROLE_POLICIES,
       ...REPORTING_LINE_POLICIES,
-      ...CORPORATE_MERCHANDISING_POLICIES
+      ...CORPORATE_MERCHANDISING_POLICIES,
+      ...ANTI_THEFT_BUYING_ROADMAP
     ]);
   });
 
@@ -92,7 +96,8 @@ describe('Roadmap Policies Registry & Traceability', () => {
       'SOP-OPS-017',
       'SOP-GOV-018',
       'SOP-MER-019',
-      'SOP-MGT-020'
+      'SOP-MGT-020',
+      'RMP-BUY-038'
     ];
 
     expectedCodes.forEach(code => {

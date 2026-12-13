@@ -1,17 +1,22 @@
 import { APP_VERSION } from '../lib/app-version';
 import { StagingDevicePairing } from './login/StagingDevicePairing';
 import { ThemeSelector } from './ThemeSelector';
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Lock, Mail, AlertCircle, Loader, Eye, EyeOff, ArrowLeft, CheckCircle, Crown } from 'lucide-react';
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
 import { authService } from '../services/auth.service';
 import { logger } from '../utils/logger';
-import { KenyanQuickLogin } from './login/KenyanQuickLogin';
-import { CountryQuickLoginPanel } from './login/CountryQuickLoginPanel';
 import Logo from './Logo';
 import { useStagingAccounts, useStagingQuickLogin } from '../hooks/useStagingQuickLogin';
 import { isStagingQuickLoginAvailable } from '../utils/stagingQuickLogin';
+
+const KenyanQuickLogin = lazy(() =>
+  import('./login/KenyanQuickLogin').then(m => ({ default: m.KenyanQuickLogin }))
+);
+const CountryQuickLoginPanel = lazy(() =>
+  import('./login/CountryQuickLoginPanel').then(m => ({ default: m.CountryQuickLoginPanel }))
+);
 
 type Mode = 'login' | 'forgot';
 
@@ -91,39 +96,48 @@ export default function LoginPage() {
     }
   };
 
+  const stagingAvailable = isStagingQuickLoginAvailable();
+
   return (
     <div
-      className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-[var(--theme-bg-app)] transition-colors duration-300 animate-in fade-in duration-200"
-      style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 1rem)' }}
+      className="fixed inset-0 h-[100dvh] w-full overflow-y-auto overscroll-contain bg-[var(--theme-bg-app)] transition-colors duration-300"
     >
 
       {/* Theme Switcher Icon */}
-      <div className="absolute right-4 sm:right-6 z-20" style={{ top: 'calc(1.5rem + env(safe-area-inset-top, 0px))' }}>
+      <div className="fixed right-3 sm:right-6 z-20" style={{ top: 'max(env(safe-area-inset-top, 0px), 0.75rem)' }}>
         <ThemeSelector variant="icon" />
       </div>
 
       {/* Main 3-Column Layout: Left (Ethiopia) | Center (Login) | Right (Kenya) */}
-      <div className="w-full max-w-[1380px] mx-auto flex flex-col lg:flex-row items-center justify-center gap-4 xl:gap-6 relative z-10 py-4 px-2 sm:px-4">
+      <div
+        className="min-h-full w-full max-w-[1380px] mx-auto flex flex-col lg:flex-row items-center justify-center gap-4 xl:gap-6 relative z-10 px-4"
+        style={{
+          paddingTop: 'max(env(safe-area-inset-top, 0px), 0.75rem)',
+          paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 0.75rem)'
+        }}
+      >
 
-        {/* Left: Ethiopian Quick Logins (Desktop) */}
-        {mode === 'login' && (
+        {/* Left: Ethiopian Quick Logins (Desktop, Staging only) */}
+        {mode === 'login' && stagingAvailable && (
           <div className="hidden lg:block shrink-0">
-            <CountryQuickLoginPanel
-              country="ET"
-              title="Ethiopia Staging Roles"
-              onSelectAccount={handleQuickLogin}
-              disabled={loading}
-            />
+            <Suspense fallback={null}>
+              <CountryQuickLoginPanel
+                country="ET"
+                title="Ethiopia Staging Roles"
+                onSelectAccount={handleQuickLogin}
+                disabled={loading}
+              />
+            </Suspense>
           </div>
         )}
 
         {/* Center: Main Login Card */}
-        <div className="max-w-[440px] w-full shrink-0 ui-panel p-8 sm:p-10 relative z-10 shadow-2xl transition-all duration-300">
+        <div className="max-w-[420px] w-full shrink-0 ui-panel p-5 sm:p-9 relative z-10 shadow-xl sm:shadow-2xl transition-colors duration-300">
 
           {/* Header Branding section */}
-          <div className="flex flex-col items-center justify-center mb-6">
-            <div className="mb-2 select-none flex flex-col items-center">
-              <Logo variant="stacked" size={38} className="justify-center" />
+          <div className="flex flex-col items-center justify-center mb-4 sm:mb-6">
+            <div className="mb-1.5 sm:mb-2 select-none flex flex-col items-center">
+              <Logo variant="stacked" size={34} className="justify-center" />
             </div>
             <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase tracking-[0.25em] font-bold mt-1 select-none text-center px-4">
               {mode === 'login' ? (settings?.slogan || 'Operations Access Portal') : 'Security Recovery'}
@@ -131,7 +145,7 @@ export default function LoginPage() {
           </div>
 
           {/* Quick Login for Staging Key Leadership (CEO & Regional Managers) on localhost */}
-          {mode === 'login' && isStagingQuickLoginAvailable() && (
+          {mode === 'login' && stagingAvailable && (
             <div className="mb-4 space-y-1.5">
               {stagingExecutive && (
                 <button
@@ -236,41 +250,43 @@ export default function LoginPage() {
           )}
 
           {error && (
-            <div className="mb-6 p-4 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] rounded-2xl flex items-start gap-3 text-[var(--theme-status-danger-text)] text-xs leading-relaxed animate-fade-in">
+            <div className="mb-4 p-3 sm:p-4 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] rounded-2xl flex items-start gap-3 text-[var(--theme-status-danger-text)] text-xs leading-relaxed animate-fade-in">
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="mb-6 p-4 bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] rounded-2xl flex items-start gap-3 text-[var(--theme-status-success-text)] text-xs leading-relaxed animate-fade-in">
+            <div className="mb-4 p-3 sm:p-4 bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] rounded-2xl flex items-start gap-3 text-[var(--theme-status-success-text)] text-xs leading-relaxed animate-fade-in">
               <CheckCircle size={16} className="shrink-0 mt-0.5" />
               <span>{success}</span>
             </div>
           )}
 
           {mode === 'login' && <StagingDevicePairing />}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-5">
             <div>
-              <label className="block text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-2 select-none">
+              <label className="block text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1.5 sm:mb-2 select-none">
                 Email Address
               </label>
               <div className="relative">
                 <input
                   type="email"
+                  inputMode="email"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:border-[var(--theme-border-focus)] rounded-2xl px-4 py-3.5 pl-11 text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-muted)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-border-focus)]/20 focus:outline-none transition-all duration-300 text-sm"
+                  className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:border-[var(--theme-border-focus)] rounded-2xl px-4 py-3 sm:py-3.5 pl-11 text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-muted)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-border-focus)]/20 focus:outline-none transition-colors duration-200 text-sm min-h-12"
                   placeholder="name@company.com"
                   required
                 />
-                <Mail className="absolute left-4 top-4 text-[var(--theme-text-muted)]" size={16} />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] pointer-events-none" size={16} />
               </div>
             </div>
 
             {mode !== 'forgot' && (
               <div>
-                <div className="flex justify-between items-center mb-2 select-none">
+                <div className="flex justify-between items-center mb-1.5 sm:mb-2 select-none">
                   <label className="block text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
                     Password
                   </label>
@@ -285,17 +301,19 @@ export default function LoginPage() {
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:border-[var(--theme-border-focus)] rounded-2xl px-4 py-3.5 pl-11 pr-11 text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-muted)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-border-focus)]/20 focus:outline-none transition-all duration-300 text-sm"
+                    className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:border-[var(--theme-border-focus)] rounded-2xl px-4 py-3 sm:py-3.5 pl-11 pr-12 text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-muted)] focus:border-[var(--theme-border-focus)] focus:ring-2 focus:ring-[var(--theme-border-focus)]/20 focus:outline-none transition-colors duration-200 text-sm min-h-12"
                     placeholder="••••••••"
                     required
                   />
-                  <Lock className="absolute left-4 top-4 text-[var(--theme-text-muted)]" size={16} />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--theme-text-muted)] pointer-events-none" size={16} />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-4 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-xl text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors cursor-pointer touch-manipulation"
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -306,7 +324,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] active:scale-[0.98] text-[var(--theme-primary-text)] font-semibold py-3.5 rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 mt-8 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer"
+              className="w-full bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] active:scale-[0.98] text-[var(--theme-primary-text)] font-semibold min-h-12 py-3 rounded-2xl transition-colors duration-200 flex items-center justify-center gap-2 mt-4 sm:mt-6 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer touch-manipulation"
             >
               {loading ? (
                 <>
@@ -319,7 +337,7 @@ export default function LoginPage() {
             </button>
 
             {/* Mode switching links */}
-            <div className="flex flex-col gap-3 mt-6 text-center select-none">
+            <div className="flex flex-col gap-3 mt-3 sm:mt-5 text-center select-none">
               {mode === 'login' && (
                 <div className="text-xs text-[var(--theme-text-secondary)] leading-normal">
                   Need access? Contact your systems manager.
@@ -338,30 +356,34 @@ export default function LoginPage() {
             </div>
           </form>
 
-          {/* Mobile-only collapsible quick login panel */}
-          {mode === 'login' && (
+          {/* Mobile-only collapsible quick login panel (Staging only) */}
+          {mode === 'login' && stagingAvailable && (
             <div className="lg:hidden mt-4">
-              <KenyanQuickLogin
-                onSelectAccount={handleQuickLogin}
-                disabled={loading}
-              />
+              <Suspense fallback={null}>
+                <KenyanQuickLogin
+                  onSelectAccount={handleQuickLogin}
+                  disabled={loading}
+                />
+              </Suspense>
             </div>
           )}
 
-          <div className="mt-8 pt-6 border-t border-[var(--theme-border-subtle)] text-center select-none">
+          <div className="mt-4 pt-3 sm:mt-7 sm:pt-5 border-t border-[var(--theme-border-subtle)] text-center select-none">
             <p className="text-[10px] text-[var(--theme-text-secondary)] font-bold tracking-[0.16em] uppercase">SIIFMART Operations v{APP_VERSION}</p>
           </div>
         </div>
 
-        {/* Right: Kenyan Quick Logins (Desktop) */}
-        {mode === 'login' && (
+        {/* Right: Kenyan Quick Logins (Desktop, Staging only) */}
+        {mode === 'login' && stagingAvailable && (
           <div className="hidden lg:block shrink-0">
-            <CountryQuickLoginPanel
-              country="KE"
-              title="Kenya Staging Roles"
-              onSelectAccount={handleQuickLogin}
-              disabled={loading}
-            />
+            <Suspense fallback={null}>
+              <CountryQuickLoginPanel
+                country="KE"
+                title="Kenya Staging Roles"
+                onSelectAccount={handleQuickLogin}
+                disabled={loading}
+              />
+            </Suspense>
           </div>
         )}
       </div>

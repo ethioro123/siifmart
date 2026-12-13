@@ -7,6 +7,7 @@ import { ARCHITECTURE_POLICIES } from './policies/architecturePolicies';
 import { MANAGER_ROLE_POLICIES } from './policies/managerRolePolicies';
 import { REPORTING_LINE_POLICIES } from './policies/reportingLinePolicies';
 import { CORPORATE_MERCHANDISING_POLICIES } from './policies/corporateMerchandisingPolicies';
+import { ANTI_THEFT_BUYING_ROADMAP } from './policies/antiTheftBuyingRoadmap';
 
 /**
  * DEFAULT_ROADMAP_POLICIES
@@ -51,6 +52,7 @@ import { CORPORATE_MERCHANDISING_POLICIES } from './policies/corporateMerchandis
  * - SOP-MGT-035: Store Supervisor Floor Standards, Shelf Compliance & Merchandising Policy
  * - SOP-ORG-036: Enterprise Dual-Control Reporting Lines, Supervisory Hierarchy & Cross-Functional Matrix Standard
  * - SOP-MER-037: Corporate Merchandising, Central Price Administration & Zero-Trust Pricing Policy
+ * - RMP-BUY-038: Anti-Theft Buying, Delivery Benchmarking & Stealth Custody Control Blueprint (Later-Stage Roadmap)
  */
 export const DEFAULT_ROADMAP_POLICIES: KnowledgeEntry[] = [
   ...SECURITY_POLICIES,
@@ -60,7 +62,8 @@ export const DEFAULT_ROADMAP_POLICIES: KnowledgeEntry[] = [
   ...ARCHITECTURE_POLICIES,
   ...MANAGER_ROLE_POLICIES,
   ...REPORTING_LINE_POLICIES,
-  ...CORPORATE_MERCHANDISING_POLICIES
+  ...CORPORATE_MERCHANDISING_POLICIES,
+  ...ANTI_THEFT_BUYING_ROADMAP
 ];
 
 export {
@@ -71,7 +74,8 @@ export {
   ARCHITECTURE_POLICIES,
   MANAGER_ROLE_POLICIES,
   REPORTING_LINE_POLICIES,
-  CORPORATE_MERCHANDISING_POLICIES
+  CORPORATE_MERCHANDISING_POLICIES,
+  ANTI_THEFT_BUYING_ROADMAP
 };
 export { SITE_MANAGER_POLICIES } from './policies/siteManagerPolicies';
 export { SITE_FUNCTIONAL_LEAD_POLICIES } from './policies/siteFunctionalLeadPolicies';

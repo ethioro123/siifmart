@@ -321,6 +321,23 @@ describe('Roadmap Policies Registry', () => {
     expect(merchPolicy?.content).toContain('ZERO-TRUST STORE FLOOR PRICING LOCKDOWN');
     expect(merchPolicy?.content).toContain('DUAL-CONTROL MARGIN GOVERNANCE');
   });
+
+  it('includes RMP-BUY-038 Later-Stage Anti-Theft Buying & Custody Control Blueprint', () => {
+    const buyingRoadmap = DEFAULT_ROADMAP_POLICIES.find(
+      p => p.id === 'roadmap-anti-theft-buying-custody-rmp-038'
+    );
+    expect(buyingRoadmap).toBeDefined();
+    expect(buyingRoadmap?.title).toContain('RMP-BUY-038');
+    expect(buyingRoadmap?.department).toBe('admin');
+    expect(buyingRoadmap?.priority).toBe('critical');
+    expect(buyingRoadmap?.isStarred).toBe(true);
+    expect(buyingRoadmap?.content).toContain('ZONE 1');
+    expect(buyingRoadmap?.content).toContain('DELIVERY');
+    expect(buyingRoadmap?.content).toContain('QUIET UI');
+    expect(buyingRoadmap?.content).toContain('RED LANE');
+    expect(buyingRoadmap?.content).toContain('LATER-STAGE');
+    expect(buyingRoadmap?.content).toContain('docs/ROADMAP_ANTI_THEFT_BUYING_AND_CUSTODY.md');
+  });
 });
 
 

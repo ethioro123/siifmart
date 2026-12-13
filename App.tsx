@@ -131,7 +131,7 @@ export default function App() {
 
     return (
       <div
-        className="min-h-screen bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] flex flex-col items-center justify-center p-6 select-none"
+        className="fixed inset-0 h-[100dvh] overflow-hidden overscroll-none bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] flex flex-col items-center justify-center p-6 select-none"
       >
         {/* Brand Display — Pure, Simple, Elegant Presentation */}
         <div className="flex flex-col items-center text-center">
