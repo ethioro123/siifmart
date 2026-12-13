@@ -10,18 +10,14 @@ import { isIndependentFloorStage, floorStageVerificationService } from '../../se
 import { QueryClient } from '@tanstack/react-query';
 import { logger } from '../../utils/logger';
 import { canWorkerPerformJob, getJobAssignmentEligibility } from '../../utils/fulfillmentRoles';
+import { resolveRegisteredTranslation } from '../../utils/translations/registry';
+import type { Language } from '../../utils/translations/types';
 
 // Helper for translations (mirrors the one in FulfillmentDataProvider)
 const getTranslation = (path: string): string => {
     try {
-        const { TRANSLATIONS } = require('../../utils/translations');
-        const lang = localStorage.getItem('language') || 'en';
-        const keys = path.split('.');
-        let result: any = TRANSLATIONS[lang as keyof typeof TRANSLATIONS] || TRANSLATIONS.en;
-        for (const key of keys) {
-            result = result?.[key];
-        }
-        return typeof result === 'string' ? result : path;
+        const lang = (localStorage.getItem('siifmart_language') || localStorage.getItem('language') || 'en') as Language;
+        return resolveRegisteredTranslation(path, lang);
     } catch { return path; }
 };
 

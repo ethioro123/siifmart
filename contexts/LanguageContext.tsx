@@ -1,5 +1,10 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo,useRef } from 'react';
-import { TRANSLATIONS, Language } from '../utils/translations';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo, useRef, useCallback } from 'react';
+import type { Language } from '../utils/translations/types';
+import {
+    resolveRegisteredTranslation,
+    subscribeTranslationRegistry
+} from '../utils/translations/registry';
+export type { Language };
 import { useData } from './DataContext';
 import { logger } from '../utils/logger';
 import {
@@ -128,60 +133,59 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
     }, [language, isOromo]);
 
-    const getAdaptiveClass = (baseClass: string = '', oromoClass: string = ''): string => {
+    const [registryVersion, setRegistryVersion] = useState(0);
+    useEffect(() => subscribeTranslationRegistry(() => {
+        setRegistryVersion(v => v + 1);
+    }), []);
+
+    const getAdaptiveClass = useCallback((baseClass: string = '', oromoClass: string = ''): string => {
         if (isOromo) {
             return oromoClass ? `${baseClass} ${oromoClass}`.trim() : `${baseClass} lang-or-adaptive`.trim();
         }
         return baseClass;
-    };
+    }, [isOromo]);
 
-    const formatCurrency = (amount: number | undefined | null): string => {
+    const formatCurrency = useCallback((amount: number | undefined | null): string => {
         return formatLocalizedPrice(amount, currency);
-    };
+    }, [currency]);
 
-    const t = (path: string, params?: Record<string, string | number>): string => {
-        const keys = path.split('.');
-        let current: any = TRANSLATIONS;
+    const t = useCallback((path: string, params?: Record<string, string | number>): string => {
+        void registryVersion;
+        return resolveRegisteredTranslation(path, language, params);
+    }, [language, registryVersion]);
 
-        for (const key of keys) {
-            if (current[key] === undefined) {
-                return path; // Fallback to key
-            }
-            current = current[key];
-        }
-
-        let result = path;
-        if (typeof current === 'object' && current[language]) {
-            result = current[language];
-        } else if (typeof current === 'object' && current['en']) {
-            result = current['en'];
-        }
-
-        if (params && typeof result === 'string') {
-            for (const [paramKey, paramVal] of Object.entries(params)) {
-                result = result.replace(new RegExp(`\\{${paramKey}\\}`, 'g'), String(paramVal));
-            }
-        }
-
-        return result;
-    };
+    const contextValue = useMemo<LanguageContextType>(() => ({
+        language,
+        setLanguage,
+        t,
+        country,
+        countryProfile,
+        isKenya,
+        isEthiopia,
+        isOromo,
+        availableLanguages,
+        currency,
+        currencySymbol,
+        formatCurrency,
+        getAdaptiveClass
+    }), [
+        language,
+        setLanguage,
+        t,
+        country,
+        countryProfile,
+        isKenya,
+        isEthiopia,
+        isOromo,
+        availableLanguages,
+        currency,
+        currencySymbol,
+        formatCurrency,
+        getAdaptiveClass
+    ]);
 
     return (
-        <LanguageContext.Provider value={{
-            language,
-            setLanguage,
-            t,
-            country,
-            countryProfile,
-            isKenya,
-            isEthiopia,
-            isOromo,
-            availableLanguages,
-            currency,
-            currencySymbol,
-            formatCurrency,
-            getAdaptiveClass
-        }}>
+        <LanguageContext.Provider value={contextValue}>
             {children}
         </LanguageContext.Provider>
     );
@@ -191,24 +195,7 @@ const fallbackLanguageContext: LanguageContextType = {
     language: 'en',
     setLanguage: () => {},
     t: (path: string, params?: Record<string, string | number>): string => {
-        const keys = path.split('.');
-        let current: any = TRANSLATIONS;
-        for (const key of keys) {
-            if (!current || current[key] === undefined) {
-                return path;
-            }
-            current = current[key];
-        }
-        let result = path;
-        if (typeof current === 'object' && current['en']) {
-            result = current['en'];
-        }
-        if (params && typeof result === 'string') {
-            for (const [paramKey, paramVal] of Object.entries(params)) {
-                result = result.replace(new RegExp(`\\{${paramKey}\\}`, 'g'), String(paramVal));
-            }
-        }
-        return result;
+        return resolveRegisteredTranslation(path, 'en', params);
     },
     country: 'ET',
     countryProfile: getCountryProfile('ET'),

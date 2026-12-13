@@ -38,6 +38,10 @@ import { filterBySite, isMultiSiteRole } from '../utils/locationAccess';
 import { useInventoryOverviewData } from '../hooks/useInventoryOverviewData';
 import { isAdminSite } from '../utils/countryAdmin';
 import { getCountryProfile, Country } from '../utils/localization';
+import { inventory } from '../utils/translations/inventory';
+import { registerTranslationNamespace } from '../utils/translations/registry';
+
+registerTranslationNamespace('inventory', inventory as Record<string, unknown>);
 // Constants
 import { CURRENCY_SYMBOL } from '../constants';
 import { logger } from '../utils/logger';

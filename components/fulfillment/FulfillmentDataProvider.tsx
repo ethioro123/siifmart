@@ -2,7 +2,8 @@ import { useFacilityZones } from '../../hooks/useFacilityZones';
 import {getFulfillmentTransferPage} from '../../services/fulfillment-transfer-queue.service';
 import {useFulfillmentQueuePaging,fulfillmentQueueWorker} from '../../hooks/useFulfillmentQueuePaging';
 import { useScopedJobHistory } from '../../hooks/useScopedJobHistory';
-import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useMemo } from 'react';
+import { useFulfillmentDataDemand, useHasFulfillmentDataDemand } from '../../hooks/useFulfillmentDataDemand';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useMemo, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     WMSJob, JobItem, TransferRecord, JobAssignment,
@@ -112,10 +113,15 @@ export const FulfillmentDataProvider = ({ children }: { children: ReactNode }) =
     const [jobAssignments, setJobAssignments] = useState<JobAssignment[]>([]);
     const [barcodeApprovals, setBarcodeApprovals] = useState<BarcodeApproval[]>([]);
     const [refreshCounter, setRefreshCounter] = useState(0);
-    const zoneQuery = useFacilityZones(activeSiteId, effectiveCountry || settings?.country || '', user?.id, refreshCounter);
+    const hasDemand = useHasFulfillmentDataDemand();
+    const zoneQuery = useFacilityZones(activeSiteId, effectiveCountry || settings?.country || '', hasDemand ? user?.id : undefined, refreshCounter);
     const zones = zoneQuery.data || [];
     const queueWorker=fulfillmentQueueWorker(user,employees);
     const {initialize,failInitial,loadMoreJobs,queueHasMore,queueLoading,queueError}=useFulfillmentQueuePaging(activeSiteId,effectiveCountry||settings?.country||'',queueWorker,user?.id,setJobs,setJobAssignments,setTransfers);
+    const employeesRef = useRef(employees);
+    employeesRef.current = employees;
+    const addNotificationRef = useRef(addNotification);
+    addNotificationRef.current = addNotification;
     const siteFilteredEmployees = useMemo(() => {
         if (!activeSiteId) return [];
         return employees.filter((e: any) => {
@@ -130,7 +136,7 @@ export const FulfillmentDataProvider = ({ children }: { children: ReactNode }) =
      * Clears stale cache and fetches completed/cancelled jobs on demand.
      */
     useEffect(() => {
-        if (!activeSiteId) return;
+        if (!activeSiteId || !hasDemand) return;
         if (!user?.id) {
             setJobs([]);
             setTransfers([]);
@@ -166,21 +172,22 @@ export const FulfillmentDataProvider = ({ children }: { children: ReactNode }) =
                     if(cancelled)return;
                     setJobAssignments([]);
                     logger.error('FulfillmentDataProvider', 'Failed to load active job assignments', assignmentError);
-                    addNotification('alert', 'Job assignments could not be loaded.');
+                    addNotificationRef.current('alert', 'Job assignments could not be loaded.');
                 }
                 setBarcodeApprovals(loadedApprovals);
             } catch (error) {
                 if(cancelled)return;failInitial();
                 logger.error('FulfillmentDataProvider', "Failed to load fulfillment data", error);
-                addNotification('alert', 'Failed to load fulfillment data');
+                addNotificationRef.current('alert', 'Failed to load fulfillment data');
             }
         };
         loadFulfillmentData();
         return ()=>{cancelled=true;};
-    }, [activeSiteId, effectiveCountry, refreshCounter, user?.email, user?.id, user?.name, user?.employeeId, user?.role]);
+    }, [activeSiteId, effectiveCountry, refreshCounter, hasDemand, user?.email, user?.id, user?.name, user?.employeeId, user?.role]);
     useEffect(() => {
-        if (!activeSiteId || !user?.id) return;
-        const currentWorker = employees.find((e: any) =>
+        if (!activeSiteId || !user?.id || !hasDemand) return;
+        const currentEmployees = employeesRef.current;
+        const currentWorker = currentEmployees.find((e: any) =>
             (user?.email && e.email === user.email) ||
             (user?.name && e.name?.toLowerCase() === user.name.toLowerCase()) ||
             (user?.employeeId && e.id === user.employeeId) ||
@@ -205,7 +212,7 @@ export const FulfillmentDataProvider = ({ children }: { children: ReactNode }) =
                     }
                     if (currentWorkerId && mapped.assignedTo === currentWorkerId) {
                         try { playBeep('success'); } catch {}
-                        addNotification('info', `New job assigned: ${mapped.jobNumber || mapped.type}`);
+                        addNotificationRef.current('info', `New job assigned: ${mapped.jobNumber || mapped.type}`);
                     }
                     queryClient.invalidateQueries({ queryKey: ['jobs'] });
                 }
@@ -231,7 +238,7 @@ export const FulfillmentDataProvider = ({ children }: { children: ReactNode }) =
                     });
                     if (currentWorkerId && mapped.assignedTo === currentWorkerId && !wasAssignedToMeBefore) {
                         try { playBeep('success'); } catch {}
-                        addNotification('info', `Job assigned to you: ${mapped.jobNumber || mapped.type}`);
+                        addNotificationRef.current('info', `Job assigned to you: ${mapped.jobNumber || mapped.type}`);
                     }
                     queryClient.invalidateQueries({ queryKey: ['jobs'] });
                 }
@@ -317,7 +324,7 @@ export const FulfillmentDataProvider = ({ children }: { children: ReactNode }) =
             logger.debug('FulfillmentDataProvider', 'Unsubscribing from fulfillment real-time updates...');
             realtimeService.unsubscribeAll(subscriptions);
         };
-    }, [activeSiteId, employees, user?.id, user?.email, user?.name, user?.employeeId, queryClient, addNotification]);
+    }, [activeSiteId, hasDemand, user?.id, user?.email, user?.name, user?.employeeId, queryClient]);
     const { assignJob, unassignJob, updateJobItem, updateJobStatus, updateJob, autoAssignJobs, autoUnassignJobs } = useJobActions({
         jobs, jobAssignments, employees: siteFilteredEmployees, user,
         setJobs, setJobAssignments, addNotification, queryClient, activeSiteId
@@ -340,7 +347,7 @@ export const FulfillmentDataProvider = ({ children }: { children: ReactNode }) =
         transfers, sites,
         setJobs, setTransfers, addNotification, logSystemEvent
     });
-    const approveBarcode = async (id: string, userId: string) => {
+    const approveBarcode = useCallback(async (id: string, userId: string) => {
         try {
             await barcodeApprovalsService.approve(id, userId);
             setBarcodeApprovals(prev => prev.filter(b => b.id !== id));
@@ -350,8 +357,8 @@ export const FulfillmentDataProvider = ({ children }: { children: ReactNode }) =
             logger.error('FulfillmentDataProvider', 'caught error', e as Error);
             addNotification('alert', 'Failed to approve barcode');
         }
-    };
-    const rejectBarcode = async (id: string, userId: string, reason: string) => {
+    }, [addNotification, refreshInfo]);
+    const rejectBarcode = useCallback(async (id: string, userId: string, reason: string) => {
         try {
             await barcodeApprovalsService.reject(id, userId, reason);
             setBarcodeApprovals(prev => prev.filter(b => b.id !== id));
@@ -360,44 +367,59 @@ export const FulfillmentDataProvider = ({ children }: { children: ReactNode }) =
             logger.error('FulfillmentDataProvider', 'caught error', e as Error);
             addNotification('alert', 'Failed to reject barcode');
         }
-    };
+    }, [addNotification]);
+    const contextValue = useMemo<FulfillmentDataContextType>(() => ({
+        jobs,
+        historicalJobs, historyError, historyLoading, historyHasMore, loadMoreHistory,
+        loadMoreJobs, queueHasMore, queueLoading, queueError,
+        transfers,
+        jobAssignments,
+        zones, zonesLoading: zoneQuery.isLoading, zonesError: zoneQuery.isError,
+        barcodeApprovals,
+        assignJob,
+        unassignJob,
+        updateJobItem,
+        updateJobStatus,
+        updateJob,
+        autoAssignJobs,
+        autoUnassignJobs,
+        completeJob,
+        resetJob,
+        fixBrokenJobs,
+        createPutawayJob,
+        deleteJob,
+        loadHistoricalJobs,
+        receivePO,
+        receivePOSplit,
+        requestTransfer,
+        shipTransfer,
+        receiveTransfer,
+        approveBarcode,
+        finalizePO,
+        rejectBarcode,
+        refreshJobs
+    }), [
+        jobs,
+        historicalJobs, historyError, historyLoading, historyHasMore, loadMoreHistory,
+        loadMoreJobs, queueHasMore, queueLoading, queueError,
+        transfers,
+        jobAssignments,
+        zones, zoneQuery.isLoading, zoneQuery.isError,
+        barcodeApprovals,
+        assignJob, unassignJob, updateJobItem, updateJobStatus, updateJob,
+        autoAssignJobs, autoUnassignJobs, completeJob, resetJob, fixBrokenJobs,
+        createPutawayJob, deleteJob, loadHistoricalJobs, receivePO, receivePOSplit,
+        requestTransfer, shipTransfer, receiveTransfer, approveBarcode, finalizePO,
+        rejectBarcode, refreshJobs
+    ]);
     return (
-        <FulfillmentDataContext.Provider value={{
-            jobs,
-            historicalJobs,historyError,historyLoading,historyHasMore,loadMoreHistory,
-            loadMoreJobs,queueHasMore,queueLoading,queueError,
-            transfers,
-            jobAssignments,
-            zones, zonesLoading: zoneQuery.isLoading, zonesError: zoneQuery.isError,
-            barcodeApprovals,
-            assignJob,
-            unassignJob,
-            updateJobItem,
-            updateJobStatus,
-            updateJob,
-            autoAssignJobs,
-            autoUnassignJobs,
-            completeJob,
-            resetJob,
-            fixBrokenJobs,
-            createPutawayJob,
-            deleteJob,
-            loadHistoricalJobs,
-            receivePO,
-            receivePOSplit,
-            requestTransfer,
-            shipTransfer,
-            receiveTransfer,
-            approveBarcode,
-            finalizePO,
-            rejectBarcode,
-            refreshJobs
-        }}>
+        <FulfillmentDataContext.Provider value={contextValue}>
             {children}
         </FulfillmentDataContext.Provider>
     );
 };
 export const useFulfillmentData = () => {
+    useFulfillmentDataDemand(true);
     const context = useContext(FulfillmentDataContext);
     if (context === undefined) {
         throw new Error('useFulfillmentData must be used within a FulfillmentDataProvider');

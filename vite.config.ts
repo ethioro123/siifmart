@@ -200,11 +200,47 @@ export default defineConfig(({ mode }) => {
             ]
           },
           workbox: {
-            maximumFileSizeToCacheInBytes: 6000000,
+            maximumFileSizeToCacheInBytes: 3000000,
+            globPatterns: ['index.html', 'manifest.webmanifest', 'favicon.svg', 'assets/app-*.{js,css}', 'assets/vendor-react-*.js'],
             cleanupOutdatedCaches: true,
             clientsClaim: false,
             skipWaiting: false,
             navigateFallback: '/index.html',
+            runtimeCaching: [
+              {
+                urlPattern: ({ url }) => url.pathname.startsWith('/assets/'),
+                handler: 'CacheFirst',
+                options: {
+                  cacheName: 'siifmart-lazy-assets',
+                  expiration: {
+                    maxEntries: 120,
+                    maxAgeSeconds: 60 * 60 * 24 * 30
+                  }
+                }
+              },
+              {
+                urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+                handler: 'StaleWhileRevalidate',
+                options: {
+                  cacheName: 'google-fonts-css',
+                  expiration: {
+                    maxEntries: 5,
+                    maxAgeSeconds: 60 * 60 * 24 * 30
+                  }
+                }
+              },
+              {
+                urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+                handler: 'CacheFirst',
+                options: {
+                  cacheName: 'google-fonts-woff2',
+                  expiration: {
+                    maxEntries: 12,
+                    maxAgeSeconds: 60 * 60 * 24 * 365
+                  }
+                }
+              }
+            ]
           },
           devOptions: {
             enabled: false
@@ -221,6 +257,23 @@ export default defineConfig(({ mode }) => {
         input: {
           app: path.resolve(__dirname, 'index.html'),
         },
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) {
+              return 'vendor-react';
+            }
+            if (id.includes('/node_modules/@supabase/')) {
+              return 'vendor-supabase';
+            }
+            if (id.includes('/node_modules/@tanstack/')) {
+              return 'vendor-query';
+            }
+            if (id.includes('/node_modules/lucide-react/')) {
+              return 'vendor-icons';
+            }
+          }
+        }
       },
     },
     optimizeDeps: {

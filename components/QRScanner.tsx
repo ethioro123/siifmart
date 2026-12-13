@@ -136,7 +136,7 @@ export const QRScanner: React.FC<QRScannerProps> = ({
                     }
                 }
             } catch (err) {
-                logger.debug('QRScanner', 'Frame scan skipped', err);
+                logger.debug('QRScanner', 'Frame scan skipped', { err });
             }
 
             scheduleNextScan();

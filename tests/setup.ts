@@ -1,8 +1,14 @@
-import '@testing-library/jest-dom';
-import { expect, afterEach } from 'vitest';
+import '@testing-library/jest-dom/vitest';
+import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { TRANSLATIONS } from '../utils/translations';
+import { registerAllTranslationNamespaces } from '../utils/translations/registry';
+
+registerAllTranslationNamespaces(TRANSLATIONS);
 
 // Cleanup after each test case
 afterEach(() => {
-    cleanup();
+    if (typeof document !== 'undefined') {
+        cleanup();
+    }
 });

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
-import { motion, useAnimationControls } from 'framer-motion';
 import { AlertTriangle, CheckCircle2, Info, X, ChevronDown, FileText } from 'lucide-react';
 import type { NotificationToastItem } from '../../services/notification-bus';
 
@@ -85,9 +84,9 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({ item, onDism
   const theme = isError ? THEMES.error : isWarning ? THEMES.warning : isSuccess ? THEMES.success : THEMES.info;
   const IconComponent = theme.Icon;
 
-  // The countdown runs as a single GPU-driven animation (scaleX) plus one timeout.
+  // The countdown runs as a single CSS GPU animation (scaleX) plus one timeout.
   // No per-frame React state, so the card never re-renders while counting down.
-  const controls = useAnimationControls();
+  const progressRef = useRef<HTMLDivElement>(null);
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
   const remainingRef = useRef(duration);
@@ -106,16 +105,20 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({ item, onDism
     startedAtRef.current = Date.now();
     clearTimer();
     timerRef.current = setTimeout(() => dismissRef.current(item.id), remainingRef.current);
-    controls.start({ scaleX: 0, transition: { duration: remainingRef.current / 1000, ease: 'linear' } });
-  }, [controls, item.id]);
+    if (progressRef.current) {
+      progressRef.current.style.animationPlayState = 'running';
+    }
+  }, [item.id]);
 
   const pause = useCallback(() => {
     if (pausedRef.current) return;
     pausedRef.current = true;
     clearTimer();
     remainingRef.current = Math.max(0, remainingRef.current - (Date.now() - startedAtRef.current));
-    controls.stop();
-  }, [controls]);
+    if (progressRef.current) {
+      progressRef.current.style.animationPlayState = 'paused';
+    }
+  }, []);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -235,10 +238,16 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({ item, onDism
 
       {/* Countdown progress: pauses on hover/focus, resumes where it left off */}
       <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--theme-bg-subtle)] bg-[color-mix(in_srgb,var(--theme-bg-card)_10%,transparent)]" aria-hidden="true">
-        <motion.div
+        <div
+          ref={progressRef}
           className={`h-full origin-left will-change-transform ${theme.progress}`}
-          initial={{ scaleX: 1 }}
-          animate={controls}
+          style={{
+            animationName: 'notif-countdown',
+            animationDuration: `${duration}ms`,
+            animationTimingFunction: 'linear',
+            animationFillMode: 'forwards',
+            animationPlayState: typeof document !== 'undefined' && document.hidden ? 'paused' : 'running'
+          }}
         />
       </div>
     </div>

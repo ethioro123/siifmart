@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
     Check, Filter, Grid, History as HistoryIcon, Map as MapIcon, User as UserIcon,
     AlertTriangle, Loader2, ArrowRight
@@ -34,6 +34,11 @@ import { logger } from '../utils/logger';
 import { useSearchParams } from 'react-router-dom';
 import { getDefaultFulfillmentTab, getVisibleFulfillmentTabs } from '../utils/fulfillmentTabPermissions';
 
+import { warehouse } from '../utils/translations/warehouse';
+import { registerTranslationNamespace } from '../utils/translations/registry';
+
+registerTranslationNamespace('warehouse', warehouse as Record<string, unknown>);
+
 type OpTab = 'DOCKS' | 'RECEIVE' | 'PUTAWAY' | 'PICK' | 'PACK' | 'REPLENISH' | 'COUNT' | 'WASTE' | 'RETURNS' | 'ASSIGN' | 'LABELS' | 'TRANSFER' | 'DRIVER';
 
 
@@ -63,9 +68,9 @@ export default function WarehouseOperations() {
 
     const { workerPoints, getWorkerPoints, getLeaderboard } = useGamification();
 
-    const refreshOperationalData = async () => {
+    const refreshOperationalData = useCallback(async () => {
         await refreshData(['products', 'orders', 'movements']);
-    };
+    }, [refreshData]);
 
     const adjustStockMutation = useAdjustStockMutation();
     const relocateProductMutation = useRelocateProductMutation();
@@ -96,7 +101,7 @@ export default function WarehouseOperations() {
         return map;
     }, [orders, sales, transfers]);
 
-    const resolveOrderRef = (ref: string | undefined): string => {
+    const resolveOrderRef = useCallback((ref: string | undefined): string => {
         if (!ref) return '';
         // Try direct lookup
         const found = poNumberMap.get(ref.toLowerCase());
@@ -107,7 +112,7 @@ export default function WarehouseOperations() {
             return ref.slice(-4).toUpperCase();
         }
         return ref;
-    };
+    }, [poNumberMap]);
 
 
     // --- SHARED FILTRATION & PAGINATION STATES ---
@@ -201,14 +206,14 @@ export default function WarehouseOperations() {
         }
     }, [user?.role, user?.id, searchParams, visibleTabs, defaultRoleTab, activeTab]);
 
-    const handleSelectTab = (tab: OpTab) => {
+    const handleSelectTab = useCallback((tab: OpTab) => {
         setActiveTab(tab);
         setSearchParams(prev => {
             const next = new URLSearchParams(prev);
             next.set('tab', tab);
             return next;
         }, { replace: true });
-    };
+    }, [setSearchParams]);
 
     const [selectedJob, setSelectedJob] = useState<WMSJob | null>(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -307,7 +312,7 @@ export default function WarehouseOperations() {
     // --- RENDERERS ---
 
     // ScannerInterface extracted to ../components/fulfillment/ScannerInterface.tsx
-    const contextValue: any = {
+    const contextValue: any = useMemo(() => ({
         user,
         activeSite,
         sites,
@@ -377,7 +382,18 @@ export default function WarehouseOperations() {
         setReceivingPO,
         refreshJobs,
         fixBrokenJobs
-    };
+    }), [
+        user, activeSite, sites, products, allProducts, orders, sales, movements, transfers,
+        employees, jobs, settings, workerPoints, getWorkerPoints, getLeaderboard, jobAssignments,
+        refreshOperationalData, addNotification, receivePO, receivePOSplit, finalizePO,
+        assignJob, updateJobItem, completeJob, resetJob, addProduct, updateJobStatus,
+        logSystemEvent, processReturn, deleteJob, t, adjustStockMutation, relocateProductMutation,
+        putawayStock, zones, zonesLoading, zonesError, filteredJobs, filteredProducts,
+        filteredEmployees, filteredMovements, historicalJobs, loadHistoricalJobs,
+        resolveOrderRef, canApprove, isMultiSiteRole, isHQ, needsSiteSelection, handleStartJob,
+        activeTab, handleSelectTab, selectedJob, isDetailsOpen, isSubmitting, setIsSubmitting,
+        showPointsPopup, earnedPoints, isScannerMode, receivingPO, refreshJobs, fixBrokenJobs
+    ]);
 
 
 

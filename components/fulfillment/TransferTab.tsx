@@ -5,18 +5,19 @@ import {
 import {
     WMSJob, JobItem, PurchaseOrder, ReceivingItem, TransferRecord, Product, Site, User
 } from '../../types';
-import { TransferRequestModal } from './transfer/TransferRequestModal';
-import { BulkDistributionModal } from './transfer/BulkDistributionModal';
-import { SmartReplenishModal } from './transfer/SmartReplenishModal';
 import { TransferHistory } from './transfer/TransferHistory';
 import { TransferHeader } from './transfer/TransferHeader';
 import { TransferActiveList } from './transfer/TransferActiveList';
 import { TransferReceiving } from './transfer/TransferReceiving';
 import { TransferJobDetails } from './transfer/TransferJobDetails';
-import { QRScanner } from '../QRScanner';
-import { DiscrepancyResolutionModal } from './DiscrepancyResolutionModal';
 import { logger } from '../../utils/logger';
 import { useLanguage } from '../../contexts/LanguageContext';
+
+const TransferRequestModal = React.lazy(() => import('./transfer/TransferRequestModal').then(m => ({ default: m.TransferRequestModal })));
+const BulkDistributionModal = React.lazy(() => import('./transfer/BulkDistributionModal').then(m => ({ default: m.BulkDistributionModal })));
+const SmartReplenishModal = React.lazy(() => import('./transfer/SmartReplenishModal').then(m => ({ default: m.SmartReplenishModal })));
+const DiscrepancyResolutionModal = React.lazy(() => import('./DiscrepancyResolutionModal').then(m => ({ default: m.DiscrepancyResolutionModal })));
+const QRScanner = React.lazy(() => import('../QRScanner').then(m => ({ default: m.QRScanner })));
 
 interface TransferTabProps {
     activeTab: 'TRANSFER';
@@ -366,64 +367,82 @@ export const TransferTab: React.FC<TransferTabProps> = ({
             )}
 
             {/* Modals */}
-            <TransferRequestModal
-                isOpen={showTransferCenter && transferCenterTab === 'request'}
-                onClose={() => setShowTransferCenter(false)}
-                sites={sites}
-                products={products}
-                allProducts={allProducts}
-                user={user}
-                activeSite={activeSite}
-                wmsJobsService={wmsJobsService}
-                addNotification={addNotification}
-                refreshData={refreshData}
-                renderTabs={renderTransferCenterTabs}
-            />
+            {showTransferCenter && transferCenterTab === 'request' && (
+                <React.Suspense fallback={null}>
+                    <TransferRequestModal
+                        isOpen={true}
+                        onClose={() => setShowTransferCenter(false)}
+                        sites={sites}
+                        products={products}
+                        allProducts={allProducts}
+                        user={user}
+                        activeSite={activeSite}
+                        wmsJobsService={wmsJobsService}
+                        addNotification={addNotification}
+                        refreshData={refreshData}
+                        renderTabs={renderTransferCenterTabs}
+                    />
+                </React.Suspense>
+            )}
 
-            <BulkDistributionModal
-                isOpen={showTransferCenter && transferCenterTab === 'bulk'}
-                onClose={() => setShowTransferCenter(false)}
-                sites={sites}
-                products={products}
-                allProducts={allProducts}
-                user={user}
-                activeSite={activeSite}
-                wmsJobsService={wmsJobsService}
-                addNotification={addNotification}
-                refreshData={refreshData}
-                logSystemEvent={logSystemEvent}
-                renderTabs={renderTransferCenterTabs}
-            />
+            {showTransferCenter && transferCenterTab === 'bulk' && (
+                <React.Suspense fallback={null}>
+                    <BulkDistributionModal
+                        isOpen={true}
+                        onClose={() => setShowTransferCenter(false)}
+                        sites={sites}
+                        products={products}
+                        allProducts={allProducts}
+                        user={user}
+                        activeSite={activeSite}
+                        wmsJobsService={wmsJobsService}
+                        addNotification={addNotification}
+                        refreshData={refreshData}
+                        logSystemEvent={logSystemEvent}
+                        renderTabs={renderTransferCenterTabs}
+                    />
+                </React.Suspense>
+            )}
 
-            <SmartReplenishModal
-                isOpen={showTransferCenter && transferCenterTab === 'smart'}
-                onClose={() => setShowTransferCenter(false)}
-                sites={sites}
-                products={products}
-                allProducts={allProducts}
-                user={user}
-                wmsJobsService={wmsJobsService}
-                productsService={productsService}
-                addNotification={addNotification}
-                refreshData={refreshData}
-                renderTabs={renderTransferCenterTabs}
-            />
+            {showTransferCenter && transferCenterTab === 'smart' && (
+                <React.Suspense fallback={null}>
+                    <SmartReplenishModal
+                        isOpen={true}
+                        onClose={() => setShowTransferCenter(false)}
+                        sites={sites}
+                        products={products}
+                        allProducts={allProducts}
+                        user={user}
+                        wmsJobsService={wmsJobsService}
+                        productsService={productsService}
+                        addNotification={addNotification}
+                        refreshData={refreshData}
+                        renderTabs={renderTransferCenterTabs}
+                    />
+                </React.Suspense>
+            )}
 
-            <DiscrepancyResolutionModal isOpen={discrepancyModalOpen} onClose={() => setDiscrepancyModalOpen(false)} job={discrepancyJob!} item={discrepancyItem} currentUser={user} refreshData={refreshData} activeSite={activeSite} />
+            {discrepancyModalOpen && Boolean(discrepancyJob) && (
+                <React.Suspense fallback={null}>
+                    <DiscrepancyResolutionModal isOpen={true} onClose={() => setDiscrepancyModalOpen(false)} job={discrepancyJob!} item={discrepancyItem} currentUser={user} refreshData={refreshData} activeSite={activeSite} />
+                </React.Suspense>
+            )}
 
             {isQRScannerOpen && (
-                <QRScanner
-                    onScan={(data) => {
-                        if (qrScannerMode === 'location') handleLocationSelect(data);
-                        else {
-                            setScannedItem(data);
-                            handleItemScan();
-                        }
-                    }}
-                    onClose={() => setIsQRScannerOpen(false)}
-                    title={qrScannerMode === 'location' ? 'Scan Location' : 'Scan Product'}
-                    description={qrScannerMode === 'location' ? 'Scan product barcode' : 'Scan product barcode'}
-                />
+                <React.Suspense fallback={null}>
+                    <QRScanner
+                        onScan={(data) => {
+                            if (qrScannerMode === 'location') handleLocationSelect(data);
+                            else {
+                                setScannedItem(data);
+                                handleItemScan();
+                            }
+                        }}
+                        onClose={() => setIsQRScannerOpen(false)}
+                        title={qrScannerMode === 'location' ? 'Scan Location' : 'Scan Product'}
+                        description={qrScannerMode === 'location' ? 'Scan product barcode' : 'Scan product barcode'}
+                    />
+                </React.Suspense>
             )}
 
             {/* Job Details Modal */}

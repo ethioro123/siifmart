@@ -15,14 +15,15 @@ import { logger } from '../../utils/logger';
 import { calculateWarehousePoints } from '../../utils/warehouseGamification';
 import { checkAndSyncPOCompletion } from './receive/utils/poCompletionHelper';
 import { useCompletePickJob } from '../../hooks/useCompletePickJob';
+import { resolveRegisteredTranslation } from '../../utils/translations/registry';
+import type { Language } from '../../utils/translations/types';
 
 
 // Helper for translations
 const getTranslation = (path: string): string => {
     try {
-        const { TRANSLATIONS } = require('../../utils/translations');
-        const lang = localStorage.getItem('language') || 'en';
-        return path.split('.').reduce((acc: any, key) => acc?.[key], TRANSLATIONS[lang as keyof typeof TRANSLATIONS] || TRANSLATIONS.en) || path;
+        const lang = (localStorage.getItem('siifmart_language') || localStorage.getItem('language') || 'en') as Language;
+        return resolveRegisteredTranslation(path, lang);
     } catch { return path; }
 };
 

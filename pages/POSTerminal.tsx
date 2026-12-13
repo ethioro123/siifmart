@@ -11,6 +11,10 @@ import { POSModals } from '../components/pos/POSModals';
 import { Store } from 'lucide-react';
 import Logo from '../components/Logo';
 import { WorkspaceModalDesignProvider } from '../components/Modal';
+import { pos } from '../utils/translations/pos';
+import { registerTranslationNamespace } from '../utils/translations/registry';
+
+registerTranslationNamespace('pos', pos as Record<string, unknown>);
 
 const POSTerminalContent: React.FC = () => {
   const { needsStoreSelection, setReturnSearchId, setIsReturnModalOpen } = usePOS();

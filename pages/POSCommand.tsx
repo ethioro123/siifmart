@@ -26,6 +26,12 @@ import { SafeLedgerModal } from '../components/pos-command/modals/SafeLedgerModa
 import { POSCommandCharts } from '../components/pos-command/layout/POSCommandCharts';
 import { RecentTransactions } from '../components/pos-command/layout/RecentTransactions';
 import { WorkspaceModalDesignProvider } from '../components/Modal';
+import { pos } from '../utils/translations/pos';
+import { posCommand } from '../utils/translations/posCommand';
+import { registerTranslationNamespace } from '../utils/translations/registry';
+
+registerTranslationNamespace('pos', pos as Record<string, unknown>);
+registerTranslationNamespace('posCommand', posCommand as Record<string, unknown>);
 
 // External Existing Components Used inside the layout
 import SiteRoster from '../components/SiteRoster';

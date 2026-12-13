@@ -51,10 +51,13 @@ export function useMobileScannerViewport(): MobileScannerViewport {
         };
         mediaQuery.addEventListener('change', handleMediaChange);
 
-        const handleViewportChange = () => {
+        let rafId: number | null = null;
+        const applyViewportChange = () => {
+            rafId = null;
             const vv = window.visualViewport;
             if (!vv) {
-                setViewportHeight(window.innerHeight);
+                const h = window.innerHeight;
+                setViewportHeight(prev => (prev === h ? prev : h));
                 return;
             }
 
@@ -62,12 +65,12 @@ export function useMobileScannerViewport(): MobileScannerViewport {
             const windowHeight = window.innerHeight;
             const diff = windowHeight - currentVvHeight;
 
-            setViewportHeight(currentVvHeight);
+            setViewportHeight(prev => (prev === currentVvHeight ? prev : currentVvHeight));
 
             // A difference of > 120px on mobile almost always signals an active virtual keyboard
             if (diff > 120 && window.innerWidth < 768) {
-                setIsKeyboardOpen(true);
-                setKeyboardHeight(diff);
+                setIsKeyboardOpen(prev => (prev ? prev : true));
+                setKeyboardHeight(prev => (prev === diff ? prev : diff));
                 // Ensure the focused scanner input and its location badge remain visible
                 if (activeElementRef.current) {
                     safeScrollIntoView(activeElementRef.current, {
@@ -77,9 +80,14 @@ export function useMobileScannerViewport(): MobileScannerViewport {
                     });
                 }
             } else {
-                setIsKeyboardOpen(false);
-                setKeyboardHeight(0);
+                setIsKeyboardOpen(prev => (prev ? false : prev));
+                setKeyboardHeight(prev => (prev === 0 ? prev : 0));
             }
+        };
+
+        const handleViewportChange = () => {
+            if (rafId !== null) return;
+            rafId = window.requestAnimationFrame(applyViewportChange);
         };
 
         const vv = window.visualViewport;
@@ -91,6 +99,9 @@ export function useMobileScannerViewport(): MobileScannerViewport {
         }
 
         return () => {
+            if (rafId !== null) {
+                window.cancelAnimationFrame(rafId);
+            }
             mediaQuery.removeEventListener('change', handleMediaChange);
             if (vv) {
                 vv.removeEventListener('resize', handleViewportChange);

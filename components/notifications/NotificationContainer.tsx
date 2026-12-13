@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { notificationBus, NotificationToastItem } from '../../services/notification-bus';
 import { NotificationCard } from './NotificationCard';
 
@@ -18,9 +17,9 @@ interface NotificationContainerProps {
 
 export const NotificationContainer: React.FC<NotificationContainerProps> = ({ toasts, onRemoveToast }) => {
   const [items, setItems] = useState<NotificationToastItem[]>([]);
-  const reduceMotion = useReducedMotion();
   const legacyRef = useRef({ toasts, onRemoveToast });
   legacyRef.current = { toasts, onRemoveToast };
+  const dragRef = useRef<{ id: string; startX: number; lastX: number; el: HTMLDivElement } | null>(null);
 
   useEffect(() => notificationBus.subscribeClear(() => {
     setItems([]);
@@ -103,28 +102,55 @@ export const NotificationContainer: React.FC<NotificationContainerProps> = ({ to
       aria-label="System Notifications"
       className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-[999999] pointer-events-none mx-auto flex max-h-[calc(100dvh-6rem)] w-auto max-w-[420px] flex-col gap-2.5 overflow-y-auto pb-2 sm:inset-x-auto sm:right-6 sm:top-20 sm:mx-0 sm:w-[420px] sm:gap-3"
     >
-      <AnimatePresence mode="popLayout" initial={false}>
-        {items.map(item => (
-          <motion.div
-            key={item.id}
-            layout="position"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 48, scale: 0.96 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0, transition: { duration: 0.01 } } : { opacity: 0, x: 64, scale: 0.96, transition: { duration: 0.18, ease: 'easeIn' } }}
-            transition={reduceMotion ? { duration: 0.01 } : { type: 'spring', stiffness: 380, damping: 32, mass: 0.8 }}
-            drag="x"
-            dragDirectionLock
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={{ left: 0.1, right: 0.7 }}
-            onDragEnd={(_, info) => {
-              if (info.offset.x > 90 || info.velocity.x > 500) handleDismiss(item.id);
-            }}
-            className="w-full touch-pan-y will-change-transform"
-          >
-            <NotificationCard item={item} onDismiss={handleDismiss} />
-          </motion.div>
-        ))}
-      </AnimatePresence>
+      {items.map(item => (
+        <div
+          key={item.id}
+          onPointerDown={(e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            dragRef.current = {
+              id: item.id,
+              startX: e.clientX,
+              lastX: e.clientX,
+              el: e.currentTarget
+            };
+            e.currentTarget.style.transition = 'none';
+          }}
+          onPointerMove={(e) => {
+            const drag = dragRef.current;
+            if (!drag || drag.id !== item.id) return;
+            drag.lastX = e.clientX;
+            const dx = Math.max(0, e.clientX - drag.startX);
+            if (dx > 4) {
+              drag.el.style.transform = `translate3d(${dx}px, 0, 0)`;
+              drag.el.style.opacity = String(Math.max(0.2, 1 - dx / 220));
+            }
+          }}
+          onPointerUp={() => {
+            const drag = dragRef.current;
+            if (!drag || drag.id !== item.id) return;
+            const dx = drag.lastX - drag.startX;
+            dragRef.current = null;
+            if (dx > 90) {
+              handleDismiss(item.id);
+              return;
+            }
+            drag.el.style.transition = 'transform 180ms ease-out, opacity 180ms ease-out';
+            drag.el.style.transform = '';
+            drag.el.style.opacity = '';
+          }}
+          onPointerCancel={() => {
+            const drag = dragRef.current;
+            if (!drag || drag.id !== item.id) return;
+            dragRef.current = null;
+            drag.el.style.transition = 'transform 180ms ease-out, opacity 180ms ease-out';
+            drag.el.style.transform = '';
+            drag.el.style.opacity = '';
+          }}
+          className="w-full touch-pan-y motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-6 duration-200"
+        >
+          <NotificationCard item={item} onDismiss={handleDismiss} />
+        </div>
+      ))}
     </div>
   );
 };

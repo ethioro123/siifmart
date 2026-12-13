@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
 import { NotificationCard } from './notifications/NotificationCard';
 import type { NotificationToastItem } from '../services/notification-bus';
 
@@ -31,13 +30,9 @@ export default function Toast({ message, type = 'info', duration, onClose, title
 
   return (
     <div className="fixed top-20 right-4 sm:right-6 z-[999999] pointer-events-none max-w-[420px] w-[calc(100vw-2rem)] sm:w-[420px]">
-      <motion.div
-        initial={{ opacity: 0, x: 48, scale: 0.96 }}
-        animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 32, mass: 0.8 }}
-      >
+      <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-6 duration-200">
         <NotificationCard item={item} onDismiss={() => onClose()} />
-      </motion.div>
+      </div>
     </div>
   );
 }
