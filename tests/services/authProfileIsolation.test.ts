@@ -1,9 +1,19 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { User } from '@supabase/supabase-js';
 import { authService, type UserProfile } from '../../services/auth.service';
-import { employeesService } from '../../services/supabase.service';
-vi.mock('../../lib/supabase', () => ({ supabase: { auth: { signOut: vi.fn(async () => ({ error: null })) } } }));
-vi.mock('../../services/supabase.service', () => ({ employeesService: { getByEmail: vi.fn() } }));
+const { from, select, eq, maybeSingle, signOut } = vi.hoisted(() => {
+    const maybeSingle = vi.fn();
+    const eq = vi.fn(() => ({ maybeSingle }));
+    const select = vi.fn(() => ({ eq }));
+    return {
+        from: vi.fn(() => ({ select })),
+        select,
+        eq,
+        maybeSingle,
+        signOut: vi.fn(async () => ({ error: null }))
+    };
+});
+vi.mock('../../lib/supabase', () => ({ supabase: { from, auth: { signOut } } }));
 vi.mock('../../services/local-logs.service', () => ({ systemLogsService: { logSecurity: vi.fn() } }));
 const current: User = { id: 'worker-b', email: 'worker-b@example.invalid', app_metadata: {}, user_metadata: {}, aud: 'authenticated', created_at: '' };
 const cached: UserProfile = { id: 'worker-a', employeeId: 'worker-a', email: 'worker-a@example.invalid', name: 'Previous worker', role: 'group_ceo' };
@@ -11,11 +21,12 @@ beforeEach(() => {
     vi.stubGlobal('navigator', { onLine: true });
     vi.stubGlobal('localStorage', { getItem: vi.fn(() => JSON.stringify(cached)), setItem: vi.fn(), removeItem: vi.fn() });
     vi.spyOn(authService, 'getCurrentUser').mockResolvedValue(current);
-    vi.mocked(employeesService.getByEmail).mockReset();
+    vi.clearAllMocks();
+    maybeSingle.mockReset();
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 it('does not return another worker from cache after an online profile failure', async () => {
-    vi.mocked(employeesService.getByEmail).mockRejectedValue(new Error('Profile unavailable'));
+    maybeSingle.mockResolvedValue({ data: null, error: new Error('Profile unavailable') });
     expect(await authService.getCurrentAuthUser()).toBeNull();
 });
 it('does not restore any cached identity without a current offline session', async () => {
@@ -25,20 +36,31 @@ it('does not restore any cached identity without a current offline session', asy
 });
 it('rejects another worker cache offline instead of falling back after a failed lookup', async () => {
     vi.stubGlobal('navigator', { onLine: false });
-    vi.mocked(employeesService.getByEmail).mockRejectedValue(new Error('Offline'));
+    maybeSingle.mockRejectedValue(new Error('Offline'));
     expect(await authService.getCurrentAuthUser()).toBeNull();
 });
 it('retains offline access only for the matching session identity', async () => {
     vi.stubGlobal('navigator', { onLine: false });
     vi.mocked(authService.getCurrentUser).mockResolvedValue({ ...current, id: cached.id });
     expect(await authService.getCurrentAuthUser()).toEqual(cached);
-    expect(employeesService.getByEmail).not.toHaveBeenCalled();
+    expect(from).not.toHaveBeenCalled();
 });
 it('rejects a database profile belonging to a different auth identity', async () => {
-    vi.mocked(employeesService.getByEmail).mockResolvedValue({ id: 'worker-a', name: 'Previous worker', role: 'group_ceo', status: 'Active' } as never);
+    maybeSingle.mockResolvedValue({ data: { id: 'worker-a', name: 'Previous worker', role: 'group_ceo', status: 'Active' }, error: null });
     expect(await authService.getCurrentAuthUser()).toBeNull();
 });
 it('loads and caches a verified active employee matching the current session', async () => {
-    vi.mocked(employeesService.getByEmail).mockResolvedValue({ id: current.id, name: 'Current worker', role: 'picker', status: 'Active', siteId: 'warehouse-b' } as never);
-    expect(await authService.getCurrentAuthUser()).toMatchObject({ id: current.id, employeeId: current.id, role: 'picker', siteId: 'warehouse-b' });
+    maybeSingle.mockResolvedValue({
+        data: { id: current.id, name: 'Current worker', role: 'group_ceo', status: 'Active', site_id: 'hq', scope_level: 'HQ' },
+        error: null
+    });
+
+    expect(await authService.getCurrentAuthUser()).toMatchObject({ id: current.id, employeeId: current.id, role: 'group_ceo', siteId: 'hq', scopeLevel: 'HQ' });
+    expect(from).toHaveBeenCalledWith('employees');
+    expect(eq).toHaveBeenCalledWith('id', current.id);
+});
+it('signs out a session whose employee record is inactive', async () => {
+    maybeSingle.mockResolvedValue({ data: { id: current.id, name: 'Current worker', role: 'group_ceo', status: 'Inactive' }, error: null });
+    expect(await authService.getCurrentAuthUser()).toBeNull();
+    expect(signOut).toHaveBeenCalledOnce();
 });

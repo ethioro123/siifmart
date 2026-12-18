@@ -201,9 +201,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             logger.error('CentralStore', 'Failed to log USER_LOGIN to database:', err);
           }
         }
-      } else {
-        logger.warn('CentralStore', 'CentralStore: No profile returned, user may need to re-login');
+        return true;
       }
+      logger.warn('CentralStore', 'No employee profile returned after authentication');
     } catch (error: any) {
       if (error?.message === 'Profile sync timeout') {
         logger.debug('CentralStore', 'CentralStore: Profile sync deferred, continuing with cached session');
@@ -211,6 +211,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logger.error('CentralStore', 'CentralStore: Sync failed', error);
       }
     }
+    return false;
   };
 
   // Initialize
@@ -367,7 +368,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       logger.debug('CentralStore', 'CentralStore: Sign in successful!');
 
       if (result?.user) {
-        await syncUserProfile(location);
+        if (!await syncUserProfile(location)) {
+          throw new Error('Your sign-in was accepted, but SIIFMART could not load your employee profile.');
+        }
         logger.debug('CentralStore', 'CentralStore: Login complete!');
         // Force navigate to root to trigger role-based redirects in App.tsx
         window.location.hash = '#/';

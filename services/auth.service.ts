@@ -6,7 +6,7 @@
 import { supabase } from '../lib/supabase';
 import { logger } from '../utils/logger';
 import type { User, Session } from '@supabase/supabase-js';
-import { employeesService } from './supabase.service';
+import { getJobTitleForRole } from '../utils/roles';
 import { systemLogsService } from './local-logs.service';
 import { buildCodeFilterFromLoginEmail } from '../utils/employeeIdGenerator';
 import {
@@ -247,7 +247,7 @@ export const authService = {
     async getCurrentAuthUser(): Promise<UserProfile | null> {
         try {
             const user = await this.getCurrentUser();
-            if (!user) {
+            if (!user?.email) {
                 return null; // Cached profiles never establish an authenticated identity.
             }
 
@@ -258,7 +258,16 @@ export const authService = {
                 }
             }
 
-            const employee = await employeesService.getByEmail(user.email!);
+            const { data: employee, error } = await supabase
+                .from('employees')
+                .select('id,name,role,status,site_id,job_title,avatar,code,region_code,scope_level')
+                .eq('id', user.id)
+                .maybeSingle();
+
+            if (error) {
+                logger.warn('AuthService', 'Authenticated employee profile could not be verified');
+                return null;
+            }
             if (!employee || employee.id !== user.id) {
                 logger.warn('AuthService', 'Employee profile does not match the authenticated identity');
                 return null;
@@ -277,19 +286,18 @@ export const authService = {
 
             const profile: UserProfile = {
                 id: user.id,
-                email: user.email!,
+                email: user.email,
                 name: employee.name,
-                jobTitle: employee.jobTitle || employee.job_title,
+                jobTitle: employee.job_title || getJobTitleForRole(employee.role),
                 role: employee.role as UserRole,
-                siteId: employee.siteId || employee.site_id,
+                siteId: employee.site_id || '',
                 avatar_url: employee.avatar,
                 employeeId: employee.id,
                 code: employee.code,
-                regionCode: employee.regionCode || (employee as any).region_code,
-                region_code: employee.regionCode || (employee as any).region_code,
-                scopeLevel: employee.scopeLevel || (employee as any).scope_level,
-                scope_level: employee.scopeLevel || (employee as any).scope_level,
-                country_code: employee.country || (employee as any).country_code
+                regionCode: employee.region_code || undefined,
+                region_code: employee.region_code || undefined,
+                scopeLevel: employee.scope_level === 'REGIONAL' ? 'REGIONAL' : 'HQ',
+                scope_level: employee.scope_level === 'REGIONAL' ? 'REGIONAL' : 'HQ'
             };
 
             try {
