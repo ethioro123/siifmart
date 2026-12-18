@@ -54,7 +54,6 @@ import { getRoleDashboardRoute } from './utils/roleDashboard';
 import { useData } from './contexts/DataContext';
 import { systemConfigService } from './services/supabase.service';
 import { initializeAvatarsBucket } from './services/imageStorage.service';
-import StagingEnvironmentBanner from './components/StagingEnvironmentBanner';
 import Logo from './components/Logo';
 import AppleBootProgress from './components/AppleBootProgress';
 
@@ -66,11 +65,6 @@ export default function App() {
   const [bootFinished, setBootFinished] = React.useState(false);
 
   const isDataReady = !loading;
-
-  React.useEffect(() => {
-    const isStaging = import.meta.env.MODE === 'staging';
-    document.documentElement.style.setProperty('--app-top-inset', isStaging ? '1.5rem' : '0px');
-  }, []);
 
   // Sync document title and brand accent color from system configuration
   React.useEffect(() => {
@@ -165,7 +159,6 @@ export default function App() {
 
   return (
     <Router>
-      <StagingEnvironmentBanner />
       {!user ? (
         <LoginPage />
       ) : (

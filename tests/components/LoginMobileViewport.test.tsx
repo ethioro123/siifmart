@@ -18,21 +18,6 @@ vi.mock('../../contexts/DataContext', () => ({
     useData: () => ({ settings: {} }),
 }));
 
-vi.mock('../../hooks/useStagingQuickLogin', () => ({
-    useStagingAccounts: () => ({ data: [] }),
-    useStagingQuickLogin: () => ({ mutateAsync: vi.fn() }),
-    useStagingDevicePairing: () => ({
-        status: { data: { paired: false }, isError: false },
-        code: { mutate: vi.fn(), isPending: false },
-        pair: { mutate: vi.fn(), isPending: false },
-    }),
-}));
-
-vi.mock('../../utils/stagingQuickLogin', () => ({
-    checkIsLocalhost: () => false,
-    isStagingQuickLoginAvailable: () => false,
-}));
-
 describe('LoginPage mobile viewport stability', () => {
     afterEach(() => {
         cleanup();
@@ -57,8 +42,5 @@ describe('LoginPage mobile viewport stability', () => {
         fireEvent.click(toggleBtn);
         expect(passwordInput.type).toBe('text');
         expect(screen.getByRole('button', { name: 'Hide password' })).toBeTruthy();
-
-        // Staging quick login panels are not mounted in production mode
-        expect(container.querySelector('.lg\\:hidden')).toBeNull();
     });
 });

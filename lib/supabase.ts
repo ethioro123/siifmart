@@ -22,7 +22,7 @@ const supabaseUrl = useLocalDevProxy
     : rawSupabaseUrl;
 
 // The local proxy has the same hostname for every environment. Keep persisted
-// sessions tied to the actual Supabase project so staging cannot reuse production auth.
+// sessions tied to the configured Supabase project.
 const authStorageKey = rawSupabaseUrl
     ? `sb-${new URL(rawSupabaseUrl).hostname.split('.')[0]}-auth-token`
     : undefined;

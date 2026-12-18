@@ -8,7 +8,6 @@ import { VitePWA } from 'vite-plugin-pwa';
 import tailwindcss from '@tailwindcss/vite';
 import electron from 'vite-plugin-electron';
 import renderer from 'vite-plugin-electron-renderer';
-import { stagingQuickLoginPlugin } from './dev/stagingQuickLoginPlugin';
 import { aiReloadGatePlugin } from './dev/aiReloadGatePlugin';
 
 const appVersion = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }).version;
@@ -38,9 +37,11 @@ process.on('uncaughtException', (err: any) => {
 });
 
 export default defineConfig(({ mode }) => {
-  const modeEnv = loadEnv(mode, process.cwd(), 'VITE_');
-  const privateStagingEnv = loadEnv(mode, process.cwd(), 'SIIFMART_');
-  const supabaseUrl = modeEnv.VITE_SUPABASE_URL;
+  if (mode === 'staging') {
+    throw new Error('The SIIFMART staging environment has been retired.');
+  }
+
+  const supabaseUrl = loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL;
   if (!supabaseUrl) {
     throw new Error(`VITE_SUPABASE_URL must be set for the ${mode} environment.`);
   }
@@ -50,12 +51,8 @@ export default defineConfig(({ mode }) => {
     throw new Error('VITE_SUPABASE_URL must be an HTTPS Supabase project URL.');
   }
 
-  // Refuse to run staging against the same project configured for normal local development.
-  if (mode === 'staging') {
-    const developmentUrl = loadEnv('development', process.cwd(), 'VITE_').VITE_SUPABASE_URL;
-    if (developmentUrl && new URL(developmentUrl).hostname === targetUrl.hostname) {
-      throw new Error('Staging cannot use the same Supabase project as local development.');
-    }
+  if (targetUrl.hostname.replace(/\.$/, '') === 'utykzifrblpyxlvlknsm.supabase.co') {
+    throw new Error('VITE_SUPABASE_URL points to the retired SIIFMART staging project.');
   }
 
   const isElectron = process.env.ELECTRON === 'true' || process.env.npm_lifecycle_event?.includes('electron');
@@ -64,7 +61,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: isElectron ? './' : '/',
     server: {
-      port: mode === 'staging' ? 3000 : 3001,
+      port: 3001,
       strictPort: true,
       host: '0.0.0.0',
       proxy: {
@@ -134,11 +131,6 @@ export default defineConfig(({ mode }) => {
           });
         }
       },
-      stagingQuickLoginPlugin({
-        url: supabaseUrl, publicKey: modeEnv.VITE_SUPABASE_ANON_KEY,
-        email: privateStagingEnv.SIIFMART_STAGING_ADMIN_EMAIL,
-        password: privateStagingEnv.SIIFMART_STAGING_ADMIN_PASSWORD
-      }),
       react(),
       tailwindcss(),
       ...(isElectron ? [
