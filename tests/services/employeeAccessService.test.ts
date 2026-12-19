@@ -18,6 +18,11 @@ describe('employee access confirmations', () => {
         invoke.mockResolvedValue(result);
         await expect(employeeAccessService.prepare('staff', 'KE')).rejects.toThrow();
     });
+    it('surfaces curated server error details from HTTP error responses', async () => {
+        const context = new Response(JSON.stringify({ error: 'Access denied' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+        invoke.mockResolvedValue({ data: null, error: { name: 'FunctionsHttpError', context } });
+        await expect(employeeAccessService.prepare('staff', 'KE')).rejects.toThrow('Access denied');
+    });
     it('requires a matching employee and saved server timestamp to confirm handover', async () => {
         invoke.mockResolvedValue({ data: { employeeId: 'staff' }, error: null });
         await expect(employeeAccessService.complete('staff', 'KE')).rejects.toThrow('not saved');
