@@ -346,7 +346,12 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                     employee={employee}
                     isOpen={isHandoverOpen}
                     onClose={() => setIsHandoverOpen(false)}
-                    onHandoverComplete={() => setHandoverCompletedAt(new Date().toISOString())}
+                    onHandoverComplete={() => {
+                        setHandoverCompletedAt(new Date().toISOString());
+                        if (typeof window !== 'undefined') {
+                            window.dispatchEvent(new CustomEvent('employee:updated'));
+                        }
+                    }}
                 />
             )}
         </div>

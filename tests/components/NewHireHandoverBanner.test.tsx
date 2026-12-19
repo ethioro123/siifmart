@@ -73,4 +73,15 @@ describe('NewHireHandoverBanner country scope', () => {
         );
         expect(container.firstChild).toBeNull();
     });
+
+    it('never prompts a manager to hand over their own login credentials', () => {
+        const selfCeo: Employee = { ...abdalla, id: 'ceo-1', code: 'ET-SIIF0001', name: 'Shukri Kamal', role: 'group_ceo', siteId: 'hq-site' };
+        const client = new QueryClient();
+        const { container } = render(
+            <QueryClientProvider client={client}>
+                <NewHireHandoverBanner scope="country" employeesOverride={[selfCeo]} />
+            </QueryClientProvider>
+        );
+        expect(container.firstChild).toBeNull();
+    });
 });

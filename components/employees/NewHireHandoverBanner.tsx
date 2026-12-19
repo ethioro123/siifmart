@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Key, Sparkles, ChevronRight, X, ChevronLeft } from 'lucide-react';
 import { useStore } from '../../contexts/CentralStore';
 import { useData } from '../../contexts/DataContext';
-import { isManagerialRole } from '../../utils/roles';
+import { getRoleHierarchy, isManagerialRole } from '../../utils/roles';
 import { formatRole } from '../../utils/formatting';
 import { Employee } from '../../types';
 import { CredentialHandoverModal } from './CredentialHandoverModal';
@@ -61,6 +61,8 @@ export function NewHireHandoverBanner({ className = '', scope = 'site', employee
                 : empSiteId === siteId;
             if (!matchesScope) return false;
             if (emp.status !== 'Active') return false;
+            if (emp.id === user?.id) return false;
+            if (user?.role !== 'group_ceo' && getRoleHierarchy(user?.role || '') <= getRoleHierarchy(emp.role)) return false;
 
             // Check if already handed over or dismissed
             if (dismissedIds.includes(emp.id)) return false;
@@ -74,7 +76,7 @@ export function NewHireHandoverBanner({ className = '', scope = 'site', employee
 
             return hasNewBadge || isRecent;
         });
-    }, [employees, sites, activeSite?.id, activeSite?.country, effectiveCountry, scope, dismissedIds]);
+    }, [employees, sites, activeSite?.id, activeSite?.country, effectiveCountry, scope, dismissedIds, user?.id, user?.role]);
 
     if (!isManager || pendingHandovers.length === 0) return null;
 
@@ -164,6 +166,9 @@ export function NewHireHandoverBanner({ className = '', scope = 'site', employee
                 onHandoverComplete={empId => {
                     handleDismiss(empId);
                     setSelectedEmployee(null);
+                    if (typeof window !== 'undefined') {
+                        window.dispatchEvent(new CustomEvent('employee:updated'));
+                    }
                 }}
             />
         </>
