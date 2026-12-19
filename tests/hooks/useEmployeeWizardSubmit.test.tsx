@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useEmployeeWizard } from '../../hooks/useEmployeeWizard';
+import { SYSTEM_ROLES, canEmployRole, getRoleHierarchy } from '../../utils/roles';
+import { ROLE_SEGREGATION_RULES, getRecommendedDepartment } from '../../utils/roleSegregation';
 import type { Site } from '../../types';
 
 const mocks = vi.hoisted(() => ({
@@ -191,5 +193,121 @@ describe('useEmployeeWizard Step 5 submission resilience', () => {
             result.current.handleRoleChange('group_cmo');
         });
         expect(result.current.newEmpData.siteId).toBe(hqSite.id);
+        expect(result.current.newEmpData.department).toBe('Merchandising');
+    });
+
+    it('covers all 97 SYSTEM_ROLES in segregation rules and aligns getCreatableRoles with canEmployRole', () => {
+        const coveredRoles = new Set(ROLE_SEGREGATION_RULES.map(r => r.role));
+        for (const role of SYSTEM_ROLES) {
+            expect(coveredRoles.has(role.id), `Missing segregation rule for ${role.id}`).toBe(true);
+            expect(getRoleHierarchy(role.id), `Missing rank for ${role.id}`).toBeGreaterThan(0);
+        }
+
+        const actors = [
+            'group_ceo', 'country_managing_director', 'regional_operations_manager',
+            'store_manager', 'assistant_store_manager', 'warehouse_manager',
+            'dispatch_supervisor', 'inventory_manager', 'cashier'
+        ] as const;
+
+        for (const actorRole of actors) {
+            const { result } = renderHook(() =>
+                useEmployeeWizard({
+                    user: { id: 'actor-1', role: actorRole, name: actorRole },
+                    employees: [],
+                    sites: [hqSite],
+                    activeSite: hqSite,
+                    addEmployee: vi.fn(async () => undefined),
+                    addNotification: vi.fn()
+                })
+            );
+            const expected = SYSTEM_ROLES.map(r => r.id).filter(id => canEmployRole(actorRole, id));
+            expect(result.current.getCreatableRoles()).toEqual(expected);
+        }
+    });
+
+    it('validates last name on Step 1, blocks HQ roles on regional admin sites, trims names, and clears invalid reporting lines', async () => {
+        const regionalSite: Site = {
+            id: 'ada-site-1',
+            name: 'Adama Regional Administration',
+            code: 'ADA',
+            type: 'Administration',
+            status: 'Active',
+            country: 'ET',
+            regionCode: 'ADA',
+            address: 'Adama',
+            manager: 'Regional Lead'
+        };
+        const storeMgr = {
+            id: 'mgr-sm', code: 'ET-SIIF0010', name: 'Store Mgr', role: 'store_manager' as const,
+            status: 'Active' as const, siteId: hqSite.id, email: 'sm@siifmart.com', phone: '1',
+            department: 'Retail Operations', joinDate: '2026-01-01', performanceScore: 100, attendanceRate: 100, avatar: ''
+        };
+        const addEmployee = vi.fn(async () => undefined);
+        const addNotification = vi.fn();
+
+        const { result } = renderHook(() =>
+            useEmployeeWizard({
+                user: { id: 'ceo-1', role: 'group_ceo', name: 'Shukri Kamal' },
+                employees: [storeMgr],
+                sites: [hqSite, regionalSite],
+                activeSite: hqSite,
+                addEmployee,
+                addNotification
+            })
+        );
+
+        act(() => {
+            result.current.handleOpenWizard();
+        });
+        expect(result.current.newEmpData.department).toBe(getRecommendedDepartment(result.current.newEmpData.role));
+
+        // Step 1 requires both First and Last Name
+        act(() => {
+            result.current.setNewEmpData(prev => ({ ...prev, firstName: '  Abebe  ', lastName: '  ' }));
+        });
+        act(() => {
+            result.current.handleWizardNext();
+        });
+        expect(result.current.addStep).toBe(1);
+        expect(addNotification).toHaveBeenCalledWith('alert', 'First and Last Name are required.');
+
+        // Advance to Step 2 with valid names
+        act(() => {
+            result.current.setNewEmpData(prev => ({ ...prev, lastName: '  Girma  ', reportsToEmployeeId: storeMgr.id }));
+        });
+        act(() => {
+            result.current.handleWizardNext();
+        });
+        expect(result.current.addStep).toBe(2);
+
+        // Switching to a higher-ranked role clears the lower-ranked reporting manager
+        act(() => {
+            result.current.handleRoleChange('country_managing_director');
+        });
+        expect(result.current.newEmpData.reportsToEmployeeId).toBeUndefined();
+
+        // Manually forcing a regional admin site for an HQ directorate role is rejected on Step 2
+        act(() => {
+            result.current.setNewEmpData(prev => ({ ...prev, siteId: regionalSite.id }));
+        });
+        act(() => {
+            result.current.handleWizardNext();
+        });
+        expect(result.current.addStep).toBe(2);
+
+        // Assigning back to HQ site succeeds and trims full name on save
+        act(() => {
+            result.current.setNewEmpData(prev => ({ ...prev, siteId: hqSite.id }));
+        });
+        act(() => {
+            result.current.handleWizardNext();
+        });
+        expect(result.current.addStep).toBe(3);
+
+        await act(async () => {
+            const err = await result.current.handleFinalSubmit();
+            expect(err).toBeNull();
+        });
+        expect(addEmployee).toHaveBeenCalledWith(expect.objectContaining({ name: 'Abebe Girma' }));
     });
 });

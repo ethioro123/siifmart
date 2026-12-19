@@ -22,26 +22,27 @@ export default function StepReview({
 }: StepReviewProps) {
     const assignedSite = sites.find(s => s.id === newEmpData.siteId);
     const isDirect = isDirectOnboardingAuthorized(user?.role, newEmpData.role, Boolean(quotaResult?.canAutoActivate));
+    const activatesImmediately = user?.role === 'group_ceo';
 
     return (
         <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
-            {quotaResult?.canAutoActivate ? (
+            {activatesImmediately && quotaResult?.canAutoActivate ? (
                 <div className="p-3.5 rounded-2xl bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] flex items-start gap-3">
                     <CheckCircle2 size={18} className="text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] shrink-0 mt-0.5" />
                     <div className="text-xs">
-                        <span className="font-bold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] block">Pre-Approved Headcount Slot (Instant Floor Activation)</span>
+                        <span className="font-bold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] block">Pre-Approved Headcount Slot (Immediate Activation)</span>
                         <span className="text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] mt-0.5 block">
-                            {quotaResult.reason} This frontline candidate will be activated immediately upon confirmation, issuing login credentials and adding them to the shift roster with zero HQ delay.
+                            {quotaResult.reason} This candidate will be activated immediately upon confirmation. Login access is then prepared through verified handover.
                         </span>
                     </div>
                 </div>
-            ) : !isDirect ? (
+            ) : !activatesImmediately || !isDirect ? (
                 <div className="p-3.5 rounded-2xl bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] flex items-start gap-3">
                     <ShieldCheck size={18} className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] shrink-0 mt-0.5" />
                     <div className="text-xs">
-                        <span className="font-bold text-[var(--theme-text-primary)] block">Corporate HQ Exception Queue</span>
+                        <span className="font-bold text-[var(--theme-text-primary)] block">Pending Approval Queue (4-Eyes Verification)</span>
                         <span className="text-[var(--theme-text-secondary)] mt-0.5 block">
-                            {quotaResult?.reason || 'Submitting this profile creates a candidate proposal in "Pending Approval" status. HR leadership must review it before system access is activated.'}
+                            {quotaResult?.reason || 'Submitting this profile creates a candidate proposal in "Pending Approval" status until HR or Executive sign-off activates the record.'}
                         </span>
                     </div>
                 </div>

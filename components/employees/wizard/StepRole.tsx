@@ -26,17 +26,20 @@ export default function StepRole({
                 </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[320px] overflow-y-auto custom-scrollbar pr-1">
+            <div role="radiogroup" aria-label="App Access Profile" className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[320px] overflow-y-auto custom-scrollbar pr-1">
                 {availableRoles.map(roleObj => {
                     const violations = authService.validateSeparationOfDuties(roleObj.id);
                     const hasViolations = violations.length > 0;
                     const isSelected = newEmpData.role === roleObj.id;
 
                     return (
-                        <div
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
                             key={roleObj.id}
                             onClick={() => handleRoleChange(roleObj.id)}
-                            className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 relative ${
+                            className={`w-full text-left p-3.5 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)] ${
                                 isSelected
                                     ? 'bg-[var(--theme-primary)]/10 bg-[var(--theme-status-success-bg)] border-[var(--theme-border)] border-[var(--theme-status-success-border)] shadow-sm'
                                     : 'bg-[var(--theme-bg-card)] bg-[color-mix(in_srgb,var(--theme-overlay)_20%,transparent)] border-[var(--theme-border)] border-[color-mix(in_srgb,var(--theme-border)_5%,transparent)] hover:border-[var(--theme-border)] hover:border-[color-mix(in_srgb,var(--theme-border)_20%,transparent)]'
@@ -63,7 +66,7 @@ export default function StepRole({
                                     {roleObj.desc}
                                 </p>
                             </div>
-                        </div>
+                        </button>
                     );
                 })}
             </div>

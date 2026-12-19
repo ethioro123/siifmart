@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Employee, Site, UserRole } from '../types';
-import { autoSelectSiteForRole, getRecommendedDepartment, validateRoleSiteAssignment, getRoleLocationDescription, canRoleBeAtSiteType, validateRegionalBoundary, isRegionalWorkforceRole, isCorporateHqDirectorateRole, resolveEmployeeScopeLevel } from '../utils/roleSegregation';
+import { autoSelectSiteForRole, getRecommendedDepartment, validateRoleSiteAssignment, getRoleLocationDescription, canRoleBeAtSiteType, validateRegionalBoundary, isCorporateHqDirectorateRole, isRegionalAdminFacilitySite, resolveEmployeeScopeLevel } from '../utils/roleSegregation';
 import { SYSTEM_ROLES, canEmployRole, getJobTitleForRole, getRoleHierarchy } from '../utils/roles';
 import { logger } from '../utils/logger';
 import { employeesService } from '../services/employees.service';
@@ -48,25 +48,6 @@ interface UseEmployeeWizardProps {
 
 const DEPARTMENTS = ['Retail Operations', 'Logistics & Warehouse', 'Finance', 'Management', 'Human Resources', 'Security', 'Transport', 'Procurement', 'Merchandising'];
 
-const ROLE_POOLS: Partial<Record<UserRole, UserRole[]>> = {
-   regional_operations_manager: ['area_operations_manager', 'regional_supply_chain_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager', 'vendor_relations_manager', 'cs_manager', 'store_manager', 'warehouse_manager', 'warehouse_operations_manager', 'transport_fleet_manager', 'inventory_manager', 'assistant_store_manager', 'shift_supervisor', 'pos_supervisor', 'stock_control_supervisor', 'receiving_supervisor', 'dispatch_supervisor', 'inventory_control_supervisor', 'putaway_replenishment_supervisor', 'picking_supervisor', 'packing_supervisor', 'returns_waste_supervisor', 'fleet_maintenance_supervisor', 'cashier', 'sales_associate', 'store_associate', 'customer_service', 'merchandiser', 'picker', 'packer', 'receiver', 'driver', 'forklift_operator', 'stock_clerk', 'returns_clerk', 'inventory_specialist', 'dispatcher', 'inbound_qc_inspector', 'replenishment_planner', 'demand_planner', 'buyer', 'accountant', 'payroll_specialist', 'treasury_officer', 'tax_compliance_officer', 'credit_control_officer', 'hr_generalist', 'talent_recruiter', 'training_coordinator', 'it_support', 'loss_prevention', 'store_operations_auditor'],
-   area_operations_manager: ['store_manager', 'assistant_store_manager', 'shift_supervisor', 'pos_supervisor', 'stock_control_supervisor', 'cashier', 'sales_associate', 'store_associate', 'customer_service', 'merchandiser', 'stock_clerk', 'loss_prevention'],
-   regional_merchandising_manager: ['merchandising_specialist', 'merchandiser'],
-   regional_procurement_manager: ['vendor_relations_manager', 'buyer', 'demand_planner', 'replenishment_planner', 'customs_import_specialist', 'inbound_qc_inspector', 'merchandiser', 'inventory_specialist'],
-   regional_finance_manager: ['accountant', 'treasury_officer', 'tax_compliance_officer', 'credit_control_officer', 'payroll_specialist', 'auditor', 'store_operations_auditor'],
-   regional_logistics_manager: ['warehouse_manager', 'warehouse_operations_manager', 'transport_fleet_manager', 'inventory_manager', 'dispatch_supervisor', 'fleet_maintenance_supervisor', 'dispatch_team_leader', 'assistant_store_manager', 'shift_supervisor', 'dispatcher', 'dispatch_operator', 'fleet_mechanic', 'picker', 'packer', 'receiver', 'driver', 'forklift_operator', 'stock_clerk', 'returns_clerk', 'inventory_specialist', 'inbound_qc_inspector', 'replenishment_planner'],
-   regional_security_manager: ['loss_prevention', 'store_operations_auditor', 'auditor'],
-   regional_it_manager: ['it_support', 'data_analyst'],
-   regional_compliance_manager: ['store_operations_auditor', 'auditor', 'tax_compliance_officer'],
-   vendor_relations_manager: ['buyer', 'customs_import_specialist', 'inbound_qc_inspector'],
-   cs_manager: ['customer_service', 'returns_clerk', 'returns_operator'],
-   store_manager: ['assistant_store_manager', 'shift_supervisor', 'cashier', 'sales_associate', 'stock_clerk', 'customer_service', 'cs_manager', 'merchandiser'],
-   warehouse_manager: ['assistant_store_manager', 'shift_supervisor', 'picker', 'packer', 'receiver', 'driver', 'forklift_operator', 'inventory_specialist', 'dispatcher'],
-   dispatch_supervisor: ['driver', 'dispatcher'],
-   regional_supply_chain_manager: ['warehouse_manager', 'warehouse_operations_manager', 'transport_fleet_manager', 'regional_logistics_manager', 'inventory_manager', 'dispatch_supervisor', 'receiving_supervisor', 'inventory_control_supervisor', 'putaway_replenishment_supervisor', 'picking_supervisor', 'packing_supervisor', 'inbound_operations_supervisor', 'outbound_operations_supervisor', 'returns_waste_supervisor', 'fleet_maintenance_supervisor', 'receiving_team_leader', 'picking_team_leader', 'packing_team_leader', 'dispatch_team_leader', 'assistant_store_manager', 'shift_supervisor', 'dispatcher', 'picker', 'packer', 'receiver', 'driver', 'forklift_operator', 'stock_clerk', 'returns_clerk', 'inventory_specialist', 'inbound_qc_inspector', 'replenishment_planner', 'demand_planner', 'receiving_operator', 'putaway_operator', 'replenishment_operator', 'inventory_controller', 'stock_counter', 'dispatch_operator', 'returns_operator', 'fleet_mechanic', 'warehouse_administrator'],
-   inventory_manager: ['assistant_store_manager', 'shift_supervisor', 'replenishment_planner', 'inventory_specialist', 'stock_clerk', 'receiver'],
-};
-
 export function useEmployeeWizard({
    user,
    employees,
@@ -113,22 +94,7 @@ export function useEmployeeWizard({
 
    const getCreatableRoles = (): UserRole[] => {
       if (!user?.role) return [];
-      if (user.role === 'group_ceo') {
-         return SYSTEM_ROLES.map(r => r.id).filter(id => id !== 'group_ceo');
-      }
-
-      if (ROLE_POOLS[user.role]) {
-         return ROLE_POOLS[user.role]!.filter(roleId => canEmployRole(user.role, roleId));
-      }
-
-      const userLevel = SYSTEM_ROLES.find(r => r.id === user.role)?.level || 10;
-      const userHierarchy = getRoleHierarchy(user.role);
-
-      if (userLevel <= 5 || userHierarchy >= 81) {
-         return SYSTEM_ROLES.filter(r => canEmployRole(user.role, r.id)).map(r => r.id);
-      }
-
-      return [];
+      return SYSTEM_ROLES.map(r => r.id).filter(roleId => canEmployRole(user.role, roleId));
    };
 
    const getAvailableDepartments = () => {
@@ -177,7 +143,7 @@ export function useEmployeeWizard({
          createAppAccount: true,
          role: initialRole,
          jobTitle: getJobTitleForRole(initialRole),
-         department: validDepts.length > 0 ? validDepts[0] : 'Retail Operations',
+         department: getRecommendedDepartment(initialRole) || (validDepts.length > 0 ? validDepts[0] : 'Retail Operations'),
          salary: '', specialization: '', address: '',
          emergencyContact: '', joinDate: new Date().toISOString().split('T')[0],
          avatar: '',
@@ -243,7 +209,20 @@ export function useEmployeeWizard({
       }
 
       const recommendedDept = getRecommendedDepartment(newRole);
-      setNewEmpData(prev => ({ ...prev, role: newRole, jobTitle: getJobTitleForRole(newRole), siteId: nextSiteId, department: recommendedDept }));
+      const newRank = getRoleHierarchy(newRole);
+      setNewEmpData(prev => {
+         const primaryMgr = prev.reportsToEmployeeId ? employees.find(e => e.id === prev.reportsToEmployeeId) : undefined;
+         const funcMgr = prev.functionalManagerEmployeeId ? employees.find(e => e.id === prev.functionalManagerEmployeeId) : undefined;
+         return {
+            ...prev,
+            role: newRole,
+            jobTitle: getJobTitleForRole(newRole),
+            siteId: nextSiteId,
+            department: recommendedDept,
+            reportsToEmployeeId: primaryMgr && getRoleHierarchy(primaryMgr.role) > newRank ? prev.reportsToEmployeeId : undefined,
+            functionalManagerEmployeeId: funcMgr && getRoleHierarchy(funcMgr.role) > newRank ? prev.functionalManagerEmployeeId : undefined
+         };
+      });
       const locationDesc = getRoleLocationDescription(newRole);
       if (locationDesc) addNotification('info', `Role Selected: ${locationDesc}`);
    };
@@ -251,8 +230,8 @@ export function useEmployeeWizard({
    const handleWizardNext = () => {
       const userRegion = (user as any)?.regionCode || (user as any)?.region_code;
       if (addStep === 1) {
-         if (!newEmpData.firstName.trim()) {
-            addNotification('alert', 'First Name is required.');
+         if (!newEmpData.firstName.trim() || !newEmpData.lastName.trim()) {
+            addNotification('alert', 'First and Last Name are required.');
             return;
          }
          if (!newEmpData.siteId || !newEmpData.siteId.trim()) {
@@ -285,9 +264,19 @@ export function useEmployeeWizard({
             addNotification('alert', regErr);
             return;
          }
+         const creatableRoles = getCreatableRoles();
+         if (!creatableRoles.includes(newEmpData.role)) {
+            const roleLabel = SYSTEM_ROLES.find(r => r.id === newEmpData.role)?.label || newEmpData.role;
+            addNotification('alert', `Unauthorized: You cannot employ a ${roleLabel}. Hiring authority follows the role's primary reporting line.`);
+            return;
+         }
          const validationError = validateRoleSiteAssignment(newEmpData.role, selectedSite.type);
          if (validationError) {
             addNotification('alert', validationError);
+            return;
+         }
+         if (isCorporateHqDirectorateRole(newEmpData.role) && isRegionalAdminFacilitySite(selectedSite)) {
+            addNotification('alert', 'Corporate HQ directorate roles must be assigned to the country HQ site, not a regional administration office.');
             return;
          }
       }
@@ -336,6 +325,11 @@ export function useEmployeeWizard({
          if (validationError) {
             addNotification('alert', validationError);
             return validationError;
+         }
+         if (isCorporateHqDirectorateRole(newEmpData.role) && isRegionalAdminFacilitySite(selectedSite)) {
+            const errorMsg = 'Corporate HQ directorate roles must be assigned to the country HQ site, not a regional administration office.';
+            addNotification('alert', errorMsg);
+            return errorMsg;
          }
 
          return await submitEmployeeData();
@@ -386,7 +380,7 @@ export function useEmployeeWizard({
             regionCode: assignedRegionCode,
             region_code: assignedRegionCode,
             scopeLevel,
-            name: `${newEmpData.firstName} ${newEmpData.lastName}`,
+            name: `${newEmpData.firstName.trim()} ${newEmpData.lastName.trim()}`,
             jobTitle: (newEmpData.jobTitle || '').trim() || getJobTitleForRole(newEmpData.role),
             role: newEmpData.role,
             email: signupEmail,
