@@ -5,6 +5,7 @@ import { useData } from '../contexts/DataContext';
 import { useGamification } from '../contexts/GamificationContext';
 import { hasPermission } from '../utils/permissions';
 import { getRoleHierarchy, canEmployRole, isManagerialRole } from '../utils/roles';
+import { PASSWORD_ADMIN_ROLES } from '../supabase/functions/admin-reset-password/policy';
 import { isSovereignCEO } from '../utils/employeeGovernance';
 import { useStaffProfile } from '../hooks/useStaffProfile';
 import { AlertCircle, CheckCircle, Key } from 'lucide-react';
@@ -108,11 +109,17 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
     const siteName = sites.find(s => s.id === employee.siteId || s.id === (employee as any).site_id)?.name || 'Headquarters';
     const currencySymbol = (employee as any).salaryCurrency || settings?.currency || 'ETB';
 
+    const canResetPassword = !isOwnProfile &&
+        employee.status === 'Active' &&
+        !isTargetCEO &&
+        Boolean(user?.role && PASSWORD_ADMIN_ROLES.includes(user.role)) &&
+        (isActorCEO || userRoleLevel > targetRoleLevel);
+
     return (
         <div className="space-y-5 sm:space-y-6">
             <StaffProfileHeader
                 employee={employee} sites={sites} isOwnProfile={isOwnProfile} canManageEmployees={canManageTarget}
-                canResetPassword={userRoleLevel > targetRoleLevel && !isTargetCEO} canTerminate={canTerminate} canDelete={canDelete}
+                canResetPassword={canResetPassword} canTerminate={canTerminate} canDelete={canDelete}
                 canApprove={canApprove} onApprove={handleApprove}
                 canHandoverAccess={canHandoverAccess} onHandoverAccess={() => setIsHandoverOpen(true)}
                 isOnline={isOnline}

@@ -23,10 +23,17 @@ export default function StepIdentity({
     const isRegional = Boolean(
         user?.scopeLevel === 'REGIONAL' ||
         (user as any)?.scope_level === 'REGIONAL' ||
-        ['regional_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_logistics_manager', 'regional_security_manager'].includes(user?.role || '') ||
+        ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager'].includes(user?.role || '') ||
         (['hr_generalist', 'talent_recruiter', 'training_coordinator'].includes(user?.role || '') && Boolean(effectiveRegion))
     );
-    const isHQ = !isRegional && ['group_ceo', 'country_managing_director', 'country_hr_director', 'hr_generalist', 'talent_recruiter', 'country_operations_director', 'country_finance_director'].includes(user?.role || '');
+    const isHQ = !isRegional && [
+        'group_ceo', 'group_coo', 'group_cfo', 'group_cco', 'group_cmo', 'group_csco',
+        'group_chro', 'group_cto', 'group_cio', 'group_clco', 'group_cae',
+        'country_managing_director', 'country_operations_director', 'country_finance_director',
+        'country_commercial_director', 'country_supply_chain_director', 'country_hr_director',
+        'country_technology_director', 'country_compliance_manager',
+        'hr_generalist', 'talent_recruiter'
+    ].includes(user?.role || '');
 
     const selectableSites = React.useMemo(() => {
         if (isHQ) return sites;

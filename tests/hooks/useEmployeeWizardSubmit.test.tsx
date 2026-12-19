@@ -157,4 +157,39 @@ describe('useEmployeeWizard Step 5 submission resilience', () => {
         expect(result.current.isSubmitting).toBe(false);
         expect(result.current.isAddModalOpen).toBe(true);
     });
+
+    it('auto-selects HQ site when onboarding corporate HQ directorate roles while viewing a regional site', () => {
+        const regionalSite: Site = {
+            id: 'ada-site-1',
+            name: 'Adama Regional Administration',
+            code: 'ADA',
+            type: 'Administration',
+            status: 'Active',
+            country: 'ET',
+            regionCode: 'ADA',
+            address: 'Adama',
+            manager: 'Regional Lead'
+        };
+        const { result } = renderHook(() =>
+            useEmployeeWizard({
+                user: { id: 'ceo-1', role: 'group_ceo', name: 'Shukri Kamal' },
+                employees: [],
+                sites: [regionalSite, hqSite],
+                activeSite: regionalSite,
+                addEmployee: vi.fn(async () => undefined),
+                addNotification: vi.fn()
+            })
+        );
+
+        act(() => {
+            result.current.handleOpenWizard();
+            result.current.handleRoleChange('country_managing_director');
+        });
+        expect(result.current.newEmpData.siteId).toBe(hqSite.id);
+
+        act(() => {
+            result.current.handleRoleChange('group_cmo');
+        });
+        expect(result.current.newEmpData.siteId).toBe(hqSite.id);
+    });
 });

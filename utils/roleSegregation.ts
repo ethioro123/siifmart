@@ -4,9 +4,9 @@ import { RoleSegregationRule, ROLE_SEGREGATION_RULES } from './roleSegregationRu
 export type { RoleSegregationRule };
 export { ROLE_SEGREGATION_RULES };
 
-export const REGIONAL_WORKFORCE_ROLES = ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_security_manager'] as const;
+export const REGIONAL_WORKFORCE_ROLES = ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager'] as const;
 
-export const CORPORATE_HQ_DIRECTORATE_ROLES = ['group_ceo', 'group_coo', 'group_cfo', 'group_cco', 'group_csco', 'group_chro', 'group_cto', 'group_cio', 'group_clco', 'group_cae', 'country_managing_director', 'country_operations_director', 'country_finance_director', 'country_commercial_director', 'country_supply_chain_director', 'country_hr_director', 'country_technology_director', 'country_compliance_manager'] as const;
+export const CORPORATE_HQ_DIRECTORATE_ROLES = ['group_ceo', 'group_coo', 'group_cfo', 'group_cco', 'group_cmo', 'group_csco', 'group_chro', 'group_cto', 'group_cio', 'group_clco', 'group_cae', 'country_managing_director', 'country_operations_director', 'country_finance_director', 'country_commercial_director', 'country_supply_chain_director', 'country_hr_director', 'country_technology_director', 'country_compliance_manager'] as const;
 
 export const SHARED_HQ_REGIONAL_ROLES = ['hr_generalist', 'talent_recruiter', 'payroll_specialist', 'training_coordinator', 'it_support', 'auditor', 'store_operations_auditor', 'regional_security_manager', 'accountant', 'treasury_officer', 'tax_compliance_officer', 'credit_control_officer', 'buyer', 'demand_planner', 'replenishment_planner', 'merchandising_specialist', 'vendor_relations_manager', 'customs_import_specialist', 'inbound_qc_inspector', 'regional_supply_chain_manager', 'inventory_manager', 'merchandiser', 'data_analyst', 'cs_manager'] as const;
 

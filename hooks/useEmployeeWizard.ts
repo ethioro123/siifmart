@@ -140,8 +140,10 @@ export function useEmployeeWizard({
          regional_merchandising_manager: ['Merchandising', 'Retail Operations'],
          regional_logistics_manager: ['Transport', 'Logistics & Warehouse'],
          store_manager: ['Retail Operations', 'Logistics & Warehouse', 'Transport'],
+         assistant_store_manager: ['Retail Operations', 'Logistics & Warehouse'],
          regional_supply_chain_manager: ['Logistics & Warehouse', 'Transport', 'Procurement', 'Management'],
          warehouse_manager: ['Transport', 'Logistics & Warehouse'],
+         dispatch_supervisor: ['Transport', 'Logistics & Warehouse'],
          inventory_manager: ['Logistics & Warehouse', 'Management'],
          regional_security_manager: ['Security'],
          regional_it_manager: ['Management', 'Retail Operations', 'Logistics & Warehouse'],
@@ -161,10 +163,13 @@ export function useEmployeeWizard({
       const validDepts = getAvailableDepartments();
       const initialRole = validRoles.length > 0 ? validRoles[0] : 'cashier';
       let initialSiteId = '';
-      if (activeSite?.id && sites.some(s => s.id === activeSite.id)) {
+      const activeIsValid = activeSite?.id && sites.some(s => s.id === activeSite.id) &&
+         canRoleBeAtSiteType(initialRole, activeSite.type) &&
+         (!isCorporateHqDirectorateRole(initialRole) || String(activeSite.code || '').toUpperCase().endsWith('-HQ'));
+      if (activeIsValid && activeSite?.id) {
          initialSiteId = activeSite.id;
       } else {
-         initialSiteId = autoSelectSiteForRole(initialRole, sites) || (sites[0]?.id ?? '');
+         initialSiteId = autoSelectSiteForRole(initialRole, sites) || activeSite?.id || (sites[0]?.id ?? '');
       }
 
       setNewEmpData({
@@ -211,7 +216,7 @@ export function useEmployeeWizard({
    };
 
    const handleRoleChange = (newRole: UserRole) => {
-      const isRegional = ['regional_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager', 'vendor_relations_manager', 'cs_manager'].includes(user?.role || '');
+      const isRegional = ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager', 'vendor_relations_manager', 'cs_manager'].includes(user?.role || '');
       const userRegion = (user as any)?.regionCode || (user as any)?.region_code;
       const candidateSites = isRegional && userRegion
          ? sites.filter(s => s.regionCode === userRegion || (s as any).region_code === userRegion)
@@ -220,7 +225,17 @@ export function useEmployeeWizard({
       const currentSite = sites.find(s => s.id === newEmpData.siteId);
       let nextSiteId = newEmpData.siteId;
 
-      if (!currentSite || !canRoleBeAtSiteType(newRole, currentSite.type)) {
+      if (isCorporateHqDirectorateRole(newRole) && !isRegional) {
+         const activeCountry = getSiteCountryId(currentSite || activeSite);
+         const hqSite = candidateSites.find(
+            s => String(s.code || '').toUpperCase() === `${activeCountry}-HQ`
+         ) || candidateSites.find(
+            s => String(s.code || '').toUpperCase().endsWith('-HQ')
+         );
+         if (hqSite) {
+            nextSiteId = hqSite.id;
+         }
+      } else if (!currentSite || !canRoleBeAtSiteType(newRole, currentSite.type)) {
          const autoSiteId = autoSelectSiteForRole(newRole, candidateSites);
          if (autoSiteId) {
             nextSiteId = autoSiteId;

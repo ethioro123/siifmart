@@ -232,7 +232,7 @@ export default function Employees() {
    };
 
    // --- ACCESS CONTROL ---
-   const canAccessDirectory = canViewAllEmployees(user?.role) || ['group_ceo', 'country_managing_director', 'country_hr_director', 'hr_generalist', 'regional_operations_manager', 'country_operations_director', 'country_supply_chain_director', 'store_manager', 'warehouse_manager', 'assistant_store_manager', 'shift_supervisor', 'regional_supply_chain_manager', 'inventory_manager', 'regional_security_manager'].includes(user?.role || '');
+   const canAccessDirectory = canViewAllEmployees(user?.role) || ['group_ceo', 'country_managing_director', 'country_hr_director', 'hr_generalist', 'regional_operations_manager', 'area_operations_manager', 'country_operations_director', 'country_supply_chain_director', 'store_manager', 'warehouse_manager', 'warehouse_operations_manager', 'transport_fleet_manager', 'assistant_store_manager', 'shift_supervisor', 'dispatch_supervisor', 'receiving_supervisor', 'picking_supervisor', 'packing_supervisor', 'inventory_control_supervisor', 'putaway_replenishment_supervisor', 'returns_waste_supervisor', 'pos_supervisor', 'stock_control_supervisor', 'inbound_operations_supervisor', 'outbound_operations_supervisor', 'receiving_team_leader', 'picking_team_leader', 'packing_team_leader', 'dispatch_team_leader', 'regional_supply_chain_manager', 'inventory_manager', 'regional_security_manager'].includes(user?.role || '');
 
    if (!canAccessDirectory) {
       const self = employees.find(e => e.id === user?.id || (user?.email && e.email === user.email));

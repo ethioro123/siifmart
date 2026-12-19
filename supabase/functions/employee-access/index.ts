@@ -32,7 +32,9 @@ Deno.serve(async request => {
         const actor = actorResult.data, target = targetResult.data;
         if (actorResult.error || targetResult.error || !actor || !target || !canManageEmployeeAccess(actor, target)) return response({ error: 'Access denied' }, 403);
         const [actorSite, targetSite, scope] = await Promise.all([
-            admin.from('sites').select('id,country').eq('id', actor.site_id).single(),
+            actor.site_id
+                ? admin.from('sites').select('id,country').eq('id', actor.site_id).maybeSingle()
+                : Promise.resolve({ data: null, error: null }),
             admin.from('sites').select('id,country').eq('id', target.site_id).single(),
             caller.rpc('is_site_in_my_authorized_scope', { p_site_id: target.site_id, p_country_code: body.countryCode })
         ]);

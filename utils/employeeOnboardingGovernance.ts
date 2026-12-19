@@ -33,7 +33,7 @@ export const isDirectOnboardingAuthorized = (
     }
     // Regional & Site Managers (L3-L7) can fast-track Level 10 frontline hires if pre-approved quota slot is available
     if (isQuotaApproved && candidateRole) {
-        const managerialRoles = ['regional_operations_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_security_manager', 'regional_merchandising_manager', 'store_manager', 'warehouse_manager', 'dispatch_supervisor', 'regional_supply_chain_manager', 'inventory_manager', 'country_operations_director', 'country_supply_chain_director'];
+        const managerialRoles = ['regional_operations_manager', 'area_operations_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_security_manager', 'regional_merchandising_manager', 'regional_it_manager', 'regional_compliance_manager', 'store_manager', 'warehouse_manager', 'dispatch_supervisor', 'regional_supply_chain_manager', 'inventory_manager', 'country_operations_director', 'country_supply_chain_director'];
         if (managerialRoles.includes(cleanRole)) {
             return true;
         }
