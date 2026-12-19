@@ -47,7 +47,7 @@ export const ReleaseControlPanel: React.FC = () => {
         [policies, selectedChannel]
     );
 
-    const [targetVersion, setTargetVersion] = useState('3.6.2');
+    const [targetVersion, setTargetVersion] = useState('3.6.3');
     const [minSupportedVersion, setMinSupportedVersion] = useState('3.6.0');
     const [maxSyncErrorRate, setMaxSyncErrorRate] = useState('5');
     const [rolloutPaused, setRolloutPaused] = useState(false);
