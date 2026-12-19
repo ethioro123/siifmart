@@ -18,6 +18,7 @@ import StaffProfileView from '../components/StaffProfileView';
 import EmployeeStats from '../components/employees/EmployeeStats';
 import GlobalTaskQueue from '../components/employees/GlobalTaskQueue';
 import PhotoApprovalList from '../components/employees/PhotoApprovalList';
+import NewHireHandoverBanner from '../components/employees/NewHireHandoverBanner';
 import DirectoryHeader from '../components/employees/DirectoryHeader';
 import DirectoryGrid from '../components/employees/DirectoryGrid';
 import DirectoryList from '../components/employees/DirectoryList';
@@ -293,6 +294,7 @@ export default function Employees() {
 
          {scope.countryWide && <CountryPayrollReviewQueue country={effectiveCountry || ''} sites={sites} />}
          <PhotoApprovalList photoRequests={actions.photoRequests} onApprove={actions.handleApprovePhoto} onReject={actions.handleRejectPhoto} />
+         <NewHireHandoverBanner scope={scope.countryWide ? 'country' : 'site'} employeesOverride={displayedEmployees} />
          
          {/* Governance Alert Banners */}
          <EmployeeGovernanceBanners

@@ -16,9 +16,10 @@ interface Props {
 }
 export function CredentialHandoverModal(props: Props) {
     const { user } = useStore();
-    const { effectiveCountry, activeSite } = useData();
-    if (!props.isOpen || !props.employee || !user?.id || !isManagerialRole(user.role) || !effectiveCountry) return null;
-    return <HandoverSession key={`${user.id}:${user.role}:${activeSite?.id}:${effectiveCountry}:${props.employee.id}`} {...props} employee={props.employee} countryCode={effectiveCountry} />;
+    const { effectiveCountry, activeSite, sites } = useData();
+    const targetCountry = (props.employee ? sites.find(s => s.id === props.employee!.siteId)?.country : undefined) || effectiveCountry;
+    if (!props.isOpen || !props.employee || !user?.id || !isManagerialRole(user.role) || !targetCountry) return null;
+    return <HandoverSession key={`${user.id}:${user.role}:${activeSite?.id}:${targetCountry}:${props.employee.id}`} {...props} employee={props.employee} countryCode={targetCountry.toUpperCase()} />;
 }
 function HandoverSession({ employee, countryCode, onClose, onHandoverComplete }: Omit<Props, 'employee'> & { employee: Employee; countryCode: string }) {
     const { sites, addNotification } = useData();

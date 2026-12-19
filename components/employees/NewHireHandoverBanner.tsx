@@ -9,6 +9,8 @@ import { CredentialHandoverModal } from './CredentialHandoverModal';
 
 interface NewHireHandoverBannerProps {
     className?: string;
+    scope?: 'site' | 'country';
+    employeesOverride?: Employee[];
 }
 
 /**
@@ -19,9 +21,16 @@ interface NewHireHandoverBannerProps {
  *
  * Strictly hidden for Level 4 floor staff.
  */
-export function NewHireHandoverBanner({ className = '' }: NewHireHandoverBannerProps) {
+export function NewHireHandoverBanner({ className = '', scope = 'site', employeesOverride }: NewHireHandoverBannerProps) {
     const { user } = useStore();
-    const { employees, activeSite, effectiveCountry } = useData();
+    const { employees: contextEmployees, sites, activeSite, effectiveCountry } = useData();
+    const employees = useMemo(() => {
+        if (!employeesOverride?.length) return contextEmployees;
+        const byId = new Map<string, Employee>();
+        for (const emp of contextEmployees) byId.set(emp.id, emp);
+        for (const emp of employeesOverride) byId.set(emp.id, emp);
+        return Array.from(byId.values());
+    }, [contextEmployees, employeesOverride]);
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
@@ -32,15 +41,25 @@ export function NewHireHandoverBanner({ className = '' }: NewHireHandoverBannerP
     const isManager = isManagerialRole(user?.role);
 
 
-    // Filter newly approved employees for this active site
+    // Filter newly approved employees for this active site (or across the active country on Employees page)
     const pendingHandovers = useMemo(() => {
-        if (!activeSite?.id) return [];
-        const siteId = activeSite.id;
+        const siteId = activeSite?.id;
+        const countryCode = (effectiveCountry || activeSite?.country || '').toUpperCase();
+        if (scope === 'site' && !siteId) return [];
+        if (scope === 'country' && !countryCode) return [];
+        const countrySiteIds = new Set(
+            sites
+                .filter(s => (s.country || '').toUpperCase() === countryCode)
+                .map(s => s.id)
+        );
         const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
         return employees.filter(emp => {
-            const matchesSite = emp.siteId === siteId || (emp as any).site_id === siteId;
-            if (!matchesSite) return false;
+            const empSiteId = emp.siteId || (emp as any).site_id;
+            const matchesScope = scope === 'country'
+                ? Boolean(empSiteId && countrySiteIds.has(empSiteId))
+                : empSiteId === siteId;
+            if (!matchesScope) return false;
             if (emp.status !== 'Active') return false;
 
             // Check if already handed over or dismissed
@@ -55,11 +74,12 @@ export function NewHireHandoverBanner({ className = '' }: NewHireHandoverBannerP
 
             return hasNewBadge || isRecent;
         });
-    }, [employees, activeSite?.id, dismissedIds]);
+    }, [employees, sites, activeSite?.id, activeSite?.country, effectiveCountry, scope, dismissedIds]);
 
     if (!isManager || pendingHandovers.length === 0) return null;
 
     const currentEmployee = pendingHandovers[Math.min(currentIndex, pendingHandovers.length - 1)];
+    const currentEmployeeSite = sites.find(s => s.id === (currentEmployee.siteId || (currentEmployee as any).site_id));
 
     const handleDismiss = (empId: string) => {
         const next = [...dismissedIds, empId];
@@ -72,7 +92,7 @@ export function NewHireHandoverBanner({ className = '' }: NewHireHandoverBannerP
             <div className={`p-4 sm:p-4.5 rounded-2xl bg-gradient-to-r from-[var(--theme-status-info)] via-[var(--theme-status-success)] to-transparent border border-[var(--theme-status-info-border)] shadow-xs relative overflow-hidden transition-all ${className}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
                     <div className="flex items-start sm:items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-2xl bg-[var(--theme-accent)] text-[var(--theme-text-primary)] flex items-center justify-center shrink-0 shadow-xs">
+                        <div className="w-10 h-10 rounded-2xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] flex items-center justify-center shrink-0 shadow-xs">
                             <Key size={18} />
                         </div>
                         <div>
@@ -88,7 +108,7 @@ export function NewHireHandoverBanner({ className = '' }: NewHireHandoverBannerP
                                 )}
                             </div>
                             <p className="text-xs text-[var(--theme-text-primary)] font-medium mt-0.5">
-                                <span className="font-bold">{currentEmployee.name}</span> ({formatRole(currentEmployee.role)}) has an active employee profile. Verify and hand over login access before starting work.
+                                <span className="font-bold">{currentEmployee.name}</span> ({formatRole(currentEmployee.role)}{scope === 'country' && currentEmployeeSite ? ` · ${currentEmployeeSite.name}` : ''}) has an active employee profile. Verify and hand over login access before starting work.
                             </p>
                         </div>
                     </div>

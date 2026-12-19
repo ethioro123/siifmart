@@ -13,6 +13,7 @@ interface StaffProfileHeaderProps {
     canTerminate: boolean;
     canDelete: boolean;
     canApprove?: boolean;
+    canHandoverAccess?: boolean;
     isOnline?: boolean;
     onPhotoRequest: () => void;
     onIdCard: () => void;
@@ -21,14 +22,15 @@ interface StaffProfileHeaderProps {
     onTerminate: () => void;
     onDelete: () => void;
     onApprove?: () => void;
+    onHandoverAccess?: () => void;
     photoInputRef: React.RefObject<HTMLInputElement | null>;
     handleProfilePhotoSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export default function StaffProfileHeader({
     employee, sites, isOwnProfile, canManageEmployees, canResetPassword, canTerminate, canDelete,
-    canApprove, isOnline,
-    onPhotoRequest, onIdCard, onMessage, onResetPassword, onTerminate, onDelete, onApprove,
+    canApprove, canHandoverAccess, isOnline,
+    onPhotoRequest, onIdCard, onMessage, onResetPassword, onTerminate, onDelete, onApprove, onHandoverAccess,
     photoInputRef, handleProfilePhotoSelect
 }: StaffProfileHeaderProps) {
     const isPending = employee.status === 'Pending Approval';
@@ -148,6 +150,17 @@ export default function StaffProfileHeader({
                                     <MessageSquare size={14} className="text-[var(--theme-text-secondary)]" />
                                     <span>Message</span>
                                 </button>
+
+                                {canHandoverAccess && onHandoverAccess && (
+                                    <button
+                                        type="button"
+                                        onClick={onHandoverAccess}
+                                        className="min-h-11 px-3.5 rounded-xl bg-[var(--theme-accent)] hover:opacity-95 text-[var(--theme-accent-contrast)] text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1.5 shadow-xs"
+                                    >
+                                        <Key size={14} />
+                                        <span>Hand Over Access</span>
+                                    </button>
+                                )}
 
                                 {canResetPassword && (
                                     <button

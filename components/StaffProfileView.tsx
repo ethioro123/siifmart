@@ -4,10 +4,10 @@ import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
 import { useGamification } from '../contexts/GamificationContext';
 import { hasPermission } from '../utils/permissions';
-import { getRoleHierarchy, canEmployRole } from '../utils/roles';
+import { getRoleHierarchy, canEmployRole, isManagerialRole } from '../utils/roles';
 import { isSovereignCEO } from '../utils/employeeGovernance';
 import { useStaffProfile } from '../hooks/useStaffProfile';
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, Key } from 'lucide-react';
 
 import StaffProfileHeader from './staff-profile/StaffProfileHeader';
 import StaffProfileNavigation from './staff-profile/StaffProfileNavigation';
@@ -24,6 +24,7 @@ import SendMessageModal from './staff-profile/modals/SendMessageModal';
 import AdjustSalaryModal from './staff-profile/modals/AdjustSalaryModal';
 import { RequestTimeOffModal } from './staff-profile/modals/RequestTimeOffModal';
 import { PayslipModal } from './staff-profile/modals/PayslipModal';
+import { CredentialHandoverModal } from './employees/CredentialHandoverModal';
 import EmployeeIDCard from './EmployeeIDCard';
 import ImageEditorModal from './ImageEditorModal';
 import { Employee } from '../types';
@@ -50,7 +51,14 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
         employee, user, allTasks, setTasks, updateEmployee, addNotification, updateUserAvatar
     });
 
+    const [isHandoverOpen, setIsHandoverOpen] = React.useState(false);
+    const [handoverCompletedAt, setHandoverCompletedAt] = React.useState<string | null>(null);
     const isOnline = onlineIds.has(employee.id);
+
+    React.useEffect(() => {
+        setIsHandoverOpen(false);
+        setHandoverCompletedAt(null);
+    }, [employee.id]);
 
     // Permission Logic & Hierarchy Enforcement
     const userRoleLevel = user ? getRoleHierarchy(user.role) : 0;
@@ -58,6 +66,15 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
     const isTargetCEO = isSovereignCEO(employee.role);
     const isActorCEO = isSovereignCEO(user?.role);
     const isSuperiorToTarget = userRoleLevel > targetRoleLevel;
+    const hasPendingHandover = employee.status === 'Active' &&
+        !employee.credentialsHandedOverAt &&
+        !(employee as any).credentials_handed_over_at &&
+        !handoverCompletedAt &&
+        !(Array.isArray(employee.badges) && employee.badges.includes('No App Account'));
+    const canHandoverAccess = !isOwnProfile &&
+        hasPendingHandover &&
+        Boolean(user?.role && (isManagerialRole(user.role) || user.role === 'hr_generalist')) &&
+        (isActorCEO || (!isTargetCEO && isSuperiorToTarget));
 
     // Subordinate roles (including Country MD) cannot manage or adjust Global CEO.
     // Non-CEOs cannot manage anyone of equal or higher hierarchy. Self cannot manage self.
@@ -97,6 +114,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                 employee={employee} sites={sites} isOwnProfile={isOwnProfile} canManageEmployees={canManageTarget}
                 canResetPassword={userRoleLevel > targetRoleLevel && !isTargetCEO} canTerminate={canTerminate} canDelete={canDelete}
                 canApprove={canApprove} onApprove={handleApprove}
+                canHandoverAccess={canHandoverAccess} onHandoverAccess={() => setIsHandoverOpen(true)}
                 isOnline={isOnline}
                 onPhotoRequest={onRequestPhotoChange || (() => profile.profilePhotoInputRef.current?.click())}
                 onIdCard={() => profile.setIdCardOpen(true)} onMessage={() => profile.setIsMessageModalOpen(true)}
@@ -128,6 +146,30 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                             <span>Approve Talent</span>
                         </button>
                     )}
+                </div>
+            )}
+
+            {canHandoverAccess && (
+                <div className="p-4 sm:p-5 rounded-2xl bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] flex items-center justify-center shrink-0">
+                            <Key size={18} />
+                        </div>
+                        <div>
+                            <h4 className="text-sm font-semibold text-[var(--theme-text-primary)]">Login Access Pending Handover</h4>
+                            <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+                                {employee.name} is active, but login credentials have not been handed over yet. Prepare login access to issue a one-time temporary password slip.
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setIsHandoverOpen(true)}
+                        className="min-h-11 px-4 rounded-xl bg-[var(--theme-accent)] hover:opacity-95 text-[var(--theme-accent-contrast)] font-semibold text-xs flex items-center gap-2 transition-all shrink-0 cursor-pointer shadow-xs active:scale-[0.98]"
+                    >
+                        <Key size={15} />
+                        <span>Hand Over Access</span>
+                    </button>
                 </div>
             )}
 
@@ -290,6 +332,14 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                     payslip={profile.selectedPayslip}
                     siteName={siteName}
                     currencySymbol={currencySymbol}
+                />
+            )}
+            {isHandoverOpen && (
+                <CredentialHandoverModal
+                    employee={employee}
+                    isOpen={isHandoverOpen}
+                    onClose={() => setIsHandoverOpen(false)}
+                    onHandoverComplete={() => setHandoverCompletedAt(new Date().toISOString())}
                 />
             )}
         </div>
