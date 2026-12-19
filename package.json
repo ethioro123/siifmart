@@ -2,7 +2,7 @@
   "name": "siifmart",
   "productName": "SIIFMART",
   "private": true,
-  "version": "3.6.4",
+  "version": "3.6.5",
   "description": "SIIFMART WMS & POS Enterprise Desktop Application",
   "author": "SIIFMART",
   "type": "module",
