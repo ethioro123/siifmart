@@ -1,3 +1,6 @@
+import { z } from 'zod';
+import { useLocalSettings } from '../../hooks/useLocalSettings';
+import { csvRow } from '../../utils/settingsExport';
 import React, { useState } from 'react';
 import {
     Shield, Lock, Globe, AlertTriangle, Download,
@@ -8,34 +11,6 @@ import { useData } from '../../contexts/DataContext';
 import { RetailLossPreventionCard } from './components/RetailLossPreventionCard';
 
 // --- SUB-COMPONENTS ---
-interface SecurityCardProps {
-    title: string;
-    status: 'secure' | 'warning' | 'critical';
-    desc: string;
-    icon: LucideIcon;
-}
-
-const SecurityCard: React.FC<SecurityCardProps> = ({ title, status, desc, icon: Icon }) => (
-    <div className="p-4 rounded-2xl border-[var(--theme-border)] bg-[var(--theme-bg-card)] shadow-xs flex-col justify-between">
-        <div>
-            <div className="flex justify-between items-start mb-3">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                    status === 'secure' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]' :
-                    status === 'warning' ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]' :
-                    'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)]'
-                }`}>
-                    <Icon size={18} />
-                </div>
-                {status === 'secure' && <CheckCircle2 size={16} className="text-[var(--theme-status-success-text)]" />}
-                {status === 'warning' && <AlertTriangle size={16} className="text-[var(--theme-status-warning-text)]" />}
-                {status === 'critical' && <AlertTriangle size={16} className="text-[var(--theme-status-danger-text)]" />}
-            </div>
-            <h4 className="font-semibold text-[var(--theme-text-primary)] text-xs mb-1">{title}</h4>
-            <p className="text-[11px] text-[var(--theme-text-secondary)] leading-relaxed">{desc}</p>
-        </div>
-    </div>
-);
-
 interface PolicyToggleProps {
     label: string;
     enabled: boolean;
@@ -64,90 +39,62 @@ const PolicyToggle: React.FC<PolicyToggleProps> = ({ label, enabled, onChange })
     </div>
 );
 
-interface GlobalAuthPolicies {
-    enforceMfaAdmin: boolean;
-    enforceMfaAll: boolean;
-    strongPasswords: boolean;
-    sessionTimeout: boolean;
-    ipTrust: boolean;
-}
+const draftSchema = z.object({
+    policies: z.object({
+        enforceMfaAdmin: z.boolean(), enforceMfaAll: z.boolean(),
+        strongPasswords: z.boolean(), sessionTimeout: z.boolean(),
+    }),
+    ipList: z.array(z.string()),
+    retentionDrawer: z.string(),
+    retentionBarcode: z.string(),
+});
 
 export default function SecuritySettings() {
-    const { showToast } = useStore();
-    const { systemLogs } = useData();
-
-    const [policies, setPolicies] = useState<GlobalAuthPolicies>(() => {
-        const saved = localStorage.getItem('siifmart_global_auth_policies');
-        if (saved) {
-            try { return JSON.parse(saved); } catch (e) { /* ignore */ }
-        }
-        return {
-            enforceMfaAdmin: true,
-            enforceMfaAll: false,
-            strongPasswords: true,
-            sessionTimeout: true,
-            ipTrust: false
-        };
-    });
-
+    const { showToast, user } = useStore();
+    const { systemLogs, effectiveCountry, activeSite } = useData();
     const [ipInput, setIpInput] = useState('');
-    const [ipList, setIpList] = useState<string[]>(() => {
-        const saved = localStorage.getItem('siifmart_admin_ip_ranges');
-        if (saved) {
-            try { return JSON.parse(saved); } catch (e) { /* ignore */ }
+    const draft = useLocalSettings(
+        JSON.stringify(['siifmart.policyDraft', user?.id, effectiveCountry, activeSite?.id]),
+        draftSchema,
+        {
+            policies: { enforceMfaAdmin: true, enforceMfaAll: false, strongPasswords: true, sessionTimeout: true },
+            ipList: [], retentionDrawer: 'Keep Indefinitely (Recommended)', retentionBarcode: 'Keep for 7 years (Audit Trail)'
         }
-        return ['192.168.1.0/24'];
-    });
-
-    const [retentionDrawer, setRetentionDrawer] = useState('Keep Indefinitely (Recommended)');
-    const [retentionBarcode, setRetentionBarcode] = useState('Keep for 7 years (Audit Trail)');
-
-    const togglePolicy = (key: keyof GlobalAuthPolicies) => {
-        setPolicies((prev: GlobalAuthPolicies) => {
-            const newState = { ...prev, [key]: !prev[key] };
-            localStorage.setItem('siifmart_global_auth_policies', JSON.stringify(newState));
-            showToast('Security Policy Updated', 'success');
-            return newState;
-        });
+    );
+    const { policies, ipList, retentionDrawer, retentionBarcode } = draft.value;
+    const change = (fields: Partial<typeof draft.value>) => {
+        if (!draft.save({ ...draft.value, ...fields })) {
+            showToast('Could not save the local policy draft.', 'error');
+            return false;
+        }
+        return true;
     };
-
+    const togglePolicy = (key: keyof typeof policies) => change({ policies: { ...policies, [key]: !policies[key] } });
     const handleAddIp = () => {
-        if (!ipInput.trim()) return;
-        const trimmed = ipInput.trim();
-        if (ipList.includes(trimmed)) {
-            showToast('IP range already in allowlist', 'info');
+        const ip = ipInput.trim();
+        if (!z.union([z.ipv4(), z.cidrv4(), z.ipv6(), z.cidrv6()]).safeParse(ip).success) {
+            showToast('Enter an IP address or CIDR range.', 'warning');
             return;
         }
-        const updated = [...ipList, trimmed];
-        setIpList(updated);
-        localStorage.setItem('siifmart_admin_ip_ranges', JSON.stringify(updated));
-        setIpInput('');
-        showToast(`IP range ${trimmed} added to allowlist`, 'success');
+        if (ipList.includes(ip)) return showToast('Already in the draft.', 'info');
+        if (change({ ipList: [...ipList, ip] })) setIpInput('');
     };
-
-    const handleRemoveIp = (ip: string) => {
-        const updated = ipList.filter(item => item !== ip);
-        setIpList(updated);
-        localStorage.setItem('siifmart_admin_ip_ranges', JSON.stringify(updated));
-        showToast(`IP range ${ip} removed`, 'info');
-    };
+    const handleRemoveIp = (ip: string) => change({ ipList: ipList.filter(item => item !== ip) });
 
     const handleExportAudit = () => {
         const logsToExport = systemLogs || [];
         const csvContent = "data:text/csv;charset=utf-8,"
             + "Timestamp,Module,Message,User\n"
-            + logsToExport.map(log =>
-                `"${log.created_at || ''}","${log.module || ''}","${(log.details || '').replace(/"/g, '""')}","${log.user_name || 'System'}"`
-            ).join("\n");
+            + logsToExport.map(log => csvRow([log.created_at, log.module, String(log.details ?? ''), log.user_name || 'System'])).join('\n');
 
-        const encodedUri = encodeURI(csvContent);
+        const encodedUri = encodeURI(csvContent).replaceAll('#', '%23');
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `certified_security_audit_${new Date().toISOString().split('T')[0]}.csv`);
+        link.setAttribute("download", `security_audit_${new Date().toISOString().split('T')[0]}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        showToast('Certified audit log downloaded successfully', 'success');
+        showToast('Audit export requested', 'success');
     };
 
     return (
@@ -156,39 +103,19 @@ export default function SecuritySettings() {
             {/* RETAIL LOSS PREVENTION & SUPERVISOR PIN CARD */}
             <RetailLossPreventionCard />
 
-            {/* STATUS CARDS */}
-            <div className="grid-cols-1 md:grid-cols-3 gap-4">
-                <SecurityCard
-                    title="SSL / TLS 1.3 Transport Security"
-                    status="secure"
-                    desc="End-to-end data encryption active for all POS registers and warehouse scanners."
-                    icon={Lock}
-                />
-                <SecurityCard
-                    title="GDPR & Privacy Compliance"
-                    status="secure"
-                    desc="Immutable ledger auditing enabled. Personal customer identifiers cryptographically masked."
-                    icon={Globe}
-                />
-                <SecurityCard
-                    title="Real-Time Threat Monitor"
-                    status="secure"
-                    desc="Zero unauthorized voids or suspicious brute-force attempts in the last 24 hours."
-                    icon={Shield}
-                />
-            </div>
+            <p role="note" className="ui-card p-4 text-sm">Authentication, network and retention controls below save a policy draft on this device. They do not change sign-in rules, restrict network access or delete records.</p>
 
-            <div className="grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 {/* GLOBAL POLICIES */}
                 <div className="lg:col-span-2 bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-5">
                     <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
                         <Lock size={16} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
-                        Global Authentication Policies
+                        Authentication policy draft
                     </h3>
 
                     <div className="space-y-4">
-                        <div className="grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <PolicyToggle
                                 label="Enforce MFA for Admins"
                                 enabled={policies.enforceMfaAdmin}
@@ -211,14 +138,14 @@ export default function SecuritySettings() {
                             />
                         </div>
 
-                        {/* Administrative IP Allowlist */}
+                        {/* IP allowlist draft */}
                         <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border-[var(--theme-border)] space-y-3">
                             <h5 className="font-semibold text-[var(--theme-text-primary)] text-xs flex items-center gap-2">
                                 <Network size={14} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
-                                Administrative IP Allowlist
+                                IP allowlist draft
                             </h5>
                             <p className="text-xs text-[var(--theme-text-secondary)] leading-relaxed">
-                                Restrict administrative and HQ panel access to verified corporate network ranges.
+                                Record proposed network ranges for administrative access.
                             </p>
                             <div className="flex gap-2">
                                 <input
@@ -262,7 +189,7 @@ export default function SecuritySettings() {
                 <div className="space-y-6">
                     <div className="bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
                         <h3 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">
-                            Audit & Data Retention
+                            Retention draft
                         </h3>
                         <div className="space-y-3.5">
                             <div className="space-y-1.5">
@@ -270,12 +197,9 @@ export default function SecuritySettings() {
                                     POS & Drawer Audit Logs
                                 </label>
                                 <select
-                                    aria-label="Customer Data Retention"
+                                    aria-label="POS and drawer log retention"
                                     value={retentionDrawer}
-                                    onChange={(e) => {
-                                        setRetentionDrawer(e.target.value);
-                                        showToast('Audit log retention policy updated', 'success');
-                                    }}
+                                    onChange={(e) => change({ retentionDrawer: e.target.value })}
                                     className="w-full bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3 py-2 text-xs text-[var(--theme-text-primary)] font-medium outline-none focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] transition-colors cursor-pointer"
                                 >
                                     <option>Keep Indefinitely (Recommended)</option>
@@ -288,12 +212,9 @@ export default function SecuritySettings() {
                                     Barcode Approvals History
                                 </label>
                                 <select
-                                    aria-label="Transaction Logs Retention"
+                                    aria-label="Barcode approval retention"
                                     value={retentionBarcode}
-                                    onChange={(e) => {
-                                        setRetentionBarcode(e.target.value);
-                                        showToast('Barcode approval retention policy updated', 'success');
-                                    }}
+                                    onChange={(e) => change({ retentionBarcode: e.target.value })}
                                     className="w-full bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3 py-2 text-xs text-[var(--theme-text-primary)] font-medium outline-none focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] transition-colors cursor-pointer"
                                 >
                                     <option>Keep for 7 years (Audit Trail)</option>
@@ -308,7 +229,7 @@ export default function SecuritySettings() {
                             Security Compliance Export
                         </h3>
                         <p className="text-xs text-[var(--theme-text-secondary)] leading-relaxed">
-                            Export certified system audit logs, user login history, and cashier void reports for executive review.
+                            Export the audit events currently loaded in this scope.
                         </p>
                         <button
                             type="button"
@@ -316,7 +237,7 @@ export default function SecuritySettings() {
                             className="w-full h-9 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] text-[var(--theme-text-primary)] rounded-xl text-xs font-semibold border-[var(--theme-border)] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
                         >
                             <Download size={14} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
-                            <span>Export Certified Audit Log</span>
+                            <span>Export loaded audit events</span>
                         </button>
                     </div>
                 </div>

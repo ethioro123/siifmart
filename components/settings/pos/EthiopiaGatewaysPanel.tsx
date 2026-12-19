@@ -32,7 +32,7 @@ export function EthiopiaGatewaysPanel({
                     <ToggleRow
                         checked={form.telebirrEnabled}
                         onChange={() => setForm(p => ({ ...p, telebirrEnabled: !p.telebirrEnabled }))}
-                        label=""
+                        label={<span className="sr-only">Telebirr</span>}
                         sub=""
                     />
                 </div>
@@ -68,7 +68,7 @@ export function EthiopiaGatewaysPanel({
                     <ToggleRow
                         checked={form.cbeBirrEnabled}
                         onChange={() => setForm(p => ({ ...p, cbeBirrEnabled: !p.cbeBirrEnabled }))}
-                        label=""
+                        label={<span className="sr-only">CBE Birr</span>}
                         sub=""
                     />
                 </div>

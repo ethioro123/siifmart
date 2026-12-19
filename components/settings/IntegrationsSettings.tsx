@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
-    Globe, Key, Webhook, Plus, Trash2, CheckCircle2, Copy,
+    Globe, Key, Webhook, CheckCircle2,
     ExternalLink, Shield, Database, ShoppingCart, CreditCard,
     MessageSquare, Smartphone, Zap, LucideIcon
 } from 'lucide-react';
-import { useStore } from '../../contexts/CentralStore';
+import { countrySettings, mobileChannels } from '../../utils/posSettings';
 import { useData } from '../../contexts/DataContext';
 import { Country, getCountryProfile } from '../../utils/localization';
 
@@ -23,7 +23,7 @@ interface IntegrationCardProps {
     connected: boolean;
     category: string;
     badge?: string;
-    onAction: () => void;
+    onAction?: () => void;
 }
 
 const IntegrationCard: React.FC<IntegrationCardProps> = ({
@@ -32,7 +32,7 @@ const IntegrationCard: React.FC<IntegrationCardProps> = ({
     <div className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-2xl p-4 flex-col justify-between hover:border-[var(--theme-accent)]/30 transition-all shadow-xs relative">
         {connected && (
             <div className="absolute top-3 right-3 px-2 py-0.5 bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)] text-[10px] font-semibold rounded-full flex items-center gap-1">
-                <CheckCircle2 size={11} /> Active
+                <CheckCircle2 size={11} /> Enabled
             </div>
         )}
         <div>
@@ -63,77 +63,29 @@ const IntegrationCard: React.FC<IntegrationCardProps> = ({
 
         <button
             type="button"
-            onClick={onAction}
+            disabled={!onAction} onClick={onAction}
             className={`w-full h-8 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs flex items-center justify-center ${
                 connected
                     ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] border-[var(--theme-border)] hover:bg-[var(--theme-bg-subtle)]'
                     : 'bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:opacity-90 active:scale-[0.98]'
             }`}
         >
-            {connected ? 'Manage Configuration' : 'Connect Integration'}
+            {onAction ? 'Payment settings' : 'Unavailable here'}
         </button>
     </div>
 );
 
-interface ApiKey {
-    id: number;
-    name: string;
-    key: string;
-    created: string;
-    lastUsed: string;
-}
+type TabType = 'marketplace' | 'api' | 'webhooks' | 'docs';
 
-type TabType = 'marketplace' | 'api' | 'webhooks';
-
-export default function IntegrationsSettings() {
-    const { showToast } = useStore();
+export default function IntegrationsSettings({ onPayments }: { onPayments?: () => void }) {
     const { settings, effectiveCountry } = useData();
     const [activeTab, setActiveTab] = useState<TabType>('marketplace');
 
     const activeCountry: Country = (effectiveCountry || settings?.country || 'ET') as Country;
     const countryProfile = getCountryProfile(activeCountry);
 
-    // API Keys State
-    const [apiKeys, setApiKeys] = useState<ApiKey[]>(() => {
-        const saved = localStorage.getItem('siifmart_api_keys');
-        if (saved) {
-            try { return JSON.parse(saved); } catch (e) { /* ignore */ }
-        }
-        return [
-            { id: 1, name: 'External Storefront API', key: 'sk_live_9f8a7d6e5c4b3a298172', created: '2025-01-10', lastUsed: '2 mins ago' },
-            { id: 2, name: 'Mobile App API', key: 'sk_live_1a2b3c4d5e6f7g8h9102', created: '2025-02-15', lastUsed: '1 hour ago' },
-        ];
-    });
-    const [newKeyName, setNewKeyName] = useState('');
-
-    const generateKey = () => {
-        if (!newKeyName.trim()) return;
-        const newKey: ApiKey = {
-            id: Date.now(),
-            name: newKeyName.trim(),
-            key: `sk_live_${Math.random().toString(36).substring(2, 10)}${Math.random().toString(36).substring(2, 10)}`,
-            created: new Date().toISOString().split('T')[0],
-            lastUsed: 'Never'
-        };
-        const updated = [...apiKeys, newKey];
-        setApiKeys(updated);
-        localStorage.setItem('siifmart_api_keys', JSON.stringify(updated));
-        setNewKeyName('');
-        showToast('API Key Generated Successfully', 'success');
-    };
-
-    const deleteKey = (id: number) => {
-        const updated = apiKeys.filter(k => k.id !== id);
-        setApiKeys(updated);
-        localStorage.setItem('siifmart_api_keys', JSON.stringify(updated));
-        showToast('API Key Revoked', 'info');
-    };
-
-    const copyToClipboard = (text: string) => {
-        navigator.clipboard?.writeText(text);
-        showToast('API Key copied to clipboard', 'success');
-    };
-
+    const config = countrySettings(settings, activeCountry);
+    const channels = mobileChannels(config, activeCountry === 'KE');
     return (
         <div className="w-full max-w-full space-y-6 animate-in fade-in slide-in-from-right-4">
 
@@ -150,12 +102,12 @@ export default function IntegrationsSettings() {
                         </span>
                     </div>
                     <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                        Manage external connectors, sovereign payment rails, secure API keys, and event-driven webhooks.
+                        Review integration availability and configure payment methods.
                     </p>
                 </div>
             </div>
 
-            <div className="grid-cols-1 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 
                 {/* SIDEBAR TABS */}
                 <div className="lg:col-span-1 space-y-1">
@@ -189,11 +141,11 @@ export default function IntegrationsSettings() {
                             Developer Docs
                         </h5>
                         <p className="text-[11px] text-[var(--theme-text-secondary)] leading-relaxed">
-                            Access full REST & Webhook documentation to build custom ERP and POS workflows.
+                            Review available integrations and payment setup.
                         </p>
                         <button
                             type="button"
-                            onClick={() => showToast('Opening API Documentation...', 'info')}
+                            onClick={() => setActiveTab('docs')}
                             className="text-xs font-semibold text-[var(--theme-text-primary)] bg-[var(--theme-bg-card)] hover:bg-[var(--theme-border)] px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors w-full justify-center border-[var(--theme-border)] cursor-pointer mt-1"
                         >
                             <span>View Documentation</span>
@@ -212,34 +164,33 @@ export default function IntegrationsSettings() {
                                 title="App Marketplace"
                                 desc={`Extend SIIFMART with sovereign payment gateways and enterprise ERP connectors for ${countryProfile.name}.`}
                             />
-                            <div className="grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {activeCountry === 'ET' ? (
                                     <>
                                         <IntegrationCard
                                             name="Telebirr SuperApp"
                                             category="Sovereign Mobile Money"
                                             badge="ET Official"
-                                            desc="Ethio Telecom direct merchant STK push, QR-code checkout, and automated B2C settlement."
+                                            desc="Manual mobile payment entry and transaction reference checks at checkout."
                                             icon={Smartphone}
-                                            connected={true}
-                                            onAction={() => showToast('Telebirr gateway active', 'info')}
+                                            connected={channels.includes('TELEBIRR')}
+                                            onAction={onPayments}
                                         />
                                         <IntegrationCard
                                             name="CBE Birr API"
                                             category="Direct Bank Rail"
                                             badge="ET Official"
-                                            desc="Commercial Bank of Ethiopia real-time bank settlement and merchant collection rail."
+                                            desc="Manual mobile payment entry and transaction reference checks at checkout."
                                             icon={CreditCard}
-                                            connected={true}
-                                            onAction={() => showToast('CBE Birr gateway operational', 'info')}
+                                            connected={channels.includes('CBE_BIRR')}
+                                            onAction={onPayments}
                                         />
                                         <IntegrationCard
                                             name="SAP S/4HANA"
                                             category="Enterprise ERP"
                                             desc="Bi-directional ledger synchronization, general ledger journal entries, and automated PO matching."
                                             icon={Database}
-                                            connected={true}
-                                            onAction={() => showToast('SAP S/4HANA sync operational', 'info')}
+                                            connected={false}
                                         />
                                         <IntegrationCard
                                             name="Chapa Checkout"
@@ -247,19 +198,18 @@ export default function IntegrationsSettings() {
                                             desc="Accept Ethiopian debit cards, international Visa/Mastercard, and mobile wallets."
                                             icon={Zap}
                                             connected={false}
-                                            onAction={() => showToast('Chapa configuration wizard ready', 'info')}
                                         />
                                     </>
-                                ) : (
+                                ) : activeCountry === 'KE' && (
                                     <>
                                         <IntegrationCard
                                             name="M-Pesa Daraja 2.0"
                                             category="Sovereign Mobile Money"
                                             badge="KE Official"
-                                            desc="Safaricom STK push, C2B paybill reconciliation, and automated B2C vendor disbursements."
+                                            desc="Manual mobile payment entry and transaction reference checks at checkout."
                                             icon={Smartphone}
-                                            connected={true}
-                                            onAction={() => showToast('M-Pesa Daraja 2.0 gateway active', 'info')}
+                                            connected={channels.some(channel => channel.startsWith('MPESA'))}
+                                            onAction={onPayments}
                                         />
                                         <IntegrationCard
                                             name="Pesapal Gateway"
@@ -267,16 +217,14 @@ export default function IntegrationsSettings() {
                                             badge="KE Official"
                                             desc="Kenyan multi-bank debit card processing, mobile money fallback, and merchant settlement."
                                             icon={CreditCard}
-                                            connected={true}
-                                            onAction={() => showToast('Pesapal gateway operational', 'info')}
+                                            connected={false}
                                         />
                                         <IntegrationCard
                                             name="SAP S/4HANA"
                                             category="Enterprise ERP"
                                             desc="Bi-directional ledger synchronization, general ledger journal entries, and automated PO matching."
                                             icon={Database}
-                                            connected={true}
-                                            onAction={() => showToast('SAP S/4HANA sync operational', 'info')}
+                                            connected={false}
                                         />
                                         <IntegrationCard
                                             name="Stripe Connect"
@@ -284,7 +232,6 @@ export default function IntegrationsSettings() {
                                             desc="Accept international credit cards, Apple Pay, and digital wallet checkouts."
                                             icon={Zap}
                                             connected={false}
-                                            onAction={() => showToast('Stripe Connect gateway ready', 'info')}
                                         />
                                     </>
                                 )}
@@ -295,7 +242,6 @@ export default function IntegrationsSettings() {
                                     desc="Synchronize B2B customer accounts, credit balances, and loyalty tier history."
                                     icon={Shield}
                                     connected={false}
-                                    onAction={() => showToast('Salesforce integration ready for setup', 'info')}
                                 />
                                 <IntegrationCard
                                     name="Slack & Teams Alerts"
@@ -303,118 +249,21 @@ export default function IntegrationsSettings() {
                                     desc="Receive real-time security alerts, shift variances, and low-stock escalation notices."
                                     icon={MessageSquare}
                                     connected={false}
-                                    onAction={() => showToast('Team messaging setup ready', 'info')}
                                 />
                             </div>
                         </div>
                     )}
 
-                    {/* API KEYS */}
-                    {activeTab === 'api' && (
-                        <div className="animate-in fade-in space-y-5">
-                            <SectionHeader
-                                title="API Credentials"
-                                desc="Manage secret access tokens for external warehouse scanners and POS stations."
-                            />
-
-                            <div className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl p-4 space-y-3">
-                                <h4 className="text-xs font-semibold text-[var(--theme-text-primary)]">
-                                    Generate New API Key
-                                </h4>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        placeholder="Enter client application name (e.g. 'Warehouse Handheld')"
-                                        value={newKeyName}
-                                        onChange={(e) => setNewKeyName(e.target.value)}
-                                        className="flex-1 bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] outline-none transition-colors"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={generateKey}
-                                        disabled={!newKeyName.trim()}
-                                        className="h-8 px-4 bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)] text-[var(--theme-text-primary)] font-semibold rounded-xl text-xs hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer shadow-xs"
-                                    >
-                                        Generate Key
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="space-y-3">
-                                {apiKeys.map(key => (
-                                    <div
-                                        key={key.id}
-                                        className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl p-3.5 flex items-center justify-between hover:border-[var(--theme-accent)]/30 transition-all"
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent)]/10 dark:bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:text-[var(--theme-accent)] flex items-center justify-center">
-                                                <Key size={15} />
-                                            </div>
-                                            <div>
-                                                <h5 className="font-semibold text-xs text-[var(--theme-text-primary)]">{key.name}</h5>
-                                                <div className="flex items-center gap-2 mt-0.5">
-                                                    <code className="bg-[var(--theme-bg-card)] px-2 py-0.5 rounded text-[11px] text-[var(--theme-text-primary)] font-mono border-[var(--theme-border)]">
-                                                        {key.key.substring(0, 14)}••••••••
-                                                    </code>
-                                                    <span className="text-[10px] text-[var(--theme-text-secondary)]">Created {key.created}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <div className="text-right mr-2 hidden sm:block">
-                                                <div className="text-[9px] text-[var(--theme-text-secondary)] uppercase font-semibold">Last Used</div>
-                                                <div className="text-xs font-semibold text-[var(--theme-text-primary)]">{key.lastUsed}</div>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => copyToClipboard(key.key)}
-                                                className="p-1.5 hover:bg-[var(--theme-bg-card)] rounded-lg text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors cursor-pointer"
-                                                title="Copy Key"
-                                            >
-                                                <Copy size={14} />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => deleteKey(key.id)}
-                                                className="p-1.5 bg-[var(--theme-status-danger-bg)] rounded-lg text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] transition-colors cursor-pointer"
-                                                title="Revoke Key"
-                                            >
-                                                <Trash2 size={14} />
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                    {activeTab === 'docs' && (
+                        <section className="space-y-3 text-sm">
+                            <SectionHeader title="Integration setup" desc="Available configuration in SIIFMART" />
+                            <p>Open POS &amp; Retail Station, then Tender &amp; Connectivity. Enable mobile money and save the payment settings. Choose the payment channels for this market and save the gateway settings separately.</p>
+                            <p>Cashiers record the provider reference and confirm payment manually. Enabling a channel does not connect a provider account.</p>
+                            <p>API credentials and webhook subscriptions require a server integration. This console cannot issue tokens or register webhook endpoints.</p>
+                        </section>
                     )}
-
-                    {/* WEBHOOKS */}
-                    {activeTab === 'webhooks' && (
-                        <div className="animate-in fade-in space-y-4">
-                            <SectionHeader
-                                title="Event Webhooks"
-                                desc="Event-driven JSON notifications for real-time order, inventory, and shift events."
-                            />
-
-                            <div className="flex-col items-center justify-center py-12 text-center border-dashed border-[var(--theme-border)] rounded-2xl bg-[var(--theme-bg-subtle)] p-6">
-                                <div className="w-12 h-12 bg-[var(--theme-accent)]/10 dark:bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:text-[var(--theme-accent)] rounded-2xl flex items-center justify-center mb-3">
-                                    <Webhook size={24} />
-                                </div>
-                                <h4 className="text-[var(--theme-text-primary)] font-semibold text-sm mb-1">Webhook Dispatcher Ready</h4>
-                                <p className="text-xs text-[var(--theme-text-secondary)] max-w-sm mx-auto mb-4 leading-relaxed">
-                                    Register external URLs to receive automated HTTP POST webhooks on order creation, stock adjustments, and refund events.
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={() => showToast('Webhook registration modal ready for future setup', 'info')}
-                                    className="h-8 px-4 bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-text-primary)] rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs flex items-center gap-1.5"
-                                >
-                                    <Plus size={14} /> Add Webhook Endpoint
-                                </button>
-                            </div>
-                        </div>
-                    )}
-
+                    {activeTab === 'api' && <SectionHeader title="API Credentials" desc="Server-side key management is unavailable in this console. Previously generated browser-only keys cannot authenticate requests." />}
+                    {activeTab === 'webhooks' && <SectionHeader title="Event Webhooks" desc="Webhook registration is unavailable in this console." />}
                 </div>
             </div>
         </div>

@@ -1,3 +1,5 @@
+import { useLanguage } from '../../contexts/LanguageContext';
+import { printHtmlContent } from '../../utils/printHelper';
 import React from 'react';
 import { Globe, Smartphone, CreditCard, UserCheck, Printer, Save, Banknote } from 'lucide-react';
 import { GlassCard, SectionHeader, ToggleRow } from './POSSettingsUI';
@@ -24,7 +26,7 @@ interface POSConnectivityTabProps {
   isSavingPayments: boolean;
   handleSaveSection: (section: 'workflow' | 'payments' | 'branding') => void;
   settings?: Partial<SystemConfig>;
-  onSaveGateways?: (updates: Partial<SystemConfig>) => Promise<void>;
+  onSaveGateways: (updates: Partial<SystemConfig>) => Promise<void>;
   isSavingGateways?: boolean;
 }
 
@@ -37,6 +39,7 @@ export function POSConnectivityTab({
   onSaveGateways,
   isSavingGateways
 }: POSConnectivityTabProps) {
+  const { t } = useLanguage();
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <GlassCard className="p-6 lg:p-8">
@@ -52,8 +55,8 @@ export function POSConnectivityTab({
               <div className="w-2 h-2 rounded-full bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)]" />
               Active Tender Methods
             </label>
-            <div className="grid-cols-2 md:grid-cols-4 gap-3">
-              {['Cash', 'Card', 'Mobile Money', 'Store Credit'].map(method => {
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {['Cash', 'Card', 'Mobile Money'].map(method => {
                 const methodKey = `payment_${method.toLowerCase().replace(' ', '_')}` as keyof typeof payments;
                 const isActive = payments[methodKey];
                 return (
@@ -63,7 +66,7 @@ export function POSConnectivityTab({
                     role="checkbox"
                     aria-checked={isActive}
                     onClick={() => setPayments(prev => ({ ...prev, [methodKey]: !isActive }))}
-                    className={`min-h-[88px] h-28 rounded-xl border transition-colors flex-col items-center justify-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]/30 ${isActive
+                    className={`min-h-[88px] h-28 rounded-xl border transition-colors flex flex-col items-center justify-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]/30 ${isActive
                       ? 'bg-[var(--theme-accent)]/10 text-[var(--theme-text-primary)] border-[var(--theme-accent)] shadow-xs'
                       : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)] hover:border-[var(--theme-border-accent,var(--theme-border))]'
                     }`}
@@ -78,14 +81,14 @@ export function POSConnectivityTab({
             </div>
           </div>
 
-          <div className="grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-[var(--theme-border)]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-[var(--theme-border)]">
             <ToggleRow
               label="Digital Receipts"
-              sub="SMS & Email checkout slips"
+              sub={t('pos.composeReceipt')}
               checked={payments.posDigitalReceipts}
               onChange={() => setPayments(prev => ({ ...prev, posDigitalReceipts: !prev.posDigitalReceipts }))}
               icon={Smartphone}
-              help="Allows sending digital e-receipts directly to the customer's phone or email after transaction completion."
+              help={t('pos.composeReceipt')}
             />
             <ToggleRow
               label="Auto-Print Slip"
@@ -106,33 +109,15 @@ export function POSConnectivityTab({
                   Hardware Receipt Printer Diagnostics
                 </h4>
                 <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
-                  Verify paper alignment, cutter feed, and direct ESC/POS hardware communication.
+                  {t('pos.checkAlignment')}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  const printWindow = window.open('', '_blank', 'width=320,height=400');
-                  if (printWindow) {
-                    printWindow.document.write(`
-                      <html>
-                        <head><title>SIIFMART Diagnostic Receipt</title></head>
-                        <body style="margin:0; padding:10px; font-family:monospace; font-size:12px; text-align:center;">
-                          <h3 style="margin:0;">SIIFMART POS</h3>
-                          <p style="margin:4px 0; font-size:10px;">PRINTER TEST OK</p>
-                          <hr style="border:none; border-top:1px dashed #000; margin:8px 0;"/>
-                          <p style="margin:4px 0;">Date: ${new Date().toLocaleString()}</p>
-                          <p style="margin:4px 0; font-weight:bold;">FEED & CUTTER PASSED</p>
-                        </body>
-                      </html>
-                    `);
-                    printWindow.document.close();
-                    printWindow.focus();
-                    setTimeout(() => {
-                      printWindow.print();
-                      printWindow.close();
-                    }, 250);
-                  }
+                  printHtmlContent(`<html><body style="font:14px monospace;text-align:center">
+                    <h3>SIIFMART POS</h3><hr/><p>${new Date().toLocaleString()}</p>
+                    <p>1234567890 ABCDEFGHIJKLMNOPQRSTUVWXYZ</p><hr/></body></html>`);
                 }}
                 className="min-h-11 px-4 bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] hover:border-[var(--theme-text-secondary)] text-[var(--theme-text-primary)] font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]/30"
               >
@@ -161,7 +146,7 @@ export function POSConnectivityTab({
         <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
           <MobileGatewaysSettingsCard
             settings={settings}
-            onSave={onSaveGateways || (async () => {})}
+            onSave={onSaveGateways}
             isSaving={Boolean(isSavingGateways)}
           />
         </div>

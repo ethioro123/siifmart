@@ -30,7 +30,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({
                     <Button
                         variant="primary"
                         onClick={() => onAdd(newDevice)}
-                        disabled={!newDevice.name.trim() || !newDevice.address.trim()}
+                        disabled={!newDevice.name.trim() || !newDevice.model.trim() || !newDevice.address.trim()}
                     >
                         Register Device
                     </Button>
@@ -117,7 +117,7 @@ interface ConfigDeviceModalProps {
     isOpen: boolean;
     onClose: () => void;
     device: Device | null;
-    onSaveConfig: (updatedDevice: Device) => void;
+    onSaveConfig: (updatedDevice: Device) => boolean | void;
 }
 
 export const ConfigDeviceModal: React.FC<ConfigDeviceModalProps> = ({
@@ -146,8 +146,7 @@ export const ConfigDeviceModal: React.FC<ConfigDeviceModalProps> = ({
                     <Button
                         variant="primary"
                         onClick={() => {
-                            onSaveConfig({ ...device, address });
-                            onClose();
+                            if (onSaveConfig({ ...device, address }) !== false) onClose();
                         }}
                         disabled={!address.trim()}
                     >

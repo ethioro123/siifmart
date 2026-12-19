@@ -1,3 +1,6 @@
+import { escapeHtml } from '../../../utils/labels/escapeHtml';
+import { getCountryProfile } from '../../../utils/localization';
+import { mobileChannels, tenderMethods } from '../../../utils/posSettings';
 import React from 'react';
 import { CartItem, PaymentMethod, SaleRecord, Customer, Site, SystemConfig, User, DiscountCode } from '../../../types';
 import { formatDateTime } from '../../../utils/formatting';
@@ -7,6 +10,7 @@ import { getEffectiveCountry } from '../../../utils/localization';
 import { generateQRCodeSyncSvg } from '../../../utils/qrCodeGenerator';
 
 interface UsePOSCheckoutActionsProps {
+    t?: (key: string) => string;
     cart: CartItem[];
     selectedPaymentMethod: PaymentMethod;
     setSelectedPaymentMethod: React.Dispatch<React.SetStateAction<PaymentMethod>>;
@@ -36,7 +40,7 @@ interface UsePOSCheckoutActionsProps {
     setReceiptPreviewHTML: React.Dispatch<React.SetStateAction<string>>;
     activeSite: Site | undefined;
     user: User | null;
-    settings: SystemConfig;
+    settings: Partial<SystemConfig>;
     subtotal: number;
     tax: number;
     taxBreakdown: any[];
@@ -104,6 +108,7 @@ export const usePOSCheckoutActions = ({
     activeSite,
     user,
     settings,
+    t = key => key,
     subtotal,
     tax,
     taxBreakdown,
@@ -190,11 +195,17 @@ export const usePOSCheckoutActions = ({
             addNotification('alert', 'A product price changed while in the cart. Update the cart line before charging.');
             return;
         }
+        const preferred = tenderMethods(settings)[0];
+        if (!preferred || (settings.posGuestCheckout !== true && !selectedCustomer?.id)) {
+            addNotification('alert', t(preferred ? 'pos.selectCustomer' : 'pos.tendersUnavailable'));
+            return;
+        }
         setAmountTendered(Math.ceil(total).toString());
-        setSelectedPaymentMethod('Cash');
+        setSelectedPaymentMethod(preferred);
         setIsPaymentModalOpen(true);
-    }, [cart, total, hasStaleCartPriceChanges, addNotification, setAmountTendered, setSelectedPaymentMethod, setIsPaymentModalOpen]);
+    }, [settings, selectedCustomer?.id, t, cart, total, hasStaleCartPriceChanges, addNotification, setAmountTendered, setSelectedPaymentMethod, setIsPaymentModalOpen]);
 
+    const pendingPrint = React.useRef<SaleRecord | null>(null);
     const handleProcessPayment = React.useCallback(async (mobileDetails?: { channel?: string; ref?: string; phone?: string; verified?: boolean }) => {
         if (hasStaleCartPriceChanges) {
             addNotification('alert', 'A product price changed while in the cart. Update the cart line before charging.');
@@ -204,6 +215,16 @@ export const usePOSCheckoutActions = ({
         if (!activeShift) {
             addNotification('alert', 'Zero-Trust Security: Cannot process sales without an active, verified shift. Please start your shift first.');
             setIsPaymentModalOpen(false);
+            return;
+        }
+        if (settings.posGuestCheckout !== true && !selectedCustomer?.id) {
+            addNotification('alert', t('pos.selectCustomer'));
+            setIsPaymentModalOpen(false);
+            return;
+        }
+        if (!tenderMethods(settings).includes(selectedPaymentMethod) ||
+            (selectedPaymentMethod === 'Mobile Money' && !mobileChannels(settings, settings.country === 'KE').some(channel => channel === mobileDetails?.channel))) {
+            addNotification('alert', t('pos.tendersUnavailable'));
             return;
         }
         if (!isPaymentValid) return;
@@ -242,6 +263,7 @@ export const usePOSCheckoutActions = ({
                 mobileTransactionRef: mobileDetails?.ref,
                 customerPhone: mobileDetails?.phone
             };
+            pendingPrint.current = settings.posAutoPrint ? saleObj : null;
             setLastSale(saleObj);
             setIsReprint(false);
             if (pointsResult) {
@@ -265,7 +287,7 @@ export const usePOSCheckoutActions = ({
             setIsProcessing(false);
         }
     }, [
-        isPaymentValid, selectedPaymentMethod, amountTendered, total, changeDue, activeSite, cart, user,
+        settings, t, isPaymentValid, selectedPaymentMethod, amountTendered, total, changeDue, activeSite, cart, user,
         taxBreakdown, processSale, clearCart, setShowCart, setSelectedCustomer, setLastSale, setEarnedPointsData,
         setShowPointsPopup, setIsPaymentModalOpen, setIsReceiptModalOpen, addNotification, setIsProcessing, activeShift,
         hasStaleCartPriceChanges, appliedDiscountCode, useDiscountCode, selectedCustomer?.id
@@ -285,8 +307,8 @@ export const usePOSCheckoutActions = ({
         const displayHeader = posReceiptHeader || 'SIIFMART RETAIL';
         const displaySlogan = slogan && slogan !== displayHeader ? slogan : '';
         const paperWidth = posReceiptWidth === '80mm' ? '80mm' : '58mm';
-        const isKenya = activeSite?.country === 'KE' || settings?.country === 'KE' || settings?.currency === 'KES' || settings?.currency === 'KSh';
-        const receiptCurrency = (activeSite as any)?.currency || (isKenya ? 'KES' : 'ETB');
+        const isKenya = (activeSite?.country || settings.country) === 'KE';
+        const receiptCurrency = getCountryProfile(activeSite?.country || settings.country || 'ET').currencyCode;
         const qrSvg = posReceiptEnableQR && posReceiptQRLink ? generateQRCodeSyncSvg(posReceiptQRLink, 64) : '';
 
         const receiptHTML = `
@@ -294,7 +316,7 @@ export const usePOSCheckoutActions = ({
       <html>
       <head>
         <meta charset="utf-8">
-        <title>Receipt - ${lastSale?.receiptNumber || 'TX'}</title>
+        <title>Receipt - ${escapeHtml(lastSale?.receiptNumber || 'TX')}</title>
         <style>
           * { box-sizing: border-box; }
           @page { size: ${paperWidth} auto; margin: 0; }
@@ -305,34 +327,33 @@ export const usePOSCheckoutActions = ({
         </style>
       </head>
       <body>
-          ${posReceiptShowLogo && displayLogo ? `<div class="flex justify-center mb-4"><img src="${displayLogo}" class="logo" /></div>` : ''}
+          ${posReceiptShowLogo && displayLogo ? `<div class="flex justify-center mb-4"><img src="${escapeHtml(displayLogo)}" class="logo" /></div>` : ''}
           <div class="text-center border-b-2-dashed pb-4 mb-4">
-            <h2 class="text-xl font-black uppercase tracking-tighter leading-none mb-1">${displayStoreName}</h2>
-            <p class="text-[10px] font-bold uppercase tracking-widest opacity-80">${displayHeader}</p>
-            ${displaySlogan ? `<p class="text-[9px] italic opacity-70 mt-0.5">${displaySlogan}</p>` : ''}
+            <h2 class="text-xl font-black uppercase tracking-tighter leading-none mb-1">${escapeHtml(displayStoreName)}</h2>
+            <p class="text-[10px] font-bold uppercase tracking-widest opacity-80">${escapeHtml(displayHeader)}</p>
+            ${displaySlogan ? `<p class="text-[9px] italic opacity-70 mt-0.5">${escapeHtml(displaySlogan)}</p>` : ''}
             ${reprintActive ? `<div class="text-center font-black text-[10px] tracking-widest my-2 border-y border-dashed py-1">*** REPRINT / DUPLICATE ***</div>` : ''}
           </div>
           <div class="text-[10px] text-center space-y-05 mb-4 border-b-2-dashed pb-4">
-            ${posReceiptAddress ? `<p>${posReceiptAddress}</p>` : ''}
+            ${posReceiptAddress ? `<p>${escapeHtml(posReceiptAddress)}</p>` : ''}
             <div class="flex justify-center gap-2">
-              ${posReceiptPhone ? `<p>Tel: ${posReceiptPhone}</p>` : ''}
-              ${posReceiptEmail ? `<p>Email: ${posReceiptEmail}</p>` : ''}
+              ${posReceiptPhone ? `<p>Tel: ${escapeHtml(posReceiptPhone)}</p>` : ''}
+              ${posReceiptEmail ? `<p>Email: ${escapeHtml(posReceiptEmail)}</p>` : ''}
             </div>
-            ${posReceiptTaxId ? `<p class="font-bold">${isKenya ? 'KRA PIN' : 'TIN'}: ${posReceiptTaxId}</p>` : ''}
-            ${isKenya ? '<p class="text-[8px] opacity-70">eTIMS Compliant - Valid Tax Invoice</p>' : ''}
+            ${posReceiptTaxId ? `<p class="font-bold">${isKenya ? 'KRA PIN' : 'TIN'}: ${escapeHtml(posReceiptTaxId)}</p>` : ''}
           </div>
           <div class="text-[10px] space-y-1 mb-4">
             <div class="flex justify-between"><span class="opacity-60">DATE:</span> <span>${formatDateTime(new Date(), { showTime: true })}</span></div>
-            <div class="flex justify-between"><span class="opacity-60">RECEIPT:</span> <span class="font-bold">${lastSale?.receiptNumber || 'TEMPORARY'}</span></div>
-            <div class="flex justify-between"><span class="opacity-60">CASHIER:</span> <span>${user?.name || 'ADMINISTRATOR'}</span></div>
-            ${selectedCustomer ? `<div class="flex justify-between"><span class="opacity-60">CUSTOMER:</span> <span>${selectedCustomer.name}</span></div>` : ''}
+            <div class="flex justify-between"><span class="opacity-60">RECEIPT:</span> <span class="font-bold">${escapeHtml(lastSale?.receiptNumber || 'TEMPORARY')}</span></div>
+            <div class="flex justify-between"><span class="opacity-60">CASHIER:</span> <span>${escapeHtml(user?.name || 'ADMINISTRATOR')}</span></div>
+            ${selectedCustomer ? `<div class="flex justify-between"><span class="opacity-60">CUSTOMER:</span> <span>${escapeHtml(selectedCustomer.name)}</span></div>` : ''}
           </div>
           <div class="border-y py-3 mb-4 space-y-2">
-            ${(lastSale?.items || []).map(item => `<div class="flex justify-between text-[10px]"><div><div class="font-bold">${item.name}</div><div class="text-[9px] opacity-60">${item.quantity} x ${receiptCurrency} ${Math.round(item.price).toLocaleString()}</div></div><div class="font-bold">${receiptCurrency} ${Math.round(item.price * item.quantity).toLocaleString()}</div></div>`).join('')}
+            ${(lastSale?.items || []).map(item => `<div class="flex justify-between text-[10px]"><div><div class="font-bold">${escapeHtml(item.name)}</div><div class="text-[9px] opacity-60">${item.quantity} x ${receiptCurrency} ${Math.round(item.price).toLocaleString()}</div></div><div class="font-bold">${receiptCurrency} ${Math.round(item.price * item.quantity).toLocaleString()}</div></div>`).join('')}
           </div>
           <div class="space-y-1 text-right mb-4">
             <div class="flex justify-between text-[10px] opacity-60"><span>Subtotal</span><span>${receiptCurrency} ${Math.round(lastSale?.subtotal || 0).toLocaleString()}</span></div>
-            ${(lastSale?.taxBreakdown || []).length > 0 ? (lastSale?.taxBreakdown || []).map(rule => `<div class="flex justify-between text-[10px] opacity-60"><span>${rule.name} (${rule.rate}%)</span><span>${receiptCurrency} ${Math.round(rule.amount).toLocaleString()}</span></div>`).join('') : (lastSale?.tax && lastSale.tax > 0) ? `<div class="flex justify-between text-[10px] opacity-60"><span>Tax</span><span>${receiptCurrency} ${Math.round(lastSale.tax).toLocaleString()}</span></div>` : ''}
+            ${(lastSale?.taxBreakdown || []).length > 0 ? (lastSale?.taxBreakdown || []).map(rule => `<div class="flex justify-between text-[10px] opacity-60"><span>${escapeHtml(rule.name)} (${rule.rate}%)</span><span>${receiptCurrency} ${Math.round(rule.amount).toLocaleString()}</span></div>`).join('') : (lastSale?.tax && lastSale.tax > 0) ? `<div class="flex justify-between text-[10px] opacity-60"><span>Tax</span><span>${receiptCurrency} ${Math.round(lastSale.tax).toLocaleString()}</span></div>` : ''}
             <div class="flex justify-between font-black text-base border-t-black pt-2 mt-2"><span>TOTAL</span> <span>${receiptCurrency} ${Math.round(lastSale?.total || 0).toLocaleString()}</span></div>
           </div>
           <div class="text-[10px] font-bold border-t-dashed pt-4 mb-4">
@@ -343,28 +364,39 @@ export const usePOSCheckoutActions = ({
             ${lastSale?.mobileTransactionRef ? `
               <div class="flex justify-between text-[9px] opacity-75 font-mono mt-0.5">
                 <span>TX REF:</span>
-                <span class="font-bold">${lastSale.mobileTransactionRef}</span>
+                <span class="font-bold">${escapeHtml(lastSale.mobileTransactionRef)}</span>
               </div>
             ` : ''}
             ${lastSale?.customerPhone ? `
               <div class="flex justify-between text-[9px] opacity-60 font-mono">
                 <span>PHONE:</span>
-                <span>${lastSale.customerPhone}</span>
+                <span>${escapeHtml(lastSale.customerPhone)}</span>
               </div>
             ` : ''}
           </div>
           <div class="text-center space-y-1 pt-4 border-t-dashed">
-            <p class="text-xs font-bold leading-tight mb-2">${posReceiptFooter}</p>
-            ${posReceiptSocialHandle ? `<p class="text-[10px] opacity-70 font-medium">${posReceiptSocialHandle}</p>` : ''}
-            ${posReceiptPolicy ? `<p class="text-[9px] italic opacity-60 leading-tight">${posReceiptPolicy}</p>` : ''}
+            <p class="text-xs font-bold leading-tight mb-2">${escapeHtml(posReceiptFooter)}</p>
+            ${posReceiptSocialHandle ? `<p class="text-[10px] opacity-70 font-medium">${escapeHtml(posReceiptSocialHandle)}</p>` : ''}
+            ${posReceiptPolicy ? `<p class="text-[9px] italic opacity-60 leading-tight">${escapeHtml(posReceiptPolicy)}</p>` : ''}
             ${qrSvg ? `<div class="flex justify-center mt-4">${qrSvg}</div>` : ''}
           </div>
       </body>
       </html>
     `;
+        if (pendingPrint.current && pendingPrint.current === lastSale && !reprintActive) {
+            pendingPrint.current = null;
+            printHtmlContent(receiptHTML);
+            return;
+        }
         setReceiptPreviewHTML(receiptHTML);
         setIsReceiptPreviewOpen(true);
     }, [settings, activeSite, lastSale, user, selectedCustomer, isReprint, setReceiptPreviewHTML, setIsReceiptPreviewOpen]);
+
+    React.useEffect(() => {
+        if (lastSale && lastSale === pendingPrint.current && lastSale.siteId === activeSite?.id) {
+            handlePrintReceipt({ isReprint: false });
+        }
+    }, [lastSale, activeSite?.id, handlePrintReceipt]);
 
     const handleConfirmPrint = React.useCallback(() => {
         printHtmlContent(receiptPreviewHTML);
@@ -373,20 +405,23 @@ export const usePOSCheckoutActions = ({
     }, [receiptPreviewHTML, setIsReceiptPreviewOpen, addNotification]);
 
     const handleEmailReceipt = React.useCallback(() => {
+        if (settings.posDigitalReceipts === false) return;
         setEmailReceiptAddress('');
         setIsEmailReceiptModalOpen(true);
-    }, [setEmailReceiptAddress, setIsEmailReceiptModalOpen]);
+    }, [settings.posDigitalReceipts, setEmailReceiptAddress, setIsEmailReceiptModalOpen]);
 
     const handleConfirmEmailReceipt = React.useCallback(() => {
-        if (emailReceiptAddress) {
-            setIsProcessing(true);
-            setTimeout(() => {
-                setIsProcessing(false);
-                addNotification('success', `Digital Receipt for ${lastSale?.receiptNumber || lastSale?.id} sent to ${emailReceiptAddress}`);
-                setIsEmailReceiptModalOpen(false);
-            }, 1000);
-        }
-    }, [emailReceiptAddress, lastSale, setIsProcessing, addNotification, setIsEmailReceiptModalOpen]);
+        if (!lastSale || settings.posDigitalReceipts === false) return;
+        const address = emailReceiptAddress.trim();
+        if (!/^[^\s@,;?&#]+@[^\s@,;?&#]+\.[^\s@,;?&#]+$/.test(address)) return;
+        const subject = [settings.storeName || 'SIIFMART', lastSale.receiptNumber || lastSale.id].join(' ');
+        const lines = lastSale.items.map(item => [item.name, item.quantity, '×', item.price].join(' '));
+        const body = [subject, lastSale.date, ...lines, t('pos.totalAmountDue') + ' ' +
+            getCountryProfile(settings.country || 'ET').currencyCode + ' ' + lastSale.total, settings.posReceiptFooter].join('\n');
+        window.location.href = 'mailto:' + encodeURIComponent(address).replace('%40', '@')
+            + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        setIsEmailReceiptModalOpen(false);
+    }, [settings, t, emailReceiptAddress, lastSale, setIsEmailReceiptModalOpen]);
 
     const handleOpenDrawer = React.useCallback(() => {
         if (typeof window !== 'undefined' && window.electronAPI?.isElectron) {

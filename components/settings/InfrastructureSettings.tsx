@@ -1,3 +1,6 @@
+import { PeripheralDeviceSchema, ScaleIpRegex } from '../../schemas/hardware-settings.schema';
+import { useLocalSettings } from '../../hooks/useLocalSettings';
+import { countrySettings } from '../../utils/posSettings';
 import React, { useState, useEffect } from 'react';
 import {
     Printer, Scale, Scan, Wifi, Bluetooth, Usb, Plus, Settings2,
@@ -91,7 +94,7 @@ const DeviceCard: React.FC<DeviceCardProps> = ({ device, onTest, onConfig, isTes
                 <button
                     type="button"
                     onClick={onTest}
-                    disabled={isTesting}
+                    disabled={isTesting || device.type !== 'printer' || device.connection !== 'network'}
                     className="flex-1 py-1.5 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-xl border-[var(--theme-border)] transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
                 >
                     <RefreshCw size={12} className={isTesting ? 'animate-spin text-[var(--theme-accent)] dark:text-[var(--theme-accent)]' : ''} />
@@ -113,7 +116,7 @@ const DeviceCard: React.FC<DeviceCardProps> = ({ device, onTest, onConfig, isTes
 
 export default function InfrastructureSettings() {
     const { user, showToast } = useStore();
-    const { settings, effectiveCountry } = useData();
+    const { settings, effectiveCountry, activeSite } = useData();
     const mutation = useHardwareSettingsMutation();
 
     // ── ROLE GATING (RULES.md Zero-Trust §1) ──
@@ -133,12 +136,20 @@ export default function InfrastructureSettings() {
 
     const [testingDeviceId, setTestingDeviceId] = useState<number | string | null>(null);
 
-    // Connected Peripherals State
-    const [devices, setDevices] = useState<Device[]>([
-        { id: 1, name: 'Main Receipt Printer', model: 'Epson TM-T88VI', type: 'printer', connection: 'network', address: '192.168.1.200', status: 'online' },
-        { id: 2, name: 'Counter Scale 1', model: 'Datalogic Magellan', type: 'scale', connection: 'usb', address: 'COM3', status: 'offline' },
-        { id: 3, name: 'Handheld Scanner', model: 'Zebra DS2208', type: 'scanner', connection: 'bluetooth', address: 'BT-MAC-001', status: 'online' },
-    ]);
+    // Station peripherals State
+    const registry = useLocalSettings(
+        JSON.stringify(['siifmart.peripherals', activeCountry, activeSite?.id, user?.id]),
+        PeripheralDeviceSchema.array(), []
+    );
+    const devices = registry.value;
+    const [reachable, setReachable] = useState<Record<string, boolean>>({});
+    const saveDevices = (next: Device[]) => {
+        if (!isAuthorized || !registry.save(next)) {
+            showToast('Could not save device. Check the name, model, address and local storage.', 'error');
+            return false;
+        }
+        return true;
+    };
 
     // Modals
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -155,14 +166,12 @@ export default function InfrastructureSettings() {
     useEffect(() => {
         if (!settings) return;
 
-        const countryConfigs = (settings.countryConfigs || {}) as Record<string, Partial<SystemConfig>>;
-        const activeConfig = countryConfigs[activeCountry] || {};
-
+        const activeConfig = countrySettings(settings, activeCountry);
         setHardware({
-            scaleIpAddress: activeConfig.scaleIpAddress || settings.scaleIpAddress || '',
-            scannerComPort: activeConfig.scannerComPort || settings.scannerComPort || '',
-            defaultPrinter: activeConfig.defaultPrinter || settings.defaultPrinter || 'Main Receipt Printer',
-            scaleUnit: activeConfig.scaleUnit || settings.scaleUnit || 'KG',
+            scaleIpAddress: activeConfig.scaleIpAddress ?? '',
+            scannerComPort: activeConfig.scannerComPort ?? '',
+            defaultPrinter: activeConfig.defaultPrinter ?? 'Main Receipt Printer',
+            scaleUnit: activeConfig.scaleUnit ?? 'KG',
         });
     }, [settings, activeCountry]);
 
@@ -183,34 +192,31 @@ export default function InfrastructureSettings() {
     };
 
     const handleTestDevice = async (device: Device) => {
-        setTestingDeviceId(device.id);
-
-        if (device.connection === 'network') {
-            const result = await testNetworkPrinter(device.address);
-            if (result.success) {
-                showToast(result.message, 'success');
-                setDevices(prev => prev.map(d => d.id === device.id ? { ...d, status: 'online' } : d));
-            } else {
-                showToast(result.message, 'error');
-                setDevices(prev => prev.map(d => d.id === device.id ? { ...d, status: 'offline' } : d));
-            }
-        } else {
-            // Serial / Bluetooth local loopback check
-            await new Promise(resolve => setTimeout(resolve, 600));
-            showToast(`Port handshake verified on ${device.address} (${device.connection.toUpperCase()}). Device ready.`, 'success');
-            setDevices(prev => prev.map(d => d.id === device.id ? { ...d, status: 'online' } : d));
+        if (device.connection !== 'network' || device.type !== 'printer') {
+            showToast('This console can test network printers only.', 'info');
+            return;
         }
-
-        setTestingDeviceId(null);
+        if (!device.address || !ScaleIpRegex.test(device.address)) {
+            showToast('Enter a valid printer IP address.', 'error');
+            return;
+        }
+        setTestingDeviceId(device.id);
+        try {
+            const result = await testNetworkPrinter(device.address);
+            showToast(result.message, result.success ? 'success' : 'error');
+            setReachable(previous => ({ ...previous, [device.id]: result.success }));
+        } finally {
+            setTestingDeviceId(null);
+        }
     };
 
     const handleRegisterDevice = (deviceData: Omit<Device, 'id' | 'status'>) => {
         const created: Device = {
             ...deviceData,
             id: Date.now(),
-            status: 'online',
+            status: 'offline',
         };
-        setDevices(prev => [...prev, created]);
+        if (!saveDevices([...devices, created])) return;
         setIsAddModalOpen(false);
         setNewDevice({
             name: '',
@@ -219,12 +225,14 @@ export default function InfrastructureSettings() {
             connection: 'network',
             address: '',
         });
-        showToast(`Peripheral ${created.name} registered successfully.`, 'success');
+        showToast(`Peripheral ${created.name} saved on this device.`, 'success');
     };
 
     const handleUpdateDeviceConfig = (updated: Device) => {
-        setDevices(prev => prev.map(d => d.id === updated.id ? updated : d));
+        if (!saveDevices(devices.map(d => d.id === updated.id ? { ...updated, status: 'offline' } : d))) return false;
+        setReachable(previous => ({ ...previous, [updated.id]: false }));
         showToast(`Configuration updated for ${updated.name}.`, 'success');
+        return true;
     };
 
     const cardBase = "bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-5 lg:p-6 shadow-xs";
@@ -254,13 +262,13 @@ export default function InfrastructureSettings() {
                 </div>
             </div>
 
-            <div className="grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* DEVICE TOPOLOGY */}
                 <div className={`lg:col-span-2 ${cardBase}`}>
-                    <div className="flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 border-b border-[var(--theme-border)] pb-3.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 border-b border-[var(--theme-border)] pb-3.5">
                         <div>
-                            <h3 className="text-sm font-semibold tracking-tight text-[var(--theme-text-primary)]">Connected Peripherals</h3>
-                            <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Active POS and warehouse hardware in current station</p>
+                            <h3 className="text-sm font-semibold tracking-tight text-[var(--theme-text-primary)]">Station peripherals</h3>
+                            <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Saved on this device for your account and site. Only network printers support connection tests.</p>
                         </div>
                         {isAuthorized && (
                             <button
@@ -273,11 +281,11 @@ export default function InfrastructureSettings() {
                         )}
                     </div>
 
-                    <div className="grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {devices.map(device => (
                             <DeviceCard
                                 key={device.id}
-                                device={device}
+                                device={{ ...device, status: reachable[device.id] ? 'online' : 'offline' }}
                                 isTesting={testingDeviceId === device.id}
                                 onTest={() => handleTestDevice(device)}
                                 onConfig={() => setSelectedDeviceForConfig(device)}
@@ -364,6 +372,7 @@ export default function InfrastructureSettings() {
                                     aria-label="Default Printer"
                                     title="Default Printer"
                                 >
+                                    {devices.filter(device => device.type === 'printer' && !['Main Receipt Printer', 'Kitchen Printer', 'Label Printer 80mm'].includes(device.name)).map(device => <option key={device.id} value={device.name}>{device.name}</option>)}
                                     <option value="Main Receipt Printer">Main Receipt Printer</option>
                                     <option value="Kitchen Printer">Kitchen Printer</option>
                                     <option value="Label Printer 80mm">Label Printer 80mm</option>

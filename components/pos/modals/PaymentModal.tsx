@@ -1,3 +1,4 @@
+import { countrySettings, tenderMethods } from '../../../utils/posSettings';
 import React from 'react';
 import { usePOS } from '../POSContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -10,8 +11,10 @@ import { usePOSMobilePayment } from '../hooks/usePOSMobilePayment';
 import { MobilePaymentSection } from './MobilePaymentSection';
 
 export const PaymentModal: React.FC = () => {
-    const { t, isKenya, isEthiopia, countryProfile } = useLanguage();
-    const { settings } = useData();
+    const { t, countryProfile } = useLanguage();
+    const { settings: config, activeSite, effectiveCountry } = useData();
+    const settings = countrySettings(config, activeSite?.country || effectiveCountry || config.country || 'ET');
+    const methods = tenderMethods(settings);
     const {
         isPaymentModalOpen,
         setIsPaymentModalOpen,
@@ -27,7 +30,15 @@ export const PaymentModal: React.FC = () => {
         selectedCustomer
     } = usePOS();
 
+    const isKenya = settings.country === 'KE';
+    const isEthiopia = !isKenya;
+    React.useEffect(() => {
+        if (isPaymentModalOpen && methods.length && !methods.includes(selectedPaymentMethod)) {
+            setSelectedPaymentMethod(methods[0]);
+        }
+    }, [isPaymentModalOpen, methods, selectedPaymentMethod, setSelectedPaymentMethod]);
     const mobilePayment = usePOSMobilePayment({
+        active: isPaymentModalOpen && selectedPaymentMethod === 'Mobile Money',
         isKenya,
         isEthiopia,
         total,
@@ -36,9 +47,10 @@ export const PaymentModal: React.FC = () => {
     });
 
     const isMobileReady = selectedPaymentMethod === 'Mobile Money' ? mobilePayment.isMobilePaymentReady() : true;
-    const canComplete = isPaymentValid && isMobileReady && !isProcessing;
+    const canComplete = methods.includes(selectedPaymentMethod) && isPaymentValid && isMobileReady && !isProcessing;
 
     const handleComplete = () => {
+        if (!canComplete) return;
         if (selectedPaymentMethod === 'Mobile Money') {
             handleProcessPayment({
                 channel: mobilePayment.channel,
@@ -77,13 +89,13 @@ export const PaymentModal: React.FC = () => {
                     <p className="text-4xl sm:text-5xl font-semibold text-[var(--theme-text-primary)] tabular-nums tracking-tight">{CURRENCY_SYMBOL} {total.toLocaleString()}</p>
                 </div>
 
-                {/* Payment Method Selector */}
+                {!methods.length && <p role="alert">{t('pos.tendersUnavailable')}</p>}
                 <div className="grid grid-cols-3 gap-3">
                     {[
                         { id: 'Cash', icon: Banknote, label: t('pos.cash') },
                         { id: 'Card', icon: CreditCard, label: t('pos.card') },
-                        { id: 'Mobile Money', icon: Smartphone, label: isKenya ? 'M-Pesa' : t('pos.mobile') }
-                    ].map(method => {
+                        { id: 'Mobile Money', icon: Smartphone, label: t('pos.mobile') }
+                    ].filter(method => methods.includes(method.id as PaymentMethod)).map(method => {
                         const Icon = method.icon;
                         const isSelected = selectedPaymentMethod === method.id;
                         return (

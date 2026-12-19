@@ -29,9 +29,9 @@ export const EmailReceiptModal: React.FC = () => {
                 />
                 <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5">
                     <button type="button" onClick={() => setIsEmailReceiptModalOpen(false)} className="w-full sm:w-auto min-h-11 px-4 py-2 text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] rounded-xl transition-colors font-bold text-xs cursor-pointer touch-manipulation flex items-center justify-center">{t('common.cancel')}</button>
-                    <button type="button" onClick={handleConfirmEmailReceipt} disabled={!emailReceiptAddress || isProcessing} className="w-full sm:w-auto min-h-11 px-5 py-2 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-bold rounded-xl border border-transparent disabled:cursor-not-allowed flex items-center justify-center gap-1.5 transition-colors text-xs cursor-pointer touch-manipulation">
+                    <button type="button" onClick={handleConfirmEmailReceipt} disabled={!/^[^\s@,;?&#]+@[^\s@,;?&#]+\.[^\s@,;?&#]+$/.test(emailReceiptAddress.trim()) || isProcessing} className="w-full sm:w-auto min-h-11 px-5 py-2 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-bold rounded-xl border border-transparent disabled:cursor-not-allowed flex items-center justify-center gap-1.5 transition-colors text-xs cursor-pointer touch-manipulation">
                         {isProcessing && <Loader2 size={14} className="animate-spin" />}
-                        {t('pos.sendReceipt')}
+                        {t('pos.composeReceipt')}
                     </button>
                 </div>
             </div>

@@ -27,15 +27,11 @@ export interface MobileGatewaysFormState {
 interface KenyaGatewaysPanelProps {
     form: MobileGatewaysFormState;
     setForm: React.Dispatch<React.SetStateAction<MobileGatewaysFormState>>;
-    onPingGateway: () => void;
-    pingState: 'idle' | 'pinging' | 'success';
 }
 
 export function KenyaGatewaysPanel({
     form,
     setForm,
-    onPingGateway,
-    pingState
 }: KenyaGatewaysPanelProps) {
     const [showSecrets, setShowSecrets] = useState(false);
 
@@ -61,7 +57,7 @@ export function KenyaGatewaysPanel({
                     <ToggleRow
                         checked={form.mpesaTillEnabled}
                         onChange={() => setForm(p => ({ ...p, mpesaTillEnabled: !p.mpesaTillEnabled }))}
-                        label=""
+                        label={<span className="sr-only">M-Pesa Till</span>}
                         sub=""
                     />
                 </div>
@@ -106,7 +102,7 @@ export function KenyaGatewaysPanel({
                     <ToggleRow
                         checked={form.mpesaStkEnabled}
                         onChange={() => setForm(p => ({ ...p, mpesaStkEnabled: !p.mpesaStkEnabled }))}
-                        label=""
+                        label={<span className="sr-only">M-Pesa STK</span>}
                         sub=""
                     />
                 </div>
@@ -177,15 +173,6 @@ export function KenyaGatewaysPanel({
                                 {showSecrets ? 'Hide Credentials' : 'Show Credentials'}
                             </button>
 
-                            <button
-                                type="button"
-                                onClick={onPingGateway}
-                                disabled={pingState === 'pinging'}
-                                className="text-xs font-semibold text-[var(--theme-accent)] dark:text-[var(--theme-accent)] bg-[var(--theme-accent)]/10 dark:bg-[var(--theme-accent)]/15 px-3.5 py-1.5 rounded-xl border-[var(--theme-accent)]/20 dark:border-[var(--theme-accent)]/30 flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition-all"
-                            >
-                                <Zap size={13} />
-                                {pingState === 'pinging' ? 'Testing Handshake...' : pingState === 'success' ? 'Connected (200 OK)' : 'Ping Gateway'}
-                            </button>
                         </div>
                     </div>
                 )}
@@ -211,7 +198,7 @@ export function KenyaGatewaysPanel({
                     <ToggleRow
                         checked={form.airtelMoneyEnabled}
                         onChange={() => setForm(p => ({ ...p, airtelMoneyEnabled: !p.airtelMoneyEnabled }))}
-                        label=""
+                        label={<span className="sr-only">Airtel Money</span>}
                         sub=""
                     />
                 </div>
@@ -255,7 +242,7 @@ export function KenyaGatewaysPanel({
                     <ToggleRow
                         checked={form.mpesaPaybillEnabled}
                         onChange={() => setForm(p => ({ ...p, mpesaPaybillEnabled: !p.mpesaPaybillEnabled }))}
-                        label=""
+                        label={<span className="sr-only">M-Pesa Paybill</span>}
                         sub=""
                     />
                 </div>

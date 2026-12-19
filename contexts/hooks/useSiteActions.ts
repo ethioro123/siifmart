@@ -54,18 +54,19 @@ export function useSiteActions(deps: UseSiteActionsDeps) {
         const siteCountry = (site?.country || settings.country || 'ET') as string;
         const countryConfigs = (settings.countryConfigs || {}) as Record<string, Partial<SystemConfig>>;
         const activeConfig = countryConfigs[siteCountry] || {};
-        const isSalesTaxEnabled = Boolean(activeConfig.taxOnSelling ?? settings.taxOnSelling);
+        const matchingRoot = settings.country === siteCountry;
+        const isSalesTaxEnabled = Boolean(activeConfig.taxOnSelling ?? (matchingRoot && settings.taxOnSelling));
 
         if (!isSalesTaxEnabled) {
             return [];
         }
 
-        const effectiveTaxRate = activeConfig.taxRate ?? settings.taxRate ?? 0;
+        const effectiveTaxRate = activeConfig.taxRate ?? (matchingRoot ? settings.taxRate : undefined) ?? 0;
 
         if (!site?.taxJurisdictionId) {
             return [{ name: 'Standard Tax', rate: effectiveTaxRate, compound: false }];
         }
-        const jurisdictions = activeConfig.taxJurisdictions || settings.taxJurisdictions;
+        const jurisdictions = activeConfig.taxJurisdictions ?? (matchingRoot ? settings.taxJurisdictions : undefined);
         const jurisdiction = jurisdictions?.find(j => j.id === site.taxJurisdictionId);
         if (!jurisdiction || !jurisdiction.rules || jurisdiction.rules.length === 0) {
             return [{ name: 'Standard Tax', rate: effectiveTaxRate, compound: false }];

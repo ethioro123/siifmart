@@ -362,11 +362,9 @@ export function useCountryScoping({
       complianceStandard: partition.complianceStandard || profile.complianceStandard,
       eTimsEnabled: isKe,
       storeName: partition.storeName || settings.storeName,
-      posReceiptHeader: partition.posReceiptHeader || settings.posReceiptHeader,
-      posReceiptFooter: partition.posReceiptFooter || settings.posReceiptFooter,
-      posReceiptAddress: partition.posReceiptAddress || settings.posReceiptAddress,
-      posReceiptPhone: partition.posReceiptPhone || settings.posReceiptPhone,
-      posReceiptEmail: partition.posReceiptEmail || settings.posReceiptEmail,
+      ...Object.fromEntries(Object.keys(settings)
+        .filter(key => /^(pos[A-Z]|payment_|mpesa|airtel|telebirr|cbeBirr|scaleIpAddress|scannerComPort|defaultPrinter|scaleUnit|requireShiftClosure|taxOnSelling|taxOnPurchasing)/.test(key))
+        .map(key => [key, partition[key as keyof typeof partition]])),
     };
   }, [settings, isCeo, effectiveCountry]);
 

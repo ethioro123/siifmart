@@ -3,8 +3,11 @@ import { counterControl } from './counterControl';
 import { approvalInbox } from './approvalInbox';
 import { TranslationBlock } from './types';
 import { manualPayments } from './manualPayments';
-
 export const pos: TranslationBlock = {
+    tendersUnavailable: { en: 'Payment method unavailable. Check payment settings.', am: 'የክፍያ ዘዴው አይገኝም። የክፍያ ቅንብሮችን ይመልከቱ።', or: 'Malli kaffaltii hin argamu. Qindaa’ina kaffaltii ilaali.' },
+    composeReceipt: { en: 'Open email draft', am: 'የኢሜይል ረቂቅ ክፈት', or: 'Wixinee imeelii bani' },
+    checkAlignment: { en: 'Print a sample to check alignment.', am: 'አሰላለፉን ለማየት ናሙና ያትሙ።', or: 'Hiriira ilaaluuf fakkeenya maxxansi.' },
+    gatewaySetup: { en: 'Cashiers verify mobile payments manually.', am: 'ገንዘብ ተቀባዮች የሞባይል ክፍያን በእጅ ያረጋግጣሉ።', or: 'Kaashiiroonni kaffaltii moobaayilaa ofumaan mirkaneessu.' },
     labelSize: { en: 'Label size', am: 'የመለያ መጠን', or: 'Hanga asxaa' },
     labelSizeSmall: { en: 'Small', am: 'ትንሽ', or: 'Xiqqaa' },
     labelSizeMedium: { en: 'Medium', am: 'መካከለኛ', or: 'Giddu galeessa' },
@@ -100,7 +103,6 @@ export const pos: TranslationBlock = {
     personalSales: { en: 'Personal Sales', am: 'የግል ሽያጭ', or: 'Gurgurtaa Kee' },
     todayShift: { en: 'Today\'s Shift', am: 'የዛሬ ፈረቃ', or: 'Shiftii Har\'aa' },
     transactions: { en: 'Transactions', am: 'ልውውጦች', or: 'Gurgurtaalee' },
-
     // Cart & Totals
     subtotal: { en: 'Subtotal', am: 'ንዑስ ድምር', or: 'Ida\'ama Duraa' },
     tax: { en: 'Tax', am: 'ግብር', or: 'Gibira (Taaksii)' },
@@ -110,7 +112,6 @@ export const pos: TranslationBlock = {
     paymentMethods: { en: 'Payment Methods', am: 'የክፍያ ዘዴዎች', or: 'Akkaataa Kaffaltii' },
     today: { en: 'TODAY', am: 'ዛሬ', or: 'GUYYAA HAR\'AA' },
     cartEmpty: { en: 'Cart is empty', am: 'ጋሪው ባዶ ነው', or: 'Kaartiin duwwaa dha' },
-
     // Payment
     cash: { en: 'Cash', am: 'ጥሬ ገንዘብ', or: 'Qarshii Callaa' },
     card: { en: 'Card', am: 'ካርድ', or: 'Kaardii' },

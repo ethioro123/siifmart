@@ -139,4 +139,22 @@ describe('usePOSCheckoutActions discount lifecycle & whole-number rounding', () 
     expect(deps.useDiscountCode).not.toHaveBeenCalled();
     expect(deps.addNotification).toHaveBeenCalledWith('alert', 'Discount code usage limit reached for this customer');
   });
+
+  it('uses the first allowed method and blocks stale tender selections', async () => {
+    const deps = buildDeps({ settings: { payment_cash: false, payment_card: false } as SystemConfig });
+    const { result } = renderHook(() => usePOSCheckoutActions(deps));
+    act(() => result.current.handleInitiatePayment());
+    expect(deps.setSelectedPaymentMethod).toHaveBeenCalledWith('Mobile Money');
+    await act(async () => result.current.handleProcessPayment());
+    expect(deps.processSale).not.toHaveBeenCalled();
+  });
+
+  it('blocks guest sales when customer selection is required', async () => {
+    const deps = buildDeps({ settings: { posGuestCheckout: false } as SystemConfig, selectedCustomer: null });
+    const { result } = renderHook(() => usePOSCheckoutActions(deps));
+    act(() => result.current.handleInitiatePayment());
+    expect(deps.setIsPaymentModalOpen).not.toHaveBeenCalledWith(true);
+    await act(async () => result.current.handleProcessPayment());
+    expect(deps.processSale).not.toHaveBeenCalled();
+  });
 });

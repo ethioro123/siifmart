@@ -1,3 +1,4 @@
+import { countrySettings } from '../../utils/posSettings';
 import React, { useState, useEffect } from 'react';
 import {
     Monitor, Receipt, Plus, Globe, Sparkles, Lock
@@ -14,7 +15,7 @@ import { POSIdentityTab, ReceiptBrandingState } from './POSIdentityTab';
 import { Country, getCountryProfile } from '../../utils/localization';
 import { getCountryReceiptDefaults } from '../../schemas/pos-settings.schema';
 
-export default function POSSettings() {
+export default function POSSettings({ openPayments = false }: { openPayments?: boolean }) {
     const { user, showToast } = useStore();
     const { settings, effectiveCountry } = useData();
 
@@ -81,7 +82,7 @@ export default function POSSettings() {
         posReceiptFont: 'sans-serif'
     });
 
-    const [activeTab, setActiveTab] = useState<'station' | 'connectivity' | 'identity'>('station');
+    const [activeTab, setActiveTab] = useState<'station' | 'connectivity' | 'identity'>(openPayments ? 'connectivity' : 'station');
     const [isNavOpen, setIsNavOpen] = useState(false);
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -132,7 +133,7 @@ export default function POSSettings() {
 
     // ── GATEWAY SAVE (routed through mutation hook with country isolation) ──
     const handleSaveGateways = async (updates: Partial<SystemConfig>) => {
-        posSettingsMutation.mutate({
+        await posSettingsMutation.mutateAsync({
             section: 'gateways',
             data: updates,
             targetCountry: activeCountry,
@@ -174,7 +175,7 @@ export default function POSSettings() {
             {canConfigurePOS && (
             <>
             {/* Top Tab Bar */}
-            <div className="flex items-center gap-1.5 p-1 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] mb-6">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] mb-6">
                 {([
                     { id: 'station' as const, label: 'Retail Station', icon: Monitor },
                     { id: 'connectivity' as const, label: 'Tender & Connectivity', icon: Globe },
@@ -233,7 +234,7 @@ export default function POSSettings() {
                         setPayments={setPayments}
                         isSavingPayments={isSavingPayments}
                         handleSaveSection={handleSaveSection}
-                        settings={settings?.countryConfigs?.[activeCountry] || settings}
+                        settings={countrySettings(settings, activeCountry)}
                         onSaveGateways={handleSaveGateways}
                         isSavingGateways={isSavingGateways}
                     />

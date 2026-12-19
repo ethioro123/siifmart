@@ -133,7 +133,7 @@ function GeneralSettingsForm() {
         <div className="w-full max-w-full space-y-6 animate-in fade-in">
             {/* CORPORATE SLOGAN & RECEIPT TAGLINE CARD */}
             <div className={cardBase}>
-                <div className="flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-4 mb-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-4 mb-5">
                     <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                             <Globe size={16} />
@@ -191,7 +191,7 @@ function GeneralSettingsForm() {
             </div>
 
             {/* LEGAL ENTITY & LOCALIZATION GRID */}
-            <div className="grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* LEGAL ENTITY CARD */}
                 <div className={cardBase}>
                     <div className="flex items-center justify-between border-b border-[var(--theme-border)] pb-4 mb-5">
@@ -225,7 +225,7 @@ function GeneralSettingsForm() {
                             icon={Building}
                         />
 
-                        <div className="grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <InputGroup
                                 label={`Tax ID / ${activeProfile.taxIdLabel}`}
                                 value={legal.taxId}
@@ -253,7 +253,7 @@ function GeneralSettingsForm() {
                             icon={MapPin}
                         />
 
-                        <div className="grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <InputGroup
                                 label="Support Email"
                                 value={legal.supportContact}

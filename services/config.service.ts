@@ -51,7 +51,12 @@ export const systemConfigService = {
                 throw error;
             }
             if (!data) throw new Error('System settings could not be updated for this account.');
-            return { ...updates };
+            if (!updates.countryConfigs) return { ...updates };
+            const countryConfigs = Object.fromEntries(Object.entries(updates.countryConfigs).map(([code, config]) => {
+                const { mpesaPasskey, mpesaConsumerKey, mpesaConsumerSecret, ...safe } = config;
+                return [code, safe];
+            }));
+            return { ...updates, countryConfigs };
         } catch (err) {
             console.error('Failed to update system_config:', err);
             throw err;
@@ -166,7 +171,7 @@ export const systemConfigService = {
             requireShiftClosure: overrides?.requireShiftClosure ?? data.require_shift_closure ?? true,
             posTerminalId: overrides?.posTerminalId ?? data.pos_terminal_id ?? 'TERM-001',
             posRegisterMode: overrides?.posRegisterMode ?? data.pos_register_mode ?? 'cashier',
-            posGuestCheckout: overrides?.posGuestCheckout ?? data.pos_guest_checkout ?? true,
+            posGuestCheckout: overrides?.posGuestCheckout ?? data.pos_guest_checkout ?? false,
             posBlockNegativeStock: overrides?.posBlockNegativeStock ?? data.pos_block_negative_stock ?? false,
             posDigitalReceipts: overrides?.posDigitalReceipts ?? data.pos_digital_receipts ?? true,
             posAutoPrint: overrides?.posAutoPrint ?? data.pos_auto_print ?? false,

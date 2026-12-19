@@ -38,7 +38,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
     const { sites, employees, allSales, allOrders, allProducts, systemLogs: contextLogs, storePoints, effectiveCountry, settings, regions } = useData();
     const { jobs, transfers } = useFulfillmentData();
     const { workerPoints } = useGamification();
-    const { loading } = useStore();
+    const { loading, showToast } = useStore();
     const navigate = useNavigate();
 
     const accentColor = 'var(--theme-accent)';
@@ -106,7 +106,11 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
             jobs.filter(j => isWithinRange(j.createdAt || '')),
             filteredOrders, employees, [], undefined
         );
-        generateQuarterlyReport(filteredMetrics, dateRange, 'Operations');
+        try {
+            generateQuarterlyReport(filteredMetrics, dateRange, 'Operations', countryProfile.currencyCode);
+        } catch {
+            showToast('Could not generate the operations report.', 'error');
+        }
     };
 
     // --- AGGREGATED METRICS ---

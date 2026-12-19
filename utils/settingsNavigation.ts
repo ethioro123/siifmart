@@ -38,3 +38,9 @@ export function visibleSettingsSections(role: Parameters<typeof hasPermission>[0
         `${section.label} ${section.group}`.toLowerCase().includes(term)
     );
 }
+
+export function resolveSettingsTab(sections: readonly SettingsSection[], selected: SettingsTab | undefined, preferred: SettingsTab) {
+    return sections.find(section => section.id === selected)?.id
+        ?? sections.find(section => section.id === preferred)?.id
+        ?? sections[0]?.id;
+}

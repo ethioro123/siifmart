@@ -1,3 +1,5 @@
+import { useData } from '../../../contexts/DataContext';
+import { countrySettings } from '../../../utils/posSettings';
 import React from 'react';
 import { usePOS } from '../POSContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -6,7 +8,9 @@ import { CURRENCY_SYMBOL } from '../../../constants';
 import { Printer, Mail, CheckCircle } from 'lucide-react';
 
 export const PrintReceiptModal: React.FC = () => {
-    const { t } = useLanguage();
+    const { t, country } = useLanguage();
+    const { settings, activeSite } = useData();
+    const digital = countrySettings(settings, activeSite?.country || country).posDigitalReceipts !== false;
     const {
         isReceiptModalOpen,
         setIsReceiptModalOpen,
@@ -64,7 +68,7 @@ export const PrintReceiptModal: React.FC = () => {
                         </div>
                         <span className="text-xs font-bold">{t('pos.printReceipt')}</span>
                     </button>
-                    <button
+                    {digital && <button
                         type="button"
                         onClick={handleEmailReceipt}
                         className="min-h-11 flex flex-col items-center justify-center gap-2 p-3 sm:p-4 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] hover:bg-[var(--theme-bg-card-hover)] rounded-2xl text-[var(--theme-text-primary)] transition-all cursor-pointer touch-manipulation"
@@ -73,7 +77,7 @@ export const PrintReceiptModal: React.FC = () => {
                             <Mail size={20} />
                         </div>
                         <span className="text-xs font-bold">{t('pos.digitalCopy')}</span>
-                    </button>
+                    </button>}
                 </div>
 
                 <div className="w-full px-3 sm:px-6 mt-6">

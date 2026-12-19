@@ -1,3 +1,4 @@
+import { countrySettings } from '../../utils/posSettings';
 import React, { createContext, useContext, useState, useMemo, useEffect, useCallback, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CURRENCY_SYMBOL } from '../../constants';
@@ -192,7 +193,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Math
     const activeCountry = (activeSite?.country || settings.country || 'ET') as string;
     const isSalesTaxEnabled = Boolean(
-        settings.countryConfigs?.[activeCountry]?.taxOnSelling ?? settings.taxOnSelling
+        countrySettings(settings, activeCountry).taxOnSelling
     );
     const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const siteTaxRules = isSalesTaxEnabled ? getTaxForSite(activeSite?.id) : [];
@@ -272,7 +273,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         showPointsPopup, setShowPointsPopup, selectedCustomer, setSelectedCustomer,
         isEmailReceiptModalOpen, setIsEmailReceiptModalOpen, emailReceiptAddress, setEmailReceiptAddress,
         isReceiptPreviewOpen, setIsReceiptPreviewOpen, receiptPreviewHTML, setReceiptPreviewHTML,
-        activeSite, user, settings, subtotal, tax, taxBreakdown, total, changeDue, isPaymentValid,
+        activeSite, user, settings: countrySettings(settings, activeCountry), t, subtotal, tax, taxBreakdown, total, changeDue, isPaymentValid,
         processSale, clearCart, setShowCart, addNotification, sales, activeShift,
         cartDiscount, setCartDiscount, appliedDiscountCode, setAppliedDiscountCode, setAppliedDiscountCodeDetails,
         setIsDiscountModalOpen, discountCodeInput, setDiscountCodeInput, setDiscountCodeError,

@@ -1,7 +1,9 @@
+import { z } from 'zod';
+import { useLocalSettings } from '../../hooks/useLocalSettings';
 import React, { useState } from 'react';
 import {
-    Bell, Mail, MessageSquare, Edit2, Send,
-    FileText, Server, Smartphone
+    Bell, Mail, MessageSquare, Edit2, Eye,
+    FileText
 } from 'lucide-react';
 import { useStore } from '../../contexts/CentralStore';
 import { useData } from '../../contexts/DataContext';
@@ -17,21 +19,20 @@ interface NotificationTemplate {
 }
 
 export default function NotificationSettings() {
-    const { showToast } = useStore();
-    const { settings, effectiveCountry } = useData();
+    const { showToast, user } = useStore();
+    const { settings, effectiveCountry, activeSite } = useData();
 
     const activeCountry: Country = (effectiveCountry || settings?.country || 'ET') as Country;
     const countryProfile = getCountryProfile(activeCountry);
     const currency = countryProfile.currencyCode;
 
-    const [emailEnabled, setEmailEnabled] = useState(true);
-    const [smsEnabled, setSmsEnabled] = useState(false);
+    const [preview, setPreview] = useState<NotificationTemplate | null>(null);
 
     // Modal state for editing templates
     const [editingTemplate, setEditingTemplate] = useState<NotificationTemplate | null>(null);
 
     // Notification Templates
-    const [templates, setTemplates] = useState<NotificationTemplate[]>([
+    const defaults: NotificationTemplate[] = [
         {
             id: 'order_conf',
             name: 'Order Confirmation',
@@ -60,17 +61,31 @@ export default function NotificationSettings() {
             body: 'Hi {{customer_name}}, welcome to SIIFMART. Enjoy exclusive member promotions and rewards points on your next purchase.',
             channel: 'email'
         }
-    ]);
-
+    ];
+    const drafts = useLocalSettings(
+        JSON.stringify(['siifmart.notificationDrafts', activeCountry, activeSite?.id, user?.id]),
+        z.object({
+            emailEnabled: z.boolean(), smsEnabled: z.boolean(),
+            templates: z.array(z.object({
+                id: z.string(), name: z.string(), channel: z.enum(['email', 'sms']),
+                subject: z.string().trim().min(1).max(200), body: z.string().trim().min(1).max(4000)
+            })).length(defaults.length)
+        }),
+        { emailEnabled: true, smsEnabled: false, templates: defaults }
+    );
+    const { templates, emailEnabled, smsEnabled } = drafts.value;
+    const toggle = (field: 'emailEnabled' | 'smsEnabled') => {
+        if (!drafts.save({ ...drafts.value, [field]: !drafts.value[field] })) showToast('Could not save preview preferences on this device.', 'error');
+    };
     const handleSaveTemplate = () => {
         if (!editingTemplate) return;
-        setTemplates(prev => prev.map(t => t.id === editingTemplate.id ? editingTemplate : t));
+        const next = templates.map(item => item.id === editingTemplate.id ? editingTemplate : item);
+        if (!drafts.save({ ...drafts.value, templates: next })) {
+            showToast('Could not save draft. Check the subject, message and device storage.', 'error');
+            return;
+        }
         setEditingTemplate(null);
-        showToast('Notification template updated successfully', 'success');
-    };
-
-    const handleTestNotification = (tmpl: NotificationTemplate) => {
-        showToast(`Test dispatch sent for "${tmpl.name}" via ${tmpl.channel.toUpperCase()}`, 'success');
+        showToast('Template draft saved on this device.', 'success');
     };
 
     return (
@@ -82,13 +97,13 @@ export default function NotificationSettings() {
                 </div>
                 <div className="flex-1">
                     <div className="flex items-center gap-2">
-                        <h4 className="text-[var(--theme-text-primary)] font-semibold text-sm">Notification Channels & Dispatcher</h4>
+                        <h4 className="text-[var(--theme-text-primary)] font-semibold text-sm">Notification drafts and previews</h4>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-accent)]/10 text-[var(--theme-accent)]">
                             {countryProfile.name} ({activeCountry})
                         </span>
                     </div>
                     <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                        Configure SMTP mail relays, sovereign SMS gateways, and automated customer receipt dispatchers.
+                        Templates and preview preferences are saved on this device. Provider details are examples. Live delivery is unavailable here.
                     </p>
                 </div>
             </div>
@@ -108,14 +123,14 @@ export default function NotificationSettings() {
                                         ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
                                         : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]'
                                 }`}>
-                                    {emailEnabled ? 'Active' : 'Disabled'}
+                                    {emailEnabled ? 'Preview on' : 'Disabled'}
                                 </span>
                                 <button
                                     type="button"
                                     role="switch"
                                     aria-checked={emailEnabled}
-                                    onClick={() => setEmailEnabled(!emailEnabled)}
-                                    aria-label="Toggle Email SMTP"
+                                    onClick={() => toggle('emailEnabled')}
+                                    aria-label="Toggle email preview"
                                     className={`w-11 h-6 rounded-full p-0.5 transition-colors relative cursor-pointer flex-shrink-0 touch-manipulation ${
                                         emailEnabled ? 'bg-[var(--theme-accent)]' : 'bg-[var(--theme-border)]'
                                     }`}
@@ -164,15 +179,7 @@ export default function NotificationSettings() {
                         </div>
                     </div>
 
-                    <div className="pt-4 border-t border-[var(--theme-border)] flex justify-end">
-                        <button
-                            type="button"
-                            onClick={() => showToast('SMTP credentials verified and operational', 'info')}
-                            className="text-xs font-semibold text-[var(--theme-accent)] hover:underline flex items-center gap-1.5 cursor-pointer touch-manipulation min-h-11 sm:min-h-0"
-                        >
-                            <Server size={13} /> Configure SMTP Relay
-                        </button>
-                    </div>
+
                 </div>
 
                 {/* SMS CONFIG */}
@@ -188,17 +195,14 @@ export default function NotificationSettings() {
                                         ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border-[var(--theme-border-accent)]'
                                         : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border-[var(--theme-border)]'
                                 }`}>
-                                    {smsEnabled ? 'Active' : 'Disabled'}
+                                    {smsEnabled ? 'Preview on' : 'Disabled'}
                                 </span>
                                 <button
                                     type="button"
                                     role="switch"
                                     aria-checked={smsEnabled}
-                                    onClick={() => {
-                                        setSmsEnabled(!smsEnabled);
-                                        showToast(smsEnabled ? 'SMS Gateway Disabled' : 'SMS Gateway Enabled', 'info');
-                                    }}
-                                    aria-label="Toggle SMS Gateway"
+                                    onClick={() => toggle('smsEnabled')}
+                                    aria-label="Toggle SMS preview"
                                     className={`w-11 h-6 rounded-full p-0.5 transition-colors relative cursor-pointer flex-shrink-0 touch-manipulation ${
                                         smsEnabled ? 'bg-[var(--theme-accent)]' : 'bg-[var(--theme-border)]'
                                     }`}
@@ -241,15 +245,7 @@ export default function NotificationSettings() {
                         )}
                     </div>
 
-                    <div className="pt-4 border-t border-[var(--theme-border)] flex justify-end">
-                        <button
-                            type="button"
-                            onClick={() => showToast('SMS Gateway parameters ready', 'info')}
-                            className="text-xs font-semibold text-[var(--theme-accent)] hover:underline flex items-center gap-1.5 cursor-pointer touch-manipulation min-h-11 sm:min-h-0"
-                        >
-                            <Smartphone size={13} /> Configure Gateway
-                        </button>
-                    </div>
+
                 </div>
             </div>
 
@@ -258,7 +254,7 @@ export default function NotificationSettings() {
                 <div className="flex items-center justify-between pb-3 border-b border-[var(--theme-border)]">
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)]">Notification Templates</h3>
-                        <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Automated customer receipt and logistics dispatch templates</p>
+                        <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Edit and preview messages using sample data.</p>
                     </div>
                 </div>
 
@@ -293,10 +289,11 @@ export default function NotificationSettings() {
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => handleTestNotification(tmpl)}
+                                    disabled={tmpl.channel === 'email' ? !emailEnabled : !smsEnabled}
+                                    onClick={() => setPreview(tmpl)}
                                     className="min-h-11 sm:h-8 px-3 text-xs bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-text-primary)] rounded-xl font-semibold transition-all cursor-pointer flex items-center gap-1 shadow-xs touch-manipulation"
                                 >
-                                    <Send size={12} /> Test
+                                    <Eye size={12} /> Preview
                                 </button>
                             </div>
                         </div>
@@ -304,6 +301,16 @@ export default function NotificationSettings() {
                 </div>
             </div>
 
+            {preview && <Modal isOpen onClose={() => setPreview(null)} title={preview.name}>
+                <div className="space-y-3 p-4 break-words">
+                    <p>Preview only. No message was sent.</p>
+                    <h3 className="font-semibold">{preview.subject.replaceAll('{{order_number}}', 'AAAA0001').replaceAll('{{product_name}}', 'Coffee')}</h3>
+                    <p className="whitespace-pre-wrap">{preview.body.replace(/\{\{(\w+)\}\}/g, (token, key: string) => {
+                        const sample: Record<string, string> = { customer_name: 'Sam', total_amount: '100', product_name: 'Coffee', sku: activeCountry + '-001', min_stock: '10', site_name: 'Example store', driver_name: 'Alex', tracking_link: 'https://example.com' };
+                        return Object.hasOwn(sample, key) ? sample[key] : token;
+                    })}</p>
+                </div>
+            </Modal>}
             {/* TEMPLATE EDIT MODAL */}
             {editingTemplate && (
                 <Modal
@@ -325,7 +332,7 @@ export default function NotificationSettings() {
                                 onClick={handleSaveTemplate}
                                 className="min-h-11 sm:h-9 px-4 bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-text-primary)] rounded-xl text-xs font-semibold cursor-pointer shadow-xs transition-all touch-manipulation"
                             >
-                                Save Template
+                                Save draft
                             </button>
                         </div>
                     )}

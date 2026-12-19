@@ -22,12 +22,13 @@ import LocationSettings from '../components/settings/LocationSettings';
 import RegionsSettingsTab from '../components/settings/RegionsSettingsTab';
 import HRSettings from '../components/settings/HRSettings';
 
-import { SETTINGS_TAB_LABELS, type SettingsTab } from '../utils/settingsNavigation';
+import { useData } from '../contexts/DataContext';
+import { visibleSettingsSections, resolveSettingsTab, SETTINGS_TAB_LABELS, type SettingsTab } from '../utils/settingsNavigation';
 import { SettingsNavigation } from '../components/settings/SettingsNavigation';
 
 export default function SettingsPage() {
     const { user } = useStore();
-    const isRegionalStaff = user?.scopeLevel === 'REGIONAL' || (user as any)?.scope_level === 'REGIONAL' || ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_procurement_manager', 'regional_merchandising_manager', 'regional_finance_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager'].includes(user?.role || '');
+    const isRegionalStaff = user?.scopeLevel === 'REGIONAL' || (user as { scope_level?: string } | null)?.scope_level === 'REGIONAL' || ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_procurement_manager', 'regional_merchandising_manager', 'regional_finance_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager'].includes(user?.role || '');
 
     const getDefaultSettingsTab = (): SettingsTab => {
         if (['regional_security_manager', 'regional_compliance_manager', 'auditor', 'country_compliance_manager', 'store_operations_auditor'].includes(user?.role || '')) {
@@ -39,8 +40,15 @@ export default function SettingsPage() {
         return isRegionalStaff ? 'regions' : 'general';
     };
 
-    const [activeTab, setActiveTab] = useState<SettingsTab>(() => getDefaultSettingsTab());
+    const { effectiveCountry, activeSite } = useData();
+    const enterprise = ['group_ceo', 'country_managing_director', 'country_technology_director', 'it_support', 'country_compliance_manager', 'auditor', 'regional_security_manager', 'country_operations_director'].includes(user?.role || '') || canSwitchCountry(user);
+    const sections = visibleSettingsSections(user?.role, isRegionalStaff, enterprise);
+    const [selected, setActiveTab] = useState<SettingsTab>();
+    const activeTab = resolveSettingsTab(sections, selected, getDefaultSettingsTab());
+    const [openPayments, setOpenPayments] = useState(false);
     const [isNavOpen, setIsNavOpen] = useState(false);
+
+    if (!activeTab) return <p role="status">No settings available for this account.</p>;
 
     return (
         <div className="flex flex-col lg:flex-row gap-6 h-[calc(100dvh-130px)] min-h-[560px]">
@@ -73,8 +81,8 @@ export default function SettingsPage() {
                     <SettingsNavigation
                         activeTab={activeTab}
                         regional={isRegionalStaff}
-                        enterprise={['group_ceo', 'country_managing_director', 'country_technology_director', 'it_support', 'country_compliance_manager', 'auditor', 'regional_security_manager', 'country_operations_director'].includes(user?.role || '') || canSwitchCountry(user)}
-                        onSelect={tab => { setActiveTab(tab); setIsNavOpen(false); }}
+                        enterprise={enterprise}
+                        onSelect={tab => { setOpenPayments(false); setActiveTab(tab); setIsNavOpen(false); }}
                     />
                 </div>
             </nav>
@@ -99,7 +107,7 @@ export default function SettingsPage() {
                     </div>
                 </div>
 
-                <div className="p-6 lg:p-8 overflow-y-auto custom-scrollbar flex-1">
+                <div key={JSON.stringify([user?.id, effectiveCountry, activeSite?.id, activeTab])} className="p-4 lg:p-8 overflow-y-auto custom-scrollbar flex-1">
                     {activeTab === 'general' && <GeneralSettings />}
                     {activeTab === 'locations' && (
                         <Protected permission="MANAGE_WAREHOUSE">
@@ -113,7 +121,7 @@ export default function SettingsPage() {
                     )}
                     {activeTab === 'pos' && (
                         <Protected permission="EDIT_OPERATIONAL_SETTINGS">
-                            <POSSettings />
+                            <POSSettings openPayments={openPayments} />
                         </Protected>
                     )}
                     {activeTab === 'discounts' && (
@@ -138,7 +146,10 @@ export default function SettingsPage() {
                     )}
                     {activeTab === 'integrations' && (
                         <Protected permission="EDIT_SYSTEM_SETTINGS">
-                            <IntegrationsSettings />
+                            <IntegrationsSettings onPayments={sections.some(section => section.id === 'pos') ? () => {
+                                setOpenPayments(true);
+                                setActiveTab('pos');
+                            } : undefined} />
                         </Protected>
                     )}
                     {activeTab === 'security' && (

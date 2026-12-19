@@ -1,6 +1,7 @@
+import { csvRow, settingsSnapshot } from '../../utils/settingsExport';
 import React, { useState } from 'react';
 import {
-    Database, Upload, Download, RefreshCw, AlertTriangle, FileText, Trash2,
+    Database, Download, RefreshCw, AlertTriangle, FileText, Trash2,
     ChevronDown, ShieldAlert, Archive, ShieldCheck
 } from 'lucide-react';
 import { useStore } from '../../contexts/CentralStore';
@@ -29,80 +30,78 @@ export default function DataSettings() {
 
     const handleRetrieveReport = () => {
         setIsGenerating(true);
-        setTimeout(() => {
-            try {
-                const start = new Date(selectedYear, 0, 1);
-                const end = new Date(selectedYear, 11, 31);
+        try {
+            const start = new Date(selectedYear, 0, 1);
+            const end = new Date(selectedYear, 11, 31);
 
-                if (selectedPeriod.startsWith('Q')) {
-                    const q = parseInt(selectedPeriod.charAt(1));
-                    start.setMonth((q - 1) * 3);
-                    end.setMonth(q * 3, 0);
-                }
-                end.setHours(23, 59, 59, 999);
-
-                const isWithin = (dateStr: string) => {
-                    if (!dateStr) return false;
-                    const d = new Date(dateStr);
-                    return d >= start && d <= end;
-                };
-
-                let reportMetrics = {};
-                const label = `${selectedPeriod} ${selectedYear}`;
-
-                if (selectedReportType === 'Financials') {
-                    const filteredSales = (allSales || []).filter(s => isWithin(s.date));
-                    const filteredExpenses = (expenses || []).filter(e => isWithin(e.date));
-
-                    const totalRevenue = filteredSales.reduce((sum, s) => sum + s.total, 0);
-                    const totalExpenses = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
-                    const netProfit = totalRevenue - totalExpenses;
-                    const profitMargin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) + '%' : '0%';
-
-                    reportMetrics = { totalRevenue, totalExpenses, netProfit, profitMargin };
-                } else if (selectedReportType === 'Procurement') {
-                    const filteredOrders = (allOrders || []).filter(o => isWithin(o.date));
-                    const totalSpend = filteredOrders.reduce((sum, o) => sum + o.totalAmount, 0);
-                    const openPO = filteredOrders.filter(o => o.status === 'Pending').length;
-
-                    reportMetrics = { totalSpend, openPO, pendingValue: 0 };
-                } else {
-                    const filteredSales = (allSales || []).filter(s => isWithin(s.date));
-                    const totalRevenue = filteredSales.reduce((sum, s) => sum + s.total, 0);
-                    const txCount = filteredSales.length;
-
-                    reportMetrics = {
-                        totalRevenue,
-                        transactionCount: txCount,
-                        avgTicket: txCount > 0 ? (totalRevenue / txCount) : 0
-                    };
-                }
-
-                const hasData = Object.values(reportMetrics).some(val => val !== 0 && val !== '0%' && val !== '0');
-                generateQuarterlyReport(reportMetrics, label, selectedReportType);
-
-                if (hasData) {
-                    showToast(`Retrieved ${label} ${selectedReportType} Report`, 'success');
-                } else {
-                    showToast(`Report generated, but no data found for ${label}`, 'warning');
-                }
-            } catch (err) {
-                logger.error('DataSettings', 'caught error', err as Error);
-                showToast('Failed to retrieve archive data', 'error');
-            } finally {
-                setIsGenerating(false);
+            if (selectedPeriod.startsWith('Q')) {
+                const q = parseInt(selectedPeriod.charAt(1));
+                start.setMonth((q - 1) * 3);
+                end.setMonth(q * 3, 0);
             }
-        }, 800);
+            end.setHours(23, 59, 59, 999);
+
+            const isWithin = (dateStr: string) => {
+                if (!dateStr) return false;
+                const d = new Date(dateStr);
+                return d >= start && d <= end;
+            };
+
+            let reportMetrics = {};
+            const label = `${selectedPeriod} ${selectedYear}`;
+
+            if (selectedReportType === 'Financials') {
+                const filteredSales = (allSales || []).filter(s => isWithin(s.date));
+                const filteredExpenses = (expenses || []).filter(e => isWithin(e.date));
+
+                const totalRevenue = filteredSales.reduce((sum, s) => sum + s.total, 0);
+                const totalExpenses = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
+                const netProfit = totalRevenue - totalExpenses;
+                const profitMargin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) + '%' : '0%';
+
+                reportMetrics = { totalRevenue, totalExpenses, netProfit, profitMargin };
+            } else if (selectedReportType === 'Procurement') {
+                const filteredOrders = (allOrders || []).filter(o => isWithin(o.date));
+                const totalSpend = filteredOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+                const pending = filteredOrders.filter(o => o.status === 'Pending');
+
+                reportMetrics = { totalSpend, openPO: pending.length, pendingValue: pending.reduce((sum, order) => sum + order.totalAmount, 0) };
+            } else {
+                const filteredSales = (allSales || []).filter(s => isWithin(s.date));
+                const totalRevenue = filteredSales.reduce((sum, s) => sum + s.total, 0);
+                const txCount = filteredSales.length;
+
+                reportMetrics = {
+                    totalRevenue,
+                    transactionCount: txCount,
+                    avgTicket: txCount > 0 ? (totalRevenue / txCount) : 0
+                };
+            }
+
+            const hasData = Object.values(reportMetrics).some(val => val !== 0 && val !== '0%' && val !== '0');
+            generateQuarterlyReport(reportMetrics, label + ' - ' + activeCountry + ' - Loaded records', selectedReportType, countryProfile.currencyCode);
+
+            if (hasData) {
+                showToast(`Generated ${label} ${selectedReportType} Report`, 'success');
+            } else {
+                showToast(`Report generated, but no data found for ${label}`, 'warning');
+            }
+        } catch (err) {
+            logger.error('DataSettings', 'caught error', err as Error);
+            showToast('Failed to retrieve archive data', 'error');
+        } finally {
+            setIsGenerating(false);
+        }
     };
 
     const handleCreateBackup = () => {
         try {
             const backupPayload = {
                 timestamp: new Date().toISOString(),
-                version: '3.5.3',
+                formatVersion: 1,
                 generatedBy: user?.name || 'Admin',
                 country: activeCountry,
-                systemConfig: settings,
+                systemConfig: settingsSnapshot(settings, activeCountry),
                 stats: {
                     totalProducts: (products || []).length,
                     totalCustomers: (customers || []).length,
@@ -118,7 +117,7 @@ export default function DataSettings() {
             downloadAnchor.click();
             downloadAnchor.remove();
 
-            showToast('System configuration backup downloaded', 'success');
+            showToast('Snapshot download requested', 'info');
         } catch (e) {
             showToast('Failed to generate backup file', 'error');
         }
@@ -128,11 +127,10 @@ export default function DataSettings() {
         const productList = products || [];
         const csvContent = "data:text/csv;charset=utf-8,"
             + "SKU,Name,Category,Price,CostPrice,Stock,Location,Status\n"
-            + productList.map(p =>
-                `"${p.sku || ''}","${(p.name || '').replace(/"/g, '""')}","${p.category || ''}",${p.price || 0},${p.costPrice || 0},${p.stock || 0},"${p.location || ''}","${p.status || ''}"`
+            + productList.map(p => csvRow([p.sku, p.name, p.category, p.price, p.costPrice, p.stock, p.location, p.status])
             ).join("\n");
 
-        const encodedUri = encodeURI(csvContent);
+        const encodedUri = encodeURI(csvContent).replaceAll('#', '%23');
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
         link.setAttribute("download", `products_catalog_${activeCountry.toLowerCase()}_${new Date().toISOString().split('T')[0]}.csv`);
@@ -146,11 +144,10 @@ export default function DataSettings() {
         const customerList = customers || [];
         const csvContent = "data:text/csv;charset=utf-8,"
             + "Name,Phone,Email,LoyaltyPoints,TotalSpent\n"
-            + customerList.map(c =>
-                `"${(c.name || '').replace(/"/g, '""')}","${c.phone || ''}","${c.email || ''}",${c.loyaltyPoints || 0},${c.totalSpent || 0}`
+            + customerList.map(c => csvRow([c.name, c.phone, c.email, c.loyaltyPoints, c.totalSpent])
             ).join("\n");
 
-        const encodedUri = encodeURI(csvContent);
+        const encodedUri = encodeURI(csvContent).replaceAll('#', '%23');
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
         link.setAttribute("download", `customers_registry_${activeCountry.toLowerCase()}_${new Date().toISOString().split('T')[0]}.csv`);
@@ -185,7 +182,7 @@ export default function DataSettings() {
                         </span>
                     </div>
                     <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                        Manage historical reporting archives, system backup snapshots, bulk CSV exports, and maintenance resets.
+                        Export loaded records and review saved country settings.
                     </p>
                 </div>
             </div>
@@ -198,14 +195,14 @@ export default function DataSettings() {
                         <div>
                             <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
                                 <Archive className="text-[var(--theme-accent)]" size={18} />
-                                Historical Reports Archive
+                                Period reports
                             </h3>
                             <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                                Generate and retrieve fiscal records, procurement summaries, and operational turnover.
+                                Reports and exports cover records loaded for the current scope. Historical totals may be incomplete.
                             </p>
                         </div>
                         <span className="self-start sm:self-auto bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide flex items-center gap-1">
-                            <ShieldCheck size={11} /> Immutable Ledger
+                            <ShieldCheck size={11} /> Loaded records only
                         </span>
                     </div>
 
@@ -220,7 +217,7 @@ export default function DataSettings() {
                                     className="w-full min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] font-semibold appearance-none outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] cursor-pointer transition-colors touch-manipulation"
                                     aria-label="Select Fiscal Year"
                                 >
-                                    {[2020, 2021, 2022, 2023, 2024, 2025, 2026].map(y => (
+                                    {Array.from({ length: new Date().getFullYear() - 2019 }, (_, index) => 2020 + index).map(y => (
                                         <option key={y} value={y}>{y}</option>
                                     ))}
                                 </select>
@@ -239,7 +236,7 @@ export default function DataSettings() {
                                     aria-label="Select Period"
                                 >
                                     {['Q1 (Jan-Mar)', 'Q2 (Apr-Jun)', 'Q3 (Jul-Sep)', 'Q4 (Oct-Dec)', 'Full Year'].map(p => (
-                                        <option key={p} value={p.split(' ')[0]}>{p}</option>
+                                        <option key={p} value={p === 'Full Year' ? p : p.split(' ')[0]}>{p}</option>
                                     ))}
                                 </select>
                                 <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] pointer-events-none" size={14} />
@@ -290,7 +287,7 @@ export default function DataSettings() {
                         <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] flex items-center justify-between">
                             <div>
                                 <h5 className="font-semibold text-xs text-[var(--theme-text-primary)]">Create Backup Snapshot</h5>
-                                <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Download JSON snapshot of system state</p>
+                                <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Download saved country overrides without credentials</p>
                             </div>
                             <button
                                 type="button"
@@ -302,16 +299,9 @@ export default function DataSettings() {
                         </div>
                         <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] flex items-center justify-between">
                             <div>
-                                <h5 className="font-semibold text-xs text-[var(--theme-text-primary)]">Restore Snapshot</h5>
-                                <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Upload verified .json configuration backup</p>
+                                <h5 className="font-semibold text-xs text-[var(--theme-text-primary)]">Restore unavailable</h5>
+                                <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Snapshots are for review only. This screen cannot restore production configuration.</p>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => showToast('Restore engine ready. Select backup archive.', 'info')}
-                                className="min-h-11 sm:h-8 px-3.5 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-border)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer touch-manipulation"
-                            >
-                                <Upload size={13} /> Upload
-                            </button>
                         </div>
                     </div>
                 </div>

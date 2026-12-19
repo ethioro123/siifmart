@@ -1,103 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
     Users, ShieldCheck, Clock, Calendar, AlertCircle, Save,
     Compass, Award, UserMinus, ShieldAlert
 } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
-import { useStore } from '../../contexts/CentralStore';
-import { Country, getCountryProfile } from '../../utils/localization';
+import { getCountryProfile } from '../../utils/localization';
 import type { HRCountryPolicy } from '../../types/hr-advanced';
-import { supabase } from '../../lib/supabase';
-
-const DEFAULT_POLICIES: Record<string, HRCountryPolicy> = {
-    ET: {
-        country_code: 'ET',
-        annual_leave_days: 16,
-        sick_leave_days: 30,
-        maternity_leave_days: 120,
-        paternity_leave_days: 3,
-        carry_over_max_days: 5,
-        standard_work_hours_per_day: 8.0,
-        late_grace_period_mins: 15,
-        overtime_multiplier: 1.25,
-        geofence_radius_meters: 200,
-        dormant_account_threshold_days: 30,
-        two_tier_leave_approval_required: true,
-        require_finance_approval_for_salary: true,
-        require_dept_approval_for_transfers: true,
-        require_compliance_approval_for_identity: true
-    },
-    KE: {
-        country_code: 'KE',
-        annual_leave_days: 21,
-        sick_leave_days: 30,
-        maternity_leave_days: 90,
-        paternity_leave_days: 14,
-        carry_over_max_days: 14,
-        standard_work_hours_per_day: 8.0,
-        late_grace_period_mins: 15,
-        overtime_multiplier: 1.25,
-        geofence_radius_meters: 200,
-        dormant_account_threshold_days: 30,
-        two_tier_leave_approval_required: true,
-        require_finance_approval_for_salary: true,
-        require_dept_approval_for_transfers: true,
-        require_compliance_approval_for_identity: true
-    }
-};
+import { useHRPolicySettings } from '../../hooks/useHRPolicySettings';
 
 export default function HRSettings() {
-    const { user, showToast } = useStore();
     const { settings, effectiveCountry } = useData();
-
-    const activeCountry: Country = (effectiveCountry || settings?.country || 'ET') as Country;
+    const activeCountry = effectiveCountry || settings?.country;
+    const { query, save } = useHRPolicySettings(activeCountry || '');
+    const [draft, setPolicy] = useState<HRCountryPolicy>();
+    const policy = draft?.country_code === activeCountry ? draft : query.data;
+    if (query.isError || !activeCountry) return <div role="alert">Workforce policy unavailable. <button type="button" onClick={() => void query.refetch()}>Retry</button></div>;
+    if (!policy || policy.country_code !== activeCountry) return <p role="status">Loading workforce policy…</p>;
     const countryProfile = getCountryProfile(activeCountry);
-
-    const [policy, setPolicy] = useState<HRCountryPolicy>(() =>
-        DEFAULT_POLICIES[activeCountry] || DEFAULT_POLICIES.ET
-    );
-    const [isSaving, setIsSaving] = useState(false);
-
-    useEffect(() => {
-        // Load country-specific policy from Supabase if available
-        async function loadPolicy() {
-            try {
-                const { data } = await supabase
-                    .from('hr_country_policies')
-                    .select('*')
-                    .eq('country_code', activeCountry)
-                    .single();
-
-                if (data) {
-                    setPolicy(data);
-                } else {
-                    setPolicy(DEFAULT_POLICIES[activeCountry] || DEFAULT_POLICIES.ET);
-                }
-            } catch {
-                setPolicy(DEFAULT_POLICIES[activeCountry] || DEFAULT_POLICIES.ET);
-            }
-        }
-        loadPolicy();
-    }, [activeCountry]);
-
-    const handleSave = async () => {
-        setIsSaving(true);
-        try {
-            await supabase
-                .from('hr_country_policies')
-                .upsert({
-                    ...policy,
-                    country_code: activeCountry,
-                    updated_at: new Date().toISOString(),
-                    updated_by: user?.name || 'HR Admin'
-                });
-            showToast('HR & workforce policies saved successfully!', 'success');
-        } catch {
-            showToast('Saved to local application context', 'info');
-        } finally {
-            setIsSaving(false);
-        }
-    };
+    const isSaving = save.isPending;
+    const handleSave = () => save.mutate(policy, { onSuccess: saved => setPolicy(current => current === policy ? saved : current) });
 
     return (
         <div className="space-y-6 max-w-5xl animate-in fade-in">
@@ -150,7 +71,7 @@ export default function HRSettings() {
                             className="w-full px-3.5 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-mono font-semibold text-[var(--theme-text-primary)] outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
                         />
                         <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">
-                            Statutory mandate ({activeCountry === 'KE' ? '21 days' : '16 days'})
+                            Annual leave in days
                         </span>
                     </div>
 
@@ -165,7 +86,7 @@ export default function HRSettings() {
                             className="w-full px-3.5 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-mono font-semibold text-[var(--theme-text-primary)] outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
                         />
                         <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">
-                            Labor code statutory allowance
+                            Sick leave in days
                         </span>
                     </div>
 
