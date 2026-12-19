@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Employee, Site, UserRole } from '../types';
 import { autoSelectSiteForRole, getRecommendedDepartment, validateRoleSiteAssignment, getRoleLocationDescription, canRoleBeAtSiteType, validateRegionalBoundary, isRegionalWorkforceRole, isCorporateHqDirectorateRole, resolveEmployeeScopeLevel } from '../utils/roleSegregation';
 import { SYSTEM_ROLES, canEmployRole, getJobTitleForRole, getRoleHierarchy } from '../utils/roles';
@@ -77,6 +77,7 @@ export function useEmployeeWizard({
 }: UseEmployeeWizardProps) {
    const [addStep, setAddStep] = useState(1);
    const [isSubmitting, setIsSubmitting] = useState(false);
+   const isSubmittingRef = useRef(false);
    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
    const [quotaResult, setQuotaResult] = useState<QuotaEvaluationResult | null>(null);
    
@@ -283,50 +284,55 @@ export function useEmployeeWizard({
    };
 
    const handleFinalSubmit = async () => {
+      if (isSubmittingRef.current) return 'Submission already in progress.';
+      isSubmittingRef.current = true;
       setIsSubmitting(true);
 
-      if (!newEmpData.firstName.trim() || !newEmpData.lastName.trim()) {
-         setIsSubmitting(false);
-         const errorMsg = 'First and Last name are strictly required.';
-         addNotification('alert', errorMsg);
-         return errorMsg;
-      }
+      try {
+         if (!newEmpData.firstName.trim() || !newEmpData.lastName.trim()) {
+            const errorMsg = 'First and Last name are strictly required.';
+            addNotification('alert', errorMsg);
+            return errorMsg;
+         }
 
-      const selectedSite = sites.find(s => s.id === newEmpData.siteId);
-      if (!selectedSite) {
-         setIsSubmitting(false);
-         const errorMsg = 'Invalid workplace location. The assigned location does not exist in the system.';
-         addNotification('alert', errorMsg);
-         return errorMsg;
-      }
+         const selectedSite = sites.find(s => s.id === newEmpData.siteId);
+         if (!selectedSite) {
+            const errorMsg = 'Invalid workplace location. The assigned location does not exist in the system.';
+            addNotification('alert', errorMsg);
+            return errorMsg;
+         }
 
-      const userRegion = (user as any)?.regionCode || (user as any)?.region_code;
-      const regErr = validateRegionalBoundary(user?.role, userRegion, selectedSite);
-      if (regErr) {
-         setIsSubmitting(false);
-         addNotification('alert', regErr);
-         return regErr;
-      }
+         const userRegion = (user as any)?.regionCode || (user as any)?.region_code;
+         const regErr = validateRegionalBoundary(user?.role, userRegion, selectedSite);
+         if (regErr) {
+            addNotification('alert', regErr);
+            return regErr;
+         }
 
-      const creatableRoles = getCreatableRoles();
-      if (!creatableRoles.includes(newEmpData.role)) {
-         setIsSubmitting(false);
-         const roleLabel = SYSTEM_ROLES.find(r => r.id === newEmpData.role)?.label || newEmpData.role;
-         const errorMsg = `Unauthorized: You cannot employ a ${roleLabel}. Hiring authority follows the role's primary reporting line.`;
-         addNotification('alert', errorMsg);
-         return errorMsg;
-      }
+         const creatableRoles = getCreatableRoles();
+         if (!creatableRoles.includes(newEmpData.role)) {
+            const roleLabel = SYSTEM_ROLES.find(r => r.id === newEmpData.role)?.label || newEmpData.role;
+            const errorMsg = `Unauthorized: You cannot employ a ${roleLabel}. Hiring authority follows the role's primary reporting line.`;
+            addNotification('alert', errorMsg);
+            return errorMsg;
+         }
 
-      const validationError = validateRoleSiteAssignment(newEmpData.role, selectedSite.type);
-      if (validationError) {
-         setIsSubmitting(false);
-         addNotification('alert', validationError);
-         return validationError;
-      }
+         const validationError = validateRoleSiteAssignment(newEmpData.role, selectedSite.type);
+         if (validationError) {
+            addNotification('alert', validationError);
+            return validationError;
+         }
 
-      const result = await submitEmployeeData();
-      setIsSubmitting(false);
-      return result;
+         return await submitEmployeeData();
+      } catch (error: any) {
+         const msg = error?.message || 'Unknown error';
+         logger.error('useEmployeeWizard', 'Unexpected error during final submit:', error);
+         addNotification('alert', `Failed to process candidate: ${msg}`);
+         return msg;
+      } finally {
+         isSubmittingRef.current = false;
+         setIsSubmitting(false);
+      }
    };
 
    const submitEmployeeData = async () => {
@@ -398,17 +404,28 @@ export function useEmployeeWizard({
             window.dispatchEvent(new CustomEvent('employee:updated'));
          }
 
-         // Persist onboarding documents
-         persistCandidateDocuments(employeeId, newEmpData);
+         // Persist onboarding documents (non-blocking if local storage is full)
+         try {
+            persistCandidateDocuments(employeeId, newEmpData);
+         } catch (docErr) {
+            logger.warn('useEmployeeWizard', 'Failed to persist candidate documents locally', { error: docErr });
+         }
 
-         // Zero-Trust audit log under Rule 5
-         await systemLogsService.create({
+         // Zero-Trust audit log under Rule 5 (non-blocking after confirmed DB save so slow GPS never hangs the last step)
+         let cachedGpsLocation: string | undefined;
+         try {
+            cachedGpsLocation = sessionStorage.getItem('siifmart_login_location') || undefined;
+         } catch {
+            cachedGpsLocation = undefined;
+         }
+         void systemLogsService.create({
             action: isAutoApproved ? 'EMPLOYEE_ONBOARDED' : 'CANDIDATE_DRAFT_SUBMITTED_TO_HR',
             module: 'HR',
             site_id: validatedSiteId,
             country_code: targetCountry,
             user_name: user?.name || 'Unknown',
             employee_id: user?.id,
+            gps_location: cachedGpsLocation,
             details: {
                candidateName: `${newEmpData.firstName} ${newEmpData.lastName}`,
                role: newEmpData.role,

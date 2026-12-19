@@ -73,6 +73,20 @@ export const getCachedAuditLocation = async (): Promise<string> => {
     return cachedAuditLocation;
   }
 
+  // Reuse the verified session login location to avoid repeated GPS prompts / 15s timeouts on web forms
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const sessionLoc = sessionStorage.getItem('siifmart_login_location');
+      if (sessionLoc && sessionLoc !== 'Local-Session' && !sessionLoc.includes('Unavailable')) {
+        cachedAuditLocation = sessionLoc;
+        lastAuditLocationFetch = now;
+        return sessionLoc;
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+
   try {
     const loc = await fetchLoginLocation();
     cachedAuditLocation = loc;

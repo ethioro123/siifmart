@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
-const EMPLOYEE_COLUMNS = 'id,site_id,name,role,job_title,email,phone,status,join_date,department,avatar,performance_score,specialization,salary,badges,attendance_rate,created_at,updated_at,code,last_login_gps,last_login_at,last_login_device,login_history,age,date_of_birth,region_code,scope_level,emergency_contact,address,national_id_number,home_site_id,is_loaned,loaned_at,quota_approved_by,onboarding_tier,quota_status,credentials_handed_over_at,credentials_handed_over_by,reports_to_employee_id,functional_manager_employee_id';
+const EMPLOYEE_COLUMNS_NO_AVATAR = 'id,site_id,name,role,job_title,email,phone,status,join_date,department,performance_score,specialization,salary,badges,attendance_rate,created_at,updated_at,code,last_login_gps,last_login_at,last_login_device,login_history,age,date_of_birth,region_code,scope_level,emergency_contact,address,national_id_number,home_site_id,is_loaned,loaned_at,quota_approved_by,onboarding_tier,quota_status,credentials_handed_over_at,credentials_handed_over_by,reports_to_employee_id,functional_manager_employee_id';
+const EMPLOYEE_COLUMNS = `${EMPLOYEE_COLUMNS_NO_AVATAR},avatar`;
 import { isRegionalWorkforceRole, resolveEmployeeScopeLevel } from '../utils/roleSegregation';
 import type { Employee } from '../types';
 import type { Country } from '../utils/localization';
@@ -342,7 +343,16 @@ export const employeesService = {
                 .single();
 
             if (!error) {
-                return this.getById(employee.id);
+                const { data: saved, error: readError } = await supabase
+                    .from('employee_directory')
+                    .select(EMPLOYEE_COLUMNS_NO_AVATAR)
+                    .eq('id', employee.id)
+                    .single();
+                if (readError) throw readError;
+                return mapDbEmployeeToEmployee({
+                    ...(saved as RawDbEmployee),
+                    avatar: employee.avatar
+                });
             }
 
             // If unique constraint violation on code, generate fresh next code and retry
