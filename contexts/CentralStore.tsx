@@ -71,147 +71,150 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Monitor network status
   const { isOnline, wasOffline } = useNetworkStatus();
 
+  const explicitLoginInFlightRef = React.useRef(false);
+  const profileSyncInFlightRef = React.useRef<Promise<boolean> | null>(null);
+  const avatarLoadedForRef = React.useRef<string | null>(null);
+
   // Hydrate user profile from database to ensure metadata is sync'd
   // IMPORTANT: Wrapped with timeout to prevent infinite loading on production
-  const syncUserProfile = async (presetLocation?: string) => {
-    const SYNC_TIMEOUT_MS = 12000; // 12 seconds max for profile sync on mobile/cellular
+  const syncUserProfile = (presetLocation?: string): Promise<boolean> => {
+    if (!presetLocation && profileSyncInFlightRef.current) {
+      return profileSyncInFlightRef.current;
+    }
 
-    try {
-      logger.debug('CentralStore', 'CentralStore: Syncing user profile from database...');
+    const runSync = async (): Promise<boolean> => {
+      const SYNC_TIMEOUT_MS = 12000; // 12 seconds max for profile sync on mobile/cellular
 
-      // Race between profile fetch and timeout
-      const profilePromise = authService.getCurrentAuthUser();
-      const timeoutPromise = new Promise<null>((_, reject) =>
-        setTimeout(() => reject(new Error('Profile sync timeout')), SYNC_TIMEOUT_MS)
-      );
+      try {
+        logger.debug('CentralStore', 'CentralStore: Syncing user profile from database...');
 
-      const profile = await Promise.race([profilePromise, timeoutPromise]);
+        // Verify employee identity without blocking on large base64 avatar payloads
+        const profilePromise = authService.getCurrentAuthUser();
+        const timeoutPromise = new Promise<null>((_, reject) =>
+          setTimeout(() => reject(new Error('Profile sync timeout')), SYNC_TIMEOUT_MS)
+        );
 
-      if (profile) {
-        logger.debug('CentralStore', 'CentralStore: Profile found in DB, syncing state...');
-        const rawRole = profile.role;
-        const rawNormalized = rawRole.toLowerCase().trim().replace(/[\s-]/g, '_');
-        
-        // Stored role IDs are canonical; no alias mapping is performed
-        const mappedRole = rawNormalized;
+        const profile = await Promise.race([profilePromise, timeoutPromise]);
 
-        // Resolve location: use preset on explicit login, check sessionStorage/localStorage, or fallback to active session
-        let location = presetLocation;
-        if (!location) {
-          try {
-            location = sessionStorage.getItem('siifmart_login_location') || localStorage.getItem('siifmart_login_location') || undefined;
-          } catch (e) {
-            logger.warn('CentralStore', 'sessionStorage is disabled in this environment');
+        if (profile) {
+          logger.debug('CentralStore', 'CentralStore: Profile found in DB, syncing state...');
+          const rawRole = profile.role;
+          const mappedRole = rawRole.toLowerCase().trim().replace(/[\s-]/g, '_');
+
+          let location = presetLocation;
+          if (!location) {
+            try {
+              location = sessionStorage.getItem('siifmart_login_location') || localStorage.getItem('siifmart_login_location') || undefined;
+            } catch {
+              logger.warn('CentralStore', 'sessionStorage is disabled in this environment');
+            }
           }
-        }
 
-        if (!location) {
-          location = 'Local-Session';
-          // Non-blocking background location resolution for active session
-          fetchLoginLocation()
-            .then(resolvedLoc => {
-              try {
-                sessionStorage.setItem('siifmart_login_location', resolvedLoc);
-                localStorage.setItem('siifmart_login_location', resolvedLoc);
-              } catch (_) {}
-              setUser(prev => prev ? { ...prev, loginLocation: resolvedLoc } : null);
-            })
-            .catch(() => {});
-        } else {
-          try {
-            sessionStorage.setItem('siifmart_login_location', location);
-            localStorage.setItem('siifmart_login_location', location);
-          } catch (_) {}
-        }
+          if (!location) {
+            location = 'Local-Session';
+            fetchLoginLocation()
+              .then(resolvedLoc => {
+                try {
+                  sessionStorage.setItem('siifmart_login_location', resolvedLoc);
+                  localStorage.setItem('siifmart_login_location', resolvedLoc);
+                } catch {}
+                setUser(prev => prev ? { ...prev, loginLocation: resolvedLoc } : null);
+              })
+              .catch(() => {});
+          } else {
+            try {
+              sessionStorage.setItem('siifmart_login_location', location);
+              localStorage.setItem('siifmart_login_location', location);
+            } catch {}
+          }
 
-        // Save last login GPS, timestamp, device, and login history ONLY on explicit login
-        if (presetLocation && location) {
-          try {
-            const employeeData = await employeesService.getById(profile.id);
-            const currentHistory = Array.isArray(employeeData.loginHistory) ? employeeData.loginHistory : [];
+          setUser(prev => ({
+            id: profile.id,
+            name: profile.name,
+            role: mappedRole as UserRole,
+            avatar: profile.avatar_url || (prev?.id === profile.id ? prev.avatar : '') || '',
+            title: profile.jobTitle || formatRole(rawRole),
+            jobTitle: profile.jobTitle || formatRole(rawRole),
+            siteId: profile.siteId,
+            employeeId: profile.employeeId || profile.id,
+            code: profile.code || '',
+            email: profile.email,
+            loginLocation: location,
+            regionCode: profile.regionCode || profile.region_code,
+            region_code: profile.region_code || profile.regionCode,
+            scopeLevel: profile.scopeLevel || profile.scope_level,
+            scope_level: profile.scope_level || profile.scopeLevel,
+            country: profile.country_code,
+            country_code: profile.country_code
+          }));
 
-            const device = getDeviceDetails();
-            const timestamp = new Date().toISOString();
-
-            // Append to login history, limit to last 10 entries
-            const updatedHistory = [
-              { timestamp, location, device },
-              ...currentHistory
-            ].slice(0, 10);
-
-            await employeesService.update(profile.id, {
-              lastLoginGps: location,
-              lastLoginAt: timestamp,
-              lastLoginDevice: device,
-              loginHistory: updatedHistory
+          // Load employee photo asynchronously after identity verification so sign-in never blocks on avatar payload size
+          if (!profile.avatar_url && avatarLoadedForRef.current !== profile.id && navigator.onLine) {
+            avatarLoadedForRef.current = profile.id;
+            void authService.getEmployeeAvatar(profile.id).then(avatar => {
+              if (avatar) {
+                setUser(prev => (prev && prev.id === profile.id ? { ...prev, avatar } : prev));
+              }
+            }).catch(() => {
+              if (avatarLoadedForRef.current === profile.id) avatarLoadedForRef.current = null;
             });
-          } catch (updateErr) {
-            logger.error('CentralStore', 'Failed to update employee login history and details:', updateErr);
           }
-        }
 
-        setUser({
-          id: profile.id,
-          name: profile.name,
-          role: mappedRole as UserRole,
-          avatar: profile.avatar_url || '',
-          title: profile.jobTitle || formatRole(rawRole),
-          jobTitle: profile.jobTitle || formatRole(rawRole),
-          siteId: profile.siteId,
-          employeeId: (profile as any).employeeId || profile.id,
-          code: (profile as any).code || '',
-          email: profile.email,
-          loginLocation: location,
-          regionCode: (profile as any).regionCode || (profile as any).region_code,
-          region_code: (profile as any).region_code || (profile as any).regionCode,
-          scopeLevel: (profile as any).scopeLevel || (profile as any).scope_level,
-          scope_level: (profile as any).scope_level || (profile as any).scopeLevel,
-          country: (profile as any).country_code,
-          country_code: (profile as any).country_code
-        });
+          // Record login telemetry & security audit logs non-blocking after verification
+          if (presetLocation) {
+            void employeesService
+              .recordLoginHistory(profile.id, location, getDeviceDetails(), new Date().toISOString())
+              .catch(updateErr => logger.error('CentralStore', 'Failed to update employee login history and details:', updateErr as Error));
 
-        // Audit log security event with location details only when presetLocation is provided (new sign-in)
-        if (presetLocation) {
-          // 1. Log to client-side localStorage audit trail
-          systemLogsService.logSecurity(
-            'USER_LOGIN',
-            `User ${profile.name} logged in from location: ${location}`,
-            { id: profile.id, role: mappedRole, name: profile.name }
-          );
+            systemLogsService.logSecurity(
+              'USER_LOGIN',
+              `User ${profile.name} logged in from location: ${location}`,
+              { id: profile.id, role: mappedRole, name: profile.name }
+            );
 
-          // 2. Log to global Supabase database system_logs table (displays in Settings -> Audit Log)
-          try {
-            dbSystemLogsService.create({
-              user_name: profile.name,
-              action: 'USER_LOGIN',
-              details: `Logged in from location: ${location}`,
-              module: 'Security'
-            }).catch(dbErr => logger.error('CentralStore', 'Non-blocking DB logging failure', dbErr as Error));
-
-            const geofence = evaluateGeofence(location);
-            if (geofence.isForeignAnomaly || geofence.isOffPremise) {
+            try {
               dbSystemLogsService.create({
                 user_name: profile.name,
-                action: 'GEOFENCE_ALERT',
-                details: `SECURITY ALERT: User ${profile.name} (${mappedRole}) authenticated from off-premise / foreign location: ${location}. ${geofence.anomalyReason || ''}`,
+                action: 'USER_LOGIN',
+                details: `Logged in from location: ${location}`,
                 module: 'Security'
-              }).catch(() => {});
+              }).catch(dbErr => logger.error('CentralStore', 'Non-blocking DB logging failure', dbErr as Error));
+
+              const geofence = evaluateGeofence(location);
+              if (geofence.isForeignAnomaly || geofence.isOffPremise) {
+                dbSystemLogsService.create({
+                  user_name: profile.name,
+                  action: 'GEOFENCE_ALERT',
+                  details: `SECURITY ALERT: User ${profile.name} (${mappedRole}) authenticated from off-premise / foreign location: ${location}. ${geofence.anomalyReason || ''}`,
+                  module: 'Security'
+                }).catch(() => {});
+              }
+            } catch (err) {
+              logger.error('CentralStore', 'Failed to log USER_LOGIN to database:', err);
             }
-          } catch (err) {
-            logger.error('CentralStore', 'Failed to log USER_LOGIN to database:', err);
           }
+          return true;
         }
-        return true;
+        logger.warn('CentralStore', 'No employee profile returned after authentication');
+      } catch (error: any) {
+        if (error?.message === 'Profile sync timeout') {
+          logger.debug('CentralStore', 'CentralStore: Profile sync deferred, continuing with cached session');
+        } else {
+          logger.error('CentralStore', 'CentralStore: Sync failed', error);
+        }
       }
-      logger.warn('CentralStore', 'No employee profile returned after authentication');
-    } catch (error: any) {
-      if (error?.message === 'Profile sync timeout') {
-        logger.debug('CentralStore', 'CentralStore: Profile sync deferred, continuing with cached session');
-      } else {
-        logger.error('CentralStore', 'CentralStore: Sync failed', error);
+      return false;
+    };
+
+    const syncPromise = runSync().finally(() => {
+      if (profileSyncInFlightRef.current === syncPromise) {
+        profileSyncInFlightRef.current = null;
       }
+    });
+    if (!presetLocation) {
+      profileSyncInFlightRef.current = syncPromise;
     }
-    return false;
+    return syncPromise;
   };
 
   // Initialize
@@ -224,6 +227,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       (event, session) => {
         logger.debug('CentralStore', 'Auth state changed:');
         if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+          if (event === 'SIGNED_IN' && explicitLoginInFlightRef.current) {
+            return; // Explicit login() drives syncUserProfile(location) without duplicating lookup
+          }
           // Supabase invokes this callback while holding its auth lock. Defer
           // profile reads until after the callback returns to avoid deadlocking
           // getSession() and other auth operations during startup.
@@ -237,6 +243,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         } else if (event === 'SIGNED_OUT') {
           if (profileSyncTimeout) clearTimeout(profileSyncTimeout);
           profileSyncTimeout = null;
+          avatarLoadedForRef.current = null;
           setUser(null);
           try {
             sessionStorage.removeItem('siifmart_login_location');
@@ -357,6 +364,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // --- Actions ---
   const login = async (email: string, password: string): Promise<boolean> => {
+    explicitLoginInFlightRef.current = true;
+    avatarLoadedForRef.current = null;
     try {
       logger.debug('CentralStore', 'CentralStore: Attempting login...');
 
@@ -382,10 +391,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       logger.error('CentralStore', 'Login failed:', error);
       // Re-throw so that LoginPage can display the specific error message
       throw error;
+    } finally {
+      explicitLoginInFlightRef.current = false;
     }
   };
 
   const logout = async () => {
+    avatarLoadedForRef.current = null;
     await authService.signOut();
     queryClient.clear();
     setUser(null);

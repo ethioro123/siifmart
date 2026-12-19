@@ -49,14 +49,24 @@ it('rejects a database profile belonging to a different auth identity', async ()
     maybeSingle.mockResolvedValue({ data: { id: 'worker-a', name: 'Previous worker', role: 'group_ceo', status: 'Active' }, error: null });
     expect(await authService.getCurrentAuthUser()).toBeNull();
 });
-it('loads and caches a verified active employee matching the current session', async () => {
+it('loads and caches a verified active employee matching the current session without blocking on avatar', async () => {
     maybeSingle.mockResolvedValue({
         data: { id: current.id, name: 'Current worker', role: 'group_ceo', status: 'Active', site_id: 'hq', scope_level: 'HQ' },
         error: null
     });
 
-    expect(await authService.getCurrentAuthUser()).toMatchObject({ id: current.id, employeeId: current.id, role: 'group_ceo', siteId: 'hq', scopeLevel: 'HQ' });
+    const profile = await authService.getCurrentAuthUser();
+    expect(profile).toMatchObject({ id: current.id, employeeId: current.id, role: 'group_ceo', siteId: 'hq', scopeLevel: 'HQ' });
+    expect(profile?.avatar_url).toBeUndefined();
     expect(from).toHaveBeenCalledWith('employees');
+    expect(select).toHaveBeenCalledWith('id,name,role,status,site_id,job_title,code,region_code,scope_level');
+    expect(eq).toHaveBeenCalledWith('id', current.id);
+});
+it('loads employee avatar separately after employee verification', async () => {
+    maybeSingle.mockResolvedValue({ data: { avatar: 'data:image/jpeg;base64,CEO_PHOTO' }, error: null });
+    expect(await authService.getEmployeeAvatar(current.id)).toBe('data:image/jpeg;base64,CEO_PHOTO');
+    expect(from).toHaveBeenCalledWith('employees');
+    expect(select).toHaveBeenCalledWith('avatar');
     expect(eq).toHaveBeenCalledWith('id', current.id);
 });
 it('signs out a session whose employee record is inactive', async () => {

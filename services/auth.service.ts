@@ -260,7 +260,7 @@ export const authService = {
 
             const { data: employee, error } = await supabase
                 .from('employees')
-                .select('id,name,role,status,site_id,job_title,avatar,code,region_code,scope_level')
+                .select('id,name,role,status,site_id,job_title,code,region_code,scope_level')
                 .eq('id', user.id)
                 .maybeSingle();
 
@@ -291,7 +291,6 @@ export const authService = {
                 jobTitle: employee.job_title || getJobTitleForRole(employee.role),
                 role: employee.role as UserRole,
                 siteId: employee.site_id || '',
-                avatar_url: employee.avatar,
                 employeeId: employee.id,
                 code: employee.code,
                 regionCode: employee.region_code || undefined,
@@ -309,6 +308,25 @@ export const authService = {
             return profile;
         } catch (error) {
             logger.warn('AuthService', 'Authenticated employee profile could not be verified');
+            return null;
+        }
+    },
+
+    async getEmployeeAvatar(employeeId: string): Promise<string | null> {
+        if (!employeeId || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+            return null;
+        }
+        try {
+            const { data, error } = await supabase
+                .from('employees')
+                .select('avatar')
+                .eq('id', employeeId)
+                .maybeSingle();
+            if (error) {
+                return null;
+            }
+            return typeof data?.avatar === 'string' && data.avatar.length > 0 ? data.avatar : null;
+        } catch {
             return null;
         }
     },

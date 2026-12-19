@@ -425,6 +425,32 @@ export const employeesService = {
         return this.getById(id);
     },
 
+    /**
+     * Records login telemetry (GPS, timestamp, device, last 10 entries) without fetching avatar or full employee columns.
+     */
+    async recordLoginHistory(id: string, location: string, device: string, timestamp: string): Promise<void> {
+        const { data, error: readError } = await supabase
+            .from('employees')
+            .select('login_history')
+            .eq('id', id)
+            .maybeSingle();
+        if (readError) throw readError;
+
+        const currentHistory = Array.isArray(data?.login_history) ? data.login_history : [];
+        const updatedHistory = [{ timestamp, location, device }, ...currentHistory].slice(0, 10);
+
+        const { error: updateError } = await supabase
+            .from('employees')
+            .update({
+                last_login_gps: location,
+                last_login_at: timestamp,
+                last_login_device: device,
+                login_history: updatedHistory
+            })
+            .eq('id', id);
+        if (updateError) throw updateError;
+    },
+
     async delete(_id: string): Promise<never> {
         throw new Error('Employee records are retained. Submit an independent offboarding review.');
     }
