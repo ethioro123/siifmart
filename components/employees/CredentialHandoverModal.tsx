@@ -35,7 +35,7 @@ function HandoverSession({ employee, countryCode, onClose, onHandoverComplete }:
         `Staff code: ${formatDisplayEmployeeId(employee, sites)}`, `Workplace: ${site?.name || 'Assigned workplace'}`,
         `Portal: ${portalUrl}`, `Login: ${access?.email || employee.email}`,
         access?.temporaryPassword ? `Temporary password: ${access.temporaryPassword}` : 'Existing account: password is not displayed or changed.',
-        'Keep credentials private. Change the temporary password after signing in.',
+        'Keep credentials private. The temporary password remains valid until the employee changes it.',
         'Terminal access must be configured through its authorized access workflow.'
     ].join('\n');
     const copy = async () => {
@@ -68,7 +68,7 @@ function HandoverSession({ employee, countryCode, onClose, onHandoverComplete }:
                 <p className="text-sm">Login: {access?.email || employee.email}</p><p className="text-sm break-all">Portal: {portalUrl}</p>
                 {!access && <p className="text-sm text-[var(--theme-text-secondary)]">Prepare access to verify the approved employee and login account. Existing passwords are never retrieved or reset here.</p>}
                 {access?.accountStatus === 'existing' && <p role="status" className="text-sm">Existing login account verified. Use the employee’s private password or the authorized password reset process.</p>}
-                {access?.temporaryPassword && <><p className="text-sm">New account created. This password is available only during this handover session.</p><div className="flex items-center gap-3"><span className="font-mono text-sm break-all">{showPassword ? access.temporaryPassword : '••••••••••••'}</span><button type="button" aria-label={showPassword ? 'Hide temporary password' : 'Show temporary password'} onClick={() => setShowPassword(!showPassword)} className={button}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></>}
+                {access?.temporaryPassword && <><p className="text-sm">Temporary login prepared. It remains valid until the employee changes it. The password is displayed only during this handover session.</p><div className="flex items-center gap-3"><span className="font-mono text-sm break-all">{showPassword ? access.temporaryPassword : '••••••••••••'}</span><button type="button" aria-label={showPassword ? 'Hide temporary password' : 'Show temporary password'} onClick={() => setShowPassword(!showPassword)} className={button}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></>}
             </div>
             <p className="text-sm text-[var(--theme-text-secondary)]">Hand over access privately. Terminal PINs are configured separately and are never inferred from the staff code.</p>
             {(prepare.error || complete.error || outputError) && <p role="alert" className="text-sm text-[var(--theme-status-danger-text)]">{outputError || prepare.error?.message || complete.error?.message}</p>}

@@ -11,8 +11,19 @@ export function canManageEmployeeAccess(actor: AccessEmployee, target: AccessEmp
         !(Array.isArray(target.badges) && target.badges.includes('No App Account'));
 }
 export function newEmployeePassword(): string {
-    const bytes = crypto.getRandomValues(new Uint8Array(24));
-    return `Aa1!${Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')}`;
+    const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const lower = 'abcdefghijkmnopqrstuvwxyz';
+    const digits = '23456789';
+    const symbols = '!@#$%';
+    const all = `${upper}${lower}${digits}${symbols}`;
+    const pick = (alphabet: string) => alphabet[crypto.getRandomValues(new Uint8Array(1))[0] % alphabet.length];
+    const characters = [pick(upper), pick(lower), pick(digits), pick(symbols)];
+    while (characters.length < 12) characters.push(pick(all));
+    for (let index = characters.length - 1; index > 0; index -= 1) {
+        const swap = crypto.getRandomValues(new Uint8Array(1))[0] % (index + 1);
+        [characters[index], characters[swap]] = [characters[swap], characters[index]];
+    }
+    return characters.join('');
 }
 export function hasEmployeeAccessScope(actorRole: string, country: string, actorCountry: string | undefined, targetCountry: string | undefined, siteAuthorized: boolean): boolean {
     return /^[A-Z]{2}$/.test(country) && targetCountry === country && siteAuthorized === true &&

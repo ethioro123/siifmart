@@ -36,7 +36,8 @@ describe('verified employee access handover', () => {
         complete.mockResolvedValue('2026-10-30T10:00:00Z');
         const { client, done, close } = mount();
         fireEvent.click(screen.getByRole('button', { name: 'Prepare login access' }));
-        await screen.findByText(/New account created/);
+        await screen.findByText(/Temporary login prepared/);
+        expect(screen.getByText(/remains valid until the employee changes it/)).toBeTruthy();
         expect(screen.queryByText(temporaryPassword)).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Show temporary password' }));
         expect(screen.getByText(temporaryPassword)).toBeTruthy();

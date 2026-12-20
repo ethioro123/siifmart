@@ -23,6 +23,10 @@ describe('employee access confirmations', () => {
         invoke.mockResolvedValue({ data: null, error: { name: 'FunctionsHttpError', context } });
         await expect(employeeAccessService.prepare('staff', 'KE')).rejects.toThrow('Access denied');
     });
+    it('accepts a reissued temporary password for an unfinished handover', async () => {
+        invoke.mockResolvedValue({ data: { employeeId: 'staff', email: 'staff@example.invalid', accountStatus: 'prepared', temporaryPassword: 'Ab3!efGh7$jk' }, error: null });
+        await expect(employeeAccessService.prepare('staff', 'KE')).resolves.toMatchObject({ accountStatus: 'prepared', temporaryPassword: 'Ab3!efGh7$jk' });
+    });
     it('requires a matching employee and saved server timestamp to confirm handover', async () => {
         invoke.mockResolvedValue({ data: { employeeId: 'staff' }, error: null });
         await expect(employeeAccessService.complete('staff', 'KE')).rejects.toThrow('not saved');

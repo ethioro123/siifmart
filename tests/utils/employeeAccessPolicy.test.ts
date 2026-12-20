@@ -49,7 +49,7 @@ describe('trusted employee access policy', () => {
     });
     it('generates unpredictable credentials that satisfy high complexity', () => {
         const first = newEmployeePassword(), second = newEmployeePassword();
-        expect(first).not.toBe(second); expect(first.length).toBeGreaterThanOrEqual(48);
+        expect(first).not.toBe(second); expect(first).toHaveLength(12);
         expect(first).toMatch(/[A-Z]/); expect(first).toMatch(/[a-z]/); expect(first).toMatch(/[0-9]/); expect(first).toMatch(/[^a-z0-9]/i);
     });
 });
