@@ -4,6 +4,7 @@ import { Truck, MapPin, ChevronDown, ChevronUp, Info, AlertTriangle, X, Layers }
 import { formatDisplaySiteId } from '../../utils/siteIdGenerator';
 import { parseShelfLifeDays } from '../../utils/poDeliveryRequirements';
 import { getPOReceivingRegionLabel } from '../../utils/poReceivingSelection';
+import { getProcurementSiteTypeLabel, isProcurementReceivingSite } from '../../utils/procurementDestination';
 
 interface POSupplierLogisticsProps {
     poDelivery: { tempReq: 'Ambient' | 'Chilled' | 'Frozen'; shelfLife: string; dockSlot: string };
@@ -197,10 +198,10 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                     <div className="space-y-1.5 relative" ref={siteDropdownRef}>
                         <div className="flex flex-col items-start gap-1 xl:flex-row xl:items-center xl:justify-between ml-1">
                             <label className="ui-label mb-0.5">
-                                Receiving Facility <span className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-bold">(Warehouse / DC Only)</span>
+                                Receiving Facility <span className="text-[var(--theme-status-success-text)] font-bold">(Store / Warehouse / DC)</span>
                             </label>
                             <span className="text-[9px] text-[var(--theme-text-secondary)] italic font-medium">
-                                {isEditMode ? 'Locked on existing PO' : 'No direct store delivery'}
+                                {isEditMode ? 'Locked on existing PO' : 'Direct supplier-to-store delivery supported'}
                             </span>
                         </div>
 
@@ -216,8 +217,8 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                         >
                             <span className={destinationSiteIds.length === 0 ? 'text-[var(--theme-text-secondary)] text-xs font-medium' : 'font-bold text-[var(--theme-text-primary)]'}>
                                 {destinationSiteIds.length === 0
-                                    ? 'Select receiving Warehouse or DC...'
-                                    : `${destinationSiteIds.length} storage hub(s) assigned`}
+                                    ? 'Select receiving store, warehouse or DC...'
+                                    : `${destinationSiteIds.length} receiving facility(s) assigned`}
                             </span>
                             {!isEditMode && (isSiteDropdownOpen ? <ChevronUp size={14} className="text-[var(--theme-accent)]" /> : <ChevronDown size={14} className="text-[var(--theme-text-secondary)]" />)}
                         </button>
@@ -227,20 +228,20 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                             <div id="po-receiving-options" className="ui-popover absolute z-50 mt-2 max-h-56 w-full overflow-y-auto p-2">
                                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--theme-border-subtle)] px-2">
                                     <span className="text-xs font-semibold text-[var(--theme-text-secondary)]">
-                                        Storage Hubs & DCs {receivingRegionLabel && `(${receivingRegionLabel})`}
+                                        Stores, Warehouses & DCs {receivingRegionLabel && `(${receivingRegionLabel})`}
                                     </span>
                                     <div className="flex gap-2">
                                         <button
                                             type="button"
                                             onClick={() => {
                                                 const receivingIds = sites
-                                                    .filter(s => (s.type === 'Warehouse' || s.type === 'Distribution Center') && s.status !== 'Closed')
+                                                    .filter(isProcurementReceivingSite)
                                                     .map(s => s.id);
                                                 setDestinationSiteIds(receivingIds);
                                             }}
                                             className="ui-action ui-action--ghost px-2 cursor-pointer"
                                         >
-                                            Select all hubs
+                                            Select all facilities
                                         </button>
                                         <button
                                             type="button"
@@ -253,7 +254,7 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                 </div>
                                 {sites.length === 0 ? (
                                     <div className="p-4 text-center text-sm text-[var(--theme-text-secondary)]">
-                                        No active Warehouses or Distribution Centers available in your authorized scope.
+                                        No active Stores, Warehouses or Distribution Centers are available in your authorized scope.
                                     </div>
                                 ) : (
                                     sites.map(s => (
@@ -280,7 +281,7 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                                 <div className="flex items-center gap-1.5 min-w-0">
                                                     <span className="break-words text-sm font-semibold text-[var(--theme-text-primary)]">{s.name}</span>
                                                     <span className="text-xs text-[var(--theme-text-secondary)]">
-                                                        {s.type === 'Distribution Center' ? 'DC' : 'Warehouse'}
+                                                        {getProcurementSiteTypeLabel(s.type)}
                                                     </span>
                                                 </div>
                                                 <p className="mt-0.5 text-xs text-[var(--theme-text-secondary)]">
@@ -306,7 +307,7 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                             <span className="font-mono text-xs">{formatDisplaySiteId(site)}</span>
                                             <span className="break-words font-medium">{site?.name}</span>
                                             <span className="text-xs text-[var(--theme-text-secondary)]">
-                                                [{site?.type === 'Distribution Center' ? 'DC' : 'WH'}]
+                                                [{getProcurementSiteTypeLabel(site?.type)}]
                                             </span>
                                             {!isEditMode && (
                                                 <button
@@ -328,7 +329,7 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                 <div className="flex items-center justify-between">
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-primary)] flex items-center gap-1.5">
                                         <Layers size={12} className="text-[var(--theme-accent)]" />
-                                        Multi-Hub Quantity Allocation ({destinationSiteIds.length} Hubs)
+                                        Multi-Facility Quantity Allocation ({destinationSiteIds.length} Facilities)
                                     </span>
                                 </div>
                                 <div role="group" aria-label="Quantity allocation" className="ui-segmented grid grid-cols-2">
@@ -338,8 +339,8 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                         aria-pressed={quantityDistribution === 'per-store'}
                                         className="ui-segment min-w-0 flex-col items-start whitespace-normal text-left cursor-pointer"
                                     >
-                                        <div>Full Qty Per Hub</div>
-                                        <div className="text-xs font-normal text-[var(--theme-text-secondary)]">Each hub gets 100% of line qty</div>
+                                        <div>Full Qty Per Facility</div>
+                                        <div className="text-xs font-normal text-[var(--theme-text-secondary)]">Each facility gets 100% of line qty</div>
                                     </button>
                                     <button
                                         type="button"
@@ -347,7 +348,7 @@ export const POSupplierLogistics: React.FC<POSupplierLogisticsProps> = ({
                                         aria-pressed={quantityDistribution === 'split'}
                                         className="ui-segment min-w-0 flex-col items-start whitespace-normal text-left cursor-pointer"
                                     >
-                                        <div>Split Across Hubs</div>
+                                        <div>Split Across Facilities</div>
                                         <div className="text-xs font-normal text-[var(--theme-text-secondary)]">Divide total qty & shipping</div>
                                     </button>
                                 </div>

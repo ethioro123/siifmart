@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Save, Loader2, Check } from 'lucide-react';
 import { Employee, UserRole } from '../../../types';
-import { SYSTEM_ROLES, canEmployRole } from '../../../utils/roles';
+import { SYSTEM_ROLES } from '../../../utils/roles';
+import { canEmployRole } from '../../../utils/roleHiring';
 import { autoSelectSiteForRole, getRecommendedDepartment, canRoleBeAtSiteType, resolveEmployeeScopeLevel } from '../../../utils/roleSegregation';
 import { logger } from '../../../utils/logger';
 import { isSovereignCEO, evaluateEmployeeProfileChanges } from '../../../utils/employeeGovernance';

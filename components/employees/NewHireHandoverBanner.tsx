@@ -52,8 +52,6 @@ export function NewHireHandoverBanner({ className = '', scope = 'site', employee
                 .filter(s => (s.country || '').toUpperCase() === countryCode)
                 .map(s => s.id)
         );
-        const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-
         return employees.filter(emp => {
             const empSiteId = emp.siteId || (emp as any).site_id;
             const matchesScope = scope === 'country'
@@ -69,12 +67,9 @@ export function NewHireHandoverBanner({ className = '', scope = 'site', employee
             if (emp.credentialsHandedOverAt || (emp as any).credentials_handed_over_at) return false;
             if (emp.badges?.includes('No App Account')) return false;
 
-            // Must be a recent recruit or have new hire badge
-            const hasNewBadge = Array.isArray(emp.badges) && (emp.badges.includes('New Hire') || emp.badges.includes('New Recruit'));
-            const joinTs = emp.joinDate ? new Date(emp.joinDate).getTime() : 0;
-            const isRecent = joinTs >= sevenDaysAgo;
-
-            return hasNewBadge || isRecent;
+            // Access handover is a blocking task. It must remain visible until
+            // it is completed, regardless of how old the employee record is.
+            return true;
         });
     }, [employees, sites, activeSite?.id, activeSite?.country, effectiveCountry, scope, dismissedIds, user?.id, user?.role]);
 

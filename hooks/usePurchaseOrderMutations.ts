@@ -5,6 +5,7 @@ import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
 import { supabase } from '../lib/supabase';
 import { logger } from '../utils/logger';
+import { isProcurementReceivingSite } from '../utils/procurementDestination';
 import { formatPONumber } from '../utils/jobIdFormatter';
 import type { PurchaseOrder } from '../types';
 
@@ -156,8 +157,8 @@ export function usePurchaseOrderMutations() {
     mutationFn: async ({ po, items }: { po: Omit<PurchaseOrder, 'created_at' | 'updated_at'>; items: any[] }) => {
       // Zero-trust destination facility validation
       const targetSite = sites.find(s => s.id === po.siteId);
-      if (targetSite && targetSite.type !== 'Warehouse' && targetSite.type !== 'Distribution Center') {
-        throw new Error(`Procurement policy violation: Purchase orders can only be sent to a Warehouse or Distribution Center. Selected site "${targetSite.name}" is a ${targetSite.type}.`);
+      if (targetSite && !isProcurementReceivingSite(targetSite)) {
+        throw new Error(`Procurement policy violation: Purchase orders can only be sent to an active Store, Warehouse or Distribution Center. Selected site "${targetSite.name}" is not an eligible receiving facility.`);
       }
 
       const created = await purchaseOrdersService.create(po, items);
@@ -191,8 +192,8 @@ export function usePurchaseOrderMutations() {
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<PurchaseOrder> }) => {
       if (updates.siteId) {
         const targetSite = sites.find(s => s.id === updates.siteId);
-        if (targetSite && targetSite.type !== 'Warehouse' && targetSite.type !== 'Distribution Center') {
-          throw new Error(`Procurement policy violation: Purchase orders can only be sent to a Warehouse or Distribution Center. Selected site "${targetSite.name}" is a ${targetSite.type}.`);
+        if (targetSite && !isProcurementReceivingSite(targetSite)) {
+          throw new Error(`Procurement policy violation: Purchase orders can only be sent to an active Store, Warehouse or Distribution Center. Selected site "${targetSite.name}" is not an eligible receiving facility.`);
         }
       }
 

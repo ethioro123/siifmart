@@ -8,13 +8,14 @@ import { systemLogsService } from './system-logs.service';
 import { getEffectiveCountry } from '../utils/localization';
 import { purchaseOrdersApprovalService } from './purchase-orders.approval';
 import { purchaseOrdersLifecycleService } from './purchase-orders.lifecycle';
+import { isProcurementReceivingSite } from '../utils/procurementDestination';
 
-async function validateWarehouseDestination(siteId?: string): Promise<{ name?: string; type?: string; region_code?: string; country?: string } | null> {
+async function validateProcurementDestination(siteId?: string): Promise<{ name?: string; type?: string; status?: string; region_code?: string; country?: string } | null> {
     if (!siteId) return null;
     try {
-        const { data: s } = await supabase.from('sites').select('name, type, region_code, country').eq('id', siteId).maybeSingle();
-        if (s && s.type !== 'Warehouse' && s.type !== 'Distribution Center') {
-            throw new Error(`Procurement policy violation: Purchase orders can only be sent to a Warehouse or Distribution Center. Selected site "${s.name}" is a ${s.type}.`);
+        const { data: s } = await supabase.from('sites').select('name, type, status, region_code, country').eq('id', siteId).maybeSingle();
+        if (s && !isProcurementReceivingSite(s)) {
+            throw new Error(`Procurement policy violation: Purchase orders can only be sent to an active Store, Warehouse or Distribution Center. Selected site "${s.name}" is ${s.status === 'Closed' ? 'closed' : `a ${s.type}`}.`);
         }
         return s;
     } catch (err) {
@@ -39,8 +40,8 @@ export const purchaseOrdersService = {
         const poId = po.id || crypto.randomUUID();
         const dbStatus = po.status;
 
-        // Enforce enterprise procurement policy: Purchase orders can only be sent to Warehouse or Distribution Center
-        const destSite = await validateWarehouseDestination(po.siteId);
+        // Suppliers may deliver to an active store directly or to a warehouse/DC.
+        const destSite = await validateProcurementDestination(po.siteId);
 
         const explicitPoNumber = po.po_number || po.poNumber;
         const dbPO = {
@@ -281,8 +282,8 @@ export const purchaseOrdersService = {
             }
         }
 
-        // Enforce enterprise procurement policy: Purchase orders can only be routed to Warehouse or Distribution Center
-        await validateWarehouseDestination(updates.siteId || currentPO?.siteId);
+        // Preserve the original destination unless an active receiving facility is selected.
+        await validateProcurementDestination(updates.siteId || currentPO?.siteId);
 
         // Map camelCase to snake_case for scalar fields.
         // Note: guard_procurement_order_decision forbids mutating (site_id, country_code, region_code, created_by, requested_by) on existing POs.

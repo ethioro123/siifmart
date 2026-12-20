@@ -16,7 +16,14 @@ export const attendanceService = {
         return (data || []).map(confirmed);
     },
     async clockIn(input: { country_code: string; site_id: string; employee_id: string; employee_name: string; gps_coordinates?: string; device_info?: string; isLate?: boolean }): Promise<EmployeeAttendanceRecord> {
-        const { data, error } = await supabase.rpc('record_employee_attendance', { p_employee: input.employee_id, p_site: input.site_id, p_country: input.country_code.toUpperCase(), p_record: null });
+        const { data, error } = await supabase.rpc('record_employee_attendance', {
+            p_employee: input.employee_id,
+            p_site: input.site_id,
+            p_country: input.country_code.toUpperCase(),
+            p_record: null,
+            p_gps: input.gps_coordinates || null,
+            p_device: input.device_info || null
+        });
         if (error) throw error;
         return confirmed(data);
     },

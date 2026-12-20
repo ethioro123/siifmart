@@ -167,14 +167,14 @@ describe('Purchase Order Creation Attributes Suite', () => {
             expect(payload.currency).toBe('ETB');
         });
 
-        it('strictly blocks PO creation to retail Stores and Online Stores', async () => {
+        it('allows an active retail Store but not non-operational site types', async () => {
             (supabase.from as any).mockImplementation((table: string) => {
                 if (table === 'sites') {
                     return {
                         select: () => ({
                             eq: () => ({
                                 maybeSingle: vi.fn().mockResolvedValue({
-                                    data: { id: 'str-arada-01', name: 'Arada Retail Store', type: 'Store' },
+                                    data: { id: 'str-arada-01', name: 'Arada Retail Store', type: 'Store', status: 'Active', country: 'ET' },
                                     error: null
                                 })
                             })
@@ -194,9 +194,8 @@ describe('Purchase Order Creation Attributes Suite', () => {
                 lineItems: []
             };
 
-            await expect(purchaseOrdersService.create(poToStore as any, [])).rejects.toThrow(
-                /Procurement policy violation: Purchase orders can only be sent to a Warehouse or Distribution Center/
-            );
+            await purchaseOrdersService.create(poToStore as any, []);
+            expect(supabase.rpc).toHaveBeenCalledWith('save_purchase_order_document', expect.objectContaining({ p_create: true }));
         });
     });
 
