@@ -3,7 +3,7 @@
  * Pure helper functions (no hooks, no I/O).
  */
 import { saveEmployeeDocument } from './employeeProfileData';
-import { canEmployRole } from './roles';
+import { canEmployRole } from './roleHiring';
 
 /**
  * Executive and HR roles authorized to directly onboard and activate workers.

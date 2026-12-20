@@ -6,6 +6,7 @@ import { logger } from '../../../utils/logger';
 import type { Country } from '../../../utils/localization';
 
 import { getProcurementScope, filterProcurementSites } from '../../../utils/procurementScope';
+import { isProcurementReceivingSite } from '../../../utils/procurementDestination';
 
 interface UseCreatePODataParams {
     user?: Parameters<typeof getProcurementScope>[0];
@@ -49,10 +50,9 @@ export function useCreatePOData({
 
     const countrySiteIds = useMemo(() => new Set(countrySitePool.map(s => s.id)), [countrySitePool]);
 
-    const countryWarehouses = useMemo(() => {
+    const countryReceivingSites = useMemo(() => {
         return countrySitePool.filter(s =>
-            (s.type === 'Warehouse' || s.type === 'Distribution Center') &&
-            s.status !== 'Closed' &&
+            isProcurementReceivingSite(s) &&
             (!isRegionalUser || (Boolean(activeRegionCode) && (s.regionCode || s.region_code) === activeRegionCode))
         );
     }, [countrySitePool, isRegionalUser, activeRegionCode]);
@@ -67,13 +67,13 @@ export function useCreatePOData({
 
     useEffect(() => {
         if (isOpen && (!allProducts || allProducts.length === 0) && localProducts.length === 0) {
-            const targetSiteId = countryWarehouses[0]?.id;
+            const targetSiteId = countryReceivingSites[0]?.id;
             if (!targetSiteId) return;
             productsService.getAll(targetSiteId, 100, 0, undefined, undefined, false).then(res => {
                 setLocalProducts((res.data || []) as Product[]);
             }).catch(err => logger.error('CreatePOModal', 'Direct products fetch failed', err as Error));
         }
-    }, [isOpen, allProducts?.length, localProducts.length, countryWarehouses]);
+    }, [isOpen, allProducts?.length, localProducts.length, countryReceivingSites]);
 
     const allSuppliers = useMemo(() => {
         if (assignedScope.kind === 'none') return [];
@@ -90,7 +90,7 @@ export function useCreatePOData({
     }, [allProducts, localProducts, destinationSiteIds, countrySiteIds, activeCountry]);
 
     return {
-        countryWarehouses,
+        countryReceivingSites,
         allSuppliers,
         effectiveProducts
     };

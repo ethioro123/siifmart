@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { Employee, Site, UserRole } from '../types';
 import { autoSelectSiteForRole, getRecommendedDepartment, validateRoleSiteAssignment, getRoleLocationDescription, canRoleBeAtSiteType, validateRegionalBoundary, isCorporateHqDirectorateRole, isRegionalAdminFacilitySite, resolveEmployeeScopeLevel } from '../utils/roleSegregation';
-import { SYSTEM_ROLES, canEmployRole, getJobTitleForRole, getRoleHierarchy } from '../utils/roles';
+import { SYSTEM_ROLES, getJobTitleForRole, getRoleHierarchy } from '../utils/roles';
+import { canEmployRole } from '../utils/roleHiring';
 import { logger } from '../utils/logger';
 import { employeesService } from '../services/employees.service';
 import { normalizeCountryCode, generateEmployeeEmail } from '../utils/employeeIdGenerator';

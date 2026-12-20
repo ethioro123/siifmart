@@ -41,6 +41,13 @@ Deno.serve(async request => {
         if (scope.error || targetSite.error || !hasEmployeeAccessScope(actor.role, body.countryCode, actorSite.data?.country, targetSite.data?.country, scope.data)) return response({ error: 'Access denied' }, 403);
         const readiness = await admin.rpc('employee_access_ready');
         if (readiness.error || readiness.data !== 1) return response({ error: 'Employee access setup is not available yet' }, 503);
+        const hierarchy = await admin.rpc('validate_employee_access_hierarchy', {
+            p_actor_id: actor.id,
+            p_employee_id: target.id,
+            p_actor_role: actor.role,
+            p_employee_role: target.role
+        });
+        if (hierarchy.error || hierarchy.data !== true) return response({ error: 'Access denied by employee hierarchy' }, 403);
         const existing = await admin.auth.admin.getUserById(target.id);
         if (existing.error && existing.error.status !== 404) return response({ error: 'Could not verify login account' }, 503);
         if (existing.data?.user && existing.data.user.email?.toLowerCase() !== target.email.toLowerCase()) return response({ error: 'Employee and login identity do not match. Contact authorized support.' }, 409);
@@ -63,7 +70,15 @@ Deno.serve(async request => {
             country_code: body.countryCode, employee_id: actor.id, user_name: actor.name,
             details: JSON.stringify({ employeeId: target.id, accountStatus: 'created' })
         });
-        if (auditError) return response({ error: 'Account created, but access audit was not confirmed. Use the authorized recovery process.' }, 503);
+        if (auditError) {
+            // Do not leave a login account behind when its one-time password
+            // cannot be safely returned with a matching audit record. The
+            // employee profile is independent from auth.users, so the manager
+            // can retry the complete provisioning operation.
+            const rollback = await admin.auth.admin.deleteUser(target.id, false);
+            if (rollback.error) return response({ error: 'Login account needs authorized recovery before handover can continue.' }, 503);
+            return response({ error: 'Login access was not created because the audit record could not be saved. Retry the handover.' }, 503);
+        }
         return response({ employeeId: target.id, email: target.email, accountStatus: 'created', temporaryPassword: password });
     } catch {
         return response({ error: 'Employee access request could not be completed' }, 500);

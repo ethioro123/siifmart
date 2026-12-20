@@ -378,7 +378,7 @@ describe('Zero-Trust HR Suite Tests', () => {
       vi.mocked(supabase.rpc).mockResolvedValueOnce({data:record,error:null} as Awaited<ReturnType<typeof supabase.rpc>>);
       const clockIn=await attendanceService.clockIn({country_code:'ET',site_id:record.site_id,employee_id:record.employee_id,employee_name:'Untrusted name',gps_coordinates:'9.0105,38.7612'});
       expect(clockIn.clock_in).toBe(record.clock_in);
-      expect(supabase.rpc).toHaveBeenCalledWith('record_employee_attendance',{p_employee:record.employee_id,p_site:record.site_id,p_country:'ET',p_record:null});
+      expect(supabase.rpc).toHaveBeenCalledWith('record_employee_attendance',{p_employee:record.employee_id,p_site:record.site_id,p_country:'ET',p_record:null,p_gps:'9.0105,38.7612',p_device:null});
       vi.mocked(supabase.from).mockReturnValueOnce({select:()=>({eq:()=>({single:async()=>({data:record,error:null})})})} as unknown as ReturnType<typeof supabase.from>);
       vi.mocked(supabase.rpc).mockResolvedValueOnce({data:{...record,clock_out:'2026-11-06T14:00:00Z',hours_worked:8},error:null} as Awaited<ReturnType<typeof supabase.rpc>>);
       const clockOut=await attendanceService.clockOut(record.id);

@@ -93,7 +93,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
     const itemFormRef = useRef<POItemFormHandle>(null);
     const hydratedKeyRef = useRef<string | null>(null);
     const pendingDestinationSiteIdsRef = useRef<string[]>([]);
-    const { countryWarehouses, allSuppliers, effectiveProducts } = useCreatePOData({
+    const { countryReceivingSites, allSuppliers, effectiveProducts } = useCreatePOData({
         isOpen, activeCountry, allProducts: allProducts || [], contextSuppliers,
         sites, countrySites: countrySites || [], destinationSiteIds, isRegionalUser, activeRegionCode, user
     });
@@ -152,7 +152,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
         discardDraft(resumingDraft?.id);
         resetPOForm();
         setItemFormKey(key => key + 1);
-        setDestinationSiteIds(resolvePOReceivingSelection(countryWarehouses, user?.siteId));
+        setDestinationSiteIds(resolvePOReceivingSelection(countryReceivingSites, user?.siteId));
         showToast("Saved PO draft deleted", "info");
     };
 
@@ -166,8 +166,8 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
 
         const sessionKey = `${editingPO?.id || 'create'}-${resumingDraft?.id || 'fresh'}-${initialSupplierId || ''}-${initialProduct?.id || ''}-${Boolean(initialDraft)}-${activeCountry}-${user?.id || ''}`;
         if (hydratedKeyRef.current === sessionKey) {
-            if (countryWarehouses.length > 0 && pendingDestinationSiteIdsRef.current.length > 0) {
-                const restoredSites = resolvePOReceivingSelection(countryWarehouses, user?.siteId, pendingDestinationSiteIdsRef.current);
+            if (countryReceivingSites.length > 0 && pendingDestinationSiteIdsRef.current.length > 0) {
+                const restoredSites = resolvePOReceivingSelection(countryReceivingSites, user?.siteId, pendingDestinationSiteIdsRef.current);
                 pendingDestinationSiteIdsRef.current = [];
                 setDestinationSiteIds(restoredSites);
             }
@@ -196,8 +196,8 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
             const items = sourcePO.lineItems || [];
             setNewPOItems(items);
             setPoNotes(sourcePO.notes || '');
-            const validWh = sourcePO.siteId ? countryWarehouses.find(s => s.id === sourcePO.siteId) : undefined;
-            setDestinationSiteIds(validWh ? [validWh.id] : []);
+            const validDestination = sourcePO.siteId ? countryReceivingSites.find(s => s.id === sourcePO.siteId) : undefined;
+            setDestinationSiteIds(validDestination ? [validDestination.id] : []);
             setExpectedDate(sourcePO.expectedDelivery ? String(sourcePO.expectedDelivery).split('T')[0] : '');
             setPoDelivery({ tempReq: sourcePO.tempReq || 'Ambient', shelfLife: sourcePO.shelfLife || '', dockSlot: sourcePO.dockSlot || '' });
             setPoPriority((sourcePO.priority as any) || 'Normal');
@@ -221,11 +221,11 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
             applyPOState(initialDraft);
         } else if (resumingDraft?.data) {
             const d = resumingDraft.data;
-            pendingDestinationSiteIdsRef.current = countryWarehouses.length ? [] : (d.destinationSiteIds || []);
+            pendingDestinationSiteIdsRef.current = countryReceivingSites.length ? [] : (d.destinationSiteIds || []);
             setIsManualVendor(Boolean(d.isManualVendor));
             setManualVendorName(d.manualVendorName || '');
             setNewPOSupplier(initialSupplierId || d.newPOSupplier || '');
-            setDestinationSiteIds(resolvePOReceivingSelection(countryWarehouses, user?.siteId, d.destinationSiteIds));
+            setDestinationSiteIds(resolvePOReceivingSelection(countryReceivingSites, user?.siteId, d.destinationSiteIds));
             setExpectedDate(d.expectedDate || '');
             setPoDelivery({ tempReq: d.tempReq || 'Ambient', shelfLife: d.shelfLife || '', dockSlot: d.dockSlot || '' });
             setPoPriority(d.poPriority || 'Normal');
@@ -240,12 +240,12 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
             setDiscountRate(d.discountRate || 0);
             setTaxRate(isPurchasingTaxEnabled ? (d.taxRate !== undefined ? d.taxRate : defaultTaxRate) : 0);
         } else {
-            setDestinationSiteIds(resolvePOReceivingSelection(countryWarehouses, user?.siteId));
+            setDestinationSiteIds(resolvePOReceivingSelection(countryReceivingSites, user?.siteId));
             setTaxRate(defaultTaxRate);
             setDiscountRate(0);
             if (initialSupplierId) setNewPOSupplier(initialSupplierId);
         }
-    }, [isOpen, editingPO, initialDraft, initialSupplierId, initialProduct?.id, resumingDraft, user, countryWarehouses, activeCountry, defaultTaxRate, allSuppliers]);
+    }, [isOpen, editingPO, initialDraft, initialSupplierId, initialProduct?.id, resumingDraft, user, countryReceivingSites, activeCountry, defaultTaxRate, allSuppliers]);
 
     useEffect(() => {
         if (!isOpen || allSuppliers.length === 0) return;
@@ -317,7 +317,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
     const handleCreatePO = async () => {
         const creationIssue = getPOCreationIssue({
             isEditMode, canCreate: hasPermission(user?.role, 'CREATE_PO'), hasUnsavedItem: hasUnsavedItemDraft,
-            itemCount: newPOItems.length, destinations: destinationSiteIds, receivingSites: countryWarehouses,
+            itemCount: newPOItems.length, destinations: destinationSiteIds, receivingSites: countryReceivingSites,
             fromRequest: Boolean(initialDraft?.purchaseRequisitionId), manualVendor: isManualVendor,
             vendorName: manualVendorName, supplierId: newPOSupplier
         });
@@ -413,7 +413,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                     setDestinationSiteIds={setDestinationSiteIds}
                     isSiteDropdownOpen={isSiteDropdownOpen}
                     setIsSiteDropdownOpen={setIsSiteDropdownOpen}
-                    sites={countryWarehouses}
+                    sites={countryReceivingSites}
                     quantityDistribution={quantityDistribution}
                     setQuantityDistribution={setQuantityDistribution}
                     expectedDate={expectedDate}

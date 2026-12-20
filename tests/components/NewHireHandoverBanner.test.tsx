@@ -84,4 +84,23 @@ describe('NewHireHandoverBanner country scope', () => {
         );
         expect(container.firstChild).toBeNull();
     });
+
+    it('keeps an unresolved handover visible after the new-hire period expires', () => {
+        const unresolvedEmployee: Employee = {
+            ...abdalla,
+            id: 'emp-unresolved',
+            name: 'Hana Tesfaye',
+            joinDate: '2025-01-01',
+            badges: []
+        };
+        const client = new QueryClient();
+        render(
+            <QueryClientProvider client={client}>
+                <NewHireHandoverBanner scope="country" employeesOverride={[unresolvedEmployee]} />
+            </QueryClientProvider>
+        );
+
+        expect(screen.getByText('Staff access handover pending')).toBeTruthy();
+        expect(screen.getByText('Hana Tesfaye')).toBeTruthy();
+    });
 });
