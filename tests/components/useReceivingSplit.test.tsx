@@ -42,10 +42,11 @@ function setup() {
 }
 const variants = [{ sku: 'ETDI001', skuType: 'existing' as const, productId: 'product', quantity: 4,
  barcode: 'observed-barcode', barcodes: ['observed-alias'], batchNumber: 'LOT-1', expiryDate: '2027-01-01' }];
+const custodyEvidenceId = '33333333-3333-4333-8333-333333333333';
 describe('receiving existing catalog products', () => {
  it('saves the physical receipt and incoming lot evidence without catalog, alias or pricing writes', async () => {
   const { result, setJobs, setProducts } = setup();
-  await act(async () => { await result.current.receivePOSplit('po', 'item', variants); });
+  await act(async () => { await result.current.receivePOSplit('po', 'item', variants, undefined, undefined, custodyEvidenceId); });
   expect(mocks.update).not.toHaveBeenCalled();
   expect(mocks.updatePrice).not.toHaveBeenCalled();
   expect(mocks.aliases).not.toHaveBeenCalled();
@@ -54,14 +55,14 @@ describe('receiving existing catalog products', () => {
    siteId: 'warehouse', country_code: 'ET', type: 'PUTAWAY',
    lineItems: [expect.objectContaining({ productId: 'product', expectedQty: 4, barcode: 'observed-barcode',
     barcodes: ['observed-alias'], batchNumber: 'LOT-1', expiryDate: '2027-01-01', retailPrice: 30 })]
-  })]);
+  })], custodyEvidenceId);
   expect(setJobs).toHaveBeenCalledOnce();
   expect(product.stock).toBe(12);
  });
  it('propagates a rejected receipt and does not create local jobs', async () => {
   mocks.save.mockRejectedValueOnce(new Error('Receipt refused'));
   const { result, setJobs, notify } = setup();
-  await act(async () => { await expect(result.current.receivePOSplit('po', 'item', variants)).rejects.toThrow('Receipt refused'); });
+  await act(async () => { await expect(result.current.receivePOSplit('po', 'item', variants, undefined, undefined, custodyEvidenceId)).rejects.toThrow('Receipt refused'); });
   expect(setJobs).not.toHaveBeenCalled();
   expect(notify).toHaveBeenCalledWith('alert', 'Receipt refused');
  });
