@@ -26,7 +26,7 @@ import type { StoredPODraft } from '../utils/procurementDraftStorage';
 
 export default function Procurement() {
     const { user } = useStore();
-    const { createSupplier, verifySupplier } = useSupplierMutations();
+    const { createSupplier, verifySupplier, verifySupplierSettlement } = useSupplierMutations();
     const { suppliers: allSuppliers, sites, settings, effectiveCountry, regions } = useData(); // Global suppliers validation & sites
 
     const procurementScope = getProcurementScope(user, sites);
@@ -381,10 +381,15 @@ export default function Procurement() {
                         }}
                         onVerifySupplier={async supplier => {
                             if (!user?.id) throw new Error('Employee identity is required');
-                            await verifySupplier.mutateAsync({ id: supplier.id, employeeId: user.id });
+                            await verifySupplier.mutateAsync({ id: supplier.id });
+                            await fetchData();
+                        }}
+                        onVerifySupplierSettlement={async (supplier, details) => {
+                            await verifySupplierSettlement.mutateAsync({ id: supplier.id, ...details });
                             await fetchData();
                         }}
                         canVerify={Boolean(user?.role && ['group_ceo', 'country_managing_director', 'country_commercial_director', 'regional_procurement_manager'].includes(user.role))}
+                        canVerifySettlement={Boolean(user?.role && ['group_ceo', 'group_cfo', 'cfo', 'country_managing_director', 'country_finance_director', 'country_compliance_manager', 'regional_finance_manager', 'regional_compliance_manager'].includes(user.role))}
                         viewerEmployeeId={user?.id}
                         onOpenCreatePO={handleCreatePOOpen}
                     />

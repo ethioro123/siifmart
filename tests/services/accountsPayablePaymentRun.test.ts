@@ -28,7 +28,8 @@ vi.mock('../../services/system-logs.service', () => ({
 import {
     accountsPayableService,
     defaultCurrencyForCountry,
-    normalizeCurrencyForCountry
+    normalizeCurrencyForCountry,
+    isPaymentChannelAllowed
 } from '../../services/accounts-payable.service';
 
 describe('Accounts Payable Currency & Balance Helpers', () => {
@@ -40,6 +41,10 @@ describe('Accounts Payable Currency & Balance Helpers', () => {
         expect(normalizeCurrencyForCountry('ET')).toBe('ETB');
         expect(normalizeCurrencyForCountry('ET', 'Br')).toBe('ETB');
         expect(normalizeCurrencyForCountry('ET', 'KES')).toBe('KES');
+        expect(isPaymentChannelAllowed('ET', 'Telebirr')).toBe(true);
+        expect(isPaymentChannelAllowed('ET', 'M_Pesa')).toBe(false);
+        expect(isPaymentChannelAllowed('KE', 'M_Pesa')).toBe(true);
+        expect(isPaymentChannelAllowed('KE', 'Telebirr')).toBe(false);
     });
 
     it('computes AP metrics using unpaid remaining balances and filters selectable invoices', () => {
@@ -151,6 +156,17 @@ describe('Accounts Payable Payment Run Lifecycle', () => {
         });
         expect(run.currency).toBe('KES');
         expect(run.totalAmount).toBe(6000);
+    });
+
+    it('rejects a payment channel from the wrong country before calling Supabase', async () => {
+        await expect(accountsPayableService.createPaymentRun(
+            ['inv-1'],
+            'M_Pesa',
+            { id: 'emp-maker', name: 'Maker User' },
+            'ET',
+            'ETB'
+        )).rejects.toThrow(/not available for the selected country/i);
+        expect(mockRpc).not.toHaveBeenCalled();
     });
 
     it('validates manual settlement reference and invokes settle_payment_run_atomic', async () => {

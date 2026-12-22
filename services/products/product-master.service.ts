@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { logger } from '../../utils/logger';
+import type { SourcingMode } from '../../types/product';
 
 export type MasterStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'MERGED';
 
@@ -24,6 +25,7 @@ export interface ProductMasterRow {
     approved_by?: string | null;
     approved_at?: string | null;
     created_at?: string;
+    sourcing_mode: SourcingMode;
 }
 
 /** Postgres/PostgREST codes meaning "migration not applied yet" (undefined table / function / column). */
@@ -193,7 +195,7 @@ export async function getMasterProducts(countryCode: string, status?: MasterStat
     try {
         let query = supabase
             .from('product_master')
-            .select('*')
+            .select('id,country_code,sku,name,category,barcode,brand,unit,size,pack_quantity,cost_price,price_band_min,price_band_max,status,origin_region_code,origin_site_id,created_by,approved_by,approved_at,created_at,sourcing_mode')
             .eq('country_code', countryCode.toUpperCase())
             .order('created_at', { ascending: false })
             .limit(limit);

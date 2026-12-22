@@ -57,8 +57,36 @@ Deno.serve(async request => {
             if (error || !data?.handedOverAt) return response({ error: 'Handover was not confirmed' }, 409);
             return response({ employeeId: target.id, handedOverAt: data.handedOverAt });
         }
-        if (existing.data?.user) return response({ employeeId: target.id, email: target.email, accountStatus: 'existing' });
+        if (existing.data?.user && target.credentials_handed_over_at) {
+            return response({ employeeId: target.id, email: target.email, accountStatus: 'existing' });
+        }
         const password = newEmployeePassword();
+        if (existing.data?.user) {
+            const updated = await admin.auth.admin.updateUserById(target.id, {
+                password,
+                app_metadata: {
+                    ...existing.data.user.app_metadata,
+                    staff_employee_id: target.id,
+                    role: target.role,
+                    site_id: target.site_id,
+                    country_code: body.countryCode
+                }
+            });
+            if (updated.error || updated.data?.user?.id !== target.id) {
+                return response({ error: 'Temporary login access was not refreshed. Retry the handover.' }, 409);
+            }
+            const { error: refreshAuditError } = await admin.from('system_logs').insert({
+                action: 'EMPLOYEE_TEMPORARY_PASSWORD_REISSUED', module: 'HR', site_id: target.site_id,
+                country_code: body.countryCode, employee_id: actor.id, user_name: actor.name,
+                details: JSON.stringify({ employeeId: target.id, accountStatus: 'prepared' })
+            });
+            if (refreshAuditError) {
+                return response({ error: 'Temporary login access was refreshed but could not be audited. Prepare access again.' }, 503);
+            }
+            // Keep the existing client contract: "created" means a temporary
+            // credential was issued, whether the auth row was new or refreshed.
+            return response({ employeeId: target.id, email: target.email, accountStatus: 'created', temporaryPassword: password });
+        }
         const created = await admin.auth.admin.createUser({
             id: target.id, email: target.email, password, email_confirm: true,
             user_metadata: { name: target.name },

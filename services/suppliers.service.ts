@@ -8,7 +8,7 @@ export type SupplierDraft = Pick<Supplier, 'name' | 'type' | 'contact' | 'catego
     countryCode: string;
   };
 
-const supplierColumns = 'id,name,type,contact,email,phone,category,status,rating,lead_time,tax_id,national_id,location,country_code,region_code,created_by,verification_status,bank_name,bank_account_name,bank_account_number,created_at,updated_at';
+const supplierColumns = 'id,name,type,contact,email,phone,category,status,rating,lead_time,tax_id,national_id,location,country_code,region_code,created_by,verification_status,bank_name,bank_account_name,bank_account_number,procurement_verified_by,procurement_verified_at,settlement_verified_by,settlement_verified_at,settlement_channel,settlement_account_name,settlement_account_reference,created_at,updated_at';
 
 function mapSupplier(row: any): Supplier {
   return {
@@ -20,7 +20,14 @@ function mapSupplier(row: any): Supplier {
     createdBy: row.created_by,
     verificationStatus: row.verification_status,
     bankName: row.bank_name, bankAccountName: row.bank_account_name,
-    bankAccountNumber: row.bank_account_number
+    bankAccountNumber: row.bank_account_number,
+    procurementVerifiedBy: row.procurement_verified_by,
+    procurementVerifiedAt: row.procurement_verified_at,
+    settlementVerifiedBy: row.settlement_verified_by,
+    settlementVerifiedAt: row.settlement_verified_at,
+    settlementChannel: row.settlement_channel,
+    settlementAccountName: row.settlement_account_name,
+    settlementAccountReference: row.settlement_account_reference
   };
 }
 
@@ -88,9 +95,6 @@ export const suppliersService = {
     if (updates.taxId !== undefined) fields.tax_id = updates.taxId?.trim() || null;
     if (updates.nationalId !== undefined) fields.national_id = updates.nationalId?.trim() || null;
     if (updates.location !== undefined) fields.location = updates.location?.trim() || null;
-    if (updates.bankName !== undefined) fields.bank_name = updates.bankName?.trim() || null;
-    if (updates.bankAccountName !== undefined) fields.bank_account_name = updates.bankAccountName?.trim() || null;
-    if (updates.bankAccountNumber !== undefined) fields.bank_account_number = updates.bankAccountNumber?.trim() || null;
     if (!Object.keys(fields).length) throw new Error('No supplier changes provided');
     const { data, error } = await supabase.from('suppliers')
       .update(fields).eq('id', id).select(supplierColumns).single();
@@ -98,12 +102,28 @@ export const suppliersService = {
     return mapSupplier(data);
   },
 
-  async verify(id: string, employeeId: string) {
-    const { data, error } = await supabase.from('suppliers')
-      .update({ verification_status: 'verified', verified_by: employeeId,
-        verified_at: new Date().toISOString() })
-      .eq('id', id).eq('verification_status', 'pending')
-      .select(supplierColumns).single();
+  async verifyProcurement(id: string) {
+    const { data, error } = await supabase.rpc('procurement_verify_supplier', {
+      p_supplier_id: id
+    });
+    if (error) throw error;
+    return mapSupplier(data);
+  },
+
+  async verifySettlement(
+    id: string,
+    settlement: {
+      channel: 'Bank_Transfer' | 'Telebirr' | 'M_Pesa';
+      accountName: string;
+      accountReference: string;
+    }
+  ) {
+    const { data, error } = await supabase.rpc('settlement_verify_supplier', {
+      p_supplier_id: id,
+      p_channel: settlement.channel,
+      p_account_name: settlement.accountName.trim(),
+      p_account_reference: settlement.accountReference.trim()
+    });
     if (error) throw error;
     return mapSupplier(data);
   },

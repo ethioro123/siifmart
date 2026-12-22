@@ -3,6 +3,7 @@ import type { PriceApprovalRoute } from './priceApproval';
 export type ShelfPosition = 'Eye Level' | 'Top Shelf' | 'Bottom Shelf' | 'End Cap' | 'Checkout' | 'Back Aisle' | 'Secure';
 
 export type ProductApprovalStatus = 'pending' | 'approved' | 'rejected';
+export type SourcingMode = 'fixed_contract' | 'volatile_bidding';
 
 export interface Product {
   id: string;
@@ -81,6 +82,7 @@ export interface Product {
   case_size?: number; // Supabase compatibility
   custom_attributes?: any; // Supabase compatibility
   preferredSupplierId?: string;
+  sourcingMode?: SourcingMode;
 }
 
 export interface BarcodeApproval {
@@ -287,6 +289,13 @@ export interface Supplier {
   bankName?: string;
   bankAccountName?: string;
   bankAccountNumber?: string;
+  procurementVerifiedBy?: string;
+  procurementVerifiedAt?: string;
+  settlementVerifiedBy?: string;
+  settlementVerifiedAt?: string;
+  settlementChannel?: 'Bank_Transfer' | 'Telebirr' | 'M_Pesa';
+  settlementAccountName?: string;
+  settlementAccountReference?: string;
 }
 
 export type PurchaseOrderItem = POItem; // Alias for clarity

@@ -33,8 +33,9 @@ scratch/*
 # API Keys and Secrets
 docs/OPENROUTER_API_KEY.md
 docs/*_API_KEY.md
-.env.local
-.env.*.local
+.env
+.env.*
+!.env.example
 
 # Backups
 .backups/

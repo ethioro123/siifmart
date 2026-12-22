@@ -7,6 +7,7 @@ import { AddSupplierModal } from './AddSupplierModal';
 import { SupplierDetailsModal } from './SupplierDetailsModal';
 import { ProductCatalogModal } from './ProductCatalogModal';
 import type { SupplierDraft } from '../../services/suppliers.service';
+import { SettlementVerificationModal } from './SettlementVerificationModal';
 
 interface SupplierManagementProps {
     suppliers: Supplier[];
@@ -16,7 +17,13 @@ interface SupplierManagementProps {
     onPageChange: (page: number) => void;
     onAddSupplier: (supplier: SupplierDraft) => Promise<unknown>;
     onVerifySupplier: (supplier: Supplier) => Promise<unknown>;
+    onVerifySupplierSettlement: (supplier: Supplier, details: {
+        channel: 'Bank_Transfer' | 'Telebirr' | 'M_Pesa';
+        accountName: string;
+        accountReference: string;
+    }) => Promise<unknown>;
     canVerify: boolean;
+    canVerifySettlement: boolean;
     viewerEmployeeId?: string;
     onOpenCreatePO: (product?: Product, supplierId?: string) => void;
 }
@@ -29,7 +36,9 @@ export const SupplierManagement: React.FC<SupplierManagementProps> = ({
     onPageChange,
     onAddSupplier,
     onVerifySupplier,
+    onVerifySupplierSettlement,
     canVerify,
+    canVerifySettlement,
     viewerEmployeeId,
     onOpenCreatePO
 }) => {
@@ -46,6 +55,7 @@ export const SupplierManagement: React.FC<SupplierManagementProps> = ({
     const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
     const [verificationError, setVerificationError] = useState('');
     const [verifyingId, setVerifyingId] = useState<string | null>(null);
+    const [settlementSupplier, setSettlementSupplier] = useState<Supplier | null>(null);
 
     const handleVerify = async (supplier: Supplier) => {
         setVerificationError('');
@@ -251,6 +261,12 @@ export const SupplierManagement: React.FC<SupplierManagementProps> = ({
                                                 {verifyingId === sup.id ? 'Verifying…' : 'Verify'}
                                             </button>
                                         )}
+                                        {canVerifySettlement && sup.createdBy !== viewerEmployeeId && sup.procurementVerifiedBy !== viewerEmployeeId && sup.verificationStatus === 'procurement_verified' && (
+                                            <button type="button" onClick={event => { event.stopPropagation(); setSettlementSupplier(sup); }}
+                                                className="mr-2 h-8 rounded-full border border-[var(--theme-border)] px-3.5 text-xs font-semibold text-[var(--theme-text-primary)]">
+                                                Verify payout
+                                            </button>
+                                        )}
                                         <button
                                             onClick={(e) => handleCatalogClick(e, sup)}
                                             className="h-8 px-3.5 rounded-full text-xs font-semibold bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-border)]/50 border border-[var(--theme-border)] active:scale-[0.98] transition-all inline-flex items-center gap-1.5 cursor-pointer ml-auto"
@@ -333,6 +349,12 @@ export const SupplierManagement: React.FC<SupplierManagementProps> = ({
                                                 {verifyingId === sup.id ? 'Verifying…' : 'Verify'}
                                             </button>
                                         )}
+                                        {canVerifySettlement && sup.createdBy !== viewerEmployeeId && sup.procurementVerifiedBy !== viewerEmployeeId && sup.verificationStatus === 'procurement_verified' && (
+                                            <button type="button" onClick={event => { event.stopPropagation(); setSettlementSupplier(sup); }}
+                                                className="min-h-[38px] rounded-full border border-[var(--theme-border)] px-3.5 text-xs font-semibold text-[var(--theme-text-primary)]">
+                                                Verify payout
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -350,6 +372,22 @@ export const SupplierManagement: React.FC<SupplierManagementProps> = ({
                     </div>
                 )}
             </div>
+
+            {settlementSupplier && (
+                <SettlementVerificationModal
+                    supplier={settlementSupplier}
+                    busy={verifyingId === settlementSupplier.id}
+                    onClose={() => setSettlementSupplier(null)}
+                    onConfirm={async details => {
+                        setVerifyingId(settlementSupplier.id);
+                        try {
+                            await onVerifySupplierSettlement(settlementSupplier, details);
+                        } finally {
+                            setVerifyingId(null);
+                        }
+                    }}
+                />
+            )}
 
             {/* Pagination Controls */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-sm">

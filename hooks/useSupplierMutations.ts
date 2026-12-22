@@ -9,9 +9,17 @@ export function useSupplierMutations() {
     onSuccess: refresh
   });
   const verifySupplier = useMutation({
-    mutationFn: ({ id, employeeId }: { id: string; employeeId: string }) =>
-      suppliersService.verify(id, employeeId),
+    mutationFn: ({ id }: { id: string }) => suppliersService.verifyProcurement(id),
     onSuccess: refresh
   });
-  return { createSupplier, verifySupplier };
+  const verifySupplierSettlement = useMutation({
+    mutationFn: ({ id, channel, accountName, accountReference }: {
+      id: string;
+      channel: 'Bank_Transfer' | 'Telebirr' | 'M_Pesa';
+      accountName: string;
+      accountReference: string;
+    }) => suppliersService.verifySettlement(id, { channel, accountName, accountReference }),
+    onSuccess: refresh
+  });
+  return { createSupplier, verifySupplier, verifySupplierSettlement };
 }

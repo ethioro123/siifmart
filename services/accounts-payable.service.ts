@@ -16,6 +16,13 @@ export function normalizeCurrencyForCountry(countryCode: string, currency?: stri
     return upper;
 }
 
+export type CashlessPaymentChannel = 'Bank_Transfer' | 'Telebirr' | 'M_Pesa';
+
+export function isPaymentChannelAllowed(countryCode: string, channel: CashlessPaymentChannel): boolean {
+    const country = countryCode.toUpperCase();
+    return channel === 'Bank_Transfer' || (country === 'ET' && channel === 'Telebirr') || (country === 'KE' && channel === 'M_Pesa');
+}
+
 function mapInvoiceRow(row: any, items: InvoiceItem[] = []): VendorInvoice {
     const countryCode = row.country_code || 'ET';
     return {
@@ -327,11 +334,14 @@ export const accountsPayableService = {
      */
     async createPaymentRun(
         invoiceIds: string[],
-        paymentChannel: 'Bank_Transfer' | 'Telebirr' | 'CBE_Birr' | 'M_Pesa' | 'Check',
+        paymentChannel: CashlessPaymentChannel,
         creator: { id: string; name: string },
         countryCode: string = 'ET',
         currency?: string
     ): Promise<PaymentRun> {
+        if (!isPaymentChannelAllowed(countryCode, paymentChannel)) {
+            throw new Error('Payment channel is not available for the selected country.');
+        }
         const resolvedCurrency = normalizeCurrencyForCountry(countryCode, currency);
         const { data: runData, error } = await supabase.rpc('create_payment_run_atomic', {
             p_ids: invoiceIds, p_country: countryCode, p_currency: resolvedCurrency, p_channel: paymentChannel

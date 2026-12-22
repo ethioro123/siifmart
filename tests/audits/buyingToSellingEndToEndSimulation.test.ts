@@ -359,10 +359,18 @@ describe('End-to-End Buying-to-Selling Stateful Simulation', () => {
     expect(state.poOrderedQty).toBe(20);
     expect(state.poStatus).toBe('Pending');
 
-    //Reject PO sent to a retail store instead of Warehouse/DC
-    await expect(
-      purchaseOrdersService.create({ ...draftPO, siteId: STORE_SITE_ID }, [])
-    ).rejects.toThrow(/Purchase orders can only be sent to a Warehouse or Distribution Center/);
+    // Procurement may route the supplier directly to an active store.
+    await expect(purchaseOrdersService.create({ ...draftPO, id: `${PO_ID}-store`, siteId: STORE_SITE_ID }, [
+      {
+        productId: PRODUCT_ID,
+        productName: 'SIIFMART Halal Sunflower Oil 5L',
+        sku: 'ET-SIM-OIL',
+        quantity: 20,
+        unitCost: 250,
+        totalCost: 5000,
+        retailPrice: 350,
+      },
+    ])).resolves.toBeTruthy();
 
     // 2. WAREHOUSE INBOUND: Blind Receiving (20 units) & Session Finalization
     await mocks.rpc('save_receiving_split', {

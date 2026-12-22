@@ -162,14 +162,14 @@ describe('purchaseOrdersService', () => {
             expect(insertedPayload.currency).toBe('ETB');
         });
 
-        it('rejects PO creation if destination site is a retail Store', async () => {
+        it('accepts PO creation when the supplier delivers directly to an active Store', async () => {
             (supabase.from as any).mockImplementation((table: string) => {
                 if (table === 'sites') {
                     return {
                         select: vi.fn().mockReturnValue({
                             eq: vi.fn().mockReturnValue({
                                 maybeSingle: vi.fn().mockResolvedValue({
-                                    data: { id: 'store-1', name: 'Bole Retail Store', type: 'Store' },
+                                    data: { id: 'store-1', name: 'Bole Retail Store', type: 'Store', status: 'Active', country: 'ET' },
                                     error: null
                                 })
                             })
@@ -190,9 +190,8 @@ describe('purchaseOrdersService', () => {
                 lineItems: []
             };
 
-            await expect(purchaseOrdersService.create(poData as any, [])).rejects.toThrow(
-                /Procurement policy violation: Purchase orders can only be sent to a Warehouse or Distribution Center/
-            );
+            await purchaseOrdersService.create(poData as any, []);
+            expect(supabase.rpc).toHaveBeenCalledWith('save_purchase_order_document', expect.objectContaining({ p_create: true }));
         });
 
         it('accepts PO creation if destination site is a Warehouse or Distribution Center', async () => {
