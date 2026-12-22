@@ -43,7 +43,8 @@ export const useReceivingSplit = (deps: UseReceivingSplitDeps) => {
         itemId: string,
         variants: Array<{ sku: string; skuType: 'existing' | 'new'; productId?: string; productName?: string; quantity: number; barcode?: string; barcodes?: string[]; expiryDate?: string; batchNumber?: string; condition?: string; }>,
         locationId?: string,
-        actionUser?: { name: string; email: string }
+        actionUser?: { name: string; email: string },
+        custodyEvidenceId?: string
     ) => {
         if (receiptLock.current) throw new Error('A receipt is already being saved.');
         receiptLock.current = true;
@@ -284,7 +285,8 @@ export const useReceivingSplit = (deps: UseReceivingSplitDeps) => {
             });
 
             const drafts = await Promise.all(jobPromises);
-            const newJobs=await receivingTransactionService.save(retry.current!.id,poId,String(item.id!),item.receivedQty||0,drafts);
+            if (!custodyEvidenceId) throw new Error('Verified live receiving evidence is required.');
+            const newJobs=await receivingTransactionService.save(retry.current!.id,poId,String(item.id!),item.receivedQty||0,drafts,custodyEvidenceId);
             const updatedLineItems=(po.lineItems||[]).map((li,index)=>index===itemIndex ? {...li,receivedQty:(li.receivedQty||0)+newSplitTotal}:li);
             const newPOStatus=po.status;
             // Manifest completion remains the explicit supervised receiving action.

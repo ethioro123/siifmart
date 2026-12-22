@@ -2,6 +2,7 @@ import React from 'react';
 import { Printer, CheckCircle, ShieldCheck, Tag, Box, Loader2, Calendar, AlertTriangle } from 'lucide-react';
 import { SplitVariant } from '../ReceiveSplitCard';
 import { PurchaseOrder } from '../../../../types';
+import { LiveCustodyCapture } from '../../custody/LiveCustodyCapture';
 
 interface Step3ReceiveHandoverProps {
     splitReceivingPO: PurchaseOrder;
@@ -10,6 +11,7 @@ interface Step3ReceiveHandoverProps {
     totalScanned: number;
     isSubmitting: boolean;
     onPrintLabels: () => void;
+    onCustodyCaptured: (evidenceId: string, outcome: 'accepted' | 'rejected') => void;
     t: (key: string, params?: Record<string, string | number>) => string;
 }
 
@@ -20,6 +22,7 @@ export const Step3ReceiveHandover: React.FC<Step3ReceiveHandoverProps> = ({
     totalScanned,
     isSubmitting,
     onPrintLabels,
+    onCustodyCaptured,
     t,
 }) => {
     return (
@@ -88,6 +91,13 @@ export const Step3ReceiveHandover: React.FC<Step3ReceiveHandoverProps> = ({
                     ))}
                 </div>
             </div>
+
+            <LiveCustodyCapture
+                stage="warehouse_receiving"
+                referenceId={splitReceivingPO.id}
+                onCaptured={onCustodyCaptured}
+                t={t}
+            />
 
             {/* Print and Confirmation Actions Card */}
             <div className="ui-card p-4 md:p-6 shadow-sm space-y-4">

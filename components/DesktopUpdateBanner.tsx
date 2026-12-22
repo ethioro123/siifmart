@@ -143,7 +143,7 @@ export const DesktopUpdateBanner: React.FC = () => {
         <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-4 right-4 z-50 max-w-sm flex flex-col gap-2 px-4 py-3 rounded-2xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-lg text-xs text-[var(--theme-text-primary)]"
+            className="fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom,0px))] sm:inset-x-auto sm:bottom-4 sm:right-4 z-50 sm:max-w-sm flex flex-col gap-2 px-4 py-3 rounded-2xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-lg text-xs text-[var(--theme-text-primary)]"
         >
             <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">

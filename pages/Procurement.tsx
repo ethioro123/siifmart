@@ -23,6 +23,8 @@ import { RegionalScopeBanner } from '../components/regional-ops/RegionalScopeBan
 import { useSupplierMutations } from '../hooks/useSupplierMutations';
 import { usePausedPODrafts } from '../components/procurement/hooks/usePausedPODrafts';
 import type { StoredPODraft } from '../utils/procurementDraftStorage';
+import { WeeklyMarketPulseTab } from '../components/procurement/WeeklyMarketPulseTab';
+import { CompetitiveSourcingTab } from '../components/procurement/CompetitiveSourcingTab';
 
 export default function Procurement() {
     const { user } = useStore();
@@ -44,7 +46,7 @@ export default function Procurement() {
     const countrySiteIdsKey = countrySiteIds.join(',');
 
     // UI State
-    const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'suppliers' | 'vendor_relations' | 'customs_import' | 'inbound_qc'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'suppliers' | 'market_pulse' | 'competitive_sourcing' | 'vendor_relations' | 'customs_import' | 'inbound_qc'>('overview');
     useApprovalDestination(params => { if (params.get('tab')==='orders') setActiveTab('orders'); });
     const [loading, setLoading] = useState(false);
 
@@ -54,6 +56,8 @@ export default function Procurement() {
     const [totalCount, setTotalCount] = useState(0);
     const [totalSuppliersCount, setTotalSuppliersCount] = useState(0);
     const [pendingSignOffsCount, setPendingSignOffsCount] = useState(0);
+    const storePulseRole = Boolean(user?.role && ['store_manager', 'area_operations_manager'].includes(user.role));
+    const competitiveSourcingRole = Boolean(user?.role && ['group_ceo', 'group_cco', 'country_managing_director', 'country_commercial_director', 'regional_procurement_manager'].includes(user.role));
 
     // Dashboard Metrics
     const [procurementMetrics, setProcurementMetrics] = useState({
@@ -307,10 +311,12 @@ export default function Procurement() {
 
             {/* Navigation Tabs */}
             <div role="group" aria-label="Procurement sections" className="ui-segmented no-scrollbar w-full sm:w-fit touch-manipulation">
-                {(isRegionalStaff
-                    ? (['overview', 'orders', 'suppliers', 'vendor_relations', 'inbound_qc'] as const)
-                    : (['overview', 'orders', 'suppliers', 'vendor_relations', 'customs_import', 'inbound_qc'] as const)
-                ).map(tab => {
+                {([
+                    'overview', 'orders', 'suppliers',
+                    ...(storePulseRole ? ['market_pulse'] as const : []),
+                    ...(competitiveSourcingRole ? ['competitive_sourcing'] as const : []),
+                    'vendor_relations', ...(!isRegionalStaff ? ['customs_import'] as const : []), 'inbound_qc'
+                ] as const).map(tab => {
                     const isActive = activeTab === tab;
                     return (
                         <button
@@ -321,6 +327,8 @@ export default function Procurement() {
                             className="ui-segment cursor-pointer touch-manipulation"
                         >
                             {tab === 'vendor_relations' ? 'Vendor Relations' :
+                             tab === 'market_pulse' ? 'Weekly Market Pulse' :
+                             tab === 'competitive_sourcing' ? 'Competitive Sourcing' :
                              tab === 'customs_import' ? 'Customs & Port' :
                              tab === 'inbound_qc' ? 'Inbound QC Dock' :
                              tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -394,6 +402,10 @@ export default function Procurement() {
                         onOpenCreatePO={handleCreatePOOpen}
                     />
                 )}
+
+                {!loading && activeTab === 'market_pulse' && <WeeklyMarketPulseTab />}
+
+                {!loading && activeTab === 'competitive_sourcing' && <CompetitiveSourcingTab countryCode={activeCountry} />}
 
                 {!loading && activeTab === 'vendor_relations' && (
                     <VendorRelationsTab

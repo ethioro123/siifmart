@@ -3,16 +3,16 @@ import { KnowledgeEntry } from '../RoadmapTypes';
 export const ANTI_THEFT_BUYING_ROADMAP: KnowledgeEntry[] = [
   {
     id: 'roadmap-anti-theft-buying-custody-rmp-038',
-    title: 'Anti-Theft Buying, Delivery Benchmarking & Stealth Custody Control Blueprint (RMP-BUY-038 — Later-Stage Roadmap)',
+    title: 'Anti-Theft Buying, Delivery Benchmarking & Stealth Custody Control (RMP-BUY-038)',
     description:
-      'LATER-STAGE ROADMAP (Not Yet Implemented): Double-blind 4-zone buying and custody loop tailored for phone-based Ethiopian/Kenyan wholesale price discovery, store-quoted delivery benchmarking, automated Green/Yellow/Red approval lanes, and a Quiet UI / Smart Engine stealth intelligence backend.',
+      'PHASES 1–2 LIVE: Fixed/volatile sourcing, dual supplier verification, cashless settlement, double-blind phone market quotes, delivery benchmarking, and automated sourcing release lanes are active. Zone 3–4 custody hardening and the stealth evidence engine remain scheduled.',
     department: 'admin',
     type: 'workflow',
     priority: 'critical',
     status: 'active',
     isStarred: true,
     createdAt: '2026-12-14T00:00:00.000Z',
-    updatedAt: '2026-12-14T00:00:00.000Z',
+    updatedAt: '2026-12-23T00:00:00.000Z',
     tags: [
       'ROADMAP',
       'LATER-STAGE',
@@ -28,7 +28,7 @@ export const ANTI_THEFT_BUYING_ROADMAP: KnowledgeEntry[] = [
     content: `================================================================================
 SIIFMART LATER-STAGE ENTERPRISE ROADMAP BLUEPRINT
 CODE: RMP-BUY-038
-STATUS: LATER-STAGE ROADMAP (APPROVED FOR FUTURE IMPLEMENTATION)
+STATUS: PHASES 1–2 IMPLEMENTED · PHASES 3–4 SCHEDULED
 FULL SPECIFICATION: docs/ROADMAP_ANTI_THEFT_BUYING_AND_CUSTODY.md
 TRACEABILITY: .agent/RULES.md (Multi-Country Sovereignty, Zero-Trust & Anti-Fraud, Rule 9 & 10)
 ================================================================================
@@ -121,8 +121,8 @@ SILENT BACKGROUND ENGINE (Server-Side Only):
 
 6. FOUR-PHASE IMPLEMENTATION ROADMAP
 --------------------------------------------------------------------------------
-- Phase 1: Fixed/Volatile SKU Tagging + Two-Step Supplier Whitelist & Cashless Lock.
-- Phase 2: Sealed Double-Blind Vault, Goods+Delivery Benchmarking & Lane Engine.
+- Phase 1 [LIVE]: Fixed/Volatile SKU Tagging + Two-Step Supplier Whitelist & Cashless Lock.
+- Phase 2 [LIVE]: Sealed Double-Blind Vault, Goods+Delivery Benchmarking & Lane Engine.
 - Phase 3: Zone 3/4 Live Camera/GPS, Reject Freeze & Store Acceptance PIN.
 - Phase 4: Stealth Collusion Engine, Call Queue, Bonus/Strike Ledger & Evidence Pack.
 ================================================================================`

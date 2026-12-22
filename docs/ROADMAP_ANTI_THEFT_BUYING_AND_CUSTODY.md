@@ -1,6 +1,6 @@
 # Later-Stage Roadmap Blueprint: Anti-Theft Buying, Delivery Benchmarking & Stealth Custody Control
 
-> **Status:** Later-Stage Roadmap Blueprint (Not Yet Implemented)  
+> **Status:** Phases 1–2 implemented in production; Phases 3–4 scheduled
 > **Target Scope:** Multi-Country (`ET` / `KE` — Dynamic Regional Store Count, Procurement, Warehouse & Inter-Site Transfers)  
 > **Date:** 2026-12-14  
 > **In-App CEO Reference:** `/roadmap` (`RMP-BUY-038`)
@@ -107,7 +107,7 @@ Once the weekly vault closes (or submission deadline passes), a server-side lane
 
 ## 7. Phased Implementation Plan (Later Stage)
 
-- **Phase 1 — Foundation Guardrails:** Add SKU `sourcing_mode` (`fixed_contract` vs. `volatile_bidding`) + manufacturer fixed price lists; enforce Two-Step Supplier Whitelist & Telebirr/M-Pesa/Bank cashless settlement locks (`services/suppliers.service.ts`, `migrations/`).
-- **Phase 2 — Double-Blind Vault & Lane Engine:** Implement weekly 50% randomized SKU + canary selector, Store Manager `Weekly Market Pulse` (phone goods + delivery quotes), Procurement double-blind `Competitive Sourcing` (item + delivery + 1 blind re-quote), Route Freight Index, and Green/Yellow/Red automated lane + AP release gates.
+- **Phase 1 — Foundation Guardrails [Implemented]:** SKU `sourcing_mode`, manufacturer fixed price lists, Two-Step Supplier Whitelist, and Telebirr/M-Pesa/Bank cashless settlement locks.
+- **Phase 2 — Double-Blind Vault & Lane Engine [Implemented]:** Weekly 50% randomized volatile SKU + hidden canary selector, Store Manager `Weekly Market Pulse`, Procurement double-blind `Competitive Sourcing`, one sealed re-quote, Route Freight Index, Green/Yellow/Red lane evaluation, PO release enforcement, and AP release gates.
 - **Phase 3 — Zone 3 & 4 Custody Hardening:** Enforce live camera-only + GPS + server-timestamp capture in `blind-receiving` and `transfers`, add Counterfeit/Short-Weight/Near-Expiry rejection Red Lane trigger, and add session-bound server-verified 4-digit Store Manager acceptance PIN.
 - **Phase 4 — Stealth Engine, Verification Queue, Bonuses & Evidence:** Deploy Postgres collusion/risk scoring engine, Assistant 1-Minute Verification Call Queue, Pending-to-Cleared 4-zone bonus & strike ledger, Executive Integrity Vault dashboard, and 1-Click Dismissal Evidence Packet export.

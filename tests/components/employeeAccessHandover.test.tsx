@@ -22,10 +22,10 @@ describe('verified employee access handover', () => {
         prepare.mockResolvedValue({ employeeId: 'staff', email: employee.email, accountStatus: 'existing' });
         complete.mockRejectedValue(new Error('Handover was not saved. Try again.'));
         const { done, close } = mount();
-        expect((screen.getByRole('button', { name: 'Confirm access handover' }) as HTMLButtonElement).disabled).toBe(true);
+        expect((screen.getByRole('button', { name: 'Mark as handed over' }) as HTMLButtonElement).disabled).toBe(true);
         fireEvent.click(screen.getByRole('button', { name: 'Prepare login access' }));
         await screen.findByText(/Existing login account verified/);
-        fireEvent.click(screen.getByRole('button', { name: 'Confirm access handover' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Mark as handed over' }));
         await screen.findByRole('alert');
         expect(done).not.toHaveBeenCalled(); expect(close).not.toHaveBeenCalled();
         expect(notify).not.toHaveBeenCalledWith('success', expect.anything());
@@ -41,9 +41,14 @@ describe('verified employee access handover', () => {
         expect(screen.queryByText(temporaryPassword)).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Show temporary password' }));
         expect(screen.getByText(temporaryPassword)).toBeTruthy();
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+        await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Copy actual password' })); });
+        expect(writeText).toHaveBeenCalledWith(temporaryPassword);
+        expect(notify).toHaveBeenCalledWith('info', 'Temporary password copied.');
         expect(client.getMutationCache().getAll().every(mutation => mutation.state.data === undefined)).toBe(true);
         expect(localStorage.getItem('siifmart_temp_pwd_staff')).toBeNull();
-        await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Confirm access handover' })); });
+        await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Mark as handed over' })); });
         expect(done).toHaveBeenCalledWith('staff'); expect(close).toHaveBeenCalledOnce();
         expect(notify).toHaveBeenCalledWith('success', 'Access handover saved for Staff Member.');
     });

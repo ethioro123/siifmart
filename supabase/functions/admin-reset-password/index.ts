@@ -14,7 +14,7 @@ Deno.serve(async request => {
         const { data: identity, error: authError } = await caller.auth.getUser();
         if (authError || !identity.user) return respond({ error: 'Authentication required' }, 401);
         const body = await request.json();
-        if (!body || typeof body.userId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.userId) || typeof body.newPassword !== 'string' || body.newPassword.length < 12 || body.newPassword.length > 128 || Object.keys(body).some(k => !['userId', 'newPassword'].includes(k))) return respond({ error: 'Employee ID and password of 12 to 128 characters required' }, 400);
+        if (!body || typeof body.userId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.userId) || typeof body.newPassword !== 'string' || body.newPassword.length < 6 || body.newPassword.length > 12 || Object.keys(body).some(k => !['userId', 'newPassword'].includes(k))) return respond({ error: 'Employee ID and password of 6 to 12 characters required' }, 400);
         const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
         const columns = 'id,role,status,site_id';
         const [actorResult, targetResult] = await Promise.all([

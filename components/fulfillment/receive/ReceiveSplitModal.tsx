@@ -29,7 +29,7 @@ interface ReceiveSplitModalProps {
     setSplitReceivingItem: (val: any) => void;
     setSplitReceivingPO: (val: any) => void;
     allProducts: Product[];
-    receivePOSplit: (poId: string, lineItemId: string, variants: any[], locationId?: string, user?: { name: string; email: string }) => Promise<void>;
+    receivePOSplit: (poId: string, lineItemId: string, variants: any[], locationId?: string, user?: { name: string; email: string }, custodyEvidenceId?: string) => Promise<void>;
     handlePrintBatch: (items: any[]) => Promise<boolean>;
     setReprintItem: (item: any) => void;
     isSubmitting: boolean;
@@ -63,6 +63,8 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
     const [barcodeInput, setBarcodeInput] = useState<{ [variantId: string]: string }>({});
     const [activeVariantForScan, setActiveVariantForScan] = useState<string | null>(null);
     const [localSubmitting, setLocalSubmitting] = useState(false);
+    const [custodyEvidenceId, setCustodyEvidenceId] = useState('');
+    const [custodyRejected, setCustodyRejected] = useState(false);
 
     const scanOnlyHandlers = useScanOnly((val) => {
         if (activeVariantForScan) {
@@ -154,7 +156,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
     const receiptLock = useRef(false);
     const handleConfirmReceipt = async () => {
         if (isSubmitting || localSubmitting || receiptLock.current) return;
-        if (!countsValid) {
+        if (!countsValid || !custodyEvidenceId || custodyRejected) {
             alert(t('warehouse.enterPositiveCountAlert'));
             return;
         }
@@ -176,7 +178,8 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                 splitReceivingItem.id || splitReceivingItem.productId,
                 processedVariants,
                 undefined,
-                user ? { name: user.name, email: user.email || '' } : undefined
+                user ? { name: user.name, email: user.email || '' } : undefined,
+                custodyEvidenceId
             );
 
             const firstVariant = processedVariants[0];
@@ -311,6 +314,10 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                             totalScanned={totalScanned}
                             isSubmitting={isSubmitting || localSubmitting}
                             onPrintLabels={handlePrintPalletLabels}
+                            onCustodyCaptured={(evidenceId, outcome) => {
+                                setCustodyRejected(outcome === 'rejected');
+                                setCustodyEvidenceId(outcome === 'accepted' ? evidenceId : '');
+                            }}
                             t={t}
                         />
                     )}
@@ -376,7 +383,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                             <button
                                 type="button"
                                 onClick={handleConfirmReceipt}
-                                disabled={isSubmitting || localSubmitting || !countsValid}
+                                disabled={isSubmitting || localSubmitting || !countsValid || !custodyEvidenceId || custodyRejected}
                                 className="min-h-[44px] px-6 md:px-8 rounded-xl bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-[var(--theme-text-primary)] font-bold text-xs md:text-sm flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer touch-manipulation disabled:opacity-50"
                             >
                                 {isSubmitting || localSubmitting ? (

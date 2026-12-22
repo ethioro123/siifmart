@@ -38,10 +38,26 @@ function HandoverSession({ employee, countryCode, onClose, onHandoverComplete }:
         'Keep credentials private. The temporary password remains valid until the employee changes it.',
         'Terminal access must be configured through its authorized access workflow.'
     ].join('\n');
-    const copy = async () => {
+    const copyPassword = async () => {
+        if (!access?.temporaryPassword) return;
         setOutputBusy(true); setOutputError('');
-        try { await navigator.clipboard.writeText(slip); addNotification('info', 'Access slip copied.'); }
-        catch { setOutputError('Could not copy the access slip.'); }
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(access.temporaryPassword);
+            } else {
+                const field = document.createElement('textarea');
+                field.value = access.temporaryPassword;
+                field.setAttribute('readonly', '');
+                field.style.position = 'fixed'; field.style.opacity = '0';
+                document.body.appendChild(field); field.select();
+                let copied = false;
+                try { copied = document.execCommand('copy'); }
+                finally { document.body.removeChild(field); }
+                if (!copied) throw new Error('Copy unavailable');
+            }
+            addNotification('info', 'Temporary password copied.');
+        }
+        catch { setOutputError('Could not copy the temporary password.'); }
         finally { setOutputBusy(false); }
     };
     const print = async () => {
@@ -74,9 +90,10 @@ function HandoverSession({ employee, countryCode, onClose, onHandoverComplete }:
             {(prepare.error || complete.error || outputError) && <p role="alert" className="text-sm text-[var(--theme-status-danger-text)]">{outputError || prepare.error?.message || complete.error?.message}</p>}
             <div className="flex flex-wrap gap-2">
                 {!access && <button type="button" disabled={busy} onClick={() => { void prepare.mutateAsync().catch(() => undefined); }} className={button}>{prepare.isPending ? 'Verifying access…' : 'Prepare login access'}</button>}
-                {access && <><button type="button" disabled={busy} onClick={copy} className={button}><Copy aria-hidden="true" size={15} className="inline mr-2" />Copy access slip</button><button type="button" disabled={busy} onClick={print} className={button}><Printer aria-hidden="true" size={15} className="inline mr-2" />Print access slip</button></>}
+                {access?.temporaryPassword && <button type="button" disabled={busy} onClick={copyPassword} className={button}><Copy aria-hidden="true" size={15} className="inline mr-2" />Copy actual password</button>}
+                {access && <button type="button" disabled={busy} onClick={print} className={button}><Printer aria-hidden="true" size={15} className="inline mr-2" />Print access slip</button>}
             </div>
-            <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--theme-border)] pt-4"><button type="button" onClick={onClose} disabled={busy} className={button}>Close</button><button type="button" disabled={!access || busy} onClick={confirm} className={button}><ShieldCheck aria-hidden="true" size={15} className="inline mr-2" />{complete.isPending ? 'Saving handover…' : 'Confirm access handover'}</button></div>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--theme-border)] pt-4"><button type="button" onClick={onClose} disabled={busy} className={button}>Close</button><button type="button" disabled={!access || busy} onClick={confirm} className={button}><ShieldCheck aria-hidden="true" size={15} className="inline mr-2" />{complete.isPending ? 'Saving handover…' : 'Mark as handed over'}</button></div>
         </div>
     </Modal>;
 }

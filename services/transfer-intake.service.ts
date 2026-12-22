@@ -5,9 +5,12 @@ const intakeConfirmation = z.object({
  countryCode: z.string().regex(/^[A-Z]{2}$/), receivedAt: z.string(), hasDiscrepancy: z.boolean()
 });
 export const transferIntakeService = {
- async accept(jobId: string) {
+ async accept(input: { jobId: string; evidenceId: string; pin: string }) {
+  const { jobId, evidenceId, pin } = input;
   z.string().uuid().parse(jobId);
-  const { data, error } = await supabase.rpc('accept_verified_transfer', { p_job: jobId });
+  z.string().uuid().parse(evidenceId);
+  if (!/^\d{4}$/.test(pin)) throw new Error('Enter your four-digit acceptance PIN');
+  const { data, error } = await supabase.rpc('accept_transfer_with_custody', { p_job: jobId, p_evidence: evidenceId, p_pin: pin });
   if (error) throw error;
   const confirmed = intakeConfirmation.parse(data);
   if (confirmed.jobId !== jobId) throw new Error('Receipt confirmation does not match the shipment');

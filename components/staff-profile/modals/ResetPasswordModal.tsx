@@ -39,10 +39,10 @@ export default function ResetPasswordModal({
                         value={passwordInput}
                         onChange={(e) => setPasswordInput(e.target.value)}
                         autoComplete="new-password"
-                        minLength={12}
-                        maxLength={128}
+                        minLength={6}
+                        maxLength={12}
                         className="w-full min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl pl-10 pr-10 py-2.5 text-[var(--theme-text-primary)] text-sm focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)]/20 outline-none font-mono placeholder:text-[var(--theme-text-muted)] transition-all"
-                        placeholder="New Secure Password"
+                        placeholder="New password (6–12 characters)"
                     />
                     <button
                         type="button"

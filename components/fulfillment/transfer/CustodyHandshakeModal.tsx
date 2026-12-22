@@ -5,11 +5,13 @@ import { WMSJob, ReceivingItem, Product, User } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
+import { LiveCustodyCapture } from '../custody/LiveCustodyCapture';
+import { useCustodyEvidence } from '../../../hooks/useCustodyEvidence';
 
 interface CustodyHandshakeModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onConfirm: (discrepancyDetails?: { hasDiscrepancy: boolean; discrepancyCount: number }) => Promise<void>;
+    onConfirm: (custody: { evidenceId: string; pin: string }) => Promise<void>;
     activeTransferJob: WMSJob;
     transferReceiveItems: ReceivingItem[];
     allProducts: Product[];
@@ -38,6 +40,12 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
     const { t } = useLanguage();
     const dialogRef = useFulfillmentDialogFocus(isOpen, onClose, !isSubmitting);
     const isBlindReceiving = true;
+    const custody = useCustodyEvidence('store_transfer', activeTransferJob.id);
+    const [evidenceId, setEvidenceId] = React.useState('');
+    const [captureRejected, setCaptureRejected] = React.useState(false);
+    const [pin, setPin] = React.useState('');
+    const [confirmPin, setConfirmPin] = React.useState('');
+    const [pinMessage, setPinMessage] = React.useState('');
 
     if (!isOpen) return null;
 
@@ -53,10 +61,23 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
 
     const handleExecute = async () => {
         if (isSubmitting) return;
-        await onConfirm({
-            hasDiscrepancy,
-            discrepancyCount: totalDiscrepantUnits
-        });
+        if (!evidenceId || captureRejected || !/^\d{4}$/.test(pin) || custody.pinStatus.data !== true) return;
+        await onConfirm({ evidenceId, pin });
+    };
+
+    const configurePin = async () => {
+        setPinMessage('');
+        if (!/^\d{4}$/.test(pin) || pin !== confirmPin) {
+            setPinMessage(t('warehouse.custodyPinMismatch'));
+            return;
+        }
+        try {
+            await custody.setPin.mutateAsync(pin);
+            setConfirmPin('');
+            setPinMessage(t('warehouse.custodyPinSaved'));
+        } catch (error) {
+            setPinMessage(t('warehouse.custodyPinSaveFailed'));
+        }
     };
 
     const modalContent = (
@@ -170,6 +191,37 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
                         </div>
                     )}
 
+                    <LiveCustodyCapture
+                        stage="store_transfer"
+                        referenceId={activeTransferJob.id}
+                        onCaptured={(savedEvidenceId, outcome) => {
+                            setCaptureRejected(outcome === 'rejected');
+                            setEvidenceId(outcome === 'accepted' ? savedEvidenceId : '');
+                        }}
+                        t={t}
+                    />
+
+                    <section className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-4 space-y-3">
+                        <h4 className="font-semibold text-[var(--theme-text-primary)]">{t('warehouse.custodyAcceptancePin')}</h4>
+                        <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.custodyAcceptancePinNote')}</p>
+                        <label className="text-sm space-y-1 block"><span>{custody.pinStatus.data ? t('warehouse.custodyEnterPin') : t('warehouse.custodyCreatePin')}</span>
+                            <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoComplete="off"
+                                value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, '').slice(0, 4))}
+                                className="ui-input w-full min-h-11 font-mono tracking-[0.5em]" />
+                        </label>
+                        {custody.pinStatus.data === false && <>
+                            <label className="text-sm space-y-1 block"><span>{t('warehouse.custodyConfirmPin')}</span>
+                                <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoComplete="off"
+                                    value={confirmPin} onChange={event => setConfirmPin(event.target.value.replace(/\D/g, '').slice(0, 4))}
+                                    className="ui-input w-full min-h-11 font-mono tracking-[0.5em]" />
+                            </label>
+                            <button type="button" onClick={() => void configurePin()} disabled={custody.setPin.isPending}
+                                className="ui-action ui-action--secondary min-h-11 w-full">{t('warehouse.custodySavePin')}</button>
+                        </>}
+                        {custody.pinStatus.isLoading && <p role="status" className="text-sm">{t('warehouse.custodyCheckingPin')}</p>}
+                        {pinMessage && <p role="status" className="text-sm">{pinMessage}</p>}
+                    </section>
+
                 </div>
 
                 {/* Footer Actions */}
@@ -183,7 +235,7 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
                     </button>
                     <button
                         onClick={handleExecute}
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || !evidenceId || captureRejected || custody.pinStatus.data !== true || !/^\d{4}$/.test(pin)}
                         className={`min-h-[44px] flex-1 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-sm touch-manipulation ${!isSubmitting
                             ? hasDiscrepancy
                                 ? 'bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)] active:scale-[0.99] cursor-pointer'
@@ -192,7 +244,7 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
                         }`}
                     >
                         <ShieldCheck size={16} />
-                        {isSubmitting ? 'Recording Receipt...' : hasDiscrepancy ? t('warehouse.acceptVarianceAndTakeCustody') : t('warehouse.confirmReceiptAndTakeCustody')}
+                        {isSubmitting ? t('warehouse.custodyRecordingReceipt') : hasDiscrepancy ? t('warehouse.acceptVarianceAndTakeCustody') : t('warehouse.confirmReceiptAndTakeCustody')}
                     </button>
                 </div>
             </div>

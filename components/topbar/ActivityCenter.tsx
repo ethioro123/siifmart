@@ -82,7 +82,7 @@ export function ActivityCenter({
 
          {isNotifOpen && (
             <div
-               className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-[calc(var(--app-top-inset,0px)+3.75rem)] sm:top-full mt-0 sm:mt-2 w-auto sm:w-96 max-w-[400px] bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl shadow-[var(--shadow-lg)] z-[150] animate-in fade-in slide-in-from-top-4 overflow-hidden backdrop-blur-xl"
+               className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-[calc(var(--app-top-inset,0px)+env(safe-area-inset-top,0px)+3.75rem)] sm:top-full mt-0 sm:mt-2 mx-auto sm:mx-0 w-auto sm:w-96 max-w-[400px] bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl shadow-[var(--shadow-lg)] z-[150] animate-in fade-in slide-in-from-top-4 overflow-hidden backdrop-blur-xl"
                onClick={(e) => e.stopPropagation()}
             >
                   {/* Header */}
@@ -112,7 +112,7 @@ export function ActivityCenter({
                            )}
                            <button
                               onClick={() => setIsNotifOpen(false)}
-                              className="text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] cursor-pointer"
+                              className="min-w-10 min-h-10 flex items-center justify-center rounded-xl hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] cursor-pointer -mr-2"
                               title="Close Activity Center"
                               aria-label="Close"
                            >
@@ -151,7 +151,7 @@ export function ActivityCenter({
                   </div>
 
                   {/* Content Area */}
-                  <div className="max-h-80 overflow-y-auto custom-scrollbar">
+                  <div className="max-h-[min(22rem,calc(100dvh-env(safe-area-inset-top,0px)-14rem))] overflow-y-auto overscroll-contain custom-scrollbar">
                      {notifTab === 'all' ? (
                         <div className="flex flex-col h-full">
                            {/* Log Filters Removed */}
@@ -188,7 +188,7 @@ export function ActivityCenter({
                                           </div>
                                           <button
                                              onClick={() => handleClearSingle(notif.id)}
-                                             className="opacity-0 group-hover:opacity-100 p-1.5 text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] transition-all border border-transparent border-[var(--theme-status-danger-border)] rounded bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)]"
+                                             className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 min-w-9 min-h-9 flex items-center justify-center shrink-0 p-1.5 text-[var(--theme-status-danger-text)] transition-all border border-transparent hover:border-[var(--theme-status-danger-border)] rounded-lg hover:bg-[var(--theme-status-danger-bg)] cursor-pointer"
                                              title="Remove notification"
                                              aria-label="Remove"
                                           >

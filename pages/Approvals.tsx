@@ -34,7 +34,7 @@ export default function Approvals() {
     return [...result].sort(([a], [b]) => a.localeCompare(b)).map(([name, items]) => ({ name,
       items: items.sort((a, b) => (b.count || 0) - (a.count || 0)) }));
   }, [queues, filter, area, showEmpty, search]);
-  return <main className="mx-auto max-w-6xl space-y-6 pb-8">
+  return <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 pb-8">
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-2xl font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
         <ClipboardCheck aria-hidden="true" size={24} /> Approvals</h1>
@@ -81,5 +81,5 @@ export default function Approvals() {
           <Link className="min-h-11 inline-flex items-center underline text-sm" to="/employees">Employee onboarding and profile workflows</Link></div>
       </section>
     </>}
-  </main>;
+  </div>;
 }

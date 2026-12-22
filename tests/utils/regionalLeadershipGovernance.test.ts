@@ -263,11 +263,11 @@ describe('Regional Leadership & Field Supervisors Governance Suite', () => {
     });
 
     describe('Regional IT Manager (regional_it_manager)', () => {
-        it('authorizes infrastructure settings, audit logs, login provisioning, password resets, and IT staff management', () => {
+        it('authorizes infrastructure settings, audit logs, login provisioning, and IT staff management', () => {
             expect(hasPermission('regional_it_manager', 'ACCESS_SETTINGS')).toBe(true);
             expect(hasPermission('regional_it_manager', 'EDIT_SYSTEM_SETTINGS')).toBe(true);
             expect(hasPermission('regional_it_manager', 'VIEW_AUDIT_LOGS')).toBe(true);
-            expect(hasPermission('regional_it_manager', 'RESET_PASSWORD')).toBe(true);
+            expect(hasPermission('regional_it_manager', 'RESET_PASSWORD')).toBe(false);
             expect(hasPermission('regional_it_manager', 'CREATE_LOGIN_ACCOUNT')).toBe(true);
             expect(hasPermission('regional_it_manager', 'ADD_EMPLOYEE')).toBe(true);
             expect(hasPermission('regional_it_manager', 'EDIT_EMPLOYEE')).toBe(true);

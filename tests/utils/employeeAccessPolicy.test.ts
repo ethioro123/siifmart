@@ -31,9 +31,11 @@ describe('trusted employee access policy', () => {
 
         expect(canResetEmployeePassword(make('ceo', 'group_ceo'), make('cmd', 'country_managing_director'))).toBe(true);
         expect(canResetEmployeePassword(make('rom', 'regional_operations_manager'), make('sm', 'store_manager'))).toBe(true);
-        expect(canResetEmployeePassword(make('rit', 'regional_it_manager'), make('sup', 'it_support'))).toBe(true);
-        expect(canResetEmployeePassword(make('sm', 'store_manager'), make('csh', 'cashier'))).toBe(true);
-        expect(canResetEmployeePassword(make('wm', 'warehouse_manager'), make('pck', 'picker'))).toBe(true);
+        expect(canResetEmployeePassword(make('chro', 'group_chro'), make('rhr', 'regional_hr_manager'))).toBe(true);
+        expect(canResetEmployeePassword(make('hr', 'hr_generalist'), make('csh', 'cashier'))).toBe(true);
+        expect(canResetEmployeePassword(make('rit', 'regional_it_manager'), make('sup', 'it_support'))).toBe(false);
+        expect(canResetEmployeePassword(make('sm', 'store_manager'), make('csh', 'cashier'))).toBe(false);
+        expect(canResetEmployeePassword(make('wm', 'warehouse_manager'), make('pck', 'picker'))).toBe(false);
         expect(canResetEmployeePassword(make('cmd', 'country_managing_director'), make('ceo', 'group_ceo'))).toBe(false);
         expect(canResetEmployeePassword(make('csh', 'cashier'), make('pck', 'picker'))).toBe(false);
         expect(CORPORATE_HQ_DIRECTORATE_ROLES).toContain('group_cmo');

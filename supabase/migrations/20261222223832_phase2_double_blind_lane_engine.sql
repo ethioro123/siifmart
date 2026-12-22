@@ -171,7 +171,7 @@ BEGIN
   IF actor.id IS NULL OR public.normalize_role(actor.role) NOT IN ('store_manager','area_operations_manager','regional_operations_manager','country_operations_director','country_managing_director','group_ceo') THEN
     RAISE EXCEPTION 'Store management access required' USING ERRCODE='42501';
   END IF;
-  RETURN QUERY SELECT a.id,p.id,p.sku,p.name,p.brand,p.unit,p.size,p.pack_quantity,a.due_at,a.status
+  RETURN QUERY SELECT a.id,p.id,p.sku,p.name::text,p.brand,p.unit,p.size,p.pack_quantity,a.due_at,a.status
   FROM public.market_pulse_assignments a JOIN public.product_master p ON p.id=a.product_master_id
   WHERE a.site_id=actor.site_id ORDER BY a.due_at,a.id LIMIT least(greatest(p_limit,1),25) OFFSET greatest(p_offset,0);
 END;
@@ -229,16 +229,23 @@ BEGIN
   SELECT * INTO product FROM public.product_master WHERE country_code=po.country_code AND sku=item.sku;
   IF item.id IS NULL OR po.id IS NULL OR product.id IS NULL OR product.sourcing_mode<>'volatile_bidding' OR po.status NOT IN ('Draft','Pending')
      OR supplier.verification_status<>'verified' OR p_item_price<=0 OR p_delivery_cost<0 OR p_vat_amount<0 THEN RAISE EXCEPTION 'Eligible draft PO item and verified supplier required'; END IF;
-  SELECT coalesce((country_configs->po.country_code->>'taxOnPurchasing')::boolean,tax_on_purchasing,false) INTO tax_enabled FROM public.system_config WHERE id='00000000-0000-0000-0000-000000000001';
+  SELECT coalesce(((country_configs -> po.country_code) ->> 'taxOnPurchasing')::boolean,tax_on_purchasing,false) INTO tax_enabled FROM public.system_config WHERE id='00000000-0000-0000-0000-000000000001';
   IF NOT coalesce(tax_enabled,false) AND p_vat_amount<>0 THEN RAISE EXCEPTION 'Purchasing tax is disabled for this country'; END IF;
   SELECT count(*)+1 INTO attempt_no FROM public.competitive_sourcing_offers WHERE po_item_id=item.id;
   IF attempt_no NOT IN (1,2) THEN RAISE EXCEPTION 'Only one blind revised offer is allowed'; END IF;
   landed:=p_item_price+p_delivery_cost+p_vat_amount;
+  WITH med AS (SELECT percentile_cont(0.5) WITHIN GROUP(ORDER BY goods_unit_price+transport_fee) value FROM public.market_pulse_quotes WHERE country_code=po.country_code AND product_master_id=product.id AND stock_available)
+  UPDATE public.market_pulse_quotes q SET eligibility_status='pending_verification' FROM med
+  WHERE q.country_code=po.country_code AND q.product_master_id=product.id AND q.eligibility_status='eligible' AND med.value IS NOT NULL AND q.goods_unit_price+q.transport_fee<med.value*0.85;
   SELECT min(q.goods_unit_price+q.transport_fee) INTO floor_cost FROM public.market_pulse_quotes q
   JOIN public.market_pulse_assignments a ON a.id=q.assignment_id JOIN public.sourcing_weeks w ON w.id=a.week_id
   WHERE q.country_code=po.country_code AND q.product_master_id=product.id AND q.stock_available AND q.eligibility_status='eligible'
     AND w.deadline_at<=now() AND (SELECT count(*) FROM public.market_pulse_quotes q2 WHERE q2.product_master_id=product.id AND q2.assignment_id IN (SELECT a2.id FROM public.market_pulse_assignments a2 WHERE a2.week_id=w.id))>=w.required_quorum;
   SELECT round(avg(final_landed_cost))::bigint INTO historical FROM private.sourcing_lane_decisions WHERE country_code=po.country_code AND po_item_id IN (SELECT pi.id FROM public.po_items pi WHERE pi.sku=item.sku) AND lane IN ('green','yellow') AND decided_at>=now()-interval '90 days';
+  INSERT INTO private.route_freight_index(country_code,origin_market,destination_site_id,median_cost,sample_count)
+  SELECT po.country_code,lower(btrim(p_origin_market)),po.site_id,round(percentile_cont(0.5) WITHIN GROUP(ORDER BY q.transport_fee))::bigint,count(*)::integer
+  FROM public.market_pulse_quotes q WHERE q.country_code=po.country_code AND lower(q.market_area)=lower(btrim(p_origin_market)) AND q.eligibility_status='eligible'
+  HAVING count(*)>0 ON CONFLICT(country_code,origin_market,destination_site_id) DO UPDATE SET median_cost=excluded.median_cost,sample_count=excluded.sample_count,updated_at=now();
   SELECT median_cost INTO freight FROM private.route_freight_index WHERE country_code=po.country_code AND lower(origin_market)=lower(btrim(p_origin_market)) AND destination_site_id=po.site_id;
   benchmark:=least(coalesce(floor_cost,9223372036854775807),coalesce(historical,9223372036854775807));
   IF benchmark=9223372036854775807 THEN benchmark:=NULL; END IF;
@@ -264,6 +271,29 @@ CREATE FUNCTION public.submit_competitive_offer(p_po_item_id uuid,p_item_price b
 RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path TO '' AS $$SELECT private.submit_competitive_offer(p_po_item_id,p_item_price,p_delivery_cost,p_vat_amount,p_origin_market)$$;
 REVOKE ALL ON FUNCTION public.submit_competitive_offer(uuid,bigint,bigint,bigint,text) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.submit_competitive_offer(uuid,bigint,bigint,bigint,text) TO authenticated;
+
+CREATE OR REPLACE FUNCTION private.list_competitive_sourcing_work(p_country text,p_limit integer,p_offset integer)
+RETURNS TABLE(po_id uuid,po_number text,po_item_id uuid,product_name text,sku text,supplier_name text,destination text,currency text,attempt_count integer,latest_status text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' AS $function$
+DECLARE actor public.employees%ROWTYPE;
+BEGIN
+  actor:=private.phase1_actor(ARRAY['group_ceo','group_cco','country_managing_director','country_commercial_director','regional_procurement_manager'],upper(p_country));
+  RETURN QUERY SELECT po.id,po.po_number,i.id,i.product_name::text,i.sku,po.supplier_name,po.destination::text,po.currency::text,
+    (SELECT count(*)::integer FROM public.competitive_sourcing_offers o WHERE o.po_item_id=i.id),
+    (SELECT o.status FROM public.competitive_sourcing_offers o WHERE o.po_item_id=i.id ORDER BY o.attempt DESC LIMIT 1)
+  FROM public.purchase_orders po JOIN public.po_items i ON i.po_id=po.id
+  JOIN public.product_master p ON p.country_code=po.country_code AND p.sku=i.sku
+  WHERE po.country_code=upper(p_country) AND po.status IN ('Draft','Pending') AND p.sourcing_mode='volatile_bidding'
+    AND public.is_country_in_my_authorized_scope(po.country_code)
+  ORDER BY po.created_at,i.id LIMIT least(greatest(p_limit,1),25) OFFSET greatest(p_offset,0);
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.list_competitive_sourcing_work(text,integer,integer) FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION public.list_competitive_sourcing_work(p_country text,p_limit integer DEFAULT 25,p_offset integer DEFAULT 0)
+RETURNS TABLE(po_id uuid,po_number text,po_item_id uuid,product_name text,sku text,supplier_name text,destination text,currency text,attempt_count integer,latest_status text)
+LANGUAGE sql SECURITY INVOKER SET search_path TO '' AS $$SELECT * FROM private.list_competitive_sourcing_work(p_country,p_limit,p_offset)$$;
+REVOKE ALL ON FUNCTION public.list_competitive_sourcing_work(text,integer,integer) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.list_competitive_sourcing_work(text,integer,integer) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.phase2_require_lane_release()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$

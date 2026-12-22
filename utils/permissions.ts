@@ -76,7 +76,7 @@ export const PERMISSIONS = {
     VIEW_SALARY: ['group_cfo', 'group_ceo', 'country_managing_director', 'hr_generalist', 'country_hr_director', 'country_finance_director', 'payroll_specialist', 'regional_operations_manager', 'regional_hr_manager', 'regional_finance_manager'],
     PROPOSE_SALARY: ['group_ceo', 'country_managing_director', 'hr_generalist', 'country_hr_director', 'payroll_specialist', 'regional_operations_manager', 'regional_hr_manager'],
     APPROVE_SALARY: ['group_cfo', 'group_ceo', 'country_managing_director', 'country_finance_director'],
-    RESET_PASSWORD: ['group_ceo', 'country_managing_director', 'it_support', 'country_technology_director', 'country_hr_director', 'regional_hr_manager', 'hr_generalist', 'regional_operations_manager', 'regional_it_manager'],
+    RESET_PASSWORD: ['group_ceo', 'group_chro', 'country_managing_director', 'country_hr_director', 'regional_operations_manager', 'regional_hr_manager', 'hr_generalist'],
     CREATE_LOGIN_ACCOUNT: ['group_ceo', 'country_managing_director', 'it_support', 'country_technology_director', 'country_hr_director', 'regional_hr_manager', 'hr_generalist', 'regional_operations_manager', 'regional_it_manager'],
     APPROVE_EMPLOYEE: ['group_ceo', 'country_managing_director', 'hr_generalist', 'country_hr_director', 'regional_operations_manager', 'country_operations_director', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_merchandising_manager', 'regional_finance_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager', 'vendor_relations_manager', 'cs_manager'],
 
@@ -212,8 +212,8 @@ export function hasPermission(userRole: UserRole | undefined, permission: keyof 
 
     // Keep this high-impact action aligned with the database insert allowlist;
     // editable role settings must not expose a create button the RLS policy rejects.
-    if (permission === 'CREATE_PO') {
-        return (PERMISSIONS.CREATE_PO as readonly string[]).includes(userRole);
+    if (permission === 'CREATE_PO' || permission === 'RESET_PASSWORD') {
+        return (PERMISSIONS[permission] as readonly string[]).includes(userRole);
     }
 
     // Zero-Trust dynamic policy override from RoleSettings

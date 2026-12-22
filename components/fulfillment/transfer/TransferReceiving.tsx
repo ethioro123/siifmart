@@ -100,11 +100,11 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
     const assignedDriver = employees.find(e => e.id === activeTransferJob.assignedTo);
     const driverName = (activeTransferJob as any).carrierName || (activeTransferJob as any).carrier || assignedDriver?.name || 'Assigned Driver / Courier';
 
-    const handleConfirmReceipt = async () => {
+    const handleConfirmReceipt = async (custody: { evidenceId: string; pin: string }) => {
         if (isSubmittingReceipt) return;
         setIsSubmittingReceipt(true);
         try {
-            await intake.mutateAsync(activeTransferJob.id);
+            await intake.mutateAsync({ jobId: activeTransferJob.id, ...custody });
             addNotification('success', t('warehouse.transferReceiptSaved'));
             setIsHandshakeModalOpen(false);
             setTransferReceiveMode(false);

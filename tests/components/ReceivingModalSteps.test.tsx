@@ -9,6 +9,7 @@ import { Step3ReceiveHandover } from '../../components/fulfillment/receive/steps
 import { hasValidReceivingCounts } from '../../utils/receivingCountValidation';
 import type { PurchaseOrder } from '../../types';
 vi.mock('../../components/fulfillment/ItemAttributeBadges', () => ({ ItemAttributeBadges: () => <div>Product specifications</div> }));
+vi.mock('../../components/fulfillment/custody/LiveCustodyCapture', () => ({ LiveCustodyCapture: () => <div>Live custody capture</div> }));
 const po = { id: 'po', poNumber: 'AAAA0004', supplierName: 'Moli' } as PurchaseOrder;
 const t = (key: string) => key;
 afterEach(cleanup);
@@ -30,7 +31,7 @@ describe('receiving modal steps', () => {
   expect(screen.getByText('warehouse.blindModeActiveTitle')).toBeTruthy();
  });
  it('keeps printing available without a duplicate save or premature received claim', () => {
-  render(<Step3ReceiveHandover splitReceivingPO={po} splitReceivingItem={{}} splitVariants={[{ id: 'lot', sku: 'ETBB002', skuType: 'existing', quantity: 3 }]} totalScanned={3} isSubmitting={false} onPrintLabels={vi.fn()} t={t} />);
+  render(<Step3ReceiveHandover splitReceivingPO={po} splitReceivingItem={{}} splitVariants={[{ id: 'lot', sku: 'ETBB002', skuType: 'existing', quantity: 3 }]} totalScanned={3} isSubmitting={false} onPrintLabels={vi.fn()} onCustodyCaptured={vi.fn()} t={t} />);
   expect(screen.getAllByRole('button')).toHaveLength(1);
   expect(screen.getByRole('button', { name: /printPalletAndIntakeLabels/ })).toBeTruthy();
   expect(screen.getByText('warehouse.countedNotSaved')).toBeTruthy();

@@ -4,6 +4,7 @@ import {datePreferences} from './datePreferences';
 import {fefo} from './fefo';
 import { operationsReview } from './operationsReview';
 import { receiptReview } from './receiptReview';
+import { custody } from './custody';
 import { transferEvidence } from './transferEvidence';
 import {fulfillmentRecovery} from './fulfillmentRecovery';
 import { approvalInbox } from '../approvalInbox';
@@ -33,6 +34,7 @@ export const warehouse: TranslationBlock = {
     ...fefo,
     ...operationsReview,
     ...receiptReview,
+    ...custody,
     ...transferEvidence,
     ...fulfillmentRecovery,
     approvals: approvalInbox,

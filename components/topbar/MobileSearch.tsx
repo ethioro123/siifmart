@@ -22,11 +22,11 @@ export function MobileSearch({
    if (!isMobileSearchVisible) return null;
 
    return (
-      <div style={{ top: 'var(--app-top-inset, 0px)' }} className="fixed inset-0 z-[100] bg-[var(--theme-bg-app)]/98 backdrop-blur-2xl flex flex-col animate-in fade-in duration-200">
-         <div className="p-4 flex items-center gap-3 bg-[var(--theme-bg-card)] border-b border-[var(--theme-border)]">
+      <div style={{ top: 'var(--app-top-inset, 0px)', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} className="fixed inset-0 z-[100] bg-[var(--theme-bg-app)]/98 backdrop-blur-2xl flex flex-col animate-in fade-in duration-200">
+         <div className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3 bg-[var(--theme-bg-card)] border-b border-[var(--theme-border)] shrink-0">
             <button
                onClick={() => { setIsMobileSearchVisible(false); setSearchValue(''); }}
-               className="p-2 -ml-2 rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] active:scale-95 transition-all cursor-pointer"
+               className="min-w-11 min-h-11 flex items-center justify-center -ml-1 rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] active:scale-95 transition-all cursor-pointer shrink-0"
                aria-label="Close"
             >
                <X size={20} />
@@ -54,7 +54,7 @@ export function MobileSearch({
             </div>
          </div>
 
-         <div className="flex-1 overflow-y-auto pb-safe">
+         <div className="flex-1 overflow-y-auto overscroll-contain pb-safe">
             {searchValue.trim().length >= 2 ? (
                searchResults && searchResults.total > 0 ? (
                   <div className="pb-8">

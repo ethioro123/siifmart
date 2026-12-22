@@ -139,28 +139,28 @@ export default function Modal({
       >
 
         {/* Header */}
-        <div className={`flex items-center justify-between gap-3 ${mobileFullScreen ? 'px-4 py-3 sm:px-6 sm:py-5' : 'px-6 py-5'} border-b border-[var(--theme-border-subtle)] bg-[var(--theme-bg-panel)] shrink-0 print:hidden`}>
-          <h3 id={titleId} className="text-lg font-bold text-[var(--theme-text-primary)] flex items-center gap-2 tracking-tight">
+        <div className={`flex items-center justify-between gap-3 ${mobileFullScreen ? 'px-4 py-3 sm:px-6 sm:py-5' : 'px-4 py-3.5 sm:px-6 sm:py-5'} border-b border-[var(--theme-border-subtle)] bg-[var(--theme-bg-panel)] shrink-0 print:hidden`}>
+          <h3 id={titleId} className="text-base sm:text-lg font-bold text-[var(--theme-text-primary)] flex items-center gap-2 tracking-tight min-w-0 break-words">
             {title}
           </h3>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="ui-action ui-action--ghost min-w-11 shrink-0 cursor-pointer p-2"
+            className="ui-action ui-action--ghost min-w-11 min-h-11 shrink-0 cursor-pointer p-2"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Body - Scrollable */}
-        <div className={`${mobileFullScreen ? 'p-4 sm:p-6' : 'p-6'} min-h-0 overscroll-contain overflow-y-auto overflow-x-hidden custom-scrollbar flex-1 print:overflow-visible print:px-0 print:py-0 bg-[var(--theme-bg-panel)]`}>
+        <div className={`${mobileFullScreen ? 'p-4 sm:p-6' : 'p-4 sm:p-6'} min-h-0 overscroll-contain overflow-y-auto overflow-x-hidden custom-scrollbar flex-1 print:overflow-visible print:px-0 print:py-0 bg-[var(--theme-bg-panel)]`}>
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
           <div
-            className={`${mobileFullScreen ? 'px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4' : 'px-6 py-4'} border-t border-[var(--theme-border-subtle)] bg-[var(--theme-bg-panel)] shrink-0`}
+            className={`${mobileFullScreen ? 'px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4' : 'px-4 py-3 sm:px-6 sm:py-4'} border-t border-[var(--theme-border-subtle)] bg-[var(--theme-bg-panel)] shrink-0`}
           >
             {footer}
           </div>

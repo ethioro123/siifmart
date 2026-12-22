@@ -227,7 +227,7 @@ describe('End-to-End Buying-to-Selling Stateful Simulation', () => {
             error: null,
           };
         }
-        case 'accept_verified_transfer': {
+        case 'accept_transfer_with_custody': {
           const transferredQty = 12;
           state.warehouseStock -= transferredQty;
           state.storeStock += transferredQty;
@@ -435,7 +435,11 @@ describe('End-to-End Buying-to-Selling Stateful Simulation', () => {
     expect(state.invoiceStatus).toBe('Paid');
 
     // 4. INTER-BRANCH REPLENISHMENT: Transfer 12 units from Adama Warehouse -> Bishoftu Store
-    const transferConfirmation = await transferIntakeService.accept(TRANSFER_JOB_ID);
+    const transferConfirmation = await transferIntakeService.accept({
+      jobId: TRANSFER_JOB_ID,
+      evidenceId: '33333333-3333-4333-8333-333333333333',
+      pin: '2468'
+    });
     expect(transferConfirmation.saved).toBe(true);
     expect(state.warehouseStock).toBe(8);
     expect(state.storeStock).toBe(12);

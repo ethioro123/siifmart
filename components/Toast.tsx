@@ -29,7 +29,7 @@ export default function Toast({ message, type = 'info', duration, onClose, title
   };
 
   return (
-    <div className="fixed top-20 right-4 sm:right-6 z-[999999] pointer-events-none max-w-[420px] w-[calc(100vw-2rem)] sm:w-[420px]">
+    <div className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+4.5rem)] sm:inset-x-auto sm:top-20 sm:right-6 z-[999999] pointer-events-none mx-auto sm:mx-0 max-w-[420px] w-auto sm:w-[420px]">
       <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-6 duration-200">
         <NotificationCard item={item} onDismiss={() => onClose()} />
       </div>
