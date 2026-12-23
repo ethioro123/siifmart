@@ -41,6 +41,7 @@ export default function SmartRoutingConfig({ siteId }: Props) {
             }
         } catch (error) {
             logger.error('SmartRoutingConfig', 'Failed to load config', error as Error);
+            addNotification('alert', 'Smart routing rules could not be loaded. Retry before changing routing.');
         } finally {
             setIsLoading(false);
         }

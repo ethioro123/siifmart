@@ -13,6 +13,13 @@ export interface RealtimeSubscription {
     unsubscribe: () => void;
 }
 
+export function jobAssignmentMatchesSite(payload: unknown, siteId?: string): boolean {
+    if (!siteId) return true;
+    if (!payload || typeof payload !== 'object') return false;
+    const row = payload as { site_id?: unknown; siteId?: unknown };
+    return row.site_id === siteId || row.siteId === siteId;
+}
+
 /**
  * Creates a unique scoped channel subscription with automatic cleanup via supabase.removeChannel
  */
@@ -162,7 +169,7 @@ export const realtimeService = {
         callback: (event: string, payload: any) => void,
         siteId?: string
     ): RealtimeSubscription {
-        return createScopedSubscription('job_assignments', callback, siteId, () => true);
+        return createScopedSubscription('job_assignments', callback, siteId, (data) => jobAssignmentMatchesSite(data, siteId));
     },
 
     /**

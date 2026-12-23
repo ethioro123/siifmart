@@ -10,19 +10,28 @@ export interface CategoryZoneMapping {
     updatedAt?: string;
 }
 
+interface CategoryZoneRow {
+    id: string;
+    site_id: string;
+    category: string;
+    default_zone: string;
+    created_at?: string;
+    updated_at?: string;
+}
+
 export const categoryZonesService = {
     async getMappings(siteId: string): Promise<CategoryZoneMapping[]> {
         const { data, error } = await supabase
             .from('category_zones')
-            .select('*')
+            .select('id,site_id,category,default_zone,created_at,updated_at')
             .eq('site_id', siteId);
 
         if (error) {
-            logger.warn('categoryZonesService', 'Failed to load category zone mappings (table may not exist yet)', { message: error.message });
-            return [];
+            logger.error('categoryZonesService', 'Failed to load category zone mappings', error);
+            throw error;
         }
 
-        return (data || []).map((d: any) => ({
+        return ((data || []) as CategoryZoneRow[]).map(d => ({
             id: d.id,
             siteId: d.site_id,
             category: d.category,
