@@ -3,18 +3,19 @@ import { ClipboardCheck } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface CountHeaderProps {
-    countViewMode: 'Operations' | 'Reports';
-    setCountViewMode: (mode: 'Operations' | 'Reports') => void;
+    countViewMode: 'Operations' | 'Reports' | 'Closing';
+    setCountViewMode: (mode: 'Operations' | 'Reports' | 'Closing') => void;
     countSessionStatus: 'Idle' | 'Active' | 'Review';
     onCancelSession: () => void;
     isSubmitting: boolean;
+    closingAvailable?: boolean;
 }
 
 export const CountHeader: React.FC<CountHeaderProps> = ({
-    countViewMode, setCountViewMode, countSessionStatus, onCancelSession, isSubmitting,
+    countViewMode, setCountViewMode, countSessionStatus, onCancelSession, isSubmitting, closingAvailable,
 }) => {
     const { t } = useLanguage();
-    const description = countViewMode === 'Reports' ? t('warehouse.historicalAccuracyReports') :
+    const description = countViewMode === 'Closing' ? null : countViewMode === 'Reports' ? t('warehouse.historicalAccuracyReports') :
         countSessionStatus === 'Idle' ? t('warehouse.startCountSession') :
         countSessionStatus === 'Active' ? t('warehouse.blindCountInProgress') : t('warehouse.reviewApproveVariances');
 
@@ -25,12 +26,13 @@ export const CountHeader: React.FC<CountHeaderProps> = ({
                     <ClipboardCheck size={20} className="shrink-0 text-[var(--theme-text-secondary)]" aria-hidden="true" />
                     <span className="min-w-0 break-words">{t('warehouse.inventoryAuditTitle')}</span>
                 </h2>
-                <p className="mt-1 text-sm text-[var(--theme-text-secondary)] break-words">{description}</p>
+                {description && <p className="mt-1 text-sm text-[var(--theme-text-secondary)] break-words">{description}</p>}
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <div role="group" aria-label={t('warehouse.queueViews')} className="ui-segmented min-w-0 max-w-full">
                     <button type="button" onClick={() => setCountViewMode('Operations')} aria-pressed={countViewMode === 'Operations'} className="ui-segment min-w-0 whitespace-normal">{t('warehouse.operations')}</button>
                     <button type="button" onClick={() => setCountViewMode('Reports')} aria-pressed={countViewMode === 'Reports'} className="ui-segment min-w-0 whitespace-normal">{t('warehouse.reports')}</button>
+                    {closingAvailable && <button type="button" onClick={() => setCountViewMode('Closing')} aria-pressed={countViewMode === 'Closing'} className="ui-segment min-w-0 whitespace-normal">{t('warehouse.storeClosing')}</button>}
                 </div>
                 {countSessionStatus !== 'Idle' && countViewMode === 'Operations' && <button type="button" onClick={() => {
                     if (confirm(t('warehouse.cancelCurrentSessionPrompt'))) onCancelSession();
