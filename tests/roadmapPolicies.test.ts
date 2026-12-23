@@ -336,6 +336,8 @@ describe('Roadmap Policies Registry', () => {
     expect(buyingRoadmap?.content).toContain('QUIET UI');
     expect(buyingRoadmap?.content).toContain('RED LANE');
     expect(buyingRoadmap?.content).toContain('LATER-STAGE');
+    expect(buyingRoadmap?.content).toContain('STATUS: PHASES 1–4 IMPLEMENTED');
+    expect(buyingRoadmap?.content).toContain('Phase 4 [LIVE]');
     expect(buyingRoadmap?.content).toContain('docs/ROADMAP_ANTI_THEFT_BUYING_AND_CUSTODY.md');
   });
 });

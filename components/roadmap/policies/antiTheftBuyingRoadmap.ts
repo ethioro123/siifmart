@@ -5,7 +5,7 @@ export const ANTI_THEFT_BUYING_ROADMAP: KnowledgeEntry[] = [
     id: 'roadmap-anti-theft-buying-custody-rmp-038',
     title: 'Anti-Theft Buying, Delivery Benchmarking & Stealth Custody Control (RMP-BUY-038)',
     description:
-      'PHASES 1–3 LIVE: Fixed/volatile sourcing, dual supplier verification, cashless settlement, double-blind market quotes, automated sourcing lanes, and live camera/GPS custody evidence with session-bound acceptance are active. The Phase 4 stealth intelligence engine remains scheduled.',
+      'PHASES 1–4 LIVE: Fixed/volatile sourcing, dual supplier verification, cashless settlement, double-blind market quotes, automated sourcing lanes, live camera/GPS custody evidence with session-bound acceptance, and the country-isolated integrity engine are active.',
     department: 'admin',
     type: 'workflow',
     priority: 'critical',
@@ -28,7 +28,7 @@ export const ANTI_THEFT_BUYING_ROADMAP: KnowledgeEntry[] = [
     content: `================================================================================
 SIIFMART LATER-STAGE ENTERPRISE ROADMAP BLUEPRINT
 CODE: RMP-BUY-038
-STATUS: PHASES 1–3 IMPLEMENTED · PHASE 4 SCHEDULED
+STATUS: PHASES 1–4 IMPLEMENTED
 FULL SPECIFICATION: docs/ROADMAP_ANTI_THEFT_BUYING_AND_CUSTODY.md
 TRACEABILITY: .agent/RULES.md (Multi-Country Sovereignty, Zero-Trust & Anti-Fraud, Rule 9 & 10)
 ================================================================================
@@ -124,7 +124,7 @@ SILENT BACKGROUND ENGINE (Server-Side Only):
 - Phase 1 [LIVE]: Fixed/Volatile SKU Tagging + Two-Step Supplier Whitelist & Cashless Lock.
 - Phase 2 [LIVE]: Sealed Double-Blind Vault, Goods+Delivery Benchmarking & Lane Engine.
 - Phase 3 [LIVE]: Zone 3/4 Live Camera/GPS, Reject Freeze & Store Acceptance PIN.
-- Phase 4: Stealth Collusion Engine, Call Queue, Bonus/Strike Ledger & Evidence Pack.
+- Phase 4 [LIVE]: Stealth Correlation Engine, Call Queue, Bonus/Strike Ledger & Immutable Evidence Pack.
 ================================================================================`
   }
 ];
