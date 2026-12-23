@@ -1,3 +1,15 @@
+-- Restore the missing authorization dependency.
+CREATE OR REPLACE FUNCTION private.job_assignment_in_scope(p_job_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
+ SELECT auth.uid() IS NOT NULL AND EXISTS (
+  SELECT 1 FROM public.wms_jobs j WHERE j.id=p_job_id
+   AND upper(j.country_code)=upper(public.get_my_country_code_strict())
+   AND public.is_site_in_my_authorized_scope(coalesce(j.site_id,j.dest_site_id)::text,j.country_code)
+ );
+$$;
+REVOKE ALL ON FUNCTION private.job_assignment_in_scope(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION private.job_assignment_in_scope(uuid) TO authenticated;
+
 -- Keep Fulfillment job-assignment reads and realtime payloads inside the active facility boundary.
 
 ALTER TABLE public.job_assignments
