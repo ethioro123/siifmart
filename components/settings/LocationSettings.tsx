@@ -44,16 +44,16 @@ export default function LocationSettings() {
     // Site Modal State
     const [isSiteModalOpen, setIsSiteModalOpen] = useState(false);
     const [newSite, setNewSite] = useState<Partial<Site>>({});
-    const canAssignAreaManager = ['group_ceo', 'country_managing_director', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
+    const canManageFacilityOperations = ['group_ceo', 'country_managing_director', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
     const { data: areaManagerCandidates = [] } = useAreaManagerCandidates(
         newSite.regionCode || newSite.region_code,
         newSite.country || activeCountry,
         sites,
-        isSiteModalOpen && newSite.type === 'Store' && canAssignAreaManager
+        isSiteModalOpen && newSite.type === 'Store' && canManageFacilityOperations
     );
     const { data: warehouseManagerCandidates = [] } = useWarehouseManagerCandidates(
         newSite.id,
-        isSiteModalOpen && ['Warehouse', 'Distribution Center'].includes(newSite.type || '') && canAssignAreaManager
+        isSiteModalOpen && ['Warehouse', 'Distribution Center'].includes(newSite.type || '') && canManageFacilityOperations
     );
     const [isSavingSite, setIsSavingSite] = useState(false);
     const [expandedSiteId, setExpandedSiteId] = useState<string | null>(null);
@@ -438,7 +438,7 @@ export default function LocationSettings() {
                 )}
 
                 <SiteModal
-                    canConfigureCustodyGeofence={['group_ceo', 'country_managing_director', 'country_operations_director'].includes(user?.role || '')}
+                    canConfigureCustodyGeofence={canManageFacilityOperations}
                     isOpen={isSiteModalOpen}
                     onClose={() => setIsSiteModalOpen(false)}
                     newSite={newSite}
@@ -453,7 +453,7 @@ export default function LocationSettings() {
                     existingSites={sites}
                     regions={regions}
                     areaManagerCandidates={areaManagerCandidates}
-                    canAssignAreaManager={canAssignAreaManager}
+                    canAssignAreaManager={canManageFacilityOperations}
                     warehouseManagerCandidates={warehouseManagerCandidates}
                 />
 

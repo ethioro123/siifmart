@@ -42,7 +42,7 @@ export function LiveCustodyCapture({ stage, referenceId, onCaptured, t }: Props)
   const [reason, setReason] = useState<CustodyRejectionReason>('seal_broken');
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
-  const [complete, setComplete] = useState(false);
+  const [captureResult, setCaptureResult] = useState<{ distanceM: number | null } | null>(null);
   const custody = useCustodyEvidence(stage, referenceId);
   const busy = custody.begin.isPending || custody.finish.isPending;
 
@@ -50,7 +50,7 @@ export function LiveCustodyCapture({ stage, referenceId, onCaptured, t }: Props)
   useEffect(() => stop, []);
 
   const open = async () => {
-    setMessage(''); setComplete(false); setChallenge(null); stop();
+    setMessage(''); setCaptureResult(null); setChallenge(null); stop();
     onCaptured('', 'accepted');
     try {
       const next = await custody.begin.mutateAsync();
@@ -73,7 +73,7 @@ export function LiveCustodyCapture({ stage, referenceId, onCaptured, t }: Props)
         accuracyM: position.coords.accuracy, outcome,
         rejectionReason: outcome === 'rejected' ? reason : undefined, notes
       });
-      stop(); setComplete(true); onCaptured(result.evidenceId, result.outcome);
+      stop(); setCaptureResult(result); onCaptured(result.evidenceId, result.outcome);
     } catch (error) {
       logger.error('LiveCustodyCapture', 'Protected capture failed', error as Error);
       stop(); setChallenge(null); onCaptured('', outcome);
@@ -87,10 +87,11 @@ export function LiveCustodyCapture({ stage, referenceId, onCaptured, t }: Props)
       <div><h4 className="font-semibold text-[var(--theme-text-primary)]">{t('warehouse.custodyLiveCapture')}</h4>
         <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.custodyLiveCaptureNote')}</p></div>
     </div>
-    {!challenge && !complete && <button type="button" onClick={() => void open()} disabled={busy}
+    {!challenge && !captureResult && <button type="button" onClick={() => void open()} disabled={busy}
       className="ui-action ui-action--primary min-h-11 w-full"><Camera size={17} />{t('warehouse.custodyOpenCamera')}</button>}
-    {challenge && !complete && <>
-      <video ref={videoRef} playsInline muted className="w-full max-h-64 rounded-xl bg-black object-cover" aria-label={t('warehouse.custodyCameraPreview')} />
+    <video ref={videoRef} playsInline muted className={challenge && !captureResult ? 'w-full max-h-64 rounded-xl bg-black object-cover' : 'hidden'}
+      aria-label={t('warehouse.custodyCameraPreview')} />
+    {challenge && !captureResult && <>
       <div className="grid sm:grid-cols-2 gap-3">
         <label className="text-sm space-y-1"><span>{t('warehouse.custodyInspectionOutcome')}</span>
           <select value={outcome} onChange={e => setOutcome(e.target.value as 'accepted' | 'rejected')} className="ui-input w-full min-h-11">
@@ -107,9 +108,9 @@ export function LiveCustodyCapture({ stage, referenceId, onCaptured, t }: Props)
         {busy ? <Loader2 size={17} className="animate-spin" /> : <MapPin size={17} />}{t('warehouse.custodyCaptureAndVerify')}
       </button>
     </>}
-    {complete && <div role="status" className="flex items-center gap-2 text-sm text-[var(--theme-status-success-text)]">
-      <CheckCircle2 size={18} />{t('warehouse.custodyVerified')}
-      <button type="button" onClick={() => { setChallenge(null); setComplete(false); onCaptured('', 'accepted'); }} className="ui-action ui-action--ghost ml-auto min-h-11"><RotateCcw size={16} />{t('warehouse.custodyRetake')}</button>
+    {captureResult && <div role="status" className="flex items-center gap-2 text-sm text-[var(--theme-status-success-text)]">
+      <CheckCircle2 size={18} />{t(captureResult.distanceM === null ? 'warehouse.custodyCaptureWithoutBoundary' : 'warehouse.custodyVerified')}
+      <button type="button" onClick={() => { setChallenge(null); setCaptureResult(null); onCaptured('', 'accepted'); }} className="ui-action ui-action--ghost ml-auto min-h-11"><RotateCcw size={16} />{t('warehouse.custodyRetake')}</button>
     </div>}
     {message && <p role="alert" className="text-sm text-[var(--theme-status-danger-text)]">{message}</p>}
   </section>;

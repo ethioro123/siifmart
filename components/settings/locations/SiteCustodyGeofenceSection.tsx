@@ -13,19 +13,20 @@ interface SiteCustodyGeofenceSectionProps {
 export function SiteCustodyGeofenceSection({ siteId, country }: SiteCustodyGeofenceSectionProps) {
     const { language } = useLanguage();
     const { query, save } = useSiteCustodyGeofence(siteId, country);
-    const [draft, setDraft] = useState<{ latitude: string; longitude: string; tolerance: string }>();
+    const [draft, setDraft] = useState<{ enabled: boolean; latitude: string; longitude: string; tolerance: string }>();
     const text = (key: keyof typeof custody) => custody[key][language];
+    const configured = query.data?.custody_latitude != null && query.data?.custody_longitude != null;
     const current = draft ?? {
+        enabled: configured,
         latitude: query.data?.custody_latitude?.toString() ?? '',
         longitude: query.data?.custody_longitude?.toString() ?? '',
         tolerance: query.data?.custody_geofence_tolerance_m.toString() ?? '150'
     };
-    const parsed = custodyGeofenceSchema.safeParse({
+    const parsed = custodyGeofenceSchema.safeParse(current.enabled ? {
         latitude: current.latitude.trim() ? Number(current.latitude) : NaN,
         longitude: current.longitude.trim() ? Number(current.longitude) : NaN,
         tolerance: current.tolerance.trim() ? Number(current.tolerance) : NaN
-    });
-    const configured = query.data?.custody_latitude != null && query.data?.custody_longitude != null;
+    } : { latitude: null, longitude: null, tolerance: null });
 
     return (
         <section className="ui-card p-4 space-y-3" aria-labelledby="site-custody-geofence-title">
@@ -45,9 +46,17 @@ export function SiteCustodyGeofenceSection({ siteId, country }: SiteCustodyGeofe
             ) : (
                 <>
                     <p className="text-sm text-[var(--theme-text-secondary)]">
-                        {text(configured ? 'custodyGeofenceConfigured' : 'custodyGeofencePending')}
+                        {text(current.enabled ? 'custodyGeofenceConfigured' : 'custodyGeofencePending')}
                     </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label className="flex min-h-11 items-center gap-2 text-sm">
+                        <input type="checkbox" checked={current.enabled} disabled={save.isPending}
+                            onChange={event => {
+                                save.reset();
+                                setDraft({ ...current, enabled: event.target.checked });
+                            }} />
+                        {text('custodyGeofenceEnable')}
+                    </label>
+                    {current.enabled && <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {([
                             ['latitude', 'custodyGeofenceLatitude', -90, 90, 'any'],
                             ['longitude', 'custodyGeofenceLongitude', -180, 180, 'any'],
@@ -64,16 +73,16 @@ export function SiteCustodyGeofenceSection({ siteId, country }: SiteCustodyGeofe
                                     }} />
                             </label>
                         ))}
-                    </div>
+                    </div>}
                     <button type="button" className="ui-action ui-action--secondary min-h-11 flex gap-2 items-center"
-                        disabled={!parsed.success || !draft || save.isPending}
+                        disabled={!parsed.success || !draft || (!configured && !current.enabled) || save.isPending}
                         onClick={() => {
                             if (parsed.success) save.mutate(parsed.data, { onSuccess: () => setDraft(undefined) });
                         }}>
                         <Save size={16} aria-hidden="true" />
                         {text(save.isPending ? 'custodyGeofenceSaving' : 'custodyGeofenceSave')}
                     </button>
-                    {save.isSuccess && <p role="status" className="text-sm text-[var(--theme-status-success-text)]">{text('custodyGeofenceSaved')}</p>}
+                    {save.isSuccess && <p role="status" className="text-sm text-[var(--theme-status-success-text)]">{text(configured ? 'custodyGeofenceSaved' : 'custodyGeofenceCleared')}</p>}
                     {save.isError && <p role="alert" className="text-sm text-[var(--theme-status-danger-text)]">{text('custodyGeofenceSaveFailed')}</p>}
                 </>
             )}

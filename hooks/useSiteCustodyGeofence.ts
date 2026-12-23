@@ -10,11 +10,7 @@ export function useSiteCustodyGeofence(siteId: string, country: string) {
     });
     const save = useMutation({
         mutationFn: (input: CustodyGeofence) => siteCustodyGeofenceService.save(siteId, input),
-        onSuccess: values => client.setQueryData(queryKey, {
-            custody_latitude: values.latitude,
-            custody_longitude: values.longitude,
-            custody_geofence_tolerance_m: values.tolerance
-        })
+        onSuccess: () => client.invalidateQueries({ queryKey, exact: true })
     });
     return { query, save };
 }

@@ -9,7 +9,7 @@ const challengeSchema = z.object({
   challengeId: z.string().uuid(), objectPath: z.string().min(10), expiresAt: z.string(), serverTime: z.string()
 });
 const evidenceSchema = z.object({
-  evidenceId: z.string().uuid(), capturedAt: z.string(), distanceM: z.number(), outcome: z.enum(['accepted', 'rejected'])
+  evidenceId: z.string().uuid(), capturedAt: z.string(), distanceM: z.number().nullable(), outcome: z.enum(['accepted', 'rejected'])
 });
 const pinStatusSchema = z.object({ configured: z.boolean() });
 
@@ -19,7 +19,7 @@ export interface CustodyEvidenceResult extends z.infer<typeof evidenceSchema> {}
 export const custodyEvidenceService = {
   async begin(stage: CustodyStage, referenceId: string): Promise<CustodyChallenge> {
     z.string().uuid().parse(referenceId);
-    const { data, error } = await supabase.rpc('begin_custody_capture', { p_stage: stage, p_reference: referenceId });
+    const { data, error } = await supabase.rpc('begin_optional_location_custody_capture', { p_stage: stage, p_reference: referenceId });
     if (error) throw error;
     return challengeSchema.parse(data);
   },
@@ -32,7 +32,7 @@ export const custodyEvidenceService = {
       contentType: input.image.type || 'image/webp', upsert: false, cacheControl: '3600'
     });
     if (upload.error) throw upload.error;
-    const { data, error } = await supabase.rpc('complete_custody_capture', {
+    const { data, error } = await supabase.rpc('complete_optional_location_custody_capture', {
       p_challenge: input.challenge.challengeId,
       p_object_path: input.challenge.objectPath,
       p_latitude: input.latitude,
