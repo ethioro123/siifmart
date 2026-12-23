@@ -1,22 +1,22 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Camera, CheckCircle2, Loader2, MapPin, RotateCcw } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { AlertTriangle, Camera, CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
 import { useCustodyEvidence } from '../../../hooks/useCustodyEvidence';
-import type { CustodyChallenge, CustodyRejectionReason } from '../../../services/custody-evidence.service';
+import type { CustodyChallenge, CustodyEvidenceResult, CustodyOutcome, CustodyRejectionReason } from '../../../services/custody-evidence.service';
 import { logger } from '../../../utils/logger';
 
 interface Props {
   stage: 'warehouse_receiving' | 'store_transfer'; referenceId: string;
-  onCaptured: (evidenceId: string, outcome: 'accepted' | 'rejected') => void;
+  onCaptured: (evidenceId: string, outcome: CustodyOutcome) => void;
   t: (key: string) => string;
 }
 
-const reasonKeys: Array<{ value: CustodyRejectionReason; key: string }> = [
-  { value: 'counterfeit', key: 'warehouse.custodyCounterfeit' },
-  { value: 'short_weight', key: 'warehouse.custodyShortWeight' },
-  { value: 'near_expiry', key: 'warehouse.custodyNearExpiry' },
-  { value: 'seal_broken', key: 'warehouse.custodySealBroken' },
-  { value: 'other', key: 'warehouse.custodyOther' }
-];
+const reasonKeys: Record<CustodyRejectionReason, string> = {
+  counterfeit: 'warehouse.custodyCounterfeit',
+  short_weight: 'warehouse.custodyShortWeight',
+  near_expiry: 'warehouse.custodyNearExpiry',
+  seal_broken: 'warehouse.custodySealBroken',
+  other: 'warehouse.custodyOther'
+};
 
 function getPosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
@@ -25,92 +25,155 @@ function getPosition(): Promise<GeolocationPosition> {
 }
 
 function frameBlob(video: HTMLVideoElement): Promise<Blob> {
-  const maxWidth = 1280;
-  const scale = Math.min(1, maxWidth / Math.max(video.videoWidth, 1));
+  if (!video.videoWidth || !video.videoHeight) return Promise.reject(new Error('Camera frame is not ready'));
+  const scale = Math.min(1, 1280 / video.videoWidth);
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
   canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
-  canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext('2d');
+  if (!context) return Promise.reject(new Error('Camera frame could not be drawn'));
+  context.drawImage(video, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Camera frame could not be captured')), 'image/webp', 0.78));
 }
 
 export function LiveCustodyCapture({ stage, referenceId, onCaptured, t }: Props) {
+  const sectionId = useId();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const alive = useRef(false);
+  const acting = useRef(false);
+  const [activity, setActivity] = useState<'opening' | 'saving' | null>(null);
   const [challenge, setChallenge] = useState<CustodyChallenge | null>(null);
-  const [outcome, setOutcome] = useState<'accepted' | 'rejected'>('accepted');
-  const [reason, setReason] = useState<CustodyRejectionReason>('seal_broken');
+  const [outcome, setOutcome] = useState<CustodyOutcome>('accepted');
+  const [reason, setReason] = useState<CustodyRejectionReason | ''>('');
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
-  const [captureResult, setCaptureResult] = useState<{ distanceM: number | null } | null>(null);
+  const [result, setResult] = useState<CustodyEvidenceResult | null>(null);
   const custody = useCustodyEvidence(stage, referenceId);
-  const busy = custody.begin.isPending || custody.finish.isPending;
+  const busy = activity !== null;
 
-  const stop = () => { streamRef.current?.getTracks().forEach(track => track.stop()); streamRef.current = null; };
-  useEffect(() => stop, []);
+  const stop = () => {
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  };
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; stop(); };
+  }, []);
 
   const open = async () => {
-    setMessage(''); setCaptureResult(null); setChallenge(null); stop();
+    if (acting.current) return;
+    acting.current = true;
+    setActivity('opening');
+    setMessage('');
+    setResult(null);
     onCaptured('', 'accepted');
+    let started = false;
     try {
       const next = await custody.begin.mutateAsync();
+      if (!alive.current) return;
+      started = true;
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
-      streamRef.current = stream; setChallenge(next);
-      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play(); }
+      if (!alive.current || !videoRef.current) { stream.getTracks().forEach(track => track.stop()); return; }
+      streamRef.current = stream;
+      videoRef.current.srcObject = stream;
+      setChallenge(next);
+      await videoRef.current.play();
     } catch (error) {
       logger.error('LiveCustodyCapture', 'Could not start protected capture', error as Error);
-      setMessage(t('warehouse.custodyCameraFailed'));
+      stop();
+      if (alive.current) {
+        setChallenge(null);
+        setMessage(t(started ? 'warehouse.custodyCameraFailed' : 'warehouse.custodyStartFailed'));
+      }
+    } finally {
+      acting.current = false;
+      if (alive.current) setActivity(null);
     }
   };
 
   const capture = async () => {
-    if (!challenge || !videoRef.current || busy) return;
+    if (!challenge || !videoRef.current || acting.current || (outcome === 'rejected' && !reason)) return;
+    acting.current = true;
+    setActivity('saving');
     setMessage('');
     try {
       const [image, position] = await Promise.all([frameBlob(videoRef.current), getPosition()]);
-      const result = await custody.finish.mutateAsync({
+      if (!alive.current) return;
+      const saved = await custody.finish.mutateAsync({
         challenge, image, latitude: position.coords.latitude, longitude: position.coords.longitude,
         accuracyM: position.coords.accuracy, outcome,
-        rejectionReason: outcome === 'rejected' ? reason : undefined, notes
+        rejectionReason: outcome === 'rejected' && reason ? reason : undefined, notes
       });
-      stop(); setCaptureResult(result); onCaptured(result.evidenceId, result.outcome);
+      if (!alive.current) return;
+      setResult(saved);
+      onCaptured(saved.evidenceId, saved.outcome);
     } catch (error) {
       logger.error('LiveCustodyCapture', 'Protected capture failed', error as Error);
-      stop(); setChallenge(null); onCaptured('', outcome);
-      setMessage(t('warehouse.custodyCaptureFailed'));
+      if (alive.current) setMessage(t('warehouse.custodyCaptureFailed'));
+    } finally {
+      stop();
+      acting.current = false;
+      if (alive.current) { setChallenge(null); setActivity(null); }
     }
   };
 
-  return <section className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-4 space-y-3">
-    <div className="flex items-start gap-3">
-      <Camera size={20} aria-hidden="true" className="mt-0.5 text-[var(--theme-accent)]" />
-      <div><h4 className="font-semibold text-[var(--theme-text-primary)]">{t('warehouse.custodyLiveCapture')}</h4>
-        <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.custodyLiveCaptureNote')}</p></div>
+  const rejected = result?.outcome === 'rejected';
+  const buttonClass = 'ui-action ui-action--primary min-h-12 w-full justify-center whitespace-normal';
+  return <section aria-labelledby={`${sectionId}-heading`} className="ui-card min-w-0 space-y-4 p-4">
+    <div className="flex items-center gap-2">
+      <Camera size={19} aria-hidden="true" className="shrink-0 text-[var(--theme-accent)]" />
+      <h4 id={`${sectionId}-heading`} className="font-semibold text-[var(--theme-text-primary)]">{t('warehouse.custodyLiveCapture')}</h4>
     </div>
-    {!challenge && !captureResult && <button type="button" onClick={() => void open()} disabled={busy}
-      className="ui-action ui-action--primary min-h-11 w-full"><Camera size={17} />{t('warehouse.custodyOpenCamera')}</button>}
-    <video ref={videoRef} playsInline muted className={challenge && !captureResult ? 'w-full max-h-64 rounded-xl bg-black object-cover' : 'hidden'}
-      aria-label={t('warehouse.custodyCameraPreview')} />
-    {challenge && !captureResult && <>
-      <div className="grid sm:grid-cols-2 gap-3">
-        <label className="text-sm space-y-1"><span>{t('warehouse.custodyInspectionOutcome')}</span>
-          <select value={outcome} onChange={e => setOutcome(e.target.value as 'accepted' | 'rejected')} className="ui-input w-full min-h-11">
-            <option value="accepted">{t('warehouse.custodyAccepted')}</option><option value="rejected">{t('warehouse.custodyRejected')}</option>
-          </select></label>
-        {outcome === 'rejected' && <label className="text-sm space-y-1"><span>{t('warehouse.custodyRejectionReason')}</span>
-          <select value={reason} onChange={e => setReason(e.target.value as CustodyRejectionReason)} className="ui-input w-full min-h-11">
-            {reasonKeys.map(item => <option key={item.value} value={item.value}>{t(item.key)}</option>)}
-          </select></label>}
-      </div>
-      <label className="text-sm space-y-1 block"><span>{t('warehouse.custodyNotes')}</span>
-        <textarea value={notes} onChange={e => setNotes(e.target.value)} maxLength={1200} rows={2} className="ui-input w-full" /></label>
-      <button type="button" onClick={() => void capture()} disabled={busy} className="ui-action ui-action--primary min-h-11 w-full">
-        {busy ? <Loader2 size={17} className="animate-spin" /> : <MapPin size={17} />}{t('warehouse.custodyCaptureAndVerify')}
+    {!challenge && !result && <>
+      <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.custodyLiveCaptureNote')}</p>
+      <button type="button" onClick={() => void open()} disabled={busy} className={buttonClass}>
+        {activity === 'opening' && <Loader2 aria-hidden="true" size={17} className="animate-spin" />}
+        {t(activity === 'opening' ? 'warehouse.custodyOpeningCamera' : message ? 'warehouse.custodyRetryCamera' : 'warehouse.custodyOpenCamera')}
       </button>
     </>}
-    {captureResult && <div role="status" className="flex items-center gap-2 text-sm text-[var(--theme-status-success-text)]">
-      <CheckCircle2 size={18} />{t(captureResult.distanceM === null ? 'warehouse.custodyCaptureWithoutBoundary' : 'warehouse.custodyVerified')}
-      <button type="button" onClick={() => { setChallenge(null); setCaptureResult(null); onCaptured('', 'accepted'); }} className="ui-action ui-action--ghost ml-auto min-h-11"><RotateCcw size={16} />{t('warehouse.custodyRetake')}</button>
+    <video ref={videoRef} playsInline muted hidden={!challenge} className={challenge ? 'aspect-video max-h-56 w-full rounded-xl bg-black object-contain' : 'hidden'}
+      aria-label={t('warehouse.custodyCameraPreview')} />
+    {challenge && <fieldset disabled={busy} className="min-w-0 space-y-3">
+      <legend className="mb-2 text-sm font-semibold">{t('warehouse.custodyInspectionOutcome')}</legend>
+      <div className="grid grid-cols-1 gap-2 min-[370px]:grid-cols-2">
+        {(['accepted', 'rejected'] as const).map(value => <label key={value}
+          className={`flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium ${outcome === value ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-muted)]' : 'border-[var(--theme-border)]'}`}>
+          <input type="radio" name={`${sectionId}-outcome`} checked={outcome === value} onChange={() => setOutcome(value)}
+            className="size-4 shrink-0 accent-[var(--theme-accent)]" />
+          {t(value === 'accepted' ? 'warehouse.custodyAcceptDelivery' : 'warehouse.custodyRejectDelivery')}
+        </label>)}
+      </div>
+      {outcome === 'rejected' && <label className="block space-y-1 text-sm">
+        <span>{t('warehouse.custodyRejectionReason')}</span>
+        <select value={reason} onChange={event => setReason(event.target.value as CustodyRejectionReason | '')} className="ui-input min-h-12 w-full">
+          <option value="" disabled>{t('warehouse.custodyChooseReason')}</option>
+          {Object.entries(reasonKeys).map(([value, key]) => <option key={value} value={value}>{t(key)}</option>)}
+        </select>
+      </label>}
+      <details className="text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 text-[var(--theme-text-secondary)]">{t('warehouse.custodyNotes')}</summary>
+        <textarea aria-label={t('warehouse.custodyNotes')} value={notes} onChange={event => setNotes(event.target.value)}
+          maxLength={1200} rows={2} className="ui-input w-full" />
+      </details>
+      <button type="button" onClick={() => void capture()} disabled={outcome === 'rejected' && !reason} className={buttonClass}>
+        {activity === 'saving' ? <Loader2 aria-hidden="true" size={17} className="animate-spin" /> : <Camera aria-hidden="true" size={17} />}
+        {t(activity === 'saving' ? 'warehouse.custodySavingPhoto' : outcome === 'rejected' ? 'warehouse.custodySaveRejectionPhoto' : 'warehouse.custodyTakePhoto')}
+      </button>
+    </fieldset>}
+    {result && <div className="space-y-2">
+      <div role="status" className={`flex items-start gap-2 text-sm ${rejected ? 'text-[var(--theme-status-warning-text)]' : 'text-[var(--theme-status-success-text)]'}`}>
+        {rejected ? <AlertTriangle size={18} aria-hidden="true" className="shrink-0" /> : <CheckCircle2 size={18} aria-hidden="true" className="shrink-0" />}
+        <div className="space-y-1">
+          <p className="font-semibold">{t(rejected ? 'warehouse.custodyRejectionSaved' : 'warehouse.custodyPhotoSaved')}</p>
+          {!rejected && stage === 'warehouse_receiving' && <p>{t('warehouse.custodySaveReceiptNext')}</p>}
+          {!rejected && result.distanceM === null && <p className="text-[var(--theme-text-secondary)]">{t('warehouse.custodyCaptureWithoutBoundary')}</p>}
+        </div>
+      </div>
+      {!rejected && <button type="button" onClick={() => void open()} className="ui-action ui-action--secondary min-h-11">
+        <RotateCcw size={16} aria-hidden="true" />{t('warehouse.custodyRetake')}
+      </button>}
     </div>}
     {message && <p role="alert" className="text-sm text-[var(--theme-status-danger-text)]">{message}</p>}
   </section>;
