@@ -1,5 +1,5 @@
 import React from 'react';
-import { Printer, CheckCircle, ShieldCheck, Tag, Box, Loader2, Calendar, AlertTriangle } from 'lucide-react';
+import { Printer, ShieldCheck } from 'lucide-react';
 import { SplitVariant } from '../ReceiveSplitCard';
 import { PurchaseOrder } from '../../../../types';
 import { LiveCustodyCapture } from '../../custody/LiveCustodyCapture';
@@ -48,12 +48,21 @@ export const Step3ReceiveHandover: React.FC<Step3ReceiveHandoverProps> = ({
                         {t('warehouse.countedNotSaved', { count: totalScanned }) || `${totalScanned} Counted · Not saved`}
                     </span>
                 </div>
+            </div>
 
-                {/* Splits Summary Grid */}
+            <LiveCustodyCapture
+                key={splitReceivingPO.id}
+                stage="warehouse_receiving"
+                referenceId={splitReceivingPO.id}
+                onCaptured={onCustodyCaptured}
+                t={t}
+            />
+
+            <details className="ui-card p-4">
+                <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[var(--theme-text-primary)]">
+                    {t('warehouse.recordedSplitsTitle')}
+                </summary>
                 <div className="space-y-2">
-                    <span className="text-sm font-medium  text-[var(--theme-text-secondary)] block mb-1">
-                        {t('warehouse.recordedSplitsTitle') || 'Recorded Pallet / Lot Splits'}
-                    </span>
                     {splitVariants.map((v, i) => (
                         <div
                             key={v.id || i}
@@ -90,19 +99,9 @@ export const Step3ReceiveHandover: React.FC<Step3ReceiveHandoverProps> = ({
                         </div>
                     ))}
                 </div>
-            </div>
+            </details>
 
-            <LiveCustodyCapture
-                stage="warehouse_receiving"
-                referenceId={splitReceivingPO.id}
-                onCaptured={onCustodyCaptured}
-                t={t}
-            />
-
-            {/* Print and Confirmation Actions Card */}
-            <div className="ui-card p-4 md:p-6 shadow-sm space-y-4">
-
-
+            <div className="ui-card p-4">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <button
                         type="button"
@@ -113,8 +112,6 @@ export const Step3ReceiveHandover: React.FC<Step3ReceiveHandoverProps> = ({
                         <Printer size={18} className="text-[var(--theme-accent)]" />
                         <span>{t('warehouse.printPalletAndIntakeLabels') || 'Print Pallet & Intake Labels'}</span>
                     </button>
-
-
                 </div>
             </div>
         </div>

@@ -45,7 +45,14 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
     const [captureRejected, setCaptureRejected] = React.useState(false);
     const [pin, setPin] = React.useState('');
     const [confirmPin, setConfirmPin] = React.useState('');
-    const [pinMessage, setPinMessage] = React.useState('');
+    const [pinMessage, setPinMessage] = React.useState('');    const clearPin = () => { setPin(''); setConfirmPin(''); setPinMessage(''); };
+
+    React.useEffect(() => {
+        setEvidenceId('');
+        setCaptureRejected(false);
+        clearPin();
+    }, [isOpen, activeTransferJob.id]);
+
 
     if (!isOpen) return null;
 
@@ -66,6 +73,7 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
     };
 
     const configurePin = async () => {
+        if (!evidenceId || custody.pinStatus.data !== false) return;
         setPinMessage('');
         if (!/^\d{4}$/.test(pin) || pin !== confirmPin) {
             setPinMessage(t('warehouse.custodyPinMismatch'));
@@ -192,23 +200,25 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
                     )}
 
                     <LiveCustodyCapture
+                        key={activeTransferJob.id}
                         stage="store_transfer"
                         referenceId={activeTransferJob.id}
                         onCaptured={(savedEvidenceId, outcome) => {
-                            setCaptureRejected(outcome === 'rejected');
+                            clearPin();
+                            setCaptureRejected(Boolean(savedEvidenceId) && outcome === 'rejected');
                             setEvidenceId(outcome === 'accepted' ? savedEvidenceId : '');
                         }}
                         t={t}
                     />
 
-                    <section className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-4 space-y-3">
+                    {evidenceId && <section className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-4 space-y-3">
                         <h4 className="font-semibold text-[var(--theme-text-primary)]">{t('warehouse.custodyAcceptancePin')}</h4>
                         <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.custodyAcceptancePinNote')}</p>
-                        <label className="text-sm space-y-1 block"><span>{custody.pinStatus.data ? t('warehouse.custodyEnterPin') : t('warehouse.custodyCreatePin')}</span>
+                        {custody.pinStatus.data !== undefined && <label className="text-sm space-y-1 block"><span>{custody.pinStatus.data ? t('warehouse.custodyEnterPin') : t('warehouse.custodyCreatePin')}</span>
                             <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoComplete="off"
                                 value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, '').slice(0, 4))}
                                 className="ui-input w-full min-h-11 font-mono tracking-[0.5em]" />
-                        </label>
+                        </label>}
                         {custody.pinStatus.data === false && <>
                             <label className="text-sm space-y-1 block"><span>{t('warehouse.custodyConfirmPin')}</span>
                                 <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoComplete="off"
@@ -219,13 +229,19 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
                                 className="ui-action ui-action--secondary min-h-11 w-full">{t('warehouse.custodySavePin')}</button>
                         </>}
                         {custody.pinStatus.isLoading && <p role="status" className="text-sm">{t('warehouse.custodyCheckingPin')}</p>}
+                        {custody.pinStatus.isError && <div className="space-y-2">
+                            <p role="alert" className="text-sm">{t('warehouse.custodyPinStatusFailed')}</p>
+                            <button type="button" className="ui-action ui-action--secondary min-h-11" onClick={() => void custody.pinStatus.refetch()}>
+                                {t('warehouse.custodyGeofenceRetry')}
+                            </button>
+                        </div>}
                         {pinMessage && <p role="status" className="text-sm">{pinMessage}</p>}
-                    </section>
+                    </section>}
 
                 </div>
 
                 {/* Footer Actions */}
-                <div className="p-4 px-6 border-t border-[var(--theme-border)] flex items-center justify-between gap-3 bg-[var(--theme-bg-subtle)]">
+                <div className="p-3 sm:px-6 border-t border-[var(--theme-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--theme-bg-subtle)]">
                     <button
                         onClick={onClose}
                         disabled={isSubmitting}
@@ -236,7 +252,7 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
                     <button
                         onClick={handleExecute}
                         disabled={isSubmitting || !evidenceId || captureRejected || custody.pinStatus.data !== true || !/^\d{4}$/.test(pin)}
-                        className={`min-h-[44px] flex-1 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-sm touch-manipulation ${!isSubmitting
+                        className={`min-h-[44px] flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation ${!isSubmitting
                             ? hasDiscrepancy
                                 ? 'bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)] active:scale-[0.99] cursor-pointer'
                                 : 'bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] active:scale-[0.99] cursor-pointer'

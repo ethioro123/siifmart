@@ -66,6 +66,15 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
     const [custodyEvidenceId, setCustodyEvidenceId] = useState('');
     const [custodyRejected, setCustodyRejected] = useState(false);
 
+    const changeStep = (next: ReceiveStep) => {
+        if (isSubmitting || localSubmitting) return;
+        if (step === 'HANDOVER' && next !== step) {
+            setCustodyEvidenceId('');
+            setCustodyRejected(false);
+        }
+        setStep(next);
+    };
+
     const scanOnlyHandlers = useScanOnly((val) => {
         if (activeVariantForScan) {
             setBarcodeInput(prev => ({ ...prev, [activeVariantForScan]: val }));
@@ -262,7 +271,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                 {/* Step Indicator */}
                 <ReceiveStepIndicator
                     currentStep={step}
-                    setStep={setStep}
+                    setStep={changeStep}
                     hasQuantityEntered={countsValid}
                     t={t}
                 />
@@ -315,7 +324,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                             isSubmitting={isSubmitting || localSubmitting}
                             onPrintLabels={handlePrintPalletLabels}
                             onCustodyCaptured={(evidenceId, outcome) => {
-                                setCustodyRejected(outcome === 'rejected');
+                                setCustodyRejected(Boolean(evidenceId) && outcome === 'rejected');
                                 setCustodyEvidenceId(outcome === 'accepted' ? evidenceId : '');
                             }}
                             t={t}
@@ -339,8 +348,8 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                             <button
                                 type="button"
                                 onClick={() => {
-                                    if (step === 'HANDOVER') setStep('QUALITY');
-                                    else if (step === 'QUALITY') setStep('INTAKE');
+                                    if (step === 'HANDOVER') changeStep('QUALITY');
+                                    else if (step === 'QUALITY') changeStep('INTAKE');
                                 }}
                                 className="min-h-[44px] px-4 md:px-5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] font-semibold text-xs  flex items-center gap-2 hover:border-[var(--theme-accent)]/30 transition-colors active:scale-95 cursor-pointer touch-manipulation"
                             >
@@ -354,7 +363,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                         {step === 'INTAKE' && (
                             <button
                                 type="button"
-                                onClick={() => setStep('QUALITY')}
+                                onClick={() => changeStep('QUALITY')}
                                 className="min-h-[44px] px-5 md:px-7 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 font-semibold text-xs md:text-sm  flex items-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer touch-manipulation"
                             >
                                 <span>{t('warehouse.startQualityAndCount') || 'Start Quality & Count'}</span>
@@ -366,7 +375,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                             <button
                                 type="button"
                                 disabled={!countsValid}
-                                onClick={() => setStep('HANDOVER')}
+                                onClick={() => changeStep('HANDOVER')}
                                 className={`min-h-[44px] px-5 md:px-7 rounded-xl font-semibold text-xs md:text-sm  flex items-center gap-2 shadow-sm transition-all touch-manipulation ${
                                     countsValid
                                         ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 cursor-pointer active:scale-95'
@@ -386,14 +395,8 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                                 disabled={isSubmitting || localSubmitting || !countsValid || !custodyEvidenceId || custodyRejected}
                                 className="min-h-[44px] px-6 md:px-8 rounded-xl bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-[var(--theme-text-primary)] font-bold text-xs md:text-sm flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer touch-manipulation disabled:opacity-50"
                             >
-                                {isSubmitting || localSubmitting ? (
-                                    <Loader2 size={16} className="animate-spin" />
-                                ) : (
-                                    <>
-                                        <Check size={18} />
-                                        <span>{t('warehouse.confirmAndCreatePutaway') || 'Confirm & Create Putaway'}</span>
-                                    </>
-                                )}
+                                {isSubmitting || localSubmitting ? <Loader2 size={16} aria-hidden="true" className="animate-spin" /> : <Check size={18} aria-hidden="true" />}
+                                <span>{t(isSubmitting || localSubmitting ? 'warehouse.custodyRecordingReceipt' : 'warehouse.custodySaveReceipt')}</span>
                             </button>
                         )}
                     </div>
