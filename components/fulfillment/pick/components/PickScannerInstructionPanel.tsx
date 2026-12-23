@@ -34,7 +34,7 @@ export const PickScannerInstructionPanel: React.FC<PickScannerInstructionPanelPr
         const targetLoc = currentItem?.location || currentProduct?.location || '';
         const scannedLocationBarcode = extractLocationBarcodeFromScan(inputVal);
         return (
-            <div className="text-center z-10 mb-2 sm:mb-6 w-full max-w-full px-2">
+            <div className="hidden sm:block text-center z-10 mb-6 w-full max-w-full px-2">
                 <div className="text-center mb-2 sm:mb-6">
                     <p className="text-[var(--theme-text-secondary)] text-sm sm:text-lg font-bold uppercase tracking-wider mb-2">
                         {t('warehouse.picking.goToSourceBay')}
@@ -100,7 +100,7 @@ export const PickScannerInstructionPanel: React.FC<PickScannerInstructionPanelPr
                     <button
                         type="button"
                         onClick={() => setShortPickMode(!shortPickMode)}
-                        className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors border flex items-center justify-center gap-1.5 mx-auto ${shortPickMode
+                        className={`min-h-11 px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors border flex items-center justify-center gap-1.5 mx-auto ${shortPickMode
                             ? 'bg-[var(--theme-status-warning-bg)] border-[var(--theme-status-warning-border)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]'
                             : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
                             }`}

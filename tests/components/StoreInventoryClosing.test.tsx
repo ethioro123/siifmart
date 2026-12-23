@@ -48,7 +48,10 @@ describe('Store inventory closing', () => {
         show({ ...base, status: 'completed', remaining: 0, items: [
             { ...product, sold: 8, expected: 22, counted: 20, shortage: 2, countState: 'none' },
         ] });
-        expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['8', '22', '20', '2']);
+        expect(screen.getAllByRole('cell').map((cell) => cell.lastChild?.textContent)).toEqual(['8', '22', '20', '2']);
+        expect(screen.getAllByRole('columnheader').map((heading) => heading.textContent)).toEqual([
+            'Product', 'Sold', 'Expected', 'Counted', 'Unexplained shortage',
+        ]);
         fireEvent.click(screen.getByRole('checkbox', { name: 'Show shortages only' }));
         expect(read).toHaveBeenLastCalledWith(expect.objectContaining({ siteId: 'store-et', country: 'ET' }), 'counter', 0, true);
         fireEvent.click(screen.getByRole('button', { name: 'Next' }));

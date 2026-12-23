@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PickScanner } from '../../components/fulfillment/pick/PickScanner';
+import { PutawayScanner } from '../../components/fulfillment/putaway/PutawayScanner';
+import { ReceiveHeader } from '../../components/fulfillment/receive/ReceiveHeader';
+import { StoreInventoryClosing } from '../../components/fulfillment/count/StoreInventoryClosing';
 import { PickHeader } from '../../components/fulfillment/pick/PickHeader';
 import { PickList } from '../../components/fulfillment/pick/PickList';
 import { PackHeader } from '../../components/fulfillment/pack/PackHeader';
@@ -91,6 +95,7 @@ const receiveOrder = { ...dockOrder, lineItems: [{ productId: product.id, produc
 
 function Harness() {
     const { t: localeT } = useLanguage();
+    const scanRef = React.useRef<HTMLInputElement>(null);
     const [mode, setMode] = useState<'Process' | 'History'>('Process');
     const [filter, setFilter] = useState<'all' | 'pending' | 'in-progress' | 'completed'>('all');
     const [search, setSearch] = useState('');
@@ -103,6 +108,10 @@ function Harness() {
     const view = new URLSearchParams(window.location.search).get('view');
     return (
         <main className="w-full min-w-0 p-2">
+            {view === 'receive-scan' && <><ReceiveHeader scanInputRef={scanRef} handleGlobalScan={setOpenedQueueJob} filteredReceiveOrders={[receiveOrder]} receiveSearch={search} setReceiveSearch={setSearch} viewMode={mode} setViewMode={setMode} t={localeT} isSubmitting={false} /><output data-opened-queue-job>{openedQueueJob}</output></>}
+            {view === 'pick-scan' && <PickScanner job={pickJob} currentItem={{ ...pickJob.lineItems[0], location: 'A-01-02' }} currentProduct={product} isProcessing={false} onClose={() => undefined} onScanLocation={() => undefined} onScanItem={async () => undefined} />}
+            {view === 'putaway-scan' && <PutawayScanner job={putawayJob} currentItem={putawayJob.lineItems[0]} currentProduct={product} allProducts={[product]} isProcessing={false} onClose={() => undefined} onScanLocation={() => undefined} onScanItem={async () => undefined} t={localeT} />}
+            {view === 'closing-report' && <QueryClientProvider client={new QueryClient()}><StoreInventoryClosing siteId="00000000-0000-4000-8000-000000000010" country="ET" viewerId="viewer" /></QueryClientProvider>}
             {view === 'pick' && <PickHeader pendingCount={3} inProgressCount={2} completedCount={1} viewMode={mode} setViewMode={setMode} t={t} pickSearch={search} setPickSearch={setSearch} />}
             {view === 'pick-list' && <><PickList filteredPickJobs={[pickJob]} paginatedPickJobs={[pickJob]} pickSortBy="priority" setPickSortBy={() => undefined} isPickSortDropdownOpen={false} setIsPickSortDropdownOpen={() => undefined} pickCurrentPage={1} setPickCurrentPage={() => undefined} pickJobsTotalPages={1} PICK_ITEMS_PER_PAGE={25} handleStartJob={job => setOpenedQueueJob(job.id)} sites={sites} employees={[]} t={localeT} /><output data-opened-queue-job>{openedQueueJob}</output></>}
             {view === 'pack' && <PackHeader viewMode={mode} setViewMode={setMode} packJobFilter={filter} setPackJobFilter={setFilter} isPackFilterDropdownOpen={filterOpen} setIsPackFilterDropdownOpen={setFilterOpen} packSortBy="priority" setPackSortBy={() => undefined} isPackSortDropdownOpen={false} setIsPackSortDropdownOpen={() => undefined} packSearch={search} setPackSearch={setSearch} t={t} filteredJobsCount={{ pending: 3, active: 2, completed: 1 }} />}

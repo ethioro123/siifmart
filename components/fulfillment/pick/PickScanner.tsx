@@ -276,7 +276,7 @@ export const PickScanner: React.FC<PickScannerProps> = ({
 
             if (finalQty < displayMax - 0.001) {
                 if (shortageReason.trim().length < 3) {
-                    setErrorMsg('Enter a shortage reason before saving a partial or zero pick.');
+                    setErrorMsg(t('warehouse.frontlineShortageRequired'));
                     setShowError(true);
                     return;
                 }
@@ -383,7 +383,7 @@ export const PickScanner: React.FC<PickScannerProps> = ({
                         getItemMeasureQty={getItemMeasureQty}
                         t={t}
                     />
-                    {currentItem&&<div className="mt-3 w-full max-w-2xl shrink-0"><PickLotVerification batch={currentItem.batchNumber ?? currentProduct?.batchNumber} expiry={currentItem.expiryDate ?? currentProduct?.expiryDate} location={currentItem.location} value={lotProof} onChange={setLotProof} disabled={step==='LOCATION'||isProcessing||isSubmitting}/></div>}
+                    {currentItem && step !== 'LOCATION' && <div className="mt-3 w-full max-w-2xl shrink-0"><PickLotVerification batch={currentItem.batchNumber ?? currentProduct?.batchNumber} expiry={currentItem.expiryDate ?? currentProduct?.expiryDate} location={currentItem.location} value={lotProof} onChange={setLotProof} disabled={isProcessing || isSubmitting}/></div>}
                     {onReportDiscrepancy && (
                         <button
                             type="button"
@@ -406,7 +406,6 @@ export const PickScanner: React.FC<PickScannerProps> = ({
                             setSelectedUnit={setSelectedUnit}
                             currentItem={currentItem}
                             currentProduct={currentProduct}
-                            isItemMatched={isItemMatched}
                             isStrictlyValid={isStrictlyValid}
                             isProcessing={isProcessing || isSubmitting || showSuccess}
                             handleScan={handleScan}

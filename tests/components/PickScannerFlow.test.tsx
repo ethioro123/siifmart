@@ -21,7 +21,7 @@ afterEach(()=>{cleanup();vi.restoreAllMocks();});
 beforeEach(()=>{let now=100000;vi.spyOn(Date,'now').mockImplementation(()=>now+=1000);vi.spyOn(window,'confirm').mockReturnValue(true);});
 const noStockButtonRegex = /No stock in this bay|warehouse\.picking\.noStockInBay/i;
 const scanBay=async()=>{
- const input=screen.getByRole('textbox',{name:'Scan barcode'});
+ const input=screen.getByRole('textbox',{name:'warehouse.frontlineLocationBarcode'});
  fireEvent.change(input,{target:{value:encodeLocation('A-01-01','1234')}});
  fireEvent.submit(input.closest('form')!);
  await waitFor(()=>expect(screen.getByRole('button',{name:noStockButtonRegex})).toBeTruthy());
@@ -34,7 +34,7 @@ describe('verified picking scanner',()=>{
   fireEvent.click(screen.getByRole('button',{name:noStockButtonRegex}));
   const qty=screen.getByRole('spinbutton');expect((qty as HTMLInputElement).value).toBe('0');
   fireEvent.submit(qty.closest('form')!);expect(save).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByRole('textbox',{name:'Shortage reason'}),{target:{value:'Bin physically empty'}});
+  fireEvent.change(screen.getByRole('textbox',{name:'warehouse.frontlineShortageReason'}),{target:{value:'Bin physically empty'}});
   fireEvent.submit(qty.closest('form')!);
   await waitFor(()=>expect(save).toHaveBeenCalledWith('',0,'Bin physically empty',{batch:'',expiry:'',verified:false}));
  });
@@ -42,6 +42,7 @@ describe('verified picking scanner',()=>{
   const {save}=setup();await scanBay();
   fireEvent.click(screen.getByRole('button',{name:noStockButtonRegex}));
   const qty=screen.getByRole('spinbutton');fireEvent.change(qty,{target:{value:'2'}});
+  expect(screen.queryByRole('textbox',{name:'warehouse.frontlineShortageReason'})).toBeNull();
   fireEvent.submit(qty.closest('form')!);
   await waitFor(()=>expect(screen.getByText('Scan the product before recording a positive quantity.')).toBeTruthy());
   expect(save).not.toHaveBeenCalled();

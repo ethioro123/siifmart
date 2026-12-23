@@ -12,7 +12,6 @@ import { logger } from '../../../utils/logger';
 import { PutawayScannerLocationCard } from './components/PutawayScannerLocationCard';
 import { PutawayScannerItemCard } from './components/PutawayScannerItemCard';
 import { PutawayScannerQuantityCard } from './components/PutawayScannerQuantityCard';
-import { PutawayScannerStatusOrb } from './components/PutawayScannerStatusOrb';
 import { PutawayScannerWarnings } from './components/PutawayScannerWarnings';
 import { PutawayScannerInputForm } from './components/PutawayScannerInputForm';
 import { resolveFulfillmentScanningPolicy } from '../../../utils/receivingPolicy';
@@ -347,50 +346,33 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
             {/* Main View Area */}
             <div className="flex-1 min-h-0 relative w-full overflow-x-hidden overflow-y-auto custom-scrollbar">
                 <div className="relative w-full min-w-0 min-h-full flex flex-col items-center justify-start p-3 sm:p-6 pb-6 max-w-lg mx-auto">
-                    {/* Mobile Pinned Scanner Bar: Always visible above keyboard and content on mobile */}
-                    <div className="md:hidden sticky top-0 z-30 w-full mb-3 bg-[var(--theme-bg-app)] pt-1 pb-1">
-                        <PutawayScannerInputForm
-                            step={step}
-                            inputVal={inputVal}
-                            setInputVal={setInputVal}
-                            currentItem={currentItem}
-                            inputRef={inputRef}
-                            scanOnlyHandlers={scanOnlyHandlers}
-                            awaitingOccupancyConfirmation={awaitingOccupancyConfirmation}
-                            awaitingMismatchConfirmation={awaitingMismatchConfirmation}
-                            isPlacementBlocked={isPlacementBlocked}
-                            conflictingOccupants={conflictingOccupants}
-                            isProcessing={isProcessing}
-                            showSuccess={showSuccess}
-                            isStrictlyValid={isStrictlyValid}
-                            handleScan={handleScan}
-                            targetLocation={targetLocation}
-                            targetLocationLabel={targetLocationLabel}
-                            sku={currentItem?.sku}
-                            t={t}
-                            isMobilePinned={true}
-                        />
-                    </div>
-
-                    {/* Status Orb */}
-                    <div className="hidden sm:block">
-                        <PutawayScannerStatusOrb
-                            showSuccess={showSuccess}
-                            showError={showError}
-                            step={step}
-                        />
-                    </div>
-
-                    <h1 className={`text-base sm:text-2xl md:text-3xl font-bold text-[var(--theme-text-primary)] text-center uppercase tracking-tight break-words mb-2 sm:mb-4 transition-colors ${isStrictlyValid ? 'text-[var(--theme-accent)]' : showError ? 'text-[var(--theme-status-danger-text)]' : ''}`}>
-                        {showSuccess ? (t('warehouse.putaway.success') || 'Success!') : showError ? (t('warehouse.putaway.scanError') || 'Scan Error') : step === 'LOCATION' ? (isStrictlyValid ? t('warehouse.putaway.confirmLocation') : t('warehouse.scanLocation')) : step === 'ITEM' ? t('warehouse.scanSkuToConfirm') : (t('warehouse.putaway.enterShelvedQuantity') || 'Enter Shelved Quantity')}
-                    </h1>
+                    <PutawayScannerInputForm
+                        step={step}
+                        inputVal={inputVal}
+                        setInputVal={setInputVal}
+                        currentItem={currentItem}
+                        inputRef={inputRef}
+                        scanOnlyHandlers={scanOnlyHandlers}
+                        awaitingOccupancyConfirmation={awaitingOccupancyConfirmation}
+                        awaitingMismatchConfirmation={awaitingMismatchConfirmation}
+                        isPlacementBlocked={isPlacementBlocked}
+                        conflictingOccupants={conflictingOccupants}
+                        isProcessing={isProcessing}
+                        showSuccess={showSuccess}
+                        isStrictlyValid={isStrictlyValid}
+                        handleScan={handleScan}
+                        targetLocation={targetLocation}
+                        targetLocationLabel={targetLocationLabel}
+                        sku={currentItem?.sku}
+                        t={t}
+                    />
 
                     {showSuccess ? (
-                        <div className="text-center mb-6 animate-in fade-in duration-200">
+                        <div role="status" className="text-center mb-6 animate-in fade-in duration-200">
                             <p className="text-[var(--theme-status-success-text)] text-sm sm:text-lg break-words font-bold uppercase tracking-wider">{successMsg}</p>
                         </div>
                     ) : showError ? (
-                        <div className="text-center mb-6 animate-in fade-in duration-200">
+                        <div role="alert" className="text-center mb-6 animate-in fade-in duration-200">
                             <p className="text-[var(--theme-status-danger-text)] text-sm sm:text-lg break-words font-bold uppercase tracking-wider">{errorMsg}</p>
                         </div>
                     ) : step === 'LOCATION' ? (
@@ -420,34 +402,6 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                         />
                     )}
 
-                    {/* Desktop Input Area */}
-                    <div className="hidden md:block w-full">
-                        <PutawayScannerInputForm
-                            step={step}
-                            inputVal={inputVal}
-                            setInputVal={setInputVal}
-                            currentItem={currentItem}
-                            inputRef={inputRef}
-                            scanOnlyHandlers={scanOnlyHandlers}
-                            awaitingOccupancyConfirmation={awaitingOccupancyConfirmation}
-                            awaitingMismatchConfirmation={awaitingMismatchConfirmation}
-                            isPlacementBlocked={isPlacementBlocked}
-                            conflictingOccupants={conflictingOccupants}
-                            isProcessing={isProcessing}
-                            showSuccess={showSuccess}
-                            isStrictlyValid={isStrictlyValid}
-                            handleScan={handleScan}
-                            targetLocation={targetLocation}
-                            targetLocationLabel={targetLocationLabel}
-                            sku={currentItem?.sku}
-                            t={t}
-                            isMobilePinned={false}
-                        />
-                    </div>
-
-                    <p className="mt-8 text-[var(--theme-text-secondary)] text-[11px] font-medium font-mono uppercase tracking-widest text-center">
-                        {t('warehouse.putaway.warehouseScannerActiveMode') || 'Warehouse Scanner / Active Mode'}
-                    </p>
                 </div>
             </div>
         </div>

@@ -43,7 +43,8 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
 }) => {
     const { activeSite } = useData();
 
-    const handleSubmit = () => {
+    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
         if (isSubmitting) return;
         const val = receiveSearch.trim();
         if (val) {
@@ -72,7 +73,7 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                 </div>
 
                 {/* Unified Smart Scan & Search Bar */}
-                <div className="flex min-w-0 gap-1.5 sm:gap-3 mb-2 sm:mb-3">
+                <form onSubmit={handleSubmit} className="flex min-w-0 items-stretch gap-1.5 sm:gap-3 mb-2 sm:mb-3">
                     <div className="flex-1 min-w-0 relative group">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] pointer-events-none flex items-center">
                             <Scan size={16} className="text-[var(--theme-accent)] sm:w-5 sm:h-5" />
@@ -82,21 +83,15 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                             type="text"
                             value={receiveSearch}
                             onChange={(e) => setReceiveSearch(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                    handleSubmit();
-                                }
-                            }}
-                            aria-label={t('warehouse.scanBarcodeOrSku')}
-                            title={t('warehouse.scanBarcodeOrSku')}
-                            placeholder={t('warehouse.searchReceivePlaceholder') || 'Scan barcode / SKU, or search PO, supplier...'}
+                            aria-label={t('warehouse.frontlineDeliveryLookup')}
+                            placeholder={t('warehouse.frontlineDeliveryLookup')}
                             autoComplete="off"
-                            className="ui-input w-full min-h-13 pl-9 sm:pl-12 pr-10 text-base scroll-mt-20 scroll-mb-20"
+                            className="ui-input w-full min-h-13 pl-9 sm:pl-12 pr-12 text-base scroll-mt-20 scroll-mb-20"
                         />
                         {receiveSearch && (
                             <button
                                 type="button"
-                                onClick={() => setReceiveSearch('')}
+                                onClick={() => { setReceiveSearch(''); scanInputRef.current?.focus({ preventScroll: true }); }}
                                 className="absolute inset-y-0 right-1 flex items-center justify-center text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors cursor-pointer p-1 min-h-[44px] min-w-[44px] touch-manipulation"
                                 title={t('warehouse.clearSearch') || 'Clear search'}
                                 aria-label={t('warehouse.clearSearch') || 'Clear search'}
@@ -105,23 +100,12 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                             </button>
                         )}
                     </div>
-                    <button
-                        type="button"
-                        onClick={handleSubmit}
-                        disabled={isSubmitting || !receiveSearch.trim()}
-                        className="ui-action ui-action--primary min-h-13 min-w-[70px] sm:min-w-[90px] shrink-0 touch-manipulation cursor-pointer"
-                    >
-                        {isSubmitting ? (
-                            <Loader2 size={14} className="animate-spin" />
-                        ) : (
-                            <>
-                                <Scan size={14} className="shrink-0 sm:hidden" />
-                                <span className="hidden sm:inline">{t('warehouse.submitScan')}</span>
-                                <span className="sm:hidden">{t('warehouse.goScan')}</span>
-                            </>
-                        )}
+                    <button type="submit" disabled={isSubmitting || !receiveSearch.trim()}
+                        className="ui-action ui-action--primary min-h-13 max-w-[40%] shrink-0 whitespace-normal text-center">
+                        {isSubmitting && <Loader2 size={14} aria-hidden="true" className="shrink-0 animate-spin" />}
+                        {t(isSubmitting ? 'warehouse.frontlineFindingDelivery' : 'warehouse.frontlineFindDelivery')}
                     </button>
-                </div>
+                </form>
 
                 {/* Controls row */}
                 <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">

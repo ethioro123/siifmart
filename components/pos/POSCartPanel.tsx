@@ -71,7 +71,7 @@ export const POSCartPanel: React.FC = () => {
             <div className={`
                 fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col transition-transform duration-300 ease-out motion-reduce:transition-none
                 lg:static lg:w-[420px] xl:w-[440px] lg:bg-[var(--theme-bg-panel)] lg:rounded-3xl lg:h-full lg:z-auto lg:transform-none overflow-hidden isolate
-                ${showCart ? 'translate-y-0' : 'translate-y-full lg:translate-y-0'}
+                ${showCart ? 'visible translate-y-0' : 'invisible translate-y-full lg:visible lg:translate-y-0'}
             `}>
                 {/* Header */}
                 <div className="py-3 px-5 sm:px-6 bg-[var(--theme-bg-card)] flex items-center justify-between shrink-0">
@@ -315,6 +315,19 @@ export const POSCartPanel: React.FC = () => {
                         </div>
                     </div>
 
+                    <button
+                        type="button"
+                        onClick={() => {
+                            handleInitiatePayment();
+                            native.haptic();
+                        }}
+                        disabled={cart.length === 0}
+                        className="pos-terminal-control w-full min-h-[52px] sm:min-h-[56px] py-3 bg-[var(--theme-primary)] enabled:hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl flex items-center justify-center gap-2.5 transition-colors font-semibold text-base select-none border border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]"
+                    >
+                        <CreditCard size={20} />
+                        <span className="min-w-0 break-words">{t('pos.charge')} {CURRENCY_SYMBOL} {total.toLocaleString()}</span>
+                    </button>
+
                     {/* Quick Functions Bar: Hold, Clear, More */}
                     <div className="grid grid-cols-3 gap-2">
                         <button
@@ -377,20 +390,6 @@ export const POSCartPanel: React.FC = () => {
                             />
                         </div>
                     </div>
-
-                    {/* Big 1-Tap Initialize Payment Button */}
-                    <button
-                        type="button"
-                        onClick={() => {
-                            handleInitiatePayment();
-                            native.haptic();
-                        }}
-                        disabled={cart.length === 0}
-                        className="pos-terminal-control w-full min-h-[52px] sm:min-h-[56px] py-3 bg-[var(--theme-primary)] enabled:hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl flex items-center justify-center gap-2.5 transition-colors font-semibold text-base select-none border border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]"
-                    >
-                        <CreditCard size={20} />
-                        <span>{t('pos.charge')} {CURRENCY_SYMBOL} {total.toLocaleString()}</span>
-                    </button>
                 </div>
             </div>
 
@@ -403,13 +402,11 @@ export const POSCartPanel: React.FC = () => {
                             setShowCart(true);
                             native.haptic();
                         }}
-                        className="w-full min-h-14 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] p-3.5 rounded-2xl shadow-xl border border-transparent flex items-center justify-between font-bold transition-all  touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                        className="w-full min-h-14 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] px-3 py-2.5 rounded-xl shadow-md border border-transparent flex flex-wrap items-center justify-between gap-2 font-semibold transition-all  touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
-                        <div className="flex items-center gap-2.5">
-                            <div className="bg-[color-mix(in_srgb,var(--theme-overlay)_15%,transparent)] border border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] text-inherit px-2 py-0.5 rounded-lg text-xs font-bold">
-                                {totalItemCount} {totalItemCount === 1 ? t('pos.item') : t('pos.items')}
-                            </div>
-                            <span className="text-sm font-semibold">{t('pos.viewCart')}</span>
+                        <div className="min-w-0 text-start">
+                            <span className="block text-sm">{t('pos.viewCart')}</span>
+                            <span className="block text-xs">{totalItemCount} {totalItemCount === 1 ? t('pos.item') : t('pos.items')}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm font-bold tabular-nums">
                             <span>{CURRENCY_SYMBOL} {total.toLocaleString()}</span>

@@ -3,7 +3,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     ArrowLeft, Search, ArrowRight, X, Link,
-    RefreshCw, WifiOff, CloudOff, CheckCircle, Trophy, SlidersHorizontal, ScanBarcode, Store
+    RefreshCw, WifiOff, CloudOff, CheckCircle, Trophy, SlidersHorizontal, Store
 } from 'lucide-react';
 import { usePOS } from '../POSContext';
 import { useData } from '../../../contexts/DataContext';
@@ -83,15 +83,15 @@ export const POSHeader: React.FC<POSHeaderProps> = ({ setIsFilterPanelOpen, acti
                     <input
                         ref={searchInputRef}
                         type="text"
-                        aria-label={t('pos.searchProducts') || 'Search or scan products'}
-                        placeholder={t('pos.searchProducts') || 'Search products or scan barcode...'}
+                        aria-label={t('pos.searchProducts')}
+                        placeholder={t('pos.searchProducts')}
                         onFocus={(e) => {
                             const target = e.currentTarget;
                             setTimeout(() => {
                                 target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
                             }, 150);
                         }}
-                        className="bg-transparent border-none ml-2.5 flex-1 text-[var(--theme-text-primary)] outline-none placeholder-[var(--theme-text-muted)] font-medium text-sm min-w-0 tracking-tight scroll-mt-20 scroll-mb-20"
+                        className="bg-transparent border-none ml-2.5 flex-1 text-[var(--theme-text-primary)] outline-none placeholder-[var(--theme-text-secondary)] font-medium text-base min-w-0 tracking-tight scroll-mt-20 scroll-mb-20"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         onKeyDown={handleSearchKeyDown}
@@ -101,25 +101,15 @@ export const POSHeader: React.FC<POSHeaderProps> = ({ setIsFilterPanelOpen, acti
                             type="button"
                             onClick={() => {
                                 setSearchTerm('');
-                                if (searchInputRef.current) searchInputRef.current.value = '';
+                                searchInputRef.current?.focus({ preventScroll: true });
                             }}
                             className="ml-1.5 min-h-11 min-w-11 rounded-full hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
-                            aria-label="Clear Search"
+                            aria-label={t('pos.labelClearSearch')}
                         >
                             <X size={14} />
                         </button>
                     ) : null}
-                    {!searchTerm && (
-                        <div className="hidden sm:flex items-center gap-1.5">
-                            <div className="flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium text-[var(--theme-text-muted)] select-none">
-                                <ScanBarcode size={11} className="text-[var(--theme-status-info-text)]" />
-                                <span>{t('pos.scan')}</span>
-                            </div>
-                            <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-xs font-medium text-[var(--theme-text-muted)] select-none">
-                                <span>⌘</span><span>K</span>
-                            </div>
-                        </div>
-                    )}
+
                 </div>
 
                 {/* Unknown Barcode Alert */}

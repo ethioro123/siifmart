@@ -310,7 +310,6 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                         nextUnpackedItem={nextUnpackedItem}
                         job={job}
                         getProduct={getProduct}
-                        onResetToScan={step === 'CONFIRM_QTY' ? handleResetToScan : undefined}
                         unitLabel={unitLabel}
                     />
 
@@ -361,8 +360,8 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                                                 type="number"
                                                 inputMode="decimal"
                                                 pattern="[0-9]*"
-                                                aria-label={t('warehouse.confirmQty') || 'Confirm quantity'}
-                                                title={t('warehouse.confirmQty') || 'Confirm quantity'}
+                                                aria-label={t('warehouse.frontlinePackedQuantity')}
+                                                disabled={isProcessing || isSubmitting || showSuccess}
                                                 value={qtyVal}
                                                 onChange={(e) => setQtyVal(e.target.value)}
                                                 className="flex-1 min-w-0 bg-transparent py-2.5 px-3 text-center text-3xl sm:text-4xl font-mono tabular-nums font-bold text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)]/30 outline-none min-h-[58px] scroll-mt-20 scroll-mb-20"
@@ -403,8 +402,7 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                                     <input
                                         ref={inputRef}
                                         type="text"
-                                        aria-label={t('warehouse.scanBarcode') || 'Scan barcode'}
-                                        title={t('warehouse.scanBarcode') || 'Scan barcode'}
+                                        aria-label={t('warehouse.frontlineItemBarcode')}
                                         value={inputVal}
                                         onChange={(e) => setInputVal(e.target.value)}
                                         onKeyDown={scanOnlyHandlers.onKeyDown}
@@ -438,15 +436,15 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                                     className="px-3.5 py-3.5 min-h-[52px] sm:min-h-[56px] rounded-2xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-app)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shrink-0 transition-transform active:scale-[0.98] touch-manipulation cursor-pointer"
                                 >
                                     <ArrowLeft size={16} />
-                                    <span className="hidden xs:inline">{t('warehouse.packing.rescan') || 'Rescan'}</span>
+                                    <span>{t('warehouse.packing.rescan')}</span>
                                 </button>
                             )}
 
                             <button
                                 type={isFullyPacked ? 'button' : 'submit'}
                                 onClick={isFullyPacked ? onCompleteJob : undefined}
-                                disabled={(!isFullyPacked && step === 'SCAN' && !inputVal.trim()) || isProcessing || isSubmitting || showSuccess}
-                                className={`flex-1 py-3.5 px-3 min-h-[52px] sm:min-h-[56px] rounded-2xl flex items-center justify-center gap-2 transition-transform active:scale-[0.98] shadow-xs border relative z-30 font-bold text-sm md:text-base uppercase tracking-wider touch-manipulation cursor-pointer ${
+                                disabled={(!isFullyPacked && !(step === 'SCAN' ? inputVal.trim() : qtyVal.trim())) || isProcessing || isSubmitting || showSuccess}
+                                className={`flex-1 py-3.5 px-3 min-h-[52px] sm:min-h-[56px] rounded-2xl flex items-center justify-center gap-2 transition-transform active:scale-[0.98] shadow-xs border relative z-30 font-semibold text-sm md:text-base touch-manipulation cursor-pointer ${
                                     isProcessing || isSubmitting
                                         ? 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)]/60 cursor-not-allowed'
                                         : isFullyPacked
@@ -468,8 +466,8 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                                     : isFullyPacked
                                         ? (t('warehouse.packing.reviewCartonAndSeal') || 'Review carton & seal')
                                         : step === 'CONFIRM_QTY'
-                                            ? (t('warehouse.packing.confirmPackCaps') || 'CONFIRM PACK')
-                                            : t('warehouse.scanSkuToConfirm')}
+                                            ? t('warehouse.frontlineSavePackedQuantity')
+                                            : t('warehouse.frontlineCheckItem')}
                             </button>
                         </div>
                     </form>

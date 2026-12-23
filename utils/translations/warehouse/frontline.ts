@@ -1,0 +1,16 @@
+export const frontline = {
+    frontlineDeliveryLookup: { en: 'PO, supplier, or barcode', am: 'የግዢ ትዕዛዝ፣ አቅራቢ ወይም ባርኮድ', or: 'Ajaja bittaa, dhiyeessaa ykn baarkoodii' },
+    frontlineFindDelivery: { en: 'Find delivery', am: 'የደረሰ ዕቃ ፈልግ', or: 'Meeshaa geeffame barbaadi' },
+    frontlineFindingDelivery: { en: 'Finding delivery…', am: 'የደረሰ ዕቃ በመፈለግ ላይ…', or: 'Meeshaa geeffame barbaadaa jira…' },
+    frontlineLocationBarcode: { en: 'Location barcode', am: 'የቦታ ባርኮድ', or: 'Baarkoodii iddoo' },
+    frontlineItemBarcode: { en: 'Item barcode', am: 'የዕቃ ባርኮድ', or: 'Baarkoodii meeshaa' },
+    frontlineCheckLocation: { en: 'Check location', am: 'ቦታውን አረጋግጥ', or: 'Iddoo mirkaneessi' },
+    frontlineCheckItem: { en: 'Check item', am: 'ዕቃውን አረጋግጥ', or: 'Meeshaa mirkaneessi' },
+    frontlinePickedQuantity: { en: 'Picked quantity', am: 'የተመረጠ ብዛት', or: 'Baay’ina filatame' },
+    frontlineSavePick: { en: 'Save pick', am: 'የተመረጠውን አስቀምጥ', or: 'Filannoo olkaa’i' },
+    frontlineShortageReason: { en: 'Why is the count short?', am: 'ቆጠራው ለምን አነሰ?', or: 'Lakkoofsi maaliif hir’ate?' },
+    frontlineShortageRequired: { en: 'Enter a shortage reason to save this pick.', am: 'ይህን ምርጫ ለማስቀመጥ የጉድለቱን ምክንያት ያስገቡ።', or: 'Filannoo kana olkaa’uuf sababa hanqinaa galchi.' },
+    frontlineSavePackedQuantity: { en: 'Save packed quantity', am: 'የታሸገውን ብዛት አስቀምጥ', or: 'Baay’ina saamsame olkaa’i' },
+    frontlinePackedQuantity: { en: 'Packed quantity', am: 'የታሸገ ብዛት', or: 'Baay’ina saamsame' },
+    frontlineOpenPackJob: { en: 'Open job', am: 'ሥራውን ክፈት', or: 'Hojii bani' },
+};
