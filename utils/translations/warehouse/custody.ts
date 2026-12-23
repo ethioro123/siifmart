@@ -28,5 +28,18 @@ export const custody = {
   custodyPinMismatch: { en: 'The two PIN entries must match.', am: 'ሁለቱ የPIN ግቤቶች መመሳሰል አለባቸው።', or: 'PIN lamaan wal fakkaachuu qabu.' },
   custodyPinSaved: { en: 'Personal acceptance PIN saved.', am: 'የግል መቀበያ PIN ተቀምጧል።', or: 'PIN fudhannaa dhuunfaa olkaa’ameera.' },
   custodyPinSaveFailed: { en: 'The acceptance PIN was not saved.', am: 'መቀበያ PIN አልተቀመጠም።', or: 'PIN fudhannaa hin olkaa’amne.' },
-  custodyRecordingReceipt: { en: 'Recording receipt…', am: 'ቅበላው እየተመዘገበ ነው…', or: 'Fudhannaan galmaa’aa jira…' }
+  custodyRecordingReceipt: { en: 'Recording receipt…', am: 'ቅበላው እየተመዘገበ ነው…', or: 'Fudhannaan galmaa’aa jira…' },
+  custodyGeofenceTitle: { en: 'Receiving location verification', am: 'የዕቃ መቀበያ ቦታ ማረጋገጫ', or: 'Mirkaneessa bakka fudhannaa' },
+  custodyGeofenceLoading: { en: 'Loading facility coordinates…', am: 'የቦታው መጋጠሚያዎች እየተጫኑ ነው…', or: 'Koordineetiin bakka fe’amaa jira…' },
+  custodyGeofenceReadFailed: { en: 'Facility coordinates could not be loaded.', am: 'የቦታውን መጋጠሚያዎች መጫን አልተቻለም።', or: 'Koordineetiin bakka fe’amuu hin dandeenye.' },
+  custodyGeofenceRetry: { en: 'Try again', am: 'እንደገና ይሞክሩ', or: 'Irra deebi’i yaali' },
+  custodyGeofenceConfigured: { en: 'Location verification is configured. Use verified facility coordinates when updating.', am: 'የቦታ ማረጋገጫ ተዘጋጅቷል። ሲያዘምኑ የተረጋገጡ መጋጠሚያዎችን ይጠቀሙ።', or: 'Mirkaneessi bakka qindaa’eera. Yeroo haaromsitu koordineetii mirkanaa’e fayyadami.' },
+  custodyGeofencePending: { en: 'Coordinates are pending. Enter verified GPS coordinates when available to enable live receiving.', am: 'የቦታው መጋጠሚያዎች ገና አልተዘጋጁም። ሲገኙ የተረጋገጡ GPS መጋጠሚያዎችን ያስገቡ።', or: 'Koordineetiin hin qindaa’in. Yeroo argamu koordineetii GPS mirkanaa’e galchi.' },
+  custodyGeofenceLatitude: { en: 'Latitude', am: 'ኬክሮስ', or: 'Latitiyuudii' },
+  custodyGeofenceLongitude: { en: 'Longitude', am: 'ኬንትሮስ', or: 'Longitiyuudii' },
+  custodyGeofenceRadius: { en: 'Allowed radius (m)', am: 'የተፈቀደ ራዲየስ (ሜ)', or: 'Raadiyeesii hayyamame (m)' },
+  custodyGeofenceSaving: { en: 'Saving coordinates…', am: 'መጋጠሚያዎች እየተቀመጡ ነው…', or: 'Koordineetiin olkaa’amaa jira…' },
+  custodyGeofenceSave: { en: 'Save receiving coordinates', am: 'የመቀበያ ቦታ መጋጠሚያዎችን ያስቀምጡ', or: 'Koordineetii fudhannaa olkaa’i' },
+  custodyGeofenceSaved: { en: 'Receiving coordinates saved.', am: 'የመቀበያ ቦታ መጋጠሚያዎች ተቀምጠዋል።', or: 'Koordineetiin fudhannaa olkaa’ameera.' },
+  custodyGeofenceSaveFailed: { en: 'Receiving coordinates could not be saved.', am: 'የመቀበያ ቦታ መጋጠሚያዎችን ማስቀመጥ አልተቻለም።', or: 'Koordineetiin fudhannaa olkaa’amuu hin dandeenye.' }
 };

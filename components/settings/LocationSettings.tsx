@@ -438,6 +438,7 @@ export default function LocationSettings() {
                 )}
 
                 <SiteModal
+                    canConfigureCustodyGeofence={['group_ceo', 'country_managing_director', 'country_operations_director'].includes(user?.role || '')}
                     isOpen={isSiteModalOpen}
                     onClose={() => setIsSiteModalOpen(false)}
                     newSite={newSite}

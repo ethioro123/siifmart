@@ -2,8 +2,10 @@ import type { PurchaseOrder } from '../types';
 import { purchaseOrdersService } from '../services/purchase-orders.service';
 
 /** Receipt validation uses fresh authorized details, never the header-only queue. */
-export async function loadReceivingPOItem(poId: string, itemId: string, siteId?: string, country?: string) {
-    const po: PurchaseOrder | null = await purchaseOrdersService.getById(poId);
+export async function loadReceivingPOItem(poId: string, itemId: string, siteId?: string, country?: string, isStore = false) {
+    const po: PurchaseOrder | null = isStore && siteId && country
+        ? await purchaseOrdersService.getById(poId, { siteId, country })
+        : await purchaseOrdersService.getById(poId);
     if (!po) throw new Error('Purchase order could not be loaded. Reopen the receiving manifest and retry.');
     if (!siteId || po.siteId !== siteId || !country || (po.countryCode || po.country_code) !== country) {
         throw new Error('This purchase order is outside the receiving facility.');

@@ -7,6 +7,7 @@ import { Site, SiteType, LogisticsZone, Region } from '../../types';
 import { getRegisteredCountries, getCountryProfile, Country } from '../../utils/localization';
 import { generateNextSiteCode, formatDisplaySiteId, generatePlaceSpecificSiteCode } from '../../utils/siteIdGenerator';
 import { SiteBarcodeConfigSection } from './locations/SiteBarcodeConfigSection';
+import { SiteCustodyGeofenceSection } from './locations/SiteCustodyGeofenceSection';
 
 interface SiteModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ interface SiteModalProps {
   areaManagerCandidates?: Array<{ id: string; name: string }>;
   canAssignAreaManager?: boolean;
   warehouseManagerCandidates?: Array<{ id: string; name: string }>;
+  canConfigureCustodyGeofence?: boolean;
 }
 
 export function SiteModal({
@@ -43,7 +45,8 @@ export function SiteModal({
   regions = [],
   areaManagerCandidates = [],
   canAssignAreaManager = false,
-  warehouseManagerCandidates = []
+  warehouseManagerCandidates = [],
+  canConfigureCustodyGeofence = false
 }: SiteModalProps) {
   const selectedCountry = (newSite.country || 'ET') as Country;
   const selectedCountryProfile = getCountryProfile(selectedCountry);
@@ -422,6 +425,11 @@ export function SiteModal({
             )}
           </p>
         </div>
+
+        {isOpen && canConfigureCustodyGeofence && newSite.id && newSite.country &&
+          ['Store', 'Warehouse', 'Distribution Center'].includes(newSite.type || '') && (
+            <SiteCustodyGeofenceSection key={newSite.id} siteId={newSite.id} country={newSite.country} />
+          )}
 
         <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
           <button

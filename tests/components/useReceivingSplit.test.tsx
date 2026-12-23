@@ -66,4 +66,17 @@ describe('receiving existing catalog products', () => {
   expect(setJobs).not.toHaveBeenCalled();
   expect(notify).toHaveBeenCalledWith('alert', 'Receipt refused');
  });
+ it('retries the same receipt after the committed count becomes visible', async () => {
+  mocks.save.mockRejectedValueOnce(new Error('Connection closed before confirmation'));
+  const { result, setJobs } = setup();
+  const submit = () => result.current.receivePOSplit('po', 'item', variants, undefined, undefined, custodyEvidenceId);
+  await act(async () => {
+   await expect(submit()).rejects.toThrow('Connection closed before confirmation');
+  });
+  mocks.load.mockResolvedValueOnce({ po, item: { ...item, quantity: 4, receivedQty: 4 }, itemIndex: 0 });
+  await act(async () => { await submit(); });
+  expect(mocks.save.mock.calls[1]).toEqual(mocks.save.mock.calls[0]);
+  expect(mocks.route).toHaveBeenCalledOnce();
+  expect(setJobs).toHaveBeenCalledOnce();
+ });
 });

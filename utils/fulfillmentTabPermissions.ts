@@ -17,6 +17,7 @@ const FLOOR_WORKER_EXTRA_TABS: Record<string, OpTab[]> = {
 };
 
 const SPECIALIST_TAB_ACCESS: Record<string, OpTab[]> = {
+    store_manager: ['RECEIVE'],
     driver: [...CORE_FLOOR_TABS, 'DRIVER'],
     replenishment_planner: ['TRANSFER', 'REPLENISH'],
     returns_clerk: ['RETURNS'],

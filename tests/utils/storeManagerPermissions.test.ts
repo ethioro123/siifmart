@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { authService } from '../../services/auth.service';
 import { canAccessModule, canViewAllSites, canViewAllEmployees, canSwitchCountry } from '../../utils/permissions';
 import { canEmployRole, canViewCostPrice } from '../../utils/roles';
+import { getVisibleFulfillmentTabs } from '../../utils/fulfillmentTabPermissions';
 
 describe('Store Manager Role & Retail Governance Engine (SOP-MGT-026)', () => {
     describe('Module & Single-Site Access Controls', () => {
@@ -18,7 +19,11 @@ describe('Store Manager Role & Retail Governance Engine (SOP-MGT-026)', () => {
             expect(canAccessModule('store_manager', 'pricing')).toBe(false);
             expect(canAccessModule('store_manager', 'finance')).toBe(false);
             expect(canAccessModule('store_manager', 'settings')).toBe(false);
-            expect(canAccessModule('store_manager', 'warehouse')).toBe(false);
+        });
+
+        it('allows the store receiving tab for direct supplier deliveries', () => {
+            expect(canAccessModule('store_manager', 'warehouse')).toBe(true);
+            expect(getVisibleFulfillmentTabs('store_manager')).toEqual(['RECEIVE']);
         });
 
         it('enforces single-site and invisible tenancy isolation (Zero-Trust)', () => {

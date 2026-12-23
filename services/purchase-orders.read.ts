@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { attachSafePOItems } from './purchase-order-items.service';
 import { logger } from '../utils/logger';
 import { getEffectiveCountry, getCountryProfile } from '../utils/localization';
+import { z } from 'zod';
 
 // ============================================================================
 // getAll
@@ -69,7 +70,9 @@ export async function getAll(siteId?: string, limit: number = 25, offset: number
     // Apply pagination
     query = query.order('id').range(offset, offset + limit - 1);
 
-    let { data, error, count } = await query;
+    let { data, error, count } = filters?.storeReceivingCountry && siteId
+        ? await getStoreReceivingHeaders(siteId, filters.storeReceivingCountry)
+        : await query;
     if (error && (error.code === '42703' || error.message?.includes('country_code'))) {
         logger.warn('PurchaseOrdersRead', 'purchase_orders.country_code column not present on DB, falling back to site-scoped query');
         let retryQuery = supabase
@@ -233,12 +236,13 @@ export async function getMetrics(siteId?: string, filters?: any) {
 // getById
 // ============================================================================
 
-export async function getById(id: string) {
-    const { data, error } = await supabase
+export async function getById(id: string, storeReceivingScope?: { siteId: string; country: string }) {
+    const response = await supabase
         .from('purchase_orders')
         .select('*, po_items(*, products(sku))')
         .eq('id', id)
         .maybeSingle();
+    const { error } = response;
 
     if (error) {
         if (error.code === 'PGRST116') return null;
@@ -246,6 +250,9 @@ export async function getById(id: string) {
         return null;
     }
 
+    const data = response.data ?? (storeReceivingScope
+        ? (await getStoreReceivingHeaders(storeReceivingScope.siteId, storeReceivingScope.country, id)).data[0]
+        : null);
     if (!data) return null;
     await attachSafePOItems([data]);
 
@@ -345,4 +352,22 @@ export async function getById(id: string) {
             };
         })
     };
+}
+
+const storeReceivingHeader = z.object({
+    id: z.string(), po_number: z.string().nullable(), site_id: z.string(), country_code: z.string(),
+    supplier_id: z.string().nullable(), supplier_name: z.string(), status: z.string(),
+    order_date: z.string().nullable(), expected_delivery: z.string().nullable(), currency: z.string().nullable(),
+    items_count: z.number(), priority: z.string().nullable()
+}).passthrough();
+
+async function getStoreReceivingHeaders(siteId: string, country: string, poId?: string) {
+    const { data, error } = await supabase.rpc('store_procurement_receiving_headers', {
+        p_site: siteId,
+        p_country: country,
+        p_po: poId ?? null
+    });
+    if (error) throw error;
+    const headers = z.array(storeReceivingHeader).parse(data);
+    return { data: headers, error: null, count: headers.length };
 }

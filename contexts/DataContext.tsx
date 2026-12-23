@@ -122,10 +122,10 @@ export const DataProvider = ({ children }: { children?: ReactNode }) => {
   });
   const queries = useDataQueries({
     siteId: activeSiteId,
+    storeReceivingCountry: user?.role === 'store_manager' && activeSite?.type === 'Store' ? activeSite.country : undefined,
     enabled: navigator.onLine && Boolean(user),
     onProgress: onQueryProgress
   });
-
   // Sync React Query products to local state only when products query data changes
   useEffect(() => {
     if (queries.products.data) {
