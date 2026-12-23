@@ -26,7 +26,7 @@ function getPrintIdentity(po: PurchaseOrder, sites: Site[], settings?: Partial<S
             config.registeredAddress,
             config.taxOnPurchasing && config.taxVatNumber && `VAT registration ${config.taxVatNumber}`,
             [config.supportContact, config.supportPhone].filter(Boolean).join(' · '),
-        ].filter(Boolean),
+        ].filter((detail): detail is string => typeof detail === 'string' && detail.length > 0),
     };
     const logo = config.logoUrl || config.posReceiptLogo;
     const currency = po.currency || site?.currency || (country ? getCountryProfile(country).currencySymbol : '');
