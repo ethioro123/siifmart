@@ -1,21 +1,46 @@
 import React from 'react';
-import { PurchaseOrder, SystemConfig } from '../../types';
+import type { Product, PurchaseOrder, Site, SystemConfig, User } from '../../types';
 import { getCountryProfile } from '../../utils/localization';
 import { formatCompactNumber, formatDateTime } from '../../utils/formatting';
 import { formatPONumber } from '../../utils/jobIdFormatter';
+import { escapeHtml } from '../../utils/labels/escapeHtml';
+import { countrySettings } from '../../utils/posSettings';
 import { formatPOItemDescription, getPOItemPackagingSummary, getPOItemPhysicalSummary, getPOItemCategorySpecsSummary } from './utils';
 
 interface POPrintViewProps {
     po: PurchaseOrder;
-    sites: any[];
-    user: any;
-    allProducts: any[];
+    sites: Site[];
+    user: Pick<User, 'name'> | null | undefined;
+    allProducts: Product[];
     settings?: Partial<SystemConfig>;
 }
 
-export function generatePOHTML(po: PurchaseOrder, sites: any[], user: any, allProducts: any[], settings?: Partial<SystemConfig>): string {
-    const site = sites?.find(s => s.id === po.siteId);
-    const currencySymbol = po.currency || site?.currency || (site?.country === 'KE' ? 'KSh' : getCountryProfile(settings?.country || 'ET').currencySymbol);
+function getPrintIdentity(po: PurchaseOrder, sites: Site[], settings?: Partial<SystemConfig>) {
+    const site = sites.find(item => item.id === po.siteId);
+    const country = po.countryCode || po.country_code || site?.country;
+    const config = country && settings ? countrySettings(settings, country) : {};
+    const identity = {
+        heading: config.legalBusinessName || (config.storeName ? `${config.storeName} HQ` : 'SIIFMART HQ'),
+        details: [
+            config.slogan,
+            config.registeredAddress,
+            config.taxOnPurchasing && config.taxVatNumber && `VAT registration ${config.taxVatNumber}`,
+            [config.supportContact, config.supportPhone].filter(Boolean).join(' · '),
+        ].filter((detail): detail is string => typeof detail === 'string' && detail.length > 0),
+    };
+    const logo = config.logoUrl || config.posReceiptLogo;
+    const currency = po.currency || site?.currency || (country ? getCountryProfile(country).currencySymbol : '');
+    return { site, currency, logo, ...identity };
+}
+
+export function generatePOHTML(
+    po: PurchaseOrder,
+    sites: POPrintViewProps['sites'],
+    user: POPrintViewProps['user'],
+    allProducts: POPrintViewProps['allProducts'],
+    settings?: Partial<SystemConfig>,
+): string {
+    const { site, currency: currencySymbol, logo, heading, details } = getPrintIdentity(po, sites, settings);
     const siteName = site?.name || po.destination || 'SIIFMART Main HQ';
     const poDate = po.date || (po.created_at ? formatDateTime(po.created_at, { showTime: false }) : 'N/A');
     const subtotal = po.totalAmount - ((po.taxAmount || 0) + (po.shippingCost || 0));
@@ -85,12 +110,12 @@ export function generatePOHTML(po: PurchaseOrder, sites: any[], user: any, allPr
 <body>
     <div class="header">
         <div style="display: flex; align-items: center; gap: 12px;">
-            ${(settings?.logoUrl || settings?.posReceiptLogo) ? `
-                <img src="${settings.logoUrl || settings.posReceiptLogo}" alt="Logo" style="max-height: 48px; max-width: 120px; object-fit: contain;" />
+            ${logo ? `
+                <img src="${escapeHtml(logo)}" alt="Logo" style="max-height: 48px; max-width: 120px; object-fit: contain;" />
             ` : ''}
             <div style="text-align: center;">
-                <h1 class="brand">${settings?.storeName ? `${settings.storeName} HQ` : 'SIIFMART HQ'}</h1>
-                <div class="subbrand">${settings?.slogan || settings?.legalBusinessName || 'Supply Chain & Procurement'}</div>
+                <h1 class="brand">${escapeHtml(heading)}</h1>
+                ${details.map(detail => `<div class="subbrand">${escapeHtml(detail)}</div>`).join('')}
             </div>
         </div>
         <div>
@@ -176,28 +201,25 @@ export function generatePOHTML(po: PurchaseOrder, sites: any[], user: any, allPr
 }
 
 export const POPrintView: React.FC<POPrintViewProps> = ({ po, sites, user, allProducts, settings }) => {
-    const site = sites?.find(s => s.id === po.siteId);
-    const currencySymbol = po.currency || site?.currency || (site?.country === 'KE' ? 'KSh' : getCountryProfile(settings?.country || 'ET').currencySymbol);
+    const { site, currency: currencySymbol, logo, heading, details } = getPrintIdentity(po, sites, settings);
 
     return (
         <div className="hidden print:block fixed inset-0 bg-white text-black font-sans z-[9999] p-8 min-h-screen break-inside-avoid w-full">
             {/* Header */}
             <div className="flex justify-between items-start border-b-2 border-black pb-4 mb-4">
                 <div className="flex items-center gap-3">
-                    {(settings?.logoUrl || settings?.posReceiptLogo) && (
+                    {logo && (
                         <img 
-                            src={settings.logoUrl || settings.posReceiptLogo} 
+                            src={logo}
                             alt="Logo" 
                             className="max-h-12 max-w-[120px] object-contain" 
                         />
                     )}
                     <div className="text-center">
                         <h1 className="text-3xl font-bold tracking-tight text-black mb-1 leading-none">
-                            {settings?.storeName ? `${settings.storeName} HQ` : 'SIIFMART HQ'}
+                            {heading}
                         </h1>
-                        <p className="text-gray-600 font-medium text-sm">
-                            {settings?.slogan || settings?.legalBusinessName || 'Supply Chain & Procurement'}
-                        </p>
+                        {details.map((detail, index) => <p key={index} className="text-gray-600 font-medium text-sm">{detail}</p>)}
                     </div>
                 </div>
                 <div className="text-right">

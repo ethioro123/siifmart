@@ -1,3 +1,4 @@
+import { storeClosing } from './storeClosing';
 import { dashboard } from './dashboard';
 import { movementIntegrity } from './movementIntegrity';
 import {datePreferences} from './datePreferences';
@@ -29,6 +30,7 @@ import { labels } from './labels';
 import { transfer } from './transfer';
 
 export const warehouse: TranslationBlock = {
+    ...storeClosing,
     ...movementIntegrity,
     datePreferences,
     ...fefo,

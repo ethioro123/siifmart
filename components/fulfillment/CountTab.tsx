@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import type { Product, StockMovement, User } from '../../types';
+import type { Product, Site, StockMovement, User } from '../../types';
 import { CountHeader } from './count/CountHeader';
 import { CountOperations } from './count/CountOperations';
+import { StoreInventoryClosing } from './count/StoreInventoryClosing';
 import { CountHistory } from './count/CountHistory';
 import { wmsCountsService, type WMSCountSession } from '../../services/wms-counts.service';
 import { logger } from '../../utils/logger';
@@ -9,6 +10,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 interface CountTabProps {
     products: Product[];
+    activeSite?: Site | null;
     movements: StockMovement[];
     user: User | null;
     isSubmitting: boolean;
@@ -20,11 +22,11 @@ interface CountTabProps {
 }
 
 export const CountTab: React.FC<CountTabProps> = ({
-    products, movements, user, isSubmitting, setIsSubmitting,
+    products, movements, user, activeSite, isSubmitting, setIsSubmitting,
     setSelectedJob, setIsDetailsOpen, addNotification,
 }) => {
     const { t } = useLanguage();
-    const [countViewMode, setCountViewMode] = useState<'Operations' | 'Reports'>('Operations');
+    const [countViewMode, setCountViewMode] = useState<'Operations' | 'Reports' | 'Closing'>('Operations');
     const [session, setSession] = useState<WMSCountSession | null>(null);
     const [sessionLoading, setSessionLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
@@ -98,19 +100,26 @@ export const CountTab: React.FC<CountTabProps> = ({
         }
     };
 
+    const closingCountry = activeSite?.country;
+    const closingAvailable = Boolean(user?.id && (closingCountry === 'ET' || closingCountry === 'KE')
+        && (activeSite?.type === 'Store' || activeSite?.type === 'Dark Store'));
+    const view = countViewMode === 'Closing' && !closingAvailable ? 'Operations' : countViewMode;
     const countStatus = session ? 'Active' : 'Idle';
 
     return (
         <div className="min-w-0 w-full space-y-4 sm:space-y-5">
             <CountHeader
-                countViewMode={countViewMode}
+                countViewMode={view}
+                closingAvailable={closingAvailable}
                 setCountViewMode={setCountViewMode}
                 countSessionStatus={countStatus}
                 onCancelSession={cancelSession}
                 isSubmitting={isSubmitting}
             />
             {loadError && <p role="alert" className="rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] p-3 text-sm text-[var(--theme-text-primary)]">{t('warehouse.couldNotRestoreActiveCount')}</p>}
-            {countViewMode === 'Operations' ? (
+            {view === 'Closing' && activeSite && closingCountry && user ? (
+                <StoreInventoryClosing key={`${activeSite.id}:${closingCountry}:${user.id}`} siteId={activeSite.id} country={closingCountry} viewerId={user.id} />
+            ) : view === 'Operations' ? (
                 <CountOperations
                     products={products}
                     user={user}

@@ -289,6 +289,7 @@ export const FulfillmentContent: React.FC = () => {
             {
                 activeTab === 'COUNT' && (
                     <CountTab
+                        activeSite={activeSite}
                         products={products}
                         movements={filteredMovements} // Wait, usage in Fulfillment.tsx was movements. Step 8541 line 646: movements={movements}. Context has movements.
                         user={user}
