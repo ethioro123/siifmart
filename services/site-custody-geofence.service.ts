@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { supabase } from '../lib/supabase';
 
-export const custodyGeofenceSchema = z.object({
+export const custodyGeofenceSchema = z.union([z.object({
     latitude: z.number().finite().min(-90).max(90),
     longitude: z.number().finite().min(-180).max(180),
     tolerance: z.number().int().min(25).max(1000)
-});
+}), z.object({ latitude: z.null(), longitude: z.null(), tolerance: z.null() })]);
 
 export type CustodyGeofence = z.infer<typeof custodyGeofenceSchema>;
 const storedGeofence = z.object({
