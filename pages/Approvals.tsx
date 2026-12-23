@@ -7,8 +7,16 @@ import { ClipboardCheck, RefreshCw, Search, ArrowRight } from 'lucide-react';
 import { useApprovalInbox } from '../hooks/useApprovalInbox';
 import { APPROVAL_QUEUES, approvalSummaryLabel } from '../utils/unifiedApprovalInbox';
 import type { ApprovalReviewType } from '../types/unifiedApprovalInbox';
+import { useStore } from '../contexts/CentralStore';
+import { useData } from '../contexts/DataContext';
+import { canVerifyIntegrityCalls, canViewIntegrityVault } from '../utils/integrityAccess';
+import { IntegrityVerificationQueue } from '../components/integrity/IntegrityVerificationQueue';
+import { ExecutiveIntegrityVault } from '../components/integrity/ExecutiveIntegrityVault';
 
 export default function Approvals() {
+  const { user } = useStore();
+  const { effectiveCountry, settings } = useData();
+  const countryCode = effectiveCountry || settings?.country || user?.country_code || user?.country || 'ET';
   const query = useApprovalInbox(true);
   const [selectedQueue, setSelectedQueue] = useState('');
   const reviewRef = useRef<HTMLDivElement>(null);
@@ -44,6 +52,8 @@ export default function Approvals() {
         <RefreshCw size={18} aria-hidden="true" className={query.isFetching ? 'animate-spin motion-reduce:animate-none' : ''} />Refresh</button>
     </header>
     <RecordLifecycleWorkspace />
+    {canVerifyIntegrityCalls(user?.role) && <IntegrityVerificationQueue countryCode={countryCode} userId={user?.id} />}
+    {canViewIntegrityVault(user?.role) && <ExecutiveIntegrityVault countryCode={countryCode} />}
     {!query.enabled && <p>No approval queues are assigned to your role.</p>}
     {query.isLoading && query.enabled && <p role="status">Checking your approval queues…</p>}
     {query.isError && <p role="alert" className="text-[var(--theme-status-danger-text)]">Approval queues could not be loaded. Refresh to retry; pending totals are unavailable.</p>}
