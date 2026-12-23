@@ -26,7 +26,6 @@ interface PutawayScannerInputFormProps {
     targetLocationLabel?: string;
     sku?: string;
     t: (key: string, params?: Record<string, string | number>) => string;
-    isMobilePinned?: boolean;
 }
 
 export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = ({
@@ -47,11 +46,16 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
     targetLocation,
     targetLocationLabel,
     sku,
-    t,
-    isMobilePinned = false
+    t
 }) => {
+    const inputLabel = step === 'LOCATION' ? 'warehouse.frontlineLocationBarcode'
+        : step === 'ITEM' ? 'warehouse.frontlineItemBarcode' : 'warehouse.putaway.enterShelvedQuantity';
+    const action = isProcessing ? 'warehouse.processingStatus' : isPlacementBlocked ? 'warehouse.putaway.blocked'
+        : awaitingOccupancyConfirmation ? 'warehouse.putaway.confirmMerge'
+            : awaitingMismatchConfirmation || step === 'LOCATION' ? 'warehouse.putaway.confirmLocation'
+                : step === 'QUANTITY' ? 'warehouse.putaway.confirmQuantity' : 'warehouse.frontlineCheckItem';
     return (
-        <form onSubmit={handleScan} className={`w-full max-w-md relative z-20 space-y-2.5 ${isMobilePinned ? 'p-2 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-md' : 'space-y-4'}`}>
+        <form onSubmit={handleScan} className="w-full max-w-md space-y-2.5 pb-4">
             {/* Pinned Mobile Target Location Badge */}
             <MobileScannerLocationBadge
                 label={targetLocationLabel || (step === 'LOCATION' ? (t('warehouse.putaway.assignedLocation') || 'Target Location') : (t('warehouse.putawayTarget') || 'Putaway Bay'))}
@@ -67,8 +71,10 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
                     min={step === 'QUANTITY' ? '0' : undefined}
                     step={step === 'QUANTITY' ? 'any' : undefined}
                     max={step === 'QUANTITY' ? (currentItem?.expectedQty || 1) : undefined}
-                    aria-label="Scan location or SKU barcode"
-                    title="Scan location or SKU barcode"
+                    aria-label={t(inputLabel)}
+                    inputMode={step === 'QUANTITY' ? 'decimal' : 'none'}
+                    autoComplete="off"
+                    spellCheck={false}
                     value={inputVal}
                     onChange={(e) => setInputVal(e.target.value)}
                     onKeyDown={step !== 'QUANTITY' ? scanOnlyHandlers.onKeyDown : undefined}
@@ -91,7 +97,7 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
 
             {step === 'LOCATION' && inputVal.trim() && (
                 <div className="text-center animate-in fade-in duration-200">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-accent)] flex items-center justify-center gap-2">
+                    <p className="text-[11px] font-semibold text-[var(--theme-accent)] flex items-center justify-center gap-2">
                         {isStrictlyValid ? `DETECTED: ${decodeLocation(inputVal.trim().toUpperCase())}` : (t('warehouse.putaway.scanLocationBarcodePrompt') || 'Scan a location barcode')}
                     </p>
                 </div>
@@ -115,8 +121,8 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
                         : isPlacementBlocked
                             ? 'bg-[var(--theme-status-danger-bg)] border-[var(--theme-status-danger-border)] text-[var(--theme-text-primary)] cursor-not-allowed'
                             : awaitingOccupancyConfirmation || awaitingMismatchConfirmation
-                                ? 'bg-[var(--theme-status-warning-bg)] border-[var(--theme-status-warning-border)] text-[var(--theme-text-primary)] font-semibold uppercase tracking-wider'
-                                : 'bg-[var(--theme-accent)] hover:opacity-90 border-[var(--theme-accent)] text-[var(--theme-accent-text,var(--theme-text-primary))] font-semibold uppercase tracking-wider'
+                                ? 'bg-[var(--theme-status-warning-bg)] border-[var(--theme-status-warning-border)] text-[var(--theme-text-primary)] font-semibold'
+                                : 'bg-[var(--theme-accent)] hover:opacity-90 border-[var(--theme-accent)] text-[var(--theme-accent-text,var(--theme-text-primary))] font-semibold'
                 }`}
             >
                 {isProcessing ? (
@@ -124,8 +130,8 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
                 ) : (
                     <CheckCircle size={20} />
                 )}
-                <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider">
-                    {isProcessing ? (t('warehouse.processingStatus') || 'Processing...') : isPlacementBlocked ? (t('warehouse.putaway.blocked') || 'BLOCKED') : awaitingOccupancyConfirmation ? (t('warehouse.putaway.confirmMerge') || 'CONFIRM MERGE') : awaitingMismatchConfirmation ? (t('warehouse.putaway.confirmLocation') || 'CONFIRM LOCATION') : step === 'QUANTITY' ? (t('warehouse.putaway.confirmQuantity') || 'CONFIRM QUANTITY') : (t('warehouse.submitScan') || 'SUBMIT')}
+                <span className="text-xs sm:text-sm font-semibold">
+                    {t(action)}
                 </span>
             </button>
         </form>

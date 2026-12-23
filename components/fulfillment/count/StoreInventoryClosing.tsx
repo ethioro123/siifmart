@@ -11,17 +11,17 @@ const actionClass = 'ui-action min-h-11 disabled:opacity-50';
 function CountEntry({ item, pending, onSave }: { item: ClosingItem; pending: boolean; onSave: (quantity: number) => void }) {
     const { t } = useLanguage();
     const [quantity, setQuantity] = useState('');
-    return <li className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--theme-border)] py-3">
+    return <li className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center border-b border-[var(--theme-border)] py-3">
         <div className="min-w-0 break-words"><strong>{item.name}</strong><span className="block text-sm text-[var(--theme-text-secondary)]">{item.sku}</span></div>
         {item.countState === 'first' || item.countState === 'recount' ? (
-            <form className="flex flex-wrap items-center gap-2" onSubmit={(event) => {
+            <form className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2" onSubmit={(event) => {
                 event.preventDefault();
                 if (quantity.trim() && Number.isFinite(Number(quantity))) onSave(Number(quantity));
             }}>
                 <input type="number" min="0" max="1000000000" step="0.0001" inputMode="decimal" required value={quantity}
                     aria-label={t('warehouse.closingQuantityFor', { item: item.sku || item.name })}
-                    className="ui-input min-h-11 w-28" onChange={(event) => setQuantity(event.target.value)} disabled={pending} />
-                <button type="submit" className={actionClass} disabled={pending || !quantity.trim()}>
+                    className="ui-input min-h-12 w-full sm:w-28" onChange={(event) => setQuantity(event.target.value)} disabled={pending} />
+                <button type="submit" className={`${actionClass} ui-action--primary min-h-12`} disabled={pending || !quantity.trim()}>
                     {t(item.countState === 'recount' ? 'warehouse.recountWord' : 'warehouse.recordWord')}
                 </button>
             </form>
@@ -34,20 +34,22 @@ function CountEntry({ item, pending, onSave }: { item: ClosingItem; pending: boo
 function ClosingTable({ items }: { items: ClosingItem[] }) {
     const { t, language } = useLanguage();
     const formatQuantity = new Intl.NumberFormat(language, { maximumFractionDigits: 4 });
-    return <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('warehouse.storeClosing')}>
-        <table className="w-full min-w-[34rem] text-sm">
-            <thead className="text-[var(--theme-text-secondary)]"><tr>
-                <th scope="col" className="p-3 text-start">{t('warehouse.closingProduct')}</th>
-                {['closingSold', 'closingExpected', 'closingCounted', 'closingShortage'].map((label) =>
-                    <th key={label} scope="col" className="p-3 text-end">{t(`warehouse.${label}`)}</th>)}
+    const columns = ['closingSold', 'closingExpected', 'closingCounted', 'closingShortage'];
+    return <div className="min-w-0 md:overflow-x-auto" role="region" aria-label={t('warehouse.storeClosing')}>
+        <table role="table" className="block w-full text-sm md:table md:min-w-[34rem]">
+            <thead role="rowgroup" className="sr-only text-[var(--theme-text-secondary)] md:not-sr-only md:table-header-group"><tr role="row">
+                <th scope="col" role="columnheader" className="p-3 text-start">{t('warehouse.closingProduct')}</th>
+                {columns.map((label) =>
+                    <th key={label} scope="col" role="columnheader" className="p-3 text-end">{t(`warehouse.${label}`)}</th>)}
             </tr></thead>
-            <tbody>
-                {items.map((item) => <tr key={item.id} className="border-t border-[var(--theme-border)]">
-                    <th scope="row" className="p-3 text-start font-medium">{item.name}
+            <tbody role="rowgroup" className="block space-y-3 md:table-row-group md:space-y-0">
+                {items.map((item) => <tr key={item.id} role="row" className="grid min-w-0 grid-cols-2 gap-2 rounded-xl border border-[var(--theme-border)] p-3 md:table-row md:rounded-none md:border-x-0 md:border-b-0 md:p-0">
+                    <th scope="row" role="rowheader" className="col-span-2 min-w-0 break-words text-start font-semibold md:p-3 md:font-medium">{item.name}
                         <span className="block text-xs text-[var(--theme-text-secondary)]">{item.sku || t('warehouse.closingWithoutSku')}</span>
                     </th>
                     {[item.sold, item.expected, item.counted, item.shortage].map((quantity, index) =>
-                        <td key={index} className={`p-3 text-end tabular-nums ${index === 3 && quantity !== null && quantity > 0 ? 'font-semibold text-[var(--theme-status-danger-text)]' : ''}`}>
+                        <td key={columns[index]} role="cell" className={`min-w-0 break-words tabular-nums md:p-3 md:text-end ${index === 3 && quantity !== null && quantity > 0 ? 'font-semibold text-[var(--theme-status-danger-text)]' : ''}`}>
+                            <span aria-hidden="true" className="block text-xs font-normal text-[var(--theme-text-secondary)] md:hidden">{t(`warehouse.${columns[index]}`)}</span>
                             {quantity === null ? '—' : formatQuantity.format(quantity)}
                         </td>)}
                 </tr>)}

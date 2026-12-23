@@ -8,7 +8,7 @@ const renderForm = (unit = 'UNIT', size = '1') => {
     const setQtyVal = vi.fn();
     render(<PickScannerForm step="QUANTITY" inputVal="" setInputVal={vi.fn()} qtyVal="" setQtyVal={setQtyVal}
         selectedUnit={unit} setSelectedUnit={vi.fn()} currentItem={{expectedQty:10,pickedQty:4,unit,size}}
-        currentProduct={{unit,size}} isItemMatched isStrictlyValid={false} isProcessing={false}
+        currentProduct={{unit,size}} isStrictlyValid={false} isProcessing={false}
         handleScan={vi.fn()} getItemMeasureQty={vi.fn()} scanOnlyHandlers={{}} lastKeyTime={{current:0}}
         inputRef={{current:null}} qtyRef={{current:null}} playBeep={vi.fn()} setErrorMsg={vi.fn()} setShowError={vi.fn()} t={key=>key === 'warehouse.remaining' ? 'Remaining' : key}/>);
     return setQtyVal;

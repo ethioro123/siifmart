@@ -17,7 +17,6 @@ interface PickScannerFormProps {
     setSelectedUnit: (val: string) => void;
     currentItem: any;
     currentProduct?: any;
-    isItemMatched: boolean;
     isStrictlyValid: boolean;
     isProcessing: boolean;
     handleScan: (e: React.FormEvent) => void;
@@ -45,7 +44,6 @@ export const PickScannerForm: React.FC<PickScannerFormProps> = ({
     setSelectedUnit,
     currentItem,
     currentProduct,
-    isItemMatched,
     isStrictlyValid,
     isProcessing,
     handleScan,
@@ -60,6 +58,9 @@ export const PickScannerForm: React.FC<PickScannerFormProps> = ({
     shortageReason = '', setShortageReason, onRecordEmptyBin,
     t,
 }) => {
+    const quantity = Number.parseFloat(qtyVal);
+    const needsReason = step === 'QUANTITY' && Number.isFinite(quantity) && quantity >= 0 && quantity < remainingPickQuantity(currentItem);
+    const barcodeLabel = step === 'LOCATION' ? 'warehouse.frontlineLocationBarcode' : 'warehouse.frontlineItemBarcode';
     return (
         <form onSubmit={handleScan} className="w-full max-w-2xl relative z-20 space-y-2">
             {currentItem && (
@@ -80,14 +81,13 @@ export const PickScannerForm: React.FC<PickScannerFormProps> = ({
                                     type="number"
                                     inputMode="decimal"
                                     pattern="[0-9]*"
-                                    aria-label="Pick quantity"
-                                    title="Pick quantity"
+                                    aria-label={t('warehouse.frontlinePickedQuantity')}
                                     value={qtyVal}
                                     onChange={(e) => setQtyVal(e.target.value)}
                                     disabled={isProcessing}
                                     step="any"
                                     className="flex-1 min-w-0 w-0 min-h-[58px] sm:min-h-[68px] bg-[var(--theme-bg-card)] border-2 rounded-2xl py-2 sm:py-3 px-3 text-center text-3xl sm:text-5xl font-mono font-bold text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)] focus:outline-none focus:border-[var(--theme-accent)] border-[var(--theme-border)] shadow-xs scroll-mt-20 scroll-mb-20"
-                                    placeholder="QTY"
+                                    placeholder={t('warehouse.qty')}
                                     autoFocus
                                     onFocus={(e) => {
                                         const target = e.currentTarget;
@@ -111,10 +111,11 @@ export const PickScannerForm: React.FC<PickScannerFormProps> = ({
                                 </select>
                             </div>
 
-                            <label className="block text-sm text-[var(--theme-text-secondary)]">
-                                {t('warehouse.picking.shortageReasonNotice') || 'Shortage reason (required for partial or zero picks)'}
-                                <textarea aria-label="Shortage reason" value={shortageReason} onChange={event=>setShortageReason?.(event.target.value)} maxLength={500} disabled={isProcessing} className="mt-1 block w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3 text-[var(--theme-text-primary)]" rows={2}/>
-                            </label>
+                            {needsReason && <label className="block text-sm text-[var(--theme-text-secondary)]">
+                                {t('warehouse.frontlineShortageReason')}
+                                <textarea value={shortageReason} onChange={event => setShortageReason?.(event.target.value)} maxLength={500}
+                                    disabled={isProcessing} className="ui-input mt-1 block w-full" rows={2} />
+                            </label>}
                             {/* Rapid Thumb Stepper Pills */}
                             <div className="flex items-center gap-2">
                                 <button
@@ -154,8 +155,7 @@ export const PickScannerForm: React.FC<PickScannerFormProps> = ({
                             ref={inputRef}
                             type="text"
                             inputMode="none"
-                            aria-label="Scan barcode"
-                            title="Scan barcode"
+                            aria-label={t(barcodeLabel)}
                             autoComplete="off"
                             autoCorrect="off"
                             spellCheck={false}
@@ -215,7 +215,6 @@ export const PickScannerForm: React.FC<PickScannerFormProps> = ({
                 inputVal={inputVal}
                 qtyVal={qtyVal}
                 currentItem={currentItem}
-                isItemMatched={isItemMatched}
                 isStrictlyValid={isStrictlyValid}
                 isProcessing={isProcessing}
                 t={t}

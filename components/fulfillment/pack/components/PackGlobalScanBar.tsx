@@ -57,9 +57,8 @@ export const PackGlobalScanBar: React.FC<PackGlobalScanBarProps> = ({
                         onKeyDown={scanOnlyHandlers.onKeyDown}
                         onPaste={scanOnlyHandlers.onPaste}
                         disabled={isScanning}
-                        aria-label={t('warehouse.scanProductBarcode') || 'Scan Product Barcode'}
-                        title={t('warehouse.scanProductBarcode') || 'Scan Product Barcode'}
-                        className="flex-1 bg-transparent text-[var(--theme-text-primary)] text-xs sm:text-base font-mono tracking-wider outline-none placeholder:text-[var(--theme-text-secondary)] disabled:opacity-50 scroll-mt-16 scroll-mb-16"
+                        aria-label={t('warehouse.scanOrderOrJobPrompt')}
+                        className="min-h-11 min-w-0 flex-1 bg-transparent text-[var(--theme-text-primary)] text-base outline-none placeholder:text-[var(--theme-text-secondary)] disabled:opacity-50 scroll-mt-16 scroll-mb-16"
                         placeholder={t('warehouse.scanOrderOrJobPrompt') || 'Scan Order, Job #, or SKU...'}
                         autoComplete="off"
                     />
@@ -67,15 +66,15 @@ export const PackGlobalScanBar: React.FC<PackGlobalScanBarProps> = ({
                         <button
                             type="submit"
                             disabled={isScanning}
-                            className="px-3 sm:px-5 py-1.5 sm:py-2.5 min-h-[32px] sm:min-h-[44px] bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 rounded-lg sm:rounded-xl font-semibold text-xs uppercase tracking-wider transition-opacity active:scale-95 disabled:opacity-50 cursor-pointer"
+                            className="px-3 sm:px-5 py-1.5 sm:py-2.5 min-h-11 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 rounded-lg sm:rounded-xl font-semibold text-sm transition-opacity active:scale-95 disabled:opacity-50 cursor-pointer"
                         >
-                            {t('warehouse.auxiliary.go')}
+                            {t('warehouse.frontlineOpenPackJob')}
                         </button>
                     )}
                 </div>
                 {/* Status Messages */}
                 {(scanSuccess || scanError) && (
-                    <div className={`mt-1.5 px-1 text-xs font-semibold tracking-wide ${scanSuccess ? 'text-[var(--theme-status-success-text)]' : 'text-[var(--theme-status-danger-text)]'}`}>
+                    <div role={scanError ? 'alert' : 'status'} className={`mt-1.5 px-1 text-sm font-semibold tracking-wide ${scanSuccess ? 'text-[var(--theme-status-success-text)]' : 'text-[var(--theme-status-danger-text)]'}`}>
                         {scanSuccess || scanError}
                     </div>
                 )}

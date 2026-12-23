@@ -1,3 +1,4 @@
+import { frontline } from './frontline';
 import { storeClosing } from './storeClosing';
 import { dashboard } from './dashboard';
 import { settingsAvailability } from './settingsAvailability';
@@ -33,6 +34,7 @@ import { transfer } from './transfer';
 export const warehouse: TranslationBlock = {
     ...settingsAvailability,
     ...storeClosing,
+    ...frontline,
     ...movementIntegrity,
     datePreferences,
     ...fefo,

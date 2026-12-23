@@ -156,7 +156,7 @@ export const pos: TranslationBlock = {
     goToPOSCommand: { en: 'Go to POS Command Center to receive items', am: 'ዕቃዎችን ለመቀበል ወደ POS ትዕዛዝ ማዕከል ይሂዱ', or: 'Gara Wiirtuu POS Deemi' },
     sale: { en: 'SALE', am: 'ሽያጭ', or: 'GURGURTAA' },
     left: { en: 'left', am: 'ቀረ', or: 'hafe' },
-    searchProducts: { en: 'Search products by name, SKU or barcode...', am: 'ምርቶችን በስም፣ በSKU ወይም በባርኮድ ፈልግ...', or: 'Oomisha Barbaadi (Maqaa, SKU ykn Baarkoodii)...' },
+    searchProducts: { en: 'Scan or search products', am: 'ምርት ይቃኙ ወይም ይፈልጉ', or: 'Oomisha iskaani ykn barbaadi' },
 
     // Discounts
     applyDiscount: { en: 'Apply Discount', am: 'ቅናሽ ተግብር', or: 'Hir\'ifama Galchi' },
@@ -255,8 +255,8 @@ export const pos: TranslationBlock = {
     filterAndSort: { en: 'Filter & Sort', am: 'አጣራ እና ደርድር', or: 'Calali fi Tarreessi' },
     more: { en: 'More', am: 'ተጨማሪ', or: 'Dabalata' },
     void: { en: 'Void', am: 'ሰርዝ', or: 'Haqi' },
-    charge: { en: 'Charge', am: 'ክፈል', or: 'Kaffalchiisi' },
-    viewCart: { en: 'View Cart', am: 'ጋሪ ይመልከቱ', or: 'Kaartii Ilaali' },
+    charge: { en: 'Take payment', am: 'ክፍያ ተቀበል', or: 'Kaffalchiisi' },
+    viewCart: { en: 'Review cart', am: 'ጋሪውን ይመልከቱ', or: 'Kaartii ilaali' },
     viewBreakdown: { en: 'View breakdown', am: 'ዝርዝር ይመልከቱ', or: 'Ibsa Ilaali' },
     hideBreakdown: { en: 'Hide breakdown', am: 'ዝርዝር ደብቅ', or: 'Ibsa Dhoksi' },
     totalAmount: { en: 'Total Amount', am: 'ጠቅላላ መጠን', or: 'Waliigala Gatii' },
