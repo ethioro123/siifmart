@@ -1,21 +1,17 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { HistorySearch } from '../shared/HistorySearch';
 import {
-    FileText, Search, Download, User, ChevronLeft, ChevronRight, ShieldCheck
+    FileText, Download, User, ChevronLeft, ChevronRight, ShieldCheck
 } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useStore } from '../../contexts/CentralStore';
 import { formatDateTime } from '../../utils/formatting';
-import { SystemLog } from '../../types/infrastructure';
+import { csvRow } from '../../utils/settingsExport';
+import { useSettingsAuditHistory } from '../../hooks/useSettingsAuditHistory';
 import { Country, getCountryProfile } from '../../utils/localization';
 
-interface ResolvedSystemLog extends SystemLog {
-    resolvedName: string;
-    resolvedDetails: string;
-}
-
 export default function AuditSettings() {
-    const { systemLogs, employees, sites, products, settings, effectiveCountry } = useData();
+    const { settings, effectiveCountry, activeSite } = useData();
     const { showToast } = useStore();
     const [searchTerm, setSearchTerm] = useState('');
     const [filterLevel, setFilterLevel] = useState('all');
@@ -25,107 +21,13 @@ export default function AuditSettings() {
     const activeCountry: Country = (effectiveCountry || settings?.country || 'ET') as Country;
     const countryProfile = getCountryProfile(activeCountry);
 
-    // Lookup map of employee UUID -> Staff Name
-    const employeeMap = useMemo(() => {
-        const map = new Map<string, string>();
-        (employees || []).forEach(emp => {
-            if (emp.id && emp.name) {
-                map.set(emp.id.toLowerCase(), emp.name);
-            }
-        });
-        return map;
-    }, [employees]);
-
-    // Lookup map of site UUID -> Site Name
-    const siteMap = useMemo(() => {
-        const map = new Map<string, string>();
-        (sites || []).forEach(site => {
-            if (site.id && site.name) {
-                map.set(site.id.toLowerCase(), site.name);
-            }
-        });
-        return map;
-    }, [sites]);
-
-    // Lookup map of product UUID -> Product Name
-    const productMap = useMemo(() => {
-        const map = new Map<string, string>();
-        (products || []).forEach(prod => {
-            if (prod.id && prod.name) {
-                map.set(prod.id.toLowerCase(), prod.name);
-            }
-        });
-        return map;
-    }, [products]);
-
-    const resolveStaffName = (userNameOrId: string | undefined): string => {
-        if (!userNameOrId) return 'System Automation';
-        const cleaned = userNameOrId.trim();
-        const mapped = employeeMap.get(cleaned.toLowerCase());
-        if (mapped) return mapped;
-        return cleaned;
-    };
-
-    const resolveDetailsText = (details: string | undefined): string => {
-        if (!details) return '';
-        let text = details;
-
-        // 1. Resolve site UUIDs
-        siteMap.forEach((name, id) => {
-            if (text.toLowerCase().includes(id)) {
-                const regex = new RegExp(id, 'gi');
-                text = text.replace(regex, `"${name}"`);
-            }
-        });
-
-        // 2. Resolve product UUIDs
-        productMap.forEach((name, id) => {
-            if (text.toLowerCase().includes(id)) {
-                const regex = new RegExp(id, 'gi');
-                text = text.replace(regex, `"${name}"`);
-            }
-        });
-
-        // 3. Resolve employee UUIDs
-        employeeMap.forEach((name, id) => {
-            if (text.toLowerCase().includes(id)) {
-                const regex = new RegExp(id, 'gi');
-                text = text.replace(regex, name);
-            }
-        });
-
-        return text;
-    };
-
-    // Filter logs safely with human-readable staff names and descriptions
-    const filteredLogs: ResolvedSystemLog[] = useMemo(() => {
-        return (systemLogs || []).map(log => {
-            const resolvedName = resolveStaffName(log.user_name);
-            const resolvedDetails = resolveDetailsText(log.details);
-            return {
-                ...log,
-                resolvedName,
-                resolvedDetails
-            };
-        }).filter(log => {
-            const detailsStr = log.resolvedDetails || '';
-            const userNameStr = log.resolvedName || '';
-            const matchesSearch = detailsStr.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                userNameStr.toLowerCase().includes(searchTerm.toLowerCase());
-            const matchesLevel = filterLevel === 'all' || (log.module || '').toLowerCase() === filterLevel.toLowerCase();
-            return matchesSearch && matchesLevel;
-        });
-    }, [systemLogs, employeeMap, siteMap, productMap, searchTerm, filterLevel]);
-
-    // Pagination calculations
-    const totalItems = filteredLogs.length;
+    const history = useSettingsAuditHistory({
+        country: activeCountry, page: currentPage, pageSize: PAGE_SIZE,
+        module: filterLevel, search: searchTerm,
+    }, activeSite?.id);
+    const paginatedLogs = history.data?.rows ?? [];
+    const totalItems = history.data?.total ?? 0;
     const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-    const safeCurrentPage = Math.min(currentPage, totalPages);
-
-    const paginatedLogs = useMemo(() => {
-        const startIndex = (safeCurrentPage - 1) * PAGE_SIZE;
-        return filteredLogs.slice(startIndex, startIndex + PAGE_SIZE);
-    }, [filteredLogs, safeCurrentPage]);
 
     const getLevelBadge = (module: string) => {
         switch ((module || '').toLowerCase()) {
@@ -148,24 +50,20 @@ export default function AuditSettings() {
     };
 
     const handleExport = () => {
-        const csvContent = "data:text/csv;charset=utf-8,"
-            + "Timestamp,Module,Message,User\n"
-            + filteredLogs.map(log =>
-                `"${log.created_at || ''}","${log.module || ''}","${(log.resolvedDetails || '').replace(/"/g, '""')}","${log.resolvedName || 'System'}"`
-            ).join("\n");
-
-        const encodedUri = encodeURI(csvContent);
+        const csv = 'Timestamp,Module,Event,User\n'
+            + paginatedLogs.map(log => csvRow([log.created_at, log.module, log.action, log.user_name])).join('\n');
+        const encodedUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
         link.setAttribute("download", `audit_logs_${new Date().toISOString().split('T')[0]}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        showToast('Exported audit logs to CSV', 'success');
+        showToast('Audit page download requested.', 'info');
     };
 
-    const startIndex = totalItems > 0 ? (safeCurrentPage - 1) * PAGE_SIZE + 1 : 0;
-    const endIndex = Math.min(safeCurrentPage * PAGE_SIZE, totalItems);
+    const startIndex = totalItems > 0 ? (currentPage - 1) * PAGE_SIZE + 1 : 0;
+    const endIndex = Math.min(currentPage * PAGE_SIZE, totalItems);
 
     return (
         <div className="w-full max-w-full space-y-6 animate-in fade-in slide-in-from-right-4">
@@ -185,7 +83,7 @@ export default function AuditSettings() {
                         </span>
                     </div>
                     <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                        Comprehensive immutable record of supervisory events, security logins, shift handovers, and system mutations.
+                        Browse recorded supervisory, security, and operational events within your authorized scope.
                     </p>
                 </div>
             </div>
@@ -194,7 +92,7 @@ export default function AuditSettings() {
 
                 {/* TOOLBAR */}
                 <div className="flex-col md:flex-row gap-3 justify-between items-center">
-                    <HistorySearch value={searchTerm} onChange={value => { setSearchTerm(value); setCurrentPage(1); }} label="Search system audit history" placeholder="Search message, product, site, or staff member" />
+                    <HistorySearch value={searchTerm} onChange={value => { setSearchTerm(value); setCurrentPage(1); }} label="Search system audit history" placeholder="Search event or staff member" />
                     <div className="flex items-center gap-2 w-full md:w-auto">
                         <select
                             value={filterLevel}
@@ -216,9 +114,10 @@ export default function AuditSettings() {
                         <button
                             type="button"
                             onClick={handleExport}
+                            disabled={!paginatedLogs.length || history.isFetching}
                             className="h-8 px-3.5 bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-text-primary)] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
                         >
-                            <Download size={14} /> Export CSV
+                            <Download size={14} /> Export Page
                         </button>
                     </div>
                 </div>
@@ -230,7 +129,7 @@ export default function AuditSettings() {
                             <tr className="border-b border-[var(--theme-border)] bg-[var(--theme-bg-subtle)]">
                                 <th className="p-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Timestamp</th>
                                 <th className="p-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Module</th>
-                                <th className="p-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Event Details</th>
+                                <th className="p-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Event</th>
                                 <th className="p-3 text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Staff / Origin</th>
                             </tr>
                         </thead>
@@ -245,20 +144,23 @@ export default function AuditSettings() {
                                             {log.module || 'System'}
                                         </span>
                                     </td>
-                                    <td className="p-3 text-xs font-medium text-[var(--theme-text-primary)] max-w-md truncate" title={log.resolvedDetails}>
-                                        {log.resolvedDetails}
+                                    <td className="p-3 text-xs font-medium text-[var(--theme-text-primary)] max-w-md truncate" title={log.action}>
+                                        {log.action}
                                     </td>
                                     <td className="p-3 text-xs text-[var(--theme-text-secondary)] whitespace-nowrap">
                                         <div className="flex items-center gap-1.5 font-medium">
                                             <User size={13} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)] shrink-0" />
-                                            <span className="truncate max-w-[150px]">{log.resolvedName}</span>
+                                            <span className="truncate max-w-[150px]">{log.user_name || 'System'}</span>
                                         </div>
                                     </td>
                                 </tr>
                             )) : (
                                 <tr>
                                     <td colSpan={4} className="p-8 text-center text-[var(--theme-text-secondary)] text-xs font-medium">
-                                        No audit records found matching search criteria.
+                                        {history.isError ? <>
+                                            Audit history could not be loaded.{' '}
+                                            <button type="button" onClick={() => void history.refetch()} className="underline">Retry</button>
+                                        </> : history.isPending ? 'Loading audit history…' : 'No audit records found.'}
                                     </td>
                                 </tr>
                             )}
@@ -267,7 +169,7 @@ export default function AuditSettings() {
                 </div>
 
                 {/* PAGINATION CONTROLS (LIMITED TO 25) */}
-                {totalItems > 0 && (
+                {(totalItems > 0 || currentPage > 1) && (
                     <div className="flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-[var(--theme-border)]">
                         <div className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             Showing <strong className="text-[var(--theme-text-primary)] font-semibold">{startIndex}</strong> to <strong className="text-[var(--theme-text-primary)] font-semibold">{endIndex}</strong> of <strong className="text-[var(--theme-text-primary)] font-semibold">{totalItems}</strong> audit logs
@@ -277,7 +179,7 @@ export default function AuditSettings() {
                             <button
                                 type="button"
                                 onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                                disabled={safeCurrentPage === 1}
+                                disabled={currentPage === 1}
                                 className="h-8 px-3 rounded-xl border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
                             >
                                 <ChevronLeft size={14} /> Prev
@@ -285,14 +187,14 @@ export default function AuditSettings() {
 
                             <div className="flex items-center gap-1 px-2">
                                 <span className="text-xs font-semibold text-[var(--theme-text-primary)]">
-                                    Page {safeCurrentPage} of {totalPages}
+                                    Page {currentPage} of {totalPages}
                                 </span>
                             </div>
 
                             <button
                                 type="button"
                                 onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                                disabled={safeCurrentPage >= totalPages}
+                                disabled={currentPage >= totalPages}
                                 className="h-8 px-3 rounded-xl border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
                             >
                                 Next <ChevronRight size={14} />

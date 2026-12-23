@@ -63,7 +63,8 @@ export function MobileGatewaysSettingsCard({
     const handleSave = async () => {
         try {
             const { telebirrEnabled, telebirrMerchantId, cbeBirrEnabled, cbeBirrMerchantCode, ...kenya } = form;
-            await onSave(isKenya ? kenya : { telebirrEnabled, telebirrMerchantId, cbeBirrEnabled, cbeBirrMerchantCode });
+            const { mpesaStkEnabled, mpesaStkShortcode, mpesaPasskey, mpesaConsumerKey, mpesaConsumerSecret, mpesaEnvironment, ...manualKenya } = kenya;
+            await onSave(isKenya ? manualKenya : { telebirrEnabled, telebirrMerchantId, cbeBirrEnabled, cbeBirrMerchantCode });
             acknowledge(form, { ...form, mpesaPasskey: '', mpesaConsumerSecret: '', mpesaConsumerKey: '' });
         } catch {
             // The mutation owns the error message. Keep entered values for retry.

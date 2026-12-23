@@ -1,4 +1,5 @@
 import { dashboard } from './dashboard';
+import { settingsAvailability } from './settingsAvailability';
 import { movementIntegrity } from './movementIntegrity';
 import {datePreferences} from './datePreferences';
 import {fefo} from './fefo';
@@ -29,6 +30,7 @@ import { labels } from './labels';
 import { transfer } from './transfer';
 
 export const warehouse: TranslationBlock = {
+    ...settingsAvailability,
     ...movementIntegrity,
     datePreferences,
     ...fefo,

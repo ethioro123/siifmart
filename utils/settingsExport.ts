@@ -11,6 +11,6 @@ export function csvRow(values: (string | number | undefined | null)[]) {
 export function settingsSnapshot(settings: Partial<SystemConfig>, country: string) {
     const partition = settings.countryConfigs?.[country] ?? {};
     return JSON.parse(JSON.stringify(partition, (key, value) =>
-        /password|secret|token|key|credential|^pin|pinHash|countryConfigs|country_configs/i.test(key) ? undefined : value
+        /password|secret|token|key|credential|pin|passkey|countryConfigs|country_configs/i.test(key) ? undefined : value
     )) as Record<string, unknown>;
 }

@@ -10,13 +10,21 @@ import { setActiveRolePolicies, setActiveRolePermissions } from '../services/zer
 export function useZeroTrustSync(settings?: SystemConfig, effectiveCountry?: string) {
     useEffect(() => purgeLegacyEmployeeCredentials(), []);
     useEffect(() => {
-        if (!settings) return;
+        if (!settings) {
+            setActiveRolePolicies(null);
+            setActiveRolePermissions(null);
+            return;
+        }
         const country = effectiveCountry || settings.country || 'ET';
         const countryPartition = settings.countryConfigs?.[country] || {};
-        const policies = countryPartition.rolePolicies || settings.rolePolicies;
-        const perms = countryPartition.rolePermissions || settings.rolePermissions;
+        const policies = countryPartition.rolePolicies ?? (settings.country === country ? settings.rolePolicies : undefined);
+        const perms = countryPartition.rolePermissions ?? (settings.country === country ? settings.rolePermissions : undefined);
 
         setActiveRolePolicies(policies);
         setActiveRolePermissions(perms);
+        return () => {
+            setActiveRolePolicies(null);
+            setActiveRolePermissions(null);
+        };
     }, [settings, effectiveCountry]);
 }

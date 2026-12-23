@@ -4,6 +4,7 @@ import { approvalInbox } from './approvalInbox';
 import { TranslationBlock } from './types';
 import { manualPayments } from './manualPayments';
 export const pos: TranslationBlock = {
+    requiredStationSafeguards: { en: 'Sales require available stock. Close the shift to reconcile the drawer.', am: 'ለሽያጭ በቂ ክምችት ያስፈልጋል። የገንዘብ ሳጥኑን ለማመሳሰል ፈረቃውን ይዝጉ።', or: 'Gurgurtaan kuusaa jiru barbaada. Herrega saanduqa maallaqaa wal simsiisuuf marsaa hojii cufi.' },
     tendersUnavailable: { en: 'Payment method unavailable. Check payment settings.', am: 'የክፍያ ዘዴው አይገኝም። የክፍያ ቅንብሮችን ይመልከቱ።', or: 'Malli kaffaltii hin argamu. Qindaa’ina kaffaltii ilaali.' },
     composeReceipt: { en: 'Open email draft', am: 'የኢሜይል ረቂቅ ክፈት', or: 'Wixinee imeelii bani' },
     checkAlignment: { en: 'Print a sample to check alignment.', am: 'አሰላለፉን ለማየት ናሙና ያትሙ።', or: 'Hiriira ilaaluuf fakkeenya maxxansi.' },

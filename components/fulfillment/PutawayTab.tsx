@@ -19,6 +19,7 @@ import { resolvePickProduct } from '../../utils/pickProgress';
 import { formatJobId } from '../../utils/jobIdFormatter';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePutawayRouting } from './putaway/hooks/usePutawayRouting';
+import { isSystemPutawayRoutingEnabled } from '../../utils/receivingPolicy';
 
 interface PutawayTabProps {
     filteredJobs: WMSJob[]; historicalJobs: WMSJob[]; employees: Employee[]; user: any; orders: any[];
@@ -62,7 +63,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
     const [jobForModal, setJobForModal] = useState<WMSJob | null>(null);
 
     // Context Hooks for actions
-    const { sites } = useData();
+    const { sites, settings } = useData();
     const { user: storeUser } = useStore();
     const { allProducts } = useData();
     const {
@@ -181,14 +182,16 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
         return resolvePickProduct(allProducts,currentItem,targetSiteId);
     }, [currentItem, allProducts, activeSite]);
 
+    const jobCountry = selectedJob?.countryCode || selectedJob?.country_code || activeSite?.country || '';
+    const systemRouting = isSystemPutawayRoutingEnabled(settings, jobCountry);
     const routing = usePutawayRouting({
         siteId: selectedJob?.siteId || activeSite?.id || '', sku: currentItem?.sku || '',
         category: currentItem?.category || currentProduct?.category, quantity: currentItem?.expectedQty || 0,
         batchNumber: currentItem?.batchNumber, expiryDate: currentItem?.expiryDate,
         storageType: currentItem?.customAttributes?.storage?.type || currentProduct?.customAttributes?.storage?.type,
         suggestedLocation: currentItem?.suggestedLocation, condition: currentItem?.condition
-    }, selectedJob?.countryCode || selectedJob?.country_code || activeSite?.country || '', isScannerOpen, selectedJob?.id, user?.id);
-    const recommendation = routing.suggestions[0] || null;
+    }, jobCountry, isScannerOpen && systemRouting, selectedJob?.id, user?.id);
+    const recommendation = systemRouting ? routing.suggestions[0] || null : null;
 
     // --- MANAGE SCANNING LOGIC ---
     const { handleScanLocation, handleScanItem } = usePutawayScanning({
@@ -340,7 +343,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
                     currentItem={currentItem}
                     currentProduct={currentProduct}
                     recommendation={recommendation}
-                    routing={routing}
+                    routing={systemRouting ? routing : undefined}
                     occupants={locationOccupants}
                     allProducts={allProducts}
                     activeSiteId={activeSite?.id}

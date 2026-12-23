@@ -34,8 +34,7 @@ export interface POSSettingsPayload {
 // ── EXPLICIT FIELD ALLOWLISTS (RULES.md §Service Field Mapping) ──
 const ALLOWED_FIELDS: Record<POSSection, (keyof SystemConfig)[]> = {
   workflow: [
-    'posTerminalId', 'posRegisterMode', 'posGuestCheckout',
-    'posBlockNegativeStock', 'requireShiftClosure',
+    'posGuestCheckout',
     'posDailyRevenueTarget', 'posDailyTxTarget',
   ],
   payments: [

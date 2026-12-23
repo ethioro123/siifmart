@@ -346,10 +346,26 @@ export function useCountryScoping({
   // their system settings MUST reflect their country even if global settings were set to another country.
   const scopedSettings = useMemo(() => {
     if (!settings) return settings;
-    if (isCeo || settings.country === effectiveCountry) return settings;
+    const partition = settings.countryConfigs?.[effectiveCountry] || {};
+    const sameCountry = settings.country === effectiveCountry;
+    const marketSettings = {
+      rolePolicies: partition.rolePolicies ?? (sameCountry ? settings.rolePolicies : undefined),
+      rolePermissions: partition.rolePermissions ?? (sameCountry ? settings.rolePermissions : undefined),
+      expenseApprovalLimit: partition.expenseApprovalLimit ?? (sameCountry ? settings.expenseApprovalLimit : undefined),
+      bonusEnabled: partition.bonusEnabled ?? (sameCountry ? settings.bonusEnabled : undefined),
+      bonusTiers: partition.bonusTiers ?? (sameCountry ? settings.bonusTiers : undefined),
+      bonusPayoutFrequency: partition.bonusPayoutFrequency ?? (sameCountry ? settings.bonusPayoutFrequency : undefined),
+      warehousePointsEligibleRoles: partition.warehousePointsEligibleRoles ?? (sameCountry ? settings.warehousePointsEligibleRoles : undefined),
+      warehousePointRules: partition.warehousePointRules ?? (sameCountry ? settings.warehousePointRules : undefined),
+      posBonusEnabled: partition.posBonusEnabled ?? (sameCountry ? settings.posBonusEnabled : undefined),
+      posBonusTiers: partition.posBonusTiers ?? (sameCountry ? settings.posBonusTiers : undefined),
+      posBonusPayoutFrequency: partition.posBonusPayoutFrequency ?? (sameCountry ? settings.posBonusPayoutFrequency : undefined),
+      posRoleDistribution: partition.posRoleDistribution ?? (sameCountry ? settings.posRoleDistribution : undefined),
+      posPointRules: partition.posPointRules ?? (sameCountry ? settings.posPointRules : undefined),
+    };
+    if (isCeo || sameCountry) return { ...settings, ...marketSettings };
 
     const profile = getCountryProfile(effectiveCountry);
-    const partition = settings.countryConfigs?.[effectiveCountry] || {};
     const isKe = effectiveCountry === 'KE';
 
     return {
@@ -363,8 +379,9 @@ export function useCountryScoping({
       eTimsEnabled: isKe,
       storeName: partition.storeName || settings.storeName,
       ...Object.fromEntries(Object.keys(settings)
-        .filter(key => /^(pos[A-Z]|payment_|mpesa|airtel|telebirr|cbeBirr|scaleIpAddress|scannerComPort|defaultPrinter|scaleUnit|requireShiftClosure|taxOnSelling|taxOnPurchasing)/.test(key))
+        .filter(key => /^(pos[A-Z]|payment_|mpesa|airtel|telebirr|cbeBirr|scaleIpAddress|scannerComPort|defaultPrinter|scaleUnit|requireShiftClosure|taxOnSelling|taxOnPurchasing|taxInclusive|withholdingTax|taxJurisdictions|taxExemptions|compoundTax|fiscalYearStart|accountingMethod|exchangeRates|maxPettyCash|defaultCreditLimit)/.test(key))
         .map(key => [key, partition[key as keyof typeof partition]])),
+      ...marketSettings,
     };
   }, [settings, isCeo, effectiveCountry]);
 

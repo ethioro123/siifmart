@@ -40,11 +40,11 @@ export interface AssignSiteJurisdictionPayload {
 }
 
 const ALLOWED_FIELDS: Record<FinanceSettingsSection, (keyof SystemConfig)[]> = {
-  policy: ['fiscalYearStart', 'accountingMethod', 'taxInclusive', 'taxOnSelling', 'taxOnPurchasing', 'taxRate', 'withholdingTax'],
-  limits: ['maxPettyCash', 'expenseApprovalLimit', 'defaultCreditLimit'],
+  policy: ['fiscalYearStart', 'taxOnSelling', 'taxOnPurchasing', 'taxRate'],
+  limits: ['expenseApprovalLimit'],
   currency: ['exchangeRates'],
   jurisdictions: ['taxJurisdictions'],
-  compliance: ['compoundTax', 'taxExemptions'],
+  compliance: [],
 };
 
 export function useFinanceSettingsMutation() {
@@ -94,6 +94,7 @@ export function useFinanceSettingsMutation() {
 
       // ── 3. FIELD ALLOWLIST FILTERING ──
       const allowed = ALLOWED_FIELDS[section];
+      if (!allowed.length) throw new Error('These finance policy references cannot be changed here.');
       const safePayload = allowed.reduce<Partial<SystemConfig>>(
         (acc, key) => {
           if (data[key] !== undefined) {

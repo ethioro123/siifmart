@@ -85,9 +85,9 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                         type="number"
                         prefix={currencySymbol}
                         value={limits.maxPettyCash}
-                        disabled={!isAuthorized}
+                        disabled
                         onChange={(e) => setLimits(prev => ({ ...prev, maxPettyCash: Math.max(0, Number(e.target.value) || 0) }))}
-                        sub="Max cash on hand per cashier drawer"
+                        sub="Reference only; automatic drawer cap is unavailable."
                     />
                     <InputGroup
                         label="Expense Approval"
@@ -96,7 +96,7 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                         value={limits.expenseApprovalLimit}
                         disabled={!isAuthorized}
                         onChange={(e) => setLimits(prev => ({ ...prev, expenseApprovalLimit: Math.max(0, Number(e.target.value) || 0) }))}
-                        sub="Requires Store Manager PIN > this threshold"
+                        sub="Threshold used when requesting expense approval"
                     />
                     <InputGroup
                         label="Default Credit Limit"
@@ -104,9 +104,9 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                         type="number"
                         prefix={currencySymbol}
                         value={limits.defaultCreditLimit}
-                        disabled={!isAuthorized}
+                        disabled
                         onChange={(e) => setLimits(prev => ({ ...prev, defaultCreditLimit: Math.max(0, Number(e.target.value) || 0) }))}
-                        sub="New B2B account initial balance ceiling"
+                        sub="Reference only; customer credit limits are set separately."
                     />
                 </div>
             </div>
@@ -116,12 +116,12 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                 <div className="mb-4 border-b border-[var(--theme-border)] pb-3 flex justify-between items-center">
                     <div>
                         <h3 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">Compliance Rules</h3>
-                        <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Automated tax & exemption policies</p>
+                        <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Reference only; these policies are unavailable in the tax workflow</p>
                     </div>
                     <button
                         type="button"
                         onClick={() => handleSaveSection('compliance')}
-                        disabled={isSavingCompliance || !isAuthorized}
+                        disabled
                         className="h-8 px-3 bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-text-primary)] font-semibold text-[11px] rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer transition-all disabled:opacity-40"
                     >
                         {isSavingCompliance ? (
@@ -137,7 +137,7 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                         label="Compound Tax"
                         sub="Apply VAT on top of Customs/Excise Duty"
                         checked={compliance.compoundTax}
-                        disabled={!isAuthorized}
+                        disabled
                         onChange={() => setCompliance(prev => ({ ...prev, compoundTax: !prev.compoundTax }))}
                     />
 
@@ -145,7 +145,7 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                         label="Tax Exemptions"
                         sub="Enable qualified NGO & diplomatic exemption workflows"
                         checked={compliance.taxExemptions}
-                        disabled={!isAuthorized}
+                        disabled
                         onChange={() => setCompliance(prev => ({ ...prev, taxExemptions: !prev.taxExemptions }))}
                     />
                 </div>

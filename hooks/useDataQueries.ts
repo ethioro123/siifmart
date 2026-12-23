@@ -41,11 +41,12 @@ export const DATA_KEYS = {
 
 interface UseDataQueriesProps {
     siteId: string;
+    storeReceivingCountry?: string;
     enabled: boolean;
     onProgress?: (entity: string, status: 'loading' | 'success' | 'error') => void;
 }
 
-export const useDataQueries = ({ siteId, enabled: sessionEnabled, onProgress }: UseDataQueriesProps) => {
+export const useDataQueries = ({ siteId, storeReceivingCountry, enabled: sessionEnabled, onProgress }: UseDataQueriesProps) => {
     const hasDemand = useHasOperationalDataDemand();
     const enabled = sessionEnabled && hasDemand;
 
@@ -88,8 +89,12 @@ export const useDataQueries = ({ siteId, enabled: sessionEnabled, onProgress }: 
     const secondaryQueries = useQueries({
         queries: [
             {
-                queryKey: DATA_KEYS.orders(siteId),
-                queryFn: trackProgress('orders', () => purchaseOrdersService.getAll(siteId, 25).then(res => res.data)),
+                queryKey: storeReceivingCountry
+                    ? [...DATA_KEYS.orders(siteId), storeReceivingCountry, 'store-receiving']
+                    : DATA_KEYS.orders(siteId),
+                queryFn: trackProgress('orders', () => purchaseOrdersService.getAll(
+                    siteId, 25, 0, storeReceivingCountry ? { storeReceivingCountry } : undefined
+                ).then(res => res.data)),
                 enabled: enabled && !!siteId,
                 staleTime: 1000 * 60 * 10, // 10 mins
             },

@@ -59,11 +59,11 @@ export const WarehouseTab: React.FC = () => {
                         </div>
                         <div>
                             <h4 className="font-semibold text-[var(--theme-text-primary)] text-xs">Payout Frequency</h4>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)]">Calculation cadence</p>
+                            <p className="text-[11px] text-[var(--theme-text-secondary)]">Saved payout planning reference</p>
                         </div>
                     </div>
                     <select
-                        title="Select payout frequency"
+                        title="Select payout planning frequency"
                         value={payoutFrequency}
                         onChange={(e) => setPayoutFrequency(e.target.value as any)}
                         className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-primary)] rounded-xl px-3 py-2 text-xs font-semibold focus:border-[var(--theme-accent)] outline-none transition-colors cursor-pointer touch-manipulation min-h-11 sm:min-h-0"

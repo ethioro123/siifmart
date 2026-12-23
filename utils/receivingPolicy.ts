@@ -15,6 +15,12 @@ export interface FulfillmentScanningPolicy {
     requirePutawayQuantityEntry: boolean;
 }
 
+export function isSystemPutawayRoutingEnabled(settings: Partial<SystemConfig> | undefined, country: string): boolean {
+    const configured = settings?.countryConfigs?.[country]?.putawayLogic
+        ?? (settings?.country === country ? settings.putawayLogic : undefined);
+    return configured !== 'manual';
+}
+
 /**
  * Resolve the receiving policy for ONE country. Reads the country partition first
  * (`countryConfigs[country]`) and only falls back to top-level settings when the

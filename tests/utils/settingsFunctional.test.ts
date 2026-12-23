@@ -9,7 +9,7 @@ const settings = {
     country: 'ET', payment_cash: true, payment_card: false, posReceiptAddress: 'ET store',
     countryConfigs: {
         ET: { payment_cash: false, telebirrEnabled: false, cbeBirrEnabled: true },
-        KE: { payment_mobile_money: false, posReceiptAddress: 'KE store', mpesaConsumerSecret: 'omit' },
+        KE: { payment_mobile_money: false, posReceiptAddress: 'KE store', mpesaConsumerSecret: 'omit', managerSecurityPin: 'omit', mpesaPasskey: 'omit' },
     },
 } satisfies Partial<SystemConfig>;
 it('resolves country overrides before matching root values and never falls back across countries', () => {

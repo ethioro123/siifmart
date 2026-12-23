@@ -30,3 +30,24 @@ export async function saveHRPolicy(country: string, policy: HRCountryPolicy, edi
     if (error || !data || data.country_code !== country) throw new Error('Could not confirm the workforce policy update. Reload and check the current values.');
     return data;
 }
+
+const allowanceSchema = z.object({
+    countryCode: z.string(),
+    annualLeaveDays: days,
+    sickLeaveDays: days,
+    maxCarryOverDays: days,
+});
+
+export async function readCountryLeaveAllowances(country: string) {
+    const { data, error } = await supabase.rpc('read_country_leave_allowances', { p_country: country });
+    if (error) throw new Error(error.message);
+    const allowances = allowanceSchema.parse(data);
+    if (allowances.countryCode !== country) throw new Error('Leave allowances have the wrong country.');
+    return allowances;
+}
+
+export async function readAccessReviewThreshold(country: string) {
+    const { data, error } = await supabase.rpc('read_access_review_threshold', { p_country: country });
+    if (error) throw new Error(error.message);
+    return days.parse(data);
+}

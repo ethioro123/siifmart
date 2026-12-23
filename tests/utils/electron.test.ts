@@ -43,4 +43,16 @@ describe('Electron Desktop & Print Helper Tests', () => {
         expect(res.success).toBe(true);
         expect(mockOpenDrawer).toHaveBeenCalledTimes(1);
     });
+
+    it('passes the configured printer name into the native print request', async () => {
+        const printDirect = vi.fn().mockResolvedValue({ success: true });
+        Object.defineProperty(window, 'electronAPI', {
+            configurable: true,
+            value: { isElectron: true, printDirect },
+        });
+        await expect(printHtmlContent('<div>Receipt</div>', 'Thermal-KE-1')).resolves.toEqual({ success: true });
+        expect(printDirect).toHaveBeenCalledWith('<div>Receipt</div>', expect.objectContaining({
+            printerName: 'Thermal-KE-1',
+        }));
+    });
 });

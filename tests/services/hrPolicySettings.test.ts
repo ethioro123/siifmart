@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { readHRPolicy, saveHRPolicy } from '../../services/hrPolicySettings';
+import { readHRPolicy, readCountryLeaveAllowances, readAccessReviewThreshold, saveHRPolicy } from '../../services/hrPolicySettings';
 const db = vi.hoisted(() => ({
     from: vi.fn().mockReturnThis(), update: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(), single: vi.fn(),
+    eq: vi.fn().mockReturnThis(), single: vi.fn(), rpc: vi.fn(),
 }));
 vi.mock('../../lib/supabase', () => ({ supabase: db }));
 const policy = {
@@ -28,4 +28,19 @@ it('requires a matching policy and a confirmed update', async () => {
     expect(db.eq).toHaveBeenCalledWith('country_code', 'ET');
     expect(db.eq).toHaveBeenCalledWith('updated_at', policy.updated_at);
     expect(db.update.mock.calls[0][0]).not.toHaveProperty('maternity_leave_days');
+});
+
+it('reads a confirmed public allowance reference for the selected country only', async () => {
+    const kenya = { countryCode: 'KE', annualLeaveDays: 21, sickLeaveDays: 30, maxCarryOverDays: 14 };
+    db.rpc.mockResolvedValue({ data: kenya, error: null });
+    await expect(readCountryLeaveAllowances('KE')).resolves.toEqual(kenya);
+    expect(db.rpc).toHaveBeenCalledWith('read_country_leave_allowances', { p_country: 'KE' });
+    await expect(readCountryLeaveAllowances('ET')).rejects.toThrow('wrong country');
+});
+
+it('honors a saved zero-day access review threshold and rejects unavailable settings', async () => {
+    db.rpc.mockResolvedValueOnce({ data: 0, error: null }).mockResolvedValueOnce({ data: null, error: null });
+    await expect(readAccessReviewThreshold('ET')).resolves.toBe(0);
+    expect(db.rpc).toHaveBeenCalledWith('read_access_review_threshold', { p_country: 'ET' });
+    await expect(readAccessReviewThreshold('ET')).rejects.toThrow();
 });

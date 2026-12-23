@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useStore } from '../../../../contexts/CentralStore';
 import { useData } from '../../../../contexts/DataContext';
 import {
@@ -7,59 +7,52 @@ import {
     DEFAULT_WAREHOUSE_POINTS_ROLES, WarehousePointRule, DEFAULT_WAREHOUSE_POINT_RULES
 } from '../../../../types';
 import { getColorClass, calculateExampleBonus } from '../utils';
+import { useGamificationSettingsMutation } from '../../../../hooks/useGamificationSettingsMutation';
+import { useSettingsDraft } from '../../../../hooks/useSettingsDraft';
 
 export const useGamificationState = () => {
     const { showToast } = useStore();
-    const { settings, updateSettings, sites, updateSite } = useData();
+    const { settings: systemSettings, effectiveCountry, sites, updateSite } = useData();
+    const country = effectiveCountry || systemSettings.country;
+    const settings = country ? systemSettings.countryConfigs?.[country] || {} : {};
+    const { save, canSave } = useGamificationSettingsMutation();
 
     // Tab state
     const [activeTab, setActiveTab] = useState<'warehouse' | 'pos'>('warehouse');
-    const [isSaving, setIsSaving] = useState(false);
+    const isSaving = save.isPending;
 
     // Local state for WAREHOUSE bonus settings
-    const [bonusEnabled, setBonusEnabled] = useState(settings.bonusEnabled ?? true);
-    const [bonusTiers, setBonusTiers] = useState<BonusTier[]>(
-        (settings.bonusTiers && settings.bonusTiers.length > 0) ? settings.bonusTiers : DEFAULT_BONUS_TIERS
+    const { value: bonusEnabled, setValue: setBonusEnabled, acknowledge: acknowledgeBonusEnabled } = useSettingsDraft(settings.bonusEnabled ?? true);
+    const { value: bonusTiers, setValue: setBonusTiers, acknowledge: acknowledgeBonusTiers } = useSettingsDraft<BonusTier[]>(
+        settings.bonusTiers ?? DEFAULT_BONUS_TIERS
     );
-    const [payoutFrequency, setPayoutFrequency] = useState<'weekly' | 'biweekly' | 'monthly'>(
+    const { value: payoutFrequency, setValue: setPayoutFrequency, acknowledge: acknowledgePayoutFrequency } = useSettingsDraft<'weekly' | 'biweekly' | 'monthly'>(
         settings.bonusPayoutFrequency ?? 'monthly'
     );
-    const [warehousePointsRoles, setWarehousePointsRoles] = useState<{ role: string; enabled: boolean; label: string }[]>(
-        (settings.warehousePointsEligibleRoles && settings.warehousePointsEligibleRoles.length > 0) ? settings.warehousePointsEligibleRoles : DEFAULT_WAREHOUSE_POINTS_ROLES
+    const { value: warehousePointsRoles, setValue: setWarehousePointsRoles, acknowledge: acknowledgeWarehousePointsRoles } = useSettingsDraft<{ role: string; enabled: boolean; label: string }[]>(
+        settings.warehousePointsEligibleRoles ?? DEFAULT_WAREHOUSE_POINTS_ROLES
     );
-    const [warehousePointRules, setWarehousePointRules] = useState<WarehousePointRule[]>(
-        (settings.warehousePointRules && settings.warehousePointRules.length > 0) ? settings.warehousePointRules : DEFAULT_WAREHOUSE_POINT_RULES
+    const { value: warehousePointRules, setValue: setWarehousePointRules, acknowledge: acknowledgeWarehousePointRules } = useSettingsDraft<WarehousePointRule[]>(
+        settings.warehousePointRules ?? DEFAULT_WAREHOUSE_POINT_RULES
     );
     const [isWarehouseRuleModalOpen, setIsWarehouseRuleModalOpen] = useState(false);
     const [editingWarehouseRule, setEditingWarehouseRule] = useState<WarehousePointRule | null>(null);
     const [editedWarehouseRule, setEditedWarehouseRule] = useState<Partial<WarehousePointRule>>({});
 
     // Local state for POS bonus settings
-    const [posBonusEnabled, setPosBonusEnabled] = useState(settings.posBonusEnabled ?? true);
-    const [posBonusTiers, setPosBonusTiers] = useState<BonusTier[]>(
-        (settings.posBonusTiers && settings.posBonusTiers.length > 0) ? settings.posBonusTiers : DEFAULT_POS_BONUS_TIERS
+    const { value: posBonusEnabled, setValue: setPosBonusEnabled, acknowledge: acknowledgePosBonusEnabled } = useSettingsDraft(settings.posBonusEnabled ?? true);
+    const { value: posBonusTiers, setValue: setPosBonusTiers, acknowledge: acknowledgePosBonusTiers } = useSettingsDraft<BonusTier[]>(
+        settings.posBonusTiers ?? DEFAULT_POS_BONUS_TIERS
     );
-    const [posPayoutFrequency, setPosPayoutFrequency] = useState<'weekly' | 'biweekly' | 'monthly'>(
+    const { value: posPayoutFrequency, setValue: setPosPayoutFrequency, acknowledge: acknowledgePosPayoutFrequency } = useSettingsDraft<'weekly' | 'biweekly' | 'monthly'>(
         settings.posBonusPayoutFrequency ?? 'monthly'
     );
-    const [posRoleDistribution, setPosRoleDistribution] = useState<POSRoleDistribution[]>(
-        (settings.posRoleDistribution && settings.posRoleDistribution.length > 0) ? settings.posRoleDistribution : DEFAULT_POS_ROLE_DISTRIBUTION
+    const { value: posRoleDistribution, setValue: setPosRoleDistribution, acknowledge: acknowledgePosRoleDistribution } = useSettingsDraft<POSRoleDistribution[]>(
+        settings.posRoleDistribution ?? DEFAULT_POS_ROLE_DISTRIBUTION
     );
-    const [posPointRules, setPosPointRules] = useState<StorePointRule[]>(
-        (settings.posPointRules && settings.posPointRules.length > 0) ? settings.posPointRules : DEFAULT_STORE_POINT_RULES
+    const { value: posPointRules, setValue: setPosPointRules, acknowledge: acknowledgePosPointRules } = useSettingsDraft<StorePointRule[]>(
+        settings.posPointRules ?? DEFAULT_STORE_POINT_RULES
     );
-
-    // Sync from settings
-    useEffect(() => {
-        if (settings) {
-            if (settings.bonusTiers && settings.bonusTiers.length > 0) setBonusTiers(settings.bonusTiers);
-            if (settings.warehousePointsEligibleRoles && settings.warehousePointsEligibleRoles.length > 0) setWarehousePointsRoles(settings.warehousePointsEligibleRoles);
-            if (settings.warehousePointRules && settings.warehousePointRules.length > 0) setWarehousePointRules(settings.warehousePointRules);
-            if (settings.posBonusTiers && settings.posBonusTiers.length > 0) setPosBonusTiers(settings.posBonusTiers);
-            if (settings.posRoleDistribution && settings.posRoleDistribution.length > 0) setPosRoleDistribution(settings.posRoleDistribution);
-            if (settings.posPointRules && settings.posPointRules.length > 0) setPosPointRules(settings.posPointRules);
-        }
-    }, [settings]);
 
     // Point rule modal state
     const [isPointRuleModalOpen, setIsPointRuleModalOpen] = useState(false);
@@ -80,37 +73,39 @@ export const useGamificationState = () => {
     const [editingRole, setEditingRole] = useState<POSRoleDistribution | null>(null);
     const [editedRole, setEditedRole] = useState<Partial<POSRoleDistribution>>({});
 
-    // Save all settings
-    const handleSave = async () => {
-        const totalPercentage = posRoleDistribution.reduce((sum, r) => sum + r.percentage, 0);
-        if (totalPercentage !== 100) {
-            showToast(`Role percentages must total 100% (currently ${totalPercentage}%)`, 'error');
-            return;
+    const handleSave = () => {
+        if (!country) return;
+        if (activeTab === 'pos') {
+            const totalPercentage = posRoleDistribution.reduce((sum, role) => sum + role.percentage, 0);
+            if (totalPercentage !== 100) {
+                showToast(`Role percentages must total 100% (currently ${totalPercentage}%)`, 'error');
+                return;
+            }
         }
-
-        try {
-            setIsSaving(true);
-            await new Promise(resolve => setTimeout(resolve, 800));
-
-            await updateSettings({
-                bonusEnabled,
-                bonusTiers,
-                bonusPayoutFrequency: payoutFrequency,
-                warehousePointsEligibleRoles: warehousePointsRoles,
-                warehousePointRules,
-
-                posBonusEnabled,
-                posBonusTiers,
-                posBonusPayoutFrequency: posPayoutFrequency,
-                posRoleDistribution,
-                posPointRules,
-            }, 'Current User');
-            showToast('Settings saved successfully', 'success');
-        } catch (error) {
-            showToast('Failed to save settings', 'error');
-        } finally {
-            setIsSaving(false);
-        }
+        const changes = activeTab === 'warehouse' ? {
+            bonusEnabled, bonusTiers, bonusPayoutFrequency: payoutFrequency,
+            warehousePointsEligibleRoles: warehousePointsRoles, warehousePointRules,
+        } : {
+            posBonusEnabled, posBonusTiers, posBonusPayoutFrequency: posPayoutFrequency,
+            posRoleDistribution, posPointRules,
+        };
+        save.mutate({ country, section: activeTab, changes }, {
+            onSuccess: () => {
+                if (activeTab === 'warehouse') {
+                    acknowledgeBonusEnabled(bonusEnabled);
+                    acknowledgeBonusTiers(bonusTiers);
+                    acknowledgePayoutFrequency(payoutFrequency);
+                    acknowledgeWarehousePointsRoles(warehousePointsRoles);
+                    acknowledgeWarehousePointRules(warehousePointRules);
+                } else {
+                    acknowledgePosBonusEnabled(posBonusEnabled);
+                    acknowledgePosBonusTiers(posBonusTiers);
+                    acknowledgePosPayoutFrequency(posPayoutFrequency);
+                    acknowledgePosRoleDistribution(posRoleDistribution);
+                    acknowledgePosPointRules(posPointRules);
+                }
+            },
+        });
     };
 
     const openEditModal = (tier: BonusTier, mode: 'warehouse' | 'pos' = 'warehouse') => {
@@ -358,14 +353,13 @@ export const useGamificationState = () => {
     return {
         showToast,
         settings,
-        updateSettings,
         sites,
         updateSite,
 
         activeTab,
         setActiveTab,
         isSaving,
-        setIsSaving,
+        canSave,
 
         bonusEnabled,
         setBonusEnabled,

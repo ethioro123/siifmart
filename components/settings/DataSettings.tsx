@@ -1,19 +1,21 @@
 import { csvRow, settingsSnapshot } from '../../utils/settingsExport';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     Database, Download, RefreshCw, AlertTriangle, FileText, Trash2,
-    ChevronDown, ShieldAlert, Archive, ShieldCheck
+    ChevronDown, ShieldAlert, Archive
 } from 'lucide-react';
 import { useStore } from '../../contexts/CentralStore';
 import { useData } from '../../contexts/DataContext';
 import { generateQuarterlyReport } from '../../utils/reportGenerator';
 import { logger } from '../../utils/logger';
+import { archiveReportPeriod, readSettingsArchive, type ArchiveReportType } from '../../services/settings-archive.service';
 import Modal from '../Modal';
+import { countrySettings } from '../../utils/posSettings';
 import { Country, getCountryProfile } from '../../utils/localization';
 
 export default function DataSettings() {
     const { showToast, user } = useStore();
-    const { allOrders, allSales, expenses, products, customers, settings, sites, effectiveCountry } = useData();
+    const { products, customers, settings, sites, effectiveCountry, activeSite } = useData();
 
     const activeCountry: Country = (effectiveCountry || settings?.country || 'ET') as Country;
     const countryProfile = getCountryProfile(activeCountry);
@@ -21,74 +23,39 @@ export default function DataSettings() {
     // Archive State
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
     const [selectedPeriod, setSelectedPeriod] = useState('Full Year');
-    const [selectedReportType, setSelectedReportType] = useState<'Operations' | 'Financials' | 'Procurement'>('Financials');
+    const [selectedReportType, setSelectedReportType] = useState<ArchiveReportType>('Financials');
     const [isGenerating, setIsGenerating] = useState(false);
+    const archiveRequest = useRef<AbortController | null>(null);
+    useEffect(() => () => archiveRequest.current?.abort(), [activeCountry, activeSite?.id, user?.id]);
+    const { start: periodStart, end: periodEnd } = archiveReportPeriod(
+        selectedYear, selectedPeriod, countrySettings(settings, activeCountry).fiscalYearStart,
+    );
 
     // Reset Confirmation Modal State
     const [isResetModalOpen, setIsResetModalOpen] = useState(false);
     const [confirmText, setConfirmText] = useState('');
 
-    const handleRetrieveReport = () => {
+    const countryReport = ['group_ceo', 'country_managing_director', 'country_finance_director'].includes(user?.role || '');
+    const siteReport = user?.role === 'country_operations_director' && !!activeSite?.id;
+    const canRetrieveReport = countryReport || (siteReport && selectedReportType !== 'Financials');
+
+    const handleRetrieveReport = async () => {
+        if (!canRetrieveReport || isGenerating) return;
+        const request = new AbortController();
+        archiveRequest.current = request;
         setIsGenerating(true);
         try {
-            const start = new Date(selectedYear, 0, 1);
-            const end = new Date(selectedYear, 11, 31);
-
-            if (selectedPeriod.startsWith('Q')) {
-                const q = parseInt(selectedPeriod.charAt(1));
-                start.setMonth((q - 1) * 3);
-                end.setMonth(q * 3, 0);
-            }
-            end.setHours(23, 59, 59, 999);
-
-            const isWithin = (dateStr: string) => {
-                if (!dateStr) return false;
-                const d = new Date(dateStr);
-                return d >= start && d <= end;
-            };
-
-            let reportMetrics = {};
-            const label = `${selectedPeriod} ${selectedYear}`;
-
-            if (selectedReportType === 'Financials') {
-                const filteredSales = (allSales || []).filter(s => isWithin(s.date));
-                const filteredExpenses = (expenses || []).filter(e => isWithin(e.date));
-
-                const totalRevenue = filteredSales.reduce((sum, s) => sum + s.total, 0);
-                const totalExpenses = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
-                const netProfit = totalRevenue - totalExpenses;
-                const profitMargin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) + '%' : '0%';
-
-                reportMetrics = { totalRevenue, totalExpenses, netProfit, profitMargin };
-            } else if (selectedReportType === 'Procurement') {
-                const filteredOrders = (allOrders || []).filter(o => isWithin(o.date));
-                const totalSpend = filteredOrders.reduce((sum, o) => sum + o.totalAmount, 0);
-                const pending = filteredOrders.filter(o => o.status === 'Pending');
-
-                reportMetrics = { totalSpend, openPO: pending.length, pendingValue: pending.reduce((sum, order) => sum + order.totalAmount, 0) };
-            } else {
-                const filteredSales = (allSales || []).filter(s => isWithin(s.date));
-                const totalRevenue = filteredSales.reduce((sum, s) => sum + s.total, 0);
-                const txCount = filteredSales.length;
-
-                reportMetrics = {
-                    totalRevenue,
-                    transactionCount: txCount,
-                    avgTicket: txCount > 0 ? (totalRevenue / txCount) : 0
-                };
-            }
-
-            const hasData = Object.values(reportMetrics).some(val => val !== 0 && val !== '0%' && val !== '0');
-            generateQuarterlyReport(reportMetrics, label + ' - ' + activeCountry + ' - Loaded records', selectedReportType, countryProfile.currencyCode);
-
-            if (hasData) {
-                showToast(`Generated ${label} ${selectedReportType} Report`, 'success');
-            } else {
-                showToast(`Report generated, but no data found for ${label}`, 'warning');
-            }
-        } catch (err) {
-            logger.error('DataSettings', 'caught error', err as Error);
-            showToast('Failed to retrieve archive data', 'error');
+            const reportMetrics = await readSettingsArchive(activeCountry, countryReport ? null : activeSite?.id ?? null,
+                periodStart, periodEnd, selectedReportType, request.signal);
+            if (request.signal.aborted) return;
+            const scope = countryReport ? activeCountry : activeSite?.name;
+            const label = `${periodStart} to before ${periodEnd} - ${scope}`;
+            generateQuarterlyReport(reportMetrics, label, selectedReportType, countryProfile.currencyCode);
+            showToast(`${selectedReportType} archive report generated for ${label}.`, 'success');
+        } catch (error) {
+            if (request.signal.aborted) return;
+            logger.error('DataSettings', 'Archive request failed', error);
+            showToast('Could not retrieve the archive report.', 'error');
         } finally {
             setIsGenerating(false);
         }
@@ -182,7 +149,7 @@ export default function DataSettings() {
                         </span>
                     </div>
                     <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                        Export loaded records and review saved country settings.
+                        Retrieve period reports, export loaded records, and review saved country settings.
                     </p>
                 </div>
             </div>
@@ -198,12 +165,10 @@ export default function DataSettings() {
                                 Period reports
                             </h3>
                             <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                                Reports and exports cover records loaded for the current scope. Historical totals may be incomplete.
+                                Reports query historical records within your authorized scope. The fiscal year begins at the month saved in Finance Settings.
                             </p>
                         </div>
-                        <span className="self-start sm:self-auto bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide flex items-center gap-1">
-                            <ShieldCheck size={11} /> Loaded records only
-                        </span>
+
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
@@ -266,7 +231,7 @@ export default function DataSettings() {
                             <button
                                 type="button"
                                 onClick={handleRetrieveReport}
-                                disabled={isGenerating}
+                                disabled={isGenerating || !canRetrieveReport}
                                 className="w-full min-h-11 bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-accent-text,var(--theme-text-primary))] font-semibold px-4 rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer text-xs disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]/30 touch-manipulation"
                             >
                                 {isGenerating ? (
@@ -274,7 +239,7 @@ export default function DataSettings() {
                                 ) : (
                                     <Download size={14} />
                                 )}
-                                {isGenerating ? 'Generating...' : 'Retrieve Data'}
+                                {isGenerating ? 'Generating...' : 'Generate Archive Report'}
                             </button>
                         </div>
                     </div>

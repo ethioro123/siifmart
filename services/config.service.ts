@@ -37,6 +37,9 @@ export const systemConfigService = {
                 finalUpdates[dbKey] = value;
             }
         }
+        if (Object.keys(finalUpdates).length === 3) {
+            throw new Error('None of the requested settings have a supported persistence field.');
+        }
 
         try {
             const { data, error } = await supabase

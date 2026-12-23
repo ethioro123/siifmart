@@ -131,7 +131,7 @@ function mapPolicyRow(row: RawReleasePolicyRow): ReleasePolicyRecord {
         minSupportedVersion: row.min_supported_version,
         rolloutPaused: Boolean(row.rollout_paused),
         pauseReason: row.pause_reason || null,
-        maxSyncErrorRate: Number(row.max_sync_error_rate) || 5,
+        maxSyncErrorRate: row.max_sync_error_rate == null ? 5 : Number(row.max_sync_error_rate),
         featureFlags: {
             offlineQueueSync: flags.offlineQueueSync !== false,
             safeUpdateBoundary: flags.safeUpdateBoundary !== false,

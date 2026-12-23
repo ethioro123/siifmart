@@ -37,7 +37,13 @@ export const useReceivingSplit = (deps: UseReceivingSplitDeps) => {
     } = deps;
 
     const receiptLock = useRef(false);
-    const retry=useRef<{signature:string;id:string}|null>(null);
+    const retry = useRef<{
+        signature: string;
+        id: string;
+        previous: number;
+        drafts: Array<Omit<WMSJob, 'id'>>;
+        evidenceId: string;
+    } | null>(null);
     const receivePOSplit = useCallback(async (
         poId: string,
         itemId: string,
@@ -50,10 +56,48 @@ export const useReceivingSplit = (deps: UseReceivingSplitDeps) => {
         receiptLock.current = true;
         try {
             if (!hasValidReceivingCounts(variants)) throw new Error('Enter a positive physical count for every split.');
-            const { po, itemIndex, item } = await loadReceivingPOItem(poId, itemId, activeSite?.id, activeSite?.country);
+            const isStore = activeSite?.type === 'Store';
+            const { po, itemIndex, item } = await loadReceivingPOItem(poId, itemId, activeSite?.id, activeSite?.country, isStore);
             const poAttrs = extractProductAttributesFromPOItem(item);
-            const signature=JSON.stringify([poId,itemId,variants,locationId]);
-            if(retry.current?.signature!==signature)retry.current={signature,id:crypto.randomUUID()};
+            const signature = JSON.stringify([poId, itemId, variants, locationId, custodyEvidenceId]);
+            const newSplitTotal = variants.reduce((sum, v) => sum + v.quantity, 0);
+            if (!custodyEvidenceId) throw new Error('Verified live receiving evidence is required.');
+
+            const saveReceipt = async (attempt: NonNullable<typeof retry.current>) => {
+                if (!item.id) throw new Error('Purchase order line is required.');
+                const newJobs = await receivingTransactionService.save(
+                    attempt.id, poId, String(item.id), attempt.previous, attempt.drafts, attempt.evidenceId
+                );
+                const confirmedCount = Math.max(item.receivedQty || 0, attempt.previous + newSplitTotal);
+                const updatedLineItems = (po.lineItems || []).map((line, index) =>
+                    index === itemIndex ? { ...line, receivedQty: confirmedCount } : line
+                );
+                // 5. Update local state for jobs and orders
+                setJobs(prev => {
+                    const updated = prev;
+                    // Realtime/refetch may already have delivered these jobs; never list a job twice
+                    const createdIds = new Set(newJobs.map(j => j?.id).filter(Boolean));
+                    return [...updated.filter(j => !createdIds.has(j.id)), ...newJobs];
+                });
+
+                retry.current = null;
+
+                // Refresh PO details in state
+                const updatedPO = await (isStore
+                    ? purchaseOrdersService.getById(poId, { siteId: activeSite.id, country: activeSite.country })
+                    : purchaseOrdersService.getById(poId)).catch(() => null);
+                if (updatedPO) {
+                    setOrders(prev => prev.map(o => o.id === poId ? updatedPO : o));
+                    setAllOrders(prev => prev.map(o => o.id === poId ? updatedPO : o));
+                } else {
+                    setOrders(prev => prev.map(o => o.id === poId ? { ...o, lineItems: updatedLineItems } : o));
+                    setAllOrders(prev => prev.map(o => o.id === poId ? { ...o, lineItems: updatedLineItems } : o));
+                }
+            };
+            if (retry.current?.signature === signature) {
+                await saveReceipt(retry.current);
+                return;
+            }
 
             // VALIDATION: Prevent over-receiving (helps avoid accidental duplicates)
             const clean = (s?: string) => s ? s.replace(/[-\s]/g, '').toUpperCase() : '';
@@ -74,7 +118,6 @@ export const useReceivingSplit = (deps: UseReceivingSplitDeps) => {
             // Server-authoritative: another device may have received since local state loaded
             totalAlreadyReceived = Math.max(totalAlreadyReceived, item.receivedQty || 0);
 
-            const newSplitTotal = variants.reduce((sum, v) => sum + v.quantity, 0);
             const allowed = maxReceivable(expectedSellable, policy.overReceiveTolerancePct);
 
             if (!item.quantityHidden && totalAlreadyReceived + newSplitTotal > allowed) {
@@ -284,32 +327,15 @@ export const useReceivingSplit = (deps: UseReceivingSplitDeps) => {
                 return newJob;
             });
 
-            const drafts = await Promise.all(jobPromises);
-            if (!custodyEvidenceId) throw new Error('Verified live receiving evidence is required.');
-            const newJobs=await receivingTransactionService.save(retry.current!.id,poId,String(item.id!),item.receivedQty||0,drafts,custodyEvidenceId);
-            const updatedLineItems=(po.lineItems||[]).map((li,index)=>index===itemIndex ? {...li,receivedQty:(li.receivedQty||0)+newSplitTotal}:li);
-            const newPOStatus=po.status;
-            // Manifest completion remains the explicit supervised receiving action.
-            const isAllReceived=false;
-            // 5. Update local state for jobs and orders
-            setJobs(prev => {
-                const updated = prev;
-                // Realtime/refetch may already have delivered these jobs; never list a job twice
-                const createdIds = new Set(newJobs.map(j => j?.id).filter(Boolean));
-                return [...updated.filter(j => !createdIds.has(j.id)), ...newJobs];
-            });
-
-            retry.current=null;
-
-            // Refresh PO details in state
-            const updatedPO = await purchaseOrdersService.getById(poId).catch(() => null);
-            if (updatedPO) {
-                setOrders(prev => prev.map(o => o.id === poId ? updatedPO : o));
-                setAllOrders(prev => prev.map(o => o.id === poId ? updatedPO : o));
-            } else {
-                setOrders(prev => prev.map(o => o.id === poId ? { ...o, lineItems: updatedLineItems, status: newPOStatus as any } : o));
-                setAllOrders(prev => prev.map(o => o.id === poId ? { ...o, lineItems: updatedLineItems, status: newPOStatus as any } : o));
-            }
+                const attempt = {
+                signature,
+                id: crypto.randomUUID(),
+                previous: item.receivedQty || 0,
+                drafts: await Promise.all(jobPromises),
+                evidenceId: custodyEvidenceId
+            };
+            retry.current = attempt;
+            await saveReceipt(attempt);
         } catch (e: any) {
             logger.error('useReceivingSplit', 'caught error', e as Error);
             addNotification('alert', e.message || "Failed to split receive");

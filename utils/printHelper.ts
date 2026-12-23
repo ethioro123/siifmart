@@ -271,7 +271,7 @@ const printViaIOSOverlay = (htmlContent: string): void => {
  * Main entry point — routes to the appropriate print strategy
  * based on the detected device/browser environment.
  */
-export const printHtmlContent = async (htmlContent: string): Promise<{ success: boolean; error?: string }> => {
+export const printHtmlContent = async (htmlContent: string, printerName?: string): Promise<{ success: boolean; error?: string }> => {
     // Strip any embedded auto-print scripts to avoid double-dialog triggers
     const sanitized = htmlContent.replace(
         /<script\b[^>]*>([\s\S]*?)window\.print\(\)[\s\S]*?<\/script>/gi,
@@ -283,7 +283,8 @@ export const printHtmlContent = async (htmlContent: string): Promise<{ success: 
         try {
             const res = await window.electronAPI.printDirect(sanitized, {
                 silent: true,
-                printBackground: true
+                printBackground: true,
+                ...(printerName ? { printerName } : {}),
             });
             if (res && !res.success) {
                 console.warn('[Electron:PrintHelper] Silent print failed, trying browser iframe fallback:', res.error);

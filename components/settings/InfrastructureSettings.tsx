@@ -4,7 +4,7 @@ import { countrySettings } from '../../utils/posSettings';
 import React, { useState, useEffect } from 'react';
 import {
     Printer, Scale, Scan, Wifi, Bluetooth, Usb, Plus, Settings2,
-    RefreshCw, Power, Save, CheckCircle, ShieldAlert, AlertTriangle
+    RefreshCw, Power, Save, ShieldAlert, AlertTriangle
 } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useStore } from '../../contexts/CentralStore';
@@ -14,6 +14,7 @@ import { useHardwareSettingsMutation } from '../../hooks/useHardwareSettingsMuta
 import { AddDeviceModal, ConfigDeviceModal } from './hardware/HardwareModals';
 import type { Device, HardwareState } from './hardware/hardwareTypes';
 import type { SystemConfig } from '../../types';
+import type { PrinterInfo } from '../../types/electron';
 
 // --- SUB-COMPONENTS WITH STRICT TYPES ---
 interface ConnectionBadgeProps {
@@ -130,9 +131,26 @@ export default function InfrastructureSettings() {
     const [hardware, setHardware] = useState<HardwareState>({
         scaleIpAddress: '',
         scannerComPort: '',
-        defaultPrinter: 'Main Receipt Printer',
+        defaultPrinter: '',
         scaleUnit: 'KG',
     });
+
+    const [printers, setPrinters] = useState<PrinterInfo[]>([]);
+    const [printerState, setPrinterState] = useState<'browser' | 'loading' | 'ready' | 'error'>('browser');
+    useEffect(() => {
+        const desktop = window.electronAPI;
+        if (!desktop?.isElectron) return;
+        let active = true;
+        setPrinterState('loading');
+        desktop.getPrinters().then(installed => {
+            if (!active) return;
+            setPrinters(installed);
+            setPrinterState('ready');
+        }).catch(() => {
+            if (active) setPrinterState('error');
+        });
+        return () => { active = false; };
+    }, []);
 
     const [testingDeviceId, setTestingDeviceId] = useState<number | string | null>(null);
 
@@ -170,7 +188,7 @@ export default function InfrastructureSettings() {
         setHardware({
             scaleIpAddress: activeConfig.scaleIpAddress ?? '',
             scannerComPort: activeConfig.scannerComPort ?? '',
-            defaultPrinter: activeConfig.defaultPrinter ?? 'Main Receipt Printer',
+            defaultPrinter: activeConfig.defaultPrinter ?? '',
             scaleUnit: activeConfig.scaleUnit ?? 'KG',
         });
     }, [settings, activeCountry]);
@@ -300,44 +318,33 @@ export default function InfrastructureSettings() {
                     <div className={cardBase}>
                         <div className="mb-4 border-b border-[var(--theme-border)] pb-3">
                             <h3 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">Device Settings</h3>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Port and IP assignments ({countryProfile.code})</p>
+                            <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Device mapping references ({countryProfile.code})</p>
                         </div>
 
                         <div className="space-y-3.5">
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider block">Counter Scale IP</label>
+                                <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider block">Counter Scale IP (reference)</label>
                                 <input
                                     type="text"
                                     value={hardware.scaleIpAddress}
-                                    disabled={!isAuthorized}
+                                    disabled
                                     onChange={(e) => setHardware(prev => ({ ...prev, scaleIpAddress: e.target.value }))}
                                     placeholder="e.g. 192.168.1.50"
                                     className="w-full bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] font-mono font-medium outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] transition-all disabled:opacity-50"
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider block">Scanner COM Port</label>
+                                <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider block">Scanner COM Port (reference)</label>
                                 <input
                                     type="text"
                                     value={hardware.scannerComPort}
-                                    disabled={!isAuthorized}
+                                    disabled
                                     onChange={(e) => setHardware(prev => ({ ...prev, scannerComPort: e.target.value }))}
                                     placeholder="e.g. COM3"
                                     className="w-full bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] font-mono font-medium outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] transition-all disabled:opacity-50"
                                 />
                             </div>
 
-                            <div className="h-px bg-[var(--theme-border)] my-2" />
-
-                            <div className="flex items-center justify-between p-3 bg-[var(--theme-bg-subtle)] rounded-xl border-[var(--theme-border)]">
-                                <div className="flex items-center gap-2.5">
-                                    <Printer size={15} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
-                                    <div className="text-xs font-semibold text-[var(--theme-text-primary)]">Print Spooler Service</div>
-                                </div>
-                                <span className="text-[10px] font-semibold text-[var(--theme-accent)] dark:text-[var(--theme-accent)] flex items-center gap-1 bg-[var(--theme-accent)]/10 dark:bg-[var(--theme-accent)]/15 px-2 py-0.5 rounded-full border-[var(--theme-accent)]/20">
-                                    <CheckCircle size={10} /> Active
-                                </span>
-                            </div>
                         </div>
 
                         <div className="mt-5 pt-3.5 border-t border-[var(--theme-border)] flex justify-end">
@@ -372,15 +379,24 @@ export default function InfrastructureSettings() {
                                     aria-label="Default Printer"
                                     title="Default Printer"
                                 >
-                                    {devices.filter(device => device.type === 'printer' && !['Main Receipt Printer', 'Kitchen Printer', 'Label Printer 80mm'].includes(device.name)).map(device => <option key={device.id} value={device.name}>{device.name}</option>)}
-                                    <option value="Main Receipt Printer">Main Receipt Printer</option>
-                                    <option value="Kitchen Printer">Kitchen Printer</option>
-                                    <option value="Label Printer 80mm">Label Printer 80mm</option>
+                                    <option value="">Operating system default</option>
+                                    {hardware.defaultPrinter && !printers.some(printer => printer.name === hardware.defaultPrinter) && (
+                                        <option value={hardware.defaultPrinter}>{hardware.defaultPrinter} (not listed on this desktop)</option>
+                                    )}
+                                    {printers.map(printer => (
+                                        <option key={printer.name} value={printer.name}>{printer.displayName || printer.name}</option>
+                                    ))}
                                 </select>
+                                <p className="text-[11px] text-[var(--theme-text-secondary)]" role="status">
+                                    {printerState === 'browser' ? 'Desktop printer assignments are used by the desktop app.' :
+                                        printerState === 'loading' ? 'Reading installed printers…' :
+                                        printerState === 'error' ? 'Could not read installed printers.' :
+                                        `${printers.length} installed printer${printers.length === 1 ? '' : 's'} found on this desktop.`}
+                                </p>
                             </div>
                             <div className="space-y-1.5">
                                 <div className="flex justify-between items-center mb-1">
-                                    <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider block">Scale Calibration Unit</label>
+                                    <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider block">Scale Calibration Unit (reference)</label>
                                     {hardware.scaleUnit === 'LBS' && (
                                         <span className="text-[9px] font-semibold text-[var(--theme-status-warning-text)] flex items-center gap-1">
                                             <AlertTriangle size={10} /> Metric Mandated
@@ -390,7 +406,7 @@ export default function InfrastructureSettings() {
                                 <div className="flex bg-[var(--theme-bg-subtle)] rounded-xl border-[var(--theme-border)] p-1">
                                     <button
                                         type="button"
-                                        disabled={!isAuthorized}
+                                        disabled
                                         onClick={() => setHardware(prev => ({ ...prev, scaleUnit: 'KG' }))}
                                         className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer disabled:opacity-50 ${hardware.scaleUnit === 'KG' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
                                     >
@@ -398,7 +414,7 @@ export default function InfrastructureSettings() {
                                     </button>
                                     <button
                                         type="button"
-                                        disabled={!isAuthorized}
+                                        disabled
                                         onClick={() => setHardware(prev => ({ ...prev, scaleUnit: 'LBS' }))}
                                         className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer disabled:opacity-50 ${hardware.scaleUnit === 'LBS' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
                                     >

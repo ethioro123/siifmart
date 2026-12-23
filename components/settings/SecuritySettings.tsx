@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { useLocalSettings } from '../../hooks/useLocalSettings';
-import { csvRow } from '../../utils/settingsExport';
 import React, { useState } from 'react';
 import {
     Shield, Lock, Globe, AlertTriangle, Download,
@@ -49,9 +48,9 @@ const draftSchema = z.object({
     retentionBarcode: z.string(),
 });
 
-export default function SecuritySettings() {
+export default function SecuritySettings({ onAudit }: { onAudit?: () => void }) {
     const { showToast, user } = useStore();
-    const { systemLogs, effectiveCountry, activeSite } = useData();
+    const { effectiveCountry, activeSite } = useData();
     const [ipInput, setIpInput] = useState('');
     const draft = useLocalSettings(
         JSON.stringify(['siifmart.policyDraft', user?.id, effectiveCountry, activeSite?.id]),
@@ -80,22 +79,6 @@ export default function SecuritySettings() {
         if (change({ ipList: [...ipList, ip] })) setIpInput('');
     };
     const handleRemoveIp = (ip: string) => change({ ipList: ipList.filter(item => item !== ip) });
-
-    const handleExportAudit = () => {
-        const logsToExport = systemLogs || [];
-        const csvContent = "data:text/csv;charset=utf-8,"
-            + "Timestamp,Module,Message,User\n"
-            + logsToExport.map(log => csvRow([log.created_at, log.module, String(log.details ?? ''), log.user_name || 'System'])).join('\n');
-
-        const encodedUri = encodeURI(csvContent).replaceAll('#', '%23');
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `security_audit_${new Date().toISOString().split('T')[0]}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showToast('Audit export requested', 'success');
-    };
 
     return (
         <div className="w-full max-w-full space-y-6 animate-in fade-in slide-in-from-right-4">
@@ -229,15 +212,16 @@ export default function SecuritySettings() {
                             Security Compliance Export
                         </h3>
                         <p className="text-xs text-[var(--theme-text-secondary)] leading-relaxed">
-                            Export the audit events currently loaded in this scope.
+                            Open the scoped audit history to search and export saved events.
                         </p>
                         <button
                             type="button"
-                            onClick={handleExportAudit}
+                            onClick={onAudit}
+                            disabled={!onAudit}
                             className="w-full h-9 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] text-[var(--theme-text-primary)] rounded-xl text-xs font-semibold border-[var(--theme-border)] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
                         >
                             <Download size={14} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
-                            <span>Export loaded audit events</span>
+                            <span>Open audit history</span>
                         </button>
                     </div>
                 </div>

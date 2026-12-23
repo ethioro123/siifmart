@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-    Shield, Package, RotateCw, AlertTriangle, Scan, Search,
+    Shield, Package, RotateCw, AlertTriangle, Scan,
     ClipboardCheck, ArrowRight, Save, MapPin, Lock, Globe,
     Tag, DollarSign, Percent
 } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useStore } from '../../contexts/CentralStore';
-import { isAdmin, canSwitchCountry } from '../../utils/permissions';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { useWMSSettingsMutation } from '../../hooks/useWMSSettingsMutation';
 import { SectionHeader, RadioGroup, SliderGroup, ToggleRow } from './components/SettingFormControls';
 import SmartRoutingConfig from './components/SmartRoutingConfig';
@@ -24,9 +24,9 @@ export default function WMSSettings() {
     // ── ROLE GUARD (RULES.md §Role Hierarchy & Zero-Trust) ──
     // Only L1–L2 central operations and warehouse managers may configure WMS engine policies.
     // Store-level staff (store_manager, cashier, picker) are unconditionally blocked.
-    const WMS_ALLOWED_ROLES = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_supply_chain_director', 'regional_operations_manager', 'warehouse_manager'];
+    const WMS_ALLOWED_ROLES = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_supply_chain_director', 'warehouse_manager'];
     const canConfigureWMS = WMS_ALLOWED_ROLES.includes(user?.role || '');
-    const isHQAdmin = isAdmin(user?.role as Parameters<typeof isAdmin>[0]);
+    const { t } = useLanguage();
 
     const [activeTab, setActiveTab] = useState<'rules' | 'pick-control' | 'smart-routing'>('rules');
 
@@ -213,25 +213,13 @@ export default function WMSSettings() {
                                     </div>
                                 )}
                                 <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] space-y-4">
-                                    <SliderGroup
-                                        label="QC Sampling Rate"
-                                        icon={Search}
-                                        min={0} max={100} step={5} unit="%"
-                                        value={inbound.qcSamplingRate}
-                                        onChange={(val: number) => setInbound(prev => ({ ...prev, qcSamplingRate: val }))}
-                                    />
+                                    <p className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.qcPolicyUnavailable')}</p>
                                     <SliderGroup
                                         label="Over-Receive Tolerance"
                                         icon={Percent}
                                         min={0} max={20} step={1} unit="%"
                                         value={inbound.overReceiveTolerancePct}
                                         onChange={(val: number) => setInbound(prev => ({ ...prev, overReceiveTolerancePct: val }))}
-                                    />
-                                    <ToggleRow
-                                        label="Block on QC Failure"
-                                        sub="Quarantines lot and raises HQ approval request — branch cannot unilaterally reject"
-                                        checked={inbound.qcBlockOnFailure}
-                                        onChange={() => setInbound(prev => ({ ...prev, qcBlockOnFailure: !prev.qcBlockOnFailure }))}
                                     />
                                 </div>
                                 <RadioGroup<'putaway' | 'receive'>
@@ -290,27 +278,12 @@ export default function WMSSettings() {
                             <div className={cardBase}>
                                 <SectionHeader title="Inventory Health" desc="Rotation and Counting Policies" />
                                 <div className="space-y-6">
-                                    <RadioGroup<'fefo' | 'fifo'>
-                                        label="Rotation Policy"
-                                        icon={RotateCw}
-                                        options={[
-                                            { value: 'fefo', label: 'FEFO', desc: 'First Expiry First Out — mandatory for perishables' },
-                                            { value: 'fifo', label: 'FIFO', desc: 'First In First Out — dry/non-dated goods only' },
-                                        ]}
-                                        value={health.rotationPolicy}
-                                        onChange={(val) => setHealth(prev => ({ ...prev, rotationPolicy: val }))}
-                                    />
-                                    <ToggleRow
-                                        label="Mandatory Expiry"
-                                        sub="Require expiry entry for perishables"
-                                        checked={health.requireExpiry}
-                                        onChange={() => setHealth(prev => ({ ...prev, requireExpiry: !prev.requireExpiry }))}
-                                    />
+                                    <p className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.inventoryPolicyUnavailable')}</p>
                                     <RadioGroup<'abc' | 'random'>
                                         label="Cycle Count Strategy"
                                         icon={RotateCw}
                                         options={[
-                                            { value: 'abc', label: 'ABC Analysis', desc: 'Count High-Value often' },
+                                            { value: 'abc', label: t('warehouse.countPriorityZone'), desc: t('warehouse.countPriorityZoneHelp') },
                                             { value: 'random', label: 'Random Sample', desc: 'Daily random bays' },
                                         ]}
                                         value={health.cycleCountStrategy}
@@ -340,50 +313,8 @@ export default function WMSSettings() {
                             <div className={cardBase}>
                                 <SectionHeader title="Outbound Efficiency" desc="Picking and Compliance" />
                                 <div className="space-y-6">
-                                    <RadioGroup<'order' | 'wave' | 'zone'>
-                                        label="Picking Method"
-                                        icon={Package}
-                                        options={[
-                                            { value: 'order', label: 'Discrete Order', desc: 'One order at a time' },
-                                            { value: 'wave', label: 'Wave Picking', desc: 'Batch multiple orders' },
-                                            { value: 'zone', label: 'Zone Picking', desc: 'Pick by warehouse zone' },
-                                        ]}
-                                        value={outbound.pickingMethod}
-                                        onChange={(val) => setOutbound(prev => ({ ...prev, pickingMethod: val }))}
-                                    />
+                                    <p className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.pickingPolicyUnavailable')}</p>
                                     <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] space-y-3">
-                                        <ToggleRow
-                                            label="Strict Barcode Validation"
-                                            checked={outbound.strictScanning}
-                                            disabled={!isHQAdmin}
-                                            onChange={() => {
-                                                if (!isHQAdmin) {
-                                                    showToast('Only HQ Executive Admins may toggle strict barcode scanning safeguards.', 'warning');
-                                                    return;
-                                                }
-                                                setOutbound(prev => ({ ...prev, strictScanning: !prev.strictScanning }));
-                                            }}
-                                            warning={!isHQAdmin ? 'HQ Executive Admin required to toggle barcode scanning' : undefined}
-                                        />
-                                        {!outbound.strictScanning && (
-                                            <div className="flex items-center gap-2 text-[var(--theme-status-warning-text)] text-[11px] font-medium p-2.5 bg-[var(--theme-status-warning-bg)] rounded-xl border border-[var(--theme-status-warning-border)]">
-                                                <AlertTriangle size={14} className="shrink-0" />
-                                                <span>Barcode validation disabled — scan fraud risk elevated. HQ audit active.</span>
-                                            </div>
-                                        )}
-                                        <ToggleRow
-                                            label="Bay Verification"
-                                            checked={outbound.bayScan}
-                                            disabled={!isHQAdmin}
-                                            onChange={() => {
-                                                if (!isHQAdmin) {
-                                                    showToast('Only HQ Executive Admins may toggle bay verification safeguards.', 'warning');
-                                                    return;
-                                                }
-                                                setOutbound(prev => ({ ...prev, bayScan: !prev.bayScan }));
-                                            }}
-                                            warning={!isHQAdmin ? 'HQ Admin required to disable' : 'Disabling increases pick errors and audit exposure'}
-                                        />
                                         <ToggleRow
                                             label="Require Explicit Pick Quantity Entry"
                                             sub="Forces picker to count and enter verified physical units picked (prevents auto-crediting entire order on single scan)"

@@ -16,7 +16,9 @@ export function useReceivingManifestDetails(summaries: PurchaseOrder[]) {
     const details = useQueries({ queries: eligible.map(po => ({
         queryKey: ['receiving_manifest', effectiveCountry, scopeSite, user?.id, po.id, po.updated_at, po.status],
         queryFn: async () => {
-            const detail = await purchaseOrdersService.getById(po.id);
+            const detail = user?.role === 'store_manager' && scopeSite && effectiveCountry
+                ? await purchaseOrdersService.getById(po.id, { siteId: scopeSite, country: effectiveCountry })
+                : await purchaseOrdersService.getById(po.id);
             if (!detail || detail.siteId !== scopeSite || (detail.countryCode || detail.country_code) !== effectiveCountry) throw new Error('Receiving manifest unavailable in this facility.');
             if (!detail.lineItems?.length) throw new Error('This purchase order has no receiving items.');
             return detail;

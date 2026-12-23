@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+    isSystemPutawayRoutingEnabled,
     resolveReceivingPolicy,
     resolveFulfillmentScanningPolicy,
     maxReceivable,
@@ -9,6 +10,17 @@ import { cleanSku, resolveSmartPutawayLocation } from '../../components/fulfillm
 import type { SystemConfig, Product } from '../../types';
 
 describe('Receiving Policy, Blind Verification & Price Tag Strategy', () => {
+    it('only disables routing suggestions for the country configured for manual putaway', () => {
+        const settings: Partial<SystemConfig> = {
+            country: 'ET',
+            putawayLogic: 'manual',
+            countryConfigs: { KE: { putawayLogic: 'system' }, RW: { putawayLogic: 'manual' } },
+        };
+        expect(isSystemPutawayRoutingEnabled(settings, 'ET')).toBe(false);
+        expect(isSystemPutawayRoutingEnabled(settings, 'RW')).toBe(false);
+        expect(isSystemPutawayRoutingEnabled(settings, 'KE')).toBe(true);
+        expect(isSystemPutawayRoutingEnabled(settings, 'UG')).toBe(true);
+    });
     it('resolves country-partitioned receiving policy with strict multi-tenant isolation', () => {
         const mockSettings: Partial<SystemConfig> = {
             country: 'ET',

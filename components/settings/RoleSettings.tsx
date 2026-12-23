@@ -151,8 +151,8 @@ export default function RoleSettings() {
 
     // Partitioned read from countryConfigs (100% background isolation, zero localStorage)
     const countryPartition = settings.countryConfigs?.[activeCountry] || {};
-    const persistedPolicies: Record<ManagedRoleId, RolePolicy> = countryPartition.rolePolicies || settings.rolePolicies || DEFAULT_POLICIES;
-    const persistedPermissions: RolePermissionCategory = countryPartition.rolePermissions || settings.rolePermissions || DEFAULT_PERMISSIONS;
+    const persistedPolicies: Record<ManagedRoleId, RolePolicy> = countryPartition.rolePolicies ?? (settings.country === activeCountry ? settings.rolePolicies : undefined) ?? DEFAULT_POLICIES;
+    const persistedPermissions: RolePermissionCategory = countryPartition.rolePermissions ?? (settings.country === activeCountry ? settings.rolePermissions : undefined) ?? DEFAULT_PERMISSIONS;
 
     const [activeRole, setActiveRole] = useState<ManagedRoleId>('admin');
     const [subTab, setSubTab] = useState<'policies' | 'permissions'>('policies');
@@ -411,7 +411,7 @@ export default function RoleSettings() {
                                             </div>
                                             <div>
                                                 <h5 className="font-semibold text-xs text-[var(--theme-text-primary)] uppercase">MFA Enforcement</h5>
-                                                <p className="text-[11px] text-[var(--theme-text-secondary)]">Require 2FA for login</p>
+                                                <p className="text-[11px] text-[var(--theme-text-secondary)]">Warn when an enrolled factor has not been verified</p>
                                             </div>
                                         </div>
                                         <PermissionToggle
@@ -421,8 +421,8 @@ export default function RoleSettings() {
                                     </div>
                                     <div className="text-[11px] text-[var(--theme-text-secondary)] bg-[var(--theme-bg-card)] p-2.5 rounded-lg border-[var(--theme-border)] font-medium mt-2">
                                         {currentPolicy.mfa_required
-                                            ? 'Users must verify via Authenticator App OTP.'
-                                            : 'Standard email/password credential login allowed.'}
+                                            ? 'Sessions with an enrolled MFA factor receive a warning if verification is incomplete.'
+                                            : 'MFA policy warning is disabled.'}
                                     </div>
                                 </div>
                             </div>
@@ -438,11 +438,12 @@ export default function RoleSettings() {
                                             <MapPin size={15} className="text-[var(--theme-status-warning-text)]" />
                                             <div>
                                                 <div className="text-xs font-semibold text-[var(--theme-text-primary)]">Location Fencing (Geo-IP)</div>
-                                                <div className="text-[11px] text-[var(--theme-text-secondary)]">Restrict login to corporate IP / VPN ranges only</div>
+                                                <div className="text-[11px] text-[var(--theme-text-secondary)]">Trusted-network enforcement is unavailable.</div>
                                             </div>
                                         </div>
                                         <PermissionToggle
                                             enabled={currentPolicy.ip_restriction}
+                                            disabled
                                             onChange={() => updatePolicy('ip_restriction', !currentPolicy.ip_restriction)}
                                         />
                                     </div>
@@ -452,11 +453,12 @@ export default function RoleSettings() {
                                             <Clock size={15} className="text-[var(--theme-accent)]" />
                                             <div>
                                                 <div className="text-xs font-semibold text-[var(--theme-text-primary)]">Shift Hours Only</div>
-                                                <div className="text-[11px] text-[var(--theme-text-secondary)]">Block staff access outside operational shift hours (08:00 - 22:00)</div>
+                                                <div className="text-[11px] text-[var(--theme-text-secondary)]">Server-side shift-hour access enforcement is unavailable.</div>
                                             </div>
                                         </div>
                                         <PermissionToggle
                                             enabled={currentPolicy.time_restriction}
+                                            disabled
                                             onChange={() => updatePolicy('time_restriction', !currentPolicy.time_restriction)}
                                         />
                                     </div>

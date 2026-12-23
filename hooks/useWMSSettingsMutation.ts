@@ -32,9 +32,9 @@ export interface WMSSettingsPayload {
 
 // ── EXPLICIT ALLOWLISTS PER SECTION ──
 export const ALLOWED_FIELDS: Record<WMSSection, (keyof SystemConfig)[]> = {
-  inbound: ['receivingLogic', 'qcSamplingRate', 'qcBlockOnFailure', 'putawayLogic', 'overReceiveTolerancePct', 'poPriceApplyAt', 'printPriceTagAt', 'requirePutawayQuantityEntry'],
-  health: ['rotationPolicy', 'requireExpiry', 'cycleCountStrategy', 'maxCycleCountRecounts', 'requireSecondCounterOnVariance'],
-  outbound: ['pickingMethod', 'strictScanning', 'bayScan', 'requirePickQuantityEntry', 'requirePackSecuritySeal', 'requirePackCartonWeight', 'packWeightTolerancePct'],
+  inbound: ['receivingLogic', 'putawayLogic', 'overReceiveTolerancePct', 'poPriceApplyAt', 'printPriceTagAt', 'requirePutawayQuantityEntry'],
+  health: ['cycleCountStrategy', 'maxCycleCountRecounts', 'requireSecondCounterOnVariance'],
+  outbound: ['requirePickQuantityEntry', 'requirePackSecuritySeal', 'requirePackCartonWeight', 'packWeightTolerancePct'],
 };
 
 export function useWMSSettingsMutation() {

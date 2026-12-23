@@ -17,6 +17,7 @@ export default function GamificationSettings() {
         activeTab,
         setActiveTab,
         isSaving,
+        canSave,
         handleSave
     } = contextValue;
 
@@ -48,7 +49,7 @@ export default function GamificationSettings() {
                     <button
                         type="button"
                         onClick={handleSave}
-                        disabled={isSaving}
+                        disabled={isSaving || !canSave}
                         className="min-h-11 sm:h-9 px-4 bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-text-primary)] font-semibold rounded-xl text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 touch-manipulation"
                     >
                         {isSaving ? (
@@ -101,7 +102,7 @@ export default function GamificationSettings() {
                     <button
                         type="button"
                         onClick={handleSave}
-                        disabled={isSaving}
+                        disabled={isSaving || !canSave}
                         className="min-h-11 sm:h-9 px-4 bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-text-primary)] font-semibold rounded-xl text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 touch-manipulation"
                     >
                         {isSaving ? (

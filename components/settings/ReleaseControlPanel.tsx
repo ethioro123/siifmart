@@ -52,11 +52,11 @@ export const ReleaseControlPanel: React.FC = () => {
     const [maxSyncErrorRate, setMaxSyncErrorRate] = useState('5');
     const [rolloutPaused, setRolloutPaused] = useState(false);
     const [pauseReason, setPauseReason] = useState('');
-    const [featureFlags, setFeatureFlags] = useState<ReleaseFeatureFlags>({
+    const requiredSafeguards: ReleaseFeatureFlags = {
         offlineQueueSync: true,
         safeUpdateBoundary: true,
         strictTerminalTelemetry: true
-    });
+    };
 
     useEffect(() => {
         if (!activePolicy) return;
@@ -65,7 +65,6 @@ export const ReleaseControlPanel: React.FC = () => {
         setMaxSyncErrorRate(String(activePolicy.maxSyncErrorRate));
         setRolloutPaused(activePolicy.rolloutPaused);
         setPauseReason(activePolicy.pauseReason || '');
-        setFeatureFlags(activePolicy.featureFlags);
     // Sync editor state only when switching channels or loading a new server policy revision
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedChannel, activePolicy?.id, activePolicy?.updatedAt]);
@@ -123,8 +122,8 @@ export const ReleaseControlPanel: React.FC = () => {
                 minSupportedVersion,
                 rolloutPaused,
                 pauseReason,
-                maxSyncErrorRate: Number.parseFloat(maxSyncErrorRate) || 5,
-                featureFlags
+                maxSyncErrorRate: Number.parseFloat(maxSyncErrorRate),
+                featureFlags: requiredSafeguards
             });
             showToast(`Saved ${activeCountry} ${selectedChannel} release policy`, 'success');
         } catch (err: unknown) {
@@ -322,27 +321,11 @@ export const ReleaseControlPanel: React.FC = () => {
 
                         <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-3.5 space-y-2">
                             <span className="block text-xs font-semibold text-[var(--theme-text-primary)]">
-                                Feature Flags ({selectedChannel})
+                                Terminal safeguards
                             </span>
-                            {(
-                                [
-                                    ['offlineQueueSync', 'Offline queue synchronization'],
-                                    ['safeUpdateBoundary', 'Transaction-safe update boundary'],
-                                    ['strictTerminalTelemetry', 'Terminal heartbeat telemetry']
-                                ] as const
-                            ).map(([flagKey, label]) => (
-                                <label key={flagKey} className="flex items-center justify-between text-xs text-[var(--theme-text-secondary)] cursor-pointer">
-                                    <span>{label}</span>
-                                    <input
-                                        type="checkbox"
-                                        checked={featureFlags[flagKey]}
-                                        onChange={e =>
-                                            setFeatureFlags(prev => ({ ...prev, [flagKey]: e.target.checked }))
-                                        }
-                                        className="h-4 w-4 accent-[var(--theme-accent)]"
-                                    />
-                                </label>
-                            ))}
+                            <p className="text-xs text-[var(--theme-text-secondary)]">
+                                Offline queue synchronization, transaction-safe updates, and terminal heartbeats are built into the desktop app.
+                            </p>
                         </div>
                     </div>
 

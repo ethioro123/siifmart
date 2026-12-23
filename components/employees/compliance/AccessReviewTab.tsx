@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { readAccessReviewThreshold } from '../../../services/hrPolicySettings';
 import { Shield, Landmark, Search, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useData } from '../../../contexts/DataContext';
 import { useStore } from '../../../contexts/CentralStore';
@@ -19,10 +21,17 @@ export default function AccessReviewTab() {
     const [currentPage, setCurrentPage] = useState(1);
     const [requestedUserIds, setRequestedUserIds] = useState<Set<string>>(new Set());
 
+    const thresholdQuery = useQuery({
+        queryKey: ['hr-access-review-threshold', user?.id, country],
+        queryFn: () => readAccessReviewThreshold(country),
+        enabled: Boolean(user?.id),
+    });
+    const threshold = thresholdQuery.data;
+
     // Compute Access Audit Records
     const accessRecords = useMemo(() => {
-        return hrAnalyticsService.getAccessAuditReport(employees, country, 30);
-    }, [employees, country]);
+        return threshold === undefined ? [] : hrAnalyticsService.getAccessAuditReport(employees, country, threshold);
+    }, [employees, country, threshold]);
 
     // Unique Roles for Filter Selector
     const availableRoles = useMemo(() => {
@@ -70,7 +79,7 @@ export default function AccessReviewTab() {
             const success = await hrAnalyticsService.requestAccountDeactivation(
                 targetUserId,
                 { id: user?.id || 'hr_officer', name: user?.name || 'HR Officer', role: user?.role || 'hr' },
-                'Dormant account inactivity > 30 days identified in HR security audit.'
+                `Account flagged by the country access review threshold of ${threshold} days.`
             );
             if (success) {
                 setRequestedUserIds(prev => new Set(prev).add(targetUserId));
@@ -82,6 +91,9 @@ export default function AccessReviewTab() {
             showToast('Failed to log deactivation request', 'error');
         }
     };
+
+    if (thresholdQuery.isError) return <p role="alert">Access review policy unavailable. <button type="button" onClick={() => void thresholdQuery.refetch()}>Retry</button></p>;
+    if (threshold === undefined) return <p role="status">Loading country access review policy…</p>;
 
     return (
         <div className="space-y-6 animate-in fade-in">
@@ -207,7 +219,7 @@ export default function AccessReviewTab() {
                         onChange={(e) => setFilterDormantOnly(e.target.checked)}
                         className="rounded border-[var(--theme-border)] text-[var(--theme-accent)] focus:ring-0"
                     />
-                    <span>Dormant Only (&gt; 30 Days)</span>
+                    <span>Dormant Only (&gt; {threshold} Days)</span>
                 </label>
             </div>
 

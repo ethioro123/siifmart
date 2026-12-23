@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Eye, EyeOff, Zap } from 'lucide-react';
+import React from 'react';
+import { useLanguage } from '../../../contexts/LanguageContext';
 import { ToggleRow, InputGroup } from '../POSSettingsUI';
 
 export interface MobileGatewaysFormState {
@@ -33,7 +33,7 @@ export function KenyaGatewaysPanel({
     form,
     setForm,
 }: KenyaGatewaysPanelProps) {
-    const [showSecrets, setShowSecrets] = useState(false);
+    const { t } = useLanguage();
 
     return (
         <div className="space-y-4">
@@ -82,101 +82,9 @@ export function KenyaGatewaysPanel({
                 )}
             </div>
 
-            {/* OPTION 2: M-PESA STK PUSH EXPRESS (DARAJA API) */}
-            <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border-[var(--theme-border)] space-y-3">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-[var(--theme-accent)]/10 dark:bg-[var(--theme-accent)]/15 text-[var(--theme-accent)] dark:text-[var(--theme-accent)] flex items-center justify-center font-bold text-xs">
-                            M2
-                        </div>
-                        <div>
-                            <h4 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider flex items-center gap-2">
-                                M-Pesa STK Push Express (Daraja API)
-                                <span className="text-[10px] bg-[var(--theme-accent)]/10 dark:bg-[var(--theme-accent)]/15 text-[var(--theme-accent)] dark:text-[var(--theme-accent)] px-2 py-0.5 rounded-full font-semibold">API Automated</span>
-                            </h4>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
-                                Sends interactive PIN prompt directly to customer phone handset; auto-completes transaction.
-                            </p>
-                        </div>
-                    </div>
-                    <ToggleRow
-                        checked={form.mpesaStkEnabled}
-                        onChange={() => setForm(p => ({ ...p, mpesaStkEnabled: !p.mpesaStkEnabled }))}
-                        label={<span className="sr-only">M-Pesa STK</span>}
-                        sub=""
-                    />
-                </div>
-
-                {form.mpesaStkEnabled && (
-                    <div className="space-y-4 pt-3 border-t border-[var(--theme-border)]">
-                        <div className="grid-cols-1 sm:grid-cols-2 gap-4">
-                            <InputGroup
-                                label="Business Shortcode / Till"
-                                value={form.mpesaStkShortcode}
-                                onChange={(e: any) => setForm(p => ({ ...p, mpesaStkShortcode: e.target.value }))}
-                                placeholder="e.g. 174379 or Till"
-                            />
-                            <div className="space-y-1.5">
-                                <label className="text-xs text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block">
-                                    Daraja Environment
-                                </label>
-                                <div className="grid-cols-2 gap-1.5 p-1 bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-xl">
-                                    {(['sandbox', 'production'] as const).map(env => (
-                                        <button
-                                            key={env}
-                                            type="button"
-                                            onClick={() => setForm(p => ({ ...p, mpesaEnvironment: env }))}
-                                            className={`py-1.5 px-3 rounded-lg text-xs font-medium uppercase tracking-wider cursor-pointer transition-all ${
-                                                form.mpesaEnvironment === env
-                                                    ? 'bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs font-semibold'
-                                                    : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
-                                            }`}
-                                        >
-                                            {env}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="grid-cols-1 sm:grid-cols-3 gap-4">
-                            <InputGroup
-                                label="Consumer Key"
-                                type={showSecrets ? "text" : "password"}
-                                value={form.mpesaConsumerKey}
-                                onChange={(e: any) => setForm(p => ({ ...p, mpesaConsumerKey: e.target.value }))}
-                                placeholder="Daraja App Key"
-                            />
-                            <InputGroup
-                                label="Consumer Secret"
-                                type={showSecrets ? "text" : "password"}
-                                value={form.mpesaConsumerSecret}
-                                onChange={(e: any) => setForm(p => ({ ...p, mpesaConsumerSecret: e.target.value }))}
-                                placeholder="Daraja App Secret"
-                            />
-                            <InputGroup
-                                label="Lipa Na M-Pesa Passkey"
-                                type={showSecrets ? "text" : "password"}
-                                value={form.mpesaPasskey}
-                                onChange={(e: any) => setForm(p => ({ ...p, mpesaPasskey: e.target.value }))}
-                                placeholder="Encrypted Passkey"
-                            />
-                        </div>
-
-                        <div className="flex items-center justify-between pt-2">
-                            <button
-                                type="button"
-                                onClick={() => setShowSecrets(!showSecrets)}
-                                className="text-xs text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-medium flex items-center gap-1.5 cursor-pointer"
-                            >
-                                {showSecrets ? <EyeOff size={13} /> : <Eye size={13} />}
-                                {showSecrets ? 'Hide Credentials' : 'Show Credentials'}
-                            </button>
-
-                        </div>
-                    </div>
-                )}
-            </div>
+            <p className="text-xs text-[var(--theme-text-secondary)]" role="note">
+                {t('pos.manualPaymentNotice')}
+            </p>
 
             {/* OPTION 4: AIRTEL MONEY */}
             <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border-[var(--theme-border)] space-y-3">

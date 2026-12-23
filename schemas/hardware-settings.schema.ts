@@ -19,7 +19,6 @@ export const HardwareSettingsSchema = z.object({
   defaultPrinter: z
     .string()
     .trim()
-    .min(1, 'Default printer name is required')
     .max(100, 'Printer name cannot exceed 100 characters'),
   scaleUnit: z.enum(['KG', 'LBS'] as const, {
     message: 'Scale unit must be either KG (Metric) or LBS (Imperial)',

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useStore } from '../../contexts/CentralStore';
+import { countrySettings } from '../../utils/posSettings';
 import { Country, getCountryProfile } from '../../utils/localization';
 import { InputGroup, RadioCard, ToggleRow } from './finance/FinanceInputControls';
 import { TaxZoneCard } from './finance/TaxZoneCard';
@@ -94,48 +95,33 @@ export default function FinanceSettings() {
     useEffect(() => {
         if (!settings) return;
 
-        const countryConfigs = (settings.countryConfigs || {}) as Record<string, Partial<SystemConfig>>;
-        const activeConfig = countryConfigs[activeCountry] || {};
-
+        const config = countrySettings(settings, activeCountry);
         setPolicy({
-            fiscalYearStart: activeConfig.fiscalYearStart || settings.fiscalYearStart || (activeCountry === 'KE' ? '2026-07' : '2026-01'),
-            accountingMethod: activeConfig.accountingMethod || settings.accountingMethod || 'accrual',
-            taxInclusive: activeConfig.taxInclusive ?? settings.taxInclusive ?? true,
-            taxOnSelling: activeConfig.taxOnSelling ?? settings.taxOnSelling ?? false,
-            taxOnPurchasing: activeConfig.taxOnPurchasing ?? settings.taxOnPurchasing ?? false,
-            taxRate: activeConfig.taxRate ?? (activeCountry === 'KE' ? (settings.taxRate ?? 16) : (settings.taxRate ?? 15)),
-            withholdingTax: activeConfig.withholdingTax ?? settings.withholdingTax ?? 2,
+            fiscalYearStart: config.fiscalYearStart ?? (activeCountry === 'KE' ? '2026-07' : '2026-01'),
+            accountingMethod: config.accountingMethod ?? 'accrual',
+            taxInclusive: config.taxInclusive ?? true,
+            taxOnSelling: config.taxOnSelling ?? false,
+            taxOnPurchasing: config.taxOnPurchasing ?? false,
+            taxRate: config.taxRate ?? getCountryProfile(activeCountry).taxRate,
+            withholdingTax: config.withholdingTax ?? 2,
         });
 
         setLimits({
-            maxPettyCash: activeConfig.maxPettyCash ?? settings.maxPettyCash ?? (activeCountry === 'KE' ? 25000 : 5000),
-            expenseApprovalLimit: activeConfig.expenseApprovalLimit ?? settings.expenseApprovalLimit ?? (activeCountry === 'KE' ? 50000 : 10000),
-            defaultCreditLimit: activeConfig.defaultCreditLimit ?? settings.defaultCreditLimit ?? (activeCountry === 'KE' ? 100000 : 50000),
+            maxPettyCash: config.maxPettyCash ?? (activeCountry === 'KE' ? 25000 : 5000),
+            expenseApprovalLimit: config.expenseApprovalLimit ?? (activeCountry === 'KE' ? 50000 : 10000),
+            defaultCreditLimit: config.defaultCreditLimit ?? (activeCountry === 'KE' ? 100000 : 50000),
         });
 
         setCompliance({
-            compoundTax: activeConfig.compoundTax ?? settings.compoundTax ?? false,
-            taxExemptions: activeConfig.taxExemptions ?? settings.taxExemptions ?? true,
+            compoundTax: config.compoundTax ?? false,
+            taxExemptions: config.taxExemptions ?? true,
         });
 
-        if (activeConfig.taxJurisdictions && activeConfig.taxJurisdictions.length > 0) {
-            setTaxZones(activeConfig.taxJurisdictions);
-        } else if (settings.taxJurisdictions && settings.taxJurisdictions.length > 0) {
-            setTaxZones(settings.taxJurisdictions);
-        } else {
-            setTaxZones([]);
-        }
-
-        if (activeConfig.exchangeRates && activeConfig.exchangeRates.length > 0) {
-            setExchangeRates(activeConfig.exchangeRates);
-        } else if (settings.exchangeRates && settings.exchangeRates.length > 0) {
-            setExchangeRates(settings.exchangeRates);
-        } else {
-            setExchangeRates([
-                { code: 'USD', rate: activeCountry === 'KE' ? 130 : 120 },
-                { code: 'EUR', rate: activeCountry === 'KE' ? 142 : 132.8 },
-            ]);
-        }
+        setTaxZones(config.taxJurisdictions ?? []);
+        setExchangeRates(config.exchangeRates?.length ? config.exchangeRates : [
+            { code: 'USD', rate: activeCountry === 'KE' ? 130 : 120 },
+            { code: 'EUR', rate: activeCountry === 'KE' ? 142 : 132.8 },
+        ]);
     }, [settings, activeCountry]);
 
     const handleSaveSection = async (section: FinanceSettingsSection) => {
@@ -307,14 +293,14 @@ export default function FinanceSettings() {
                                     value={policy.fiscalYearStart}
                                     disabled={!isAuthorized}
                                     onChange={(e) => setPolicy(prev => ({ ...prev, fiscalYearStart: e.target.value }))}
-                                    sub="Reporting cycles will align with this start date"
+                                    sub="Archive reporting periods use this start month"
                                 />
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Accounting Basis</label>
+                                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Accounting Basis (reference only)</label>
                                     <RadioCard<'accrual' | 'cash'>
                                         value={policy.accountingMethod}
-                                        disabled={!isAuthorized}
+                                        disabled
                                         onChange={(val) => setPolicy(prev => ({ ...prev, accountingMethod: val }))}
                                         options={[
                                             { value: 'accrual', label: 'Accrual Basis', desc: 'Record when transaction occurs', icon: PieChart },
@@ -355,7 +341,7 @@ export default function FinanceSettings() {
 
                                     <ToggleRow
                                         label="Tax / VAT on Sales (Selling)"
-                                        sub="Auto-apply VAT to POS checkout (Opt-in only. When OFF, sales tax defaults to 0% with manual override available)"
+                                        sub="Auto-apply VAT to POS checkout (opt-in only; disabled sales have zero tax)"
                                         checked={policy.taxOnSelling}
                                         disabled={!isAuthorized}
                                         onChange={() => setPolicy(prev => ({ ...prev, taxOnSelling: !prev.taxOnSelling }))}
@@ -363,7 +349,7 @@ export default function FinanceSettings() {
 
                                     <ToggleRow
                                         label="Tax / VAT on Procurement (Buying)"
-                                        sub="Auto-apply VAT to purchase orders (Opt-in only. When OFF, PO tax defaults to 0% with manual override available)"
+                                        sub="Auto-apply VAT to purchase orders (opt-in only; disabled procurement has zero tax)"
                                         checked={policy.taxOnPurchasing}
                                         disabled={!isAuthorized}
                                         onChange={() => setPolicy(prev => ({ ...prev, taxOnPurchasing: !prev.taxOnPurchasing }))}
@@ -371,9 +357,9 @@ export default function FinanceSettings() {
 
                                     <ToggleRow
                                         label="Tax Inclusive Pricing"
-                                        sub="Prices displayed include VAT"
+                                        sub="Pricing-policy reference. Checkout tax behavior is not configurable here."
                                         checked={policy.taxInclusive}
-                                        disabled={!isAuthorized}
+                                        disabled
                                         onChange={() => setPolicy(prev => ({ ...prev, taxInclusive: !prev.taxInclusive }))}
                                     />
 
@@ -381,11 +367,11 @@ export default function FinanceSettings() {
                                         label="Withholding Tax"
                                         type="number"
                                         value={policy.withholdingTax}
-                                        disabled={!isAuthorized}
+                                        disabled
                                         onChange={(e) => setPolicy(prev => ({ ...prev, withholdingTax: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)) }))}
                                         icon={Percent}
                                         prefix="%"
-                                        sub="Applied to service contracts"
+                                        sub="Reference only; automated withholding is unavailable."
                                     />
                                 </div>
                             </div>

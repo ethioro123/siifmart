@@ -154,7 +154,7 @@ export default function SettingsPage() {
                     )}
                     {activeTab === 'security' && (
                         <Protected permission="EDIT_SYSTEM_SETTINGS">
-                            <SecuritySettings />
+                            <SecuritySettings onAudit={sections.some(section => section.id === 'audit') ? () => setActiveTab('audit') : undefined} />
                         </Protected>
                     )}
                     {activeTab === 'audit' && (

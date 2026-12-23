@@ -20,6 +20,15 @@ export interface SystemLogPayload {
     metadata?: Record<string, any>;
 }
 
+export interface AuditHistoryScope {
+    country: string;
+    siteId?: string;
+    page: number;
+    pageSize: number;
+    module: string;
+    search: string;
+}
+
 export const systemLogsService = {
     /**
      * Creates an immutable audit trail entry in Supabase system_logs.
@@ -160,6 +169,27 @@ export const systemLogsService = {
             device_id: dbLog.device_id,
             gps_location: dbLog.gps_location,
         };
+    },
+
+    async getHistoryPage(scope: AuditHistoryScope, signal?: AbortSignal) {
+        const from = (scope.page - 1) * scope.pageSize;
+        let query = supabase.from('system_logs')
+            .select('id,created_at,user_name,action,module', { count: 'exact' })
+            .eq('country_code', scope.country)
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: false })
+            .range(from, from + scope.pageSize - 1);
+        if (scope.siteId) query = query.eq('site_id', scope.siteId);
+        if (scope.module !== 'all') query = query.ilike('module', scope.module);
+        const search = scope.search.trim().slice(0, 100);
+        if (search) {
+            const pattern = '%' + search.replace(/[\\%_]/g, '\\$&') + '%';
+            const quoted = '"' + pattern.replace(/[\\"]/g, '\\$&') + '"';
+            query = query.or(`action.ilike.${quoted},user_name.ilike.${quoted}`);
+        }
+        const { data, count, error } = await (signal ? query.abortSignal(signal) : query);
+        if (error) throw new Error(error.message);
+        return { rows: data ?? [], total: count ?? 0 };
     },
 
     async getAll(module?: string, limit: number = 25, countryCode?: string) {

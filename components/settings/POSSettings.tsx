@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useStore } from '../../contexts/CentralStore';
-import { isAdmin } from '../../utils/permissions';
 import { usePOSSettingsMutation } from '../../hooks/usePOSSettingsMutation';
 import type { SystemConfig } from '../../types';
 import { ReceiptPreview } from './ReceiptPreview';
@@ -25,7 +24,6 @@ export default function POSSettings({ openPayments = false }: { openPayments?: b
     // stock compliance — all of which undermine zero-trust controls.
     const POS_CONFIG_ROLES = ['group_ceo', 'country_managing_director', 'country_operations_director', 'store_manager', 'warehouse_manager', 'regional_operations_manager', 'assistant_store_manager'];
     const canConfigurePOS = POS_CONFIG_ROLES.includes(user?.role || '');
-    const isHQAdmin = isAdmin(user?.role as Parameters<typeof isAdmin>[0]);
 
     // ── INVISIBLE MULTI-TENANCY & BACKGROUND ISOLATION (AGENTS.md Rule 8 / §6) ──
     // Country is determined exclusively by the central global switch (effectiveCountry).
@@ -219,7 +217,6 @@ export default function POSSettings({ openPayments = false }: { openPayments?: b
                         isSavingWorkflow={isSavingWorkflow}
                         handleSaveSection={handleSaveSection}
                         currencySymbol={countryProfile.currencySymbol}
-                        isHQAdmin={isHQAdmin}
                         taxOnSellingEnabled={Boolean(
                             settings?.countryConfigs?.[activeCountry]?.taxOnSelling ??
                             (settings?.country === activeCountry ? settings?.taxOnSelling : undefined) ??

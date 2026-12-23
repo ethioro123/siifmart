@@ -5,7 +5,6 @@ export interface GamificationContextType {
     // Context hook values
     showToast: (msg: string, type?: 'success' | 'error') => void;
     settings: any;
-    updateSettings: (s: any, user: string) => Promise<void>;
     sites: Site[];
     updateSite: (s: Site, user: string) => Promise<void>;
 
@@ -13,7 +12,6 @@ export interface GamificationContextType {
     activeTab: 'warehouse' | 'pos';
     setActiveTab: (tab: 'warehouse' | 'pos') => void;
     isSaving: boolean;
-    setIsSaving: (s: boolean) => void;
 
     // Warehouse settings
     bonusEnabled: boolean;
@@ -75,7 +73,7 @@ export interface GamificationContextType {
     setEditedRole: React.Dispatch<React.SetStateAction<Partial<POSRoleDistribution>>>;
 
     // Handlers
-    handleSave: () => Promise<void>;
+    handleSave: () => void;
     openEditModal: (tier: BonusTier, mode: 'warehouse' | 'pos') => void;
     openAddModal: (mode: 'warehouse' | 'pos') => void;
     openRoleModal: (role?: POSRoleDistribution) => void;

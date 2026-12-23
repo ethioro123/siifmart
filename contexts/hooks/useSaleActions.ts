@@ -206,10 +206,10 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
             // 6. Gamification Logic
             let pointsResult = null;
             const siteBonusAllowed = activeSite?.bonusEnabled !== false && (activeSite as any)?.bonus_enabled !== false;
-            if (settings.posBonusEnabled !== false && siteBonusAllowed && activeSite?.id) {
-                const storeRules = (settings.posPointRules && settings.posPointRules.length > 0)
-                    ? settings.posPointRules
-                    : DEFAULT_STORE_POINT_RULES;
+            const bonusEnabled = countryCfg?.posBonusEnabled ?? (settings.country === saleCountry ? settings.posBonusEnabled : undefined);
+            const configuredRules = countryCfg?.posPointRules ?? (settings.country === saleCountry ? settings.posPointRules : undefined);
+            if (bonusEnabled !== false && siteBonusAllowed && activeSite?.id) {
+                const storeRules = configuredRules ?? DEFAULT_STORE_POINT_RULES;
                 let totalStorePoints = 0;
                 const pointsBreakdown: { item: string; rule: string; points: number }[] = [];
 

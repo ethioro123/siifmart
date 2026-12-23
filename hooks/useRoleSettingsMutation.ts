@@ -127,7 +127,7 @@ export function useRoleSettingsMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['system_config'] });
       const label = variables.section === 'policies' ? 'Security policy' : 'Access permission';
-      showToast(`${label} updated & enforced across corporate ledger`, 'success');
+      showToast(`${label} saved`, 'success');
     },
 
     onError: (err) => {

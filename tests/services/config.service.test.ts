@@ -20,6 +20,12 @@ describe('systemConfigService', () => {
     });
 
     describe('updateSettings', () => {
+        it('rejects a save with no supported persistence fields', async () => {
+            await expect(systemConfigService.updateSettings({ managerSecurityPin: 'test' }, 'CEO'))
+                .rejects.toThrow('supported persistence field');
+            expect(supabase.from).not.toHaveBeenCalled();
+        });
+
         it('safely filters out columns not in LIVE_SYSTEM_CONFIG_COLUMNS to prevent PGRST204', async () => {
             const mockMaybeSingle = vi.fn().mockResolvedValue({ data: { id: '00000000-0000-0000-0000-000000000001' }, error: null });
             const mockSelect = vi.fn().mockReturnValue({ maybeSingle: mockMaybeSingle });

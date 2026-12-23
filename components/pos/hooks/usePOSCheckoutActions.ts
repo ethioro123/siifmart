@@ -385,7 +385,7 @@ export const usePOSCheckoutActions = ({
     `;
         if (pendingPrint.current && pendingPrint.current === lastSale && !reprintActive) {
             pendingPrint.current = null;
-            printHtmlContent(receiptHTML);
+            void printHtmlContent(receiptHTML, settings.defaultPrinter || undefined);
             return;
         }
         setReceiptPreviewHTML(receiptHTML);
@@ -399,10 +399,10 @@ export const usePOSCheckoutActions = ({
     }, [lastSale, activeSite?.id, handlePrintReceipt]);
 
     const handleConfirmPrint = React.useCallback(() => {
-        printHtmlContent(receiptPreviewHTML);
+        void printHtmlContent(receiptPreviewHTML, settings.defaultPrinter || undefined);
         setIsReceiptPreviewOpen(false);
         addNotification('info', 'Receipt print dialog opened. Confirm output on thermal printer.');
-    }, [receiptPreviewHTML, setIsReceiptPreviewOpen, addNotification]);
+    }, [receiptPreviewHTML, settings.defaultPrinter, setIsReceiptPreviewOpen, addNotification]);
 
     const handleEmailReceipt = React.useCallback(() => {
         if (settings.posDigitalReceipts === false) return;

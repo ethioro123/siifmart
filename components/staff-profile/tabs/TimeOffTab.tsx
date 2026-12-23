@@ -1,7 +1,9 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Calendar, Plus, Clock, CheckCircle2, XCircle, AlertCircle, ShieldCheck } from 'lucide-react';
 import { LeaveRequest } from '../../../utils/employeeProfileData';
-import { getStatutoryLeaveConfig } from '../../../services/leave-requests.service';
+import { useQuery } from '@tanstack/react-query';
+import { useStore } from '../../../contexts/CentralStore';
+import { readCountryLeaveAllowances } from '../../../services/hrPolicySettings';
 
 interface TimeOffTabProps {
     isOwnProfile: boolean;
@@ -23,33 +25,15 @@ export default function TimeOffTab({
     countryCode = 'ET'
 }: TimeOffTabProps) {
     // Statutory Leave Allowances Config-Gated by Sovereign Country
-    const statutoryConfig = useMemo(() => getStatutoryLeaveConfig(countryCode), [countryCode]);
-    const TOTAL_ANNUAL = statutoryConfig.annualLeaveDays;
-    const TOTAL_SICK = statutoryConfig.sickLeaveDays;
-
-    // Calculate used days from approved leaves (supporting both camelCase & snake_case)
-    const usedAnnual = useMemo(() => {
-        return leaveRequests
-            .filter(r => {
-                const type = (r as any).leave_type || r.type;
-                const status = (r as any).status;
-                return (type === 'Annual Leave' || type === 'annual') && status === 'Approved';
-            })
-            .reduce((sum, r) => sum + ((r as any).days_count ?? r.days ?? 0), 0);
-    }, [leaveRequests]);
-
-    const usedSick = useMemo(() => {
-        return leaveRequests
-            .filter(r => {
-                const type = (r as any).leave_type || r.type;
-                const status = (r as any).status;
-                return (type === 'Sick Leave' || type === 'medical' || type === 'sick') && status === 'Approved';
-            })
-            .reduce((sum, r) => sum + ((r as any).days_count ?? r.days ?? 0), 0);
-    }, [leaveRequests]);
-
-    const remainingAnnual = Math.max(0, TOTAL_ANNUAL - usedAnnual);
-    const remainingSick = Math.max(0, TOTAL_SICK - usedSick);
+    const { user } = useStore();
+    const allowance = useQuery({
+        queryKey: ['leave-allowances', user?.id, countryCode],
+        queryFn: () => readCountryLeaveAllowances(countryCode),
+        enabled: Boolean(user?.id && countryCode),
+    });
+    const statutoryConfig = allowance.data;
+    const TOTAL_ANNUAL = statutoryConfig?.annualLeaveDays ?? 0;
+    const TOTAL_SICK = statutoryConfig?.sickLeaveDays ?? 0;
 
     return (
         <div className="space-y-6 animate-in fade-in">
@@ -58,15 +42,15 @@ export default function TimeOffTab({
                 <div className="flex items-center gap-2">
                     <ShieldCheck size={16} className="text-[var(--theme-accent)]" />
                     <span className="font-semibold text-[var(--theme-text-primary)]">
-                        Statutory Labor Policy ({statutoryConfig.countryCode})
+                        Country leave policy ({countryCode})
                     </span>
                 </div>
                 <span className="font-mono text-[var(--theme-text-secondary)] font-medium text-[11px] tabular-nums">
-                    Statutory Baseline: {TOTAL_ANNUAL}d Annual • {TOTAL_SICK}d Medical • 4-Eyes Dual Control
+                    {statutoryConfig ? `${TOTAL_ANNUAL}d Annual · ${TOTAL_SICK}d Medical` : allowance.isError ? 'Allowance unavailable' : 'Loading allowance…'}
                 </span>
             </div>
 
-            {/* Leave Balance Cards */}
+            {/* Country allowance cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-6 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-xs">
                     <div className="flex justify-between items-center mb-3">
@@ -74,18 +58,9 @@ export default function TimeOffTab({
                             Annual Vacation Leave
                         </span>
                         <span className="text-xs text-[var(--theme-text-secondary)] font-mono tabular-nums font-semibold">
-                            {remainingAnnual} of {TOTAL_ANNUAL} Days Left
+                            {statutoryConfig ? `${TOTAL_ANNUAL} days configured` : 'Unavailable'}
                         </span>
                     </div>
-                    <div className="w-full h-2.5 bg-[var(--theme-bg-subtle)] rounded-full overflow-hidden border border-[var(--theme-border)]">
-                        <div
-                            className="h-full bg-[var(--theme-accent)] transition-all rounded-full"
-                            style={{ width: `${Math.min(100, (remainingAnnual / TOTAL_ANNUAL) * 100)}%` }}
-                        />
-                    </div>
-                    <p className="text-[11px] text-[var(--theme-text-secondary)] mt-2 font-medium">
-                        {usedAnnual} days taken this calendar year
-                    </p>
                 </div>
 
                 <div className="p-6 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-xs">
@@ -94,18 +69,9 @@ export default function TimeOffTab({
                             Medical & Sick Leave
                         </span>
                         <span className="text-xs text-[var(--theme-text-secondary)] font-mono tabular-nums font-semibold">
-                            {remainingSick} of {TOTAL_SICK} Days Left
+                            {statutoryConfig ? `${TOTAL_SICK} days configured` : 'Unavailable'}
                         </span>
                     </div>
-                    <div className="w-full h-2.5 bg-[var(--theme-bg-subtle)] rounded-full overflow-hidden border border-[var(--theme-border)]">
-                        <div
-                            className="h-full bg-[var(--theme-status-warning-bg)] transition-all rounded-full"
-                            style={{ width: `${Math.min(100, (remainingSick / TOTAL_SICK) * 100)}%` }}
-                        />
-                    </div>
-                    <p className="text-[11px] text-[var(--theme-text-secondary)] mt-2 font-medium">
-                        {usedSick} days medical leave taken
-                    </p>
                 </div>
             </div>
 
