@@ -21,6 +21,11 @@ export interface NotificationToastItem {
   details?: string;
 }
 
+export function getNotificationDuration(type: NotificationPopupType): number {
+  if (type === 'alert' || type === 'error') return 9000;
+  return type === 'warning' ? 6000 : 4500;
+}
+
 type ToastListener = (item: NotificationToastItem) => void;
 
 class NotificationBus {
@@ -68,15 +73,12 @@ class NotificationBus {
     const id = item.id || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`);
     const resolvedType: NotificationPopupType = item.type || 'info';
 
-    // Default durations: 9s for errors/alerts (ample time to read "what went wrong"), 6s for warnings, 4.5s for others
-    const defaultDuration = (resolvedType === 'alert' || resolvedType === 'error') ? 9000 : resolvedType === 'warning' ? 6000 : 4500;
-
     const fullItem: NotificationToastItem = {
       id,
       type: resolvedType,
       message: item.message,
       title: item.title,
-      duration: item.duration ?? defaultDuration,
+      duration: item.duration ?? getNotificationDuration(resolvedType),
       tip: item.tip,
       details: item.details,
       timestamp: new Date().toISOString()

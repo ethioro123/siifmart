@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import React from 'react';
 import { notificationBus } from '../../services/notification-bus';
-import { inferCardMeta } from '../../components/notifications/NotificationCard';
-import { renderHook, act, cleanup } from '@testing-library/react';
+import { NotificationCard } from '../../components/notifications/NotificationCard';
+import { render, screen, fireEvent, renderHook, act, cleanup } from '@testing-library/react';
 import { useNotificationState } from '../../contexts/hooks/useNotificationState';
 
 describe('Factual notification popups', () => {
@@ -13,7 +14,7 @@ describe('Factual notification popups', () => {
 
   afterEach(cleanup);
 
-  describe('inferCardMeta', () => {
+  describe('Severity presentation', () => {
     it.each([
       'Product created successfully',
       'Stock updated successfully',
@@ -21,10 +22,13 @@ describe('Factual notification popups', () => {
       'Login settings saved',
       'Required price field updated',
     ])('does not turn success into a failure diagnosis: %s', message => {
-      const meta = inferCardMeta('success', message);
-      expect(meta.title).toBe('Success');
-      expect(meta.badge).toBe('SUCCESS');
-      expect(meta.tip).toBeUndefined();
+      render(React.createElement(NotificationCard, {
+        item: { id: 'success', type: 'success', message, timestamp: '' },
+        onDismiss: vi.fn(),
+      }));
+      expect(screen.getByRole('status').textContent).toContain('Success');
+      expect(screen.getByText(message)).toBeDefined();
+      expect(screen.queryByRole('alert')).toBeNull();
     });
 
     it.each([
@@ -34,10 +38,13 @@ describe('Factual notification popups', () => {
       'This barcode is registered under SKU KEGR001',
       'Session settings could not be saved',
     ])('does not invent a cause or recovery step: %s', message => {
-      const meta = inferCardMeta('alert', message);
-      expect(meta.title).toBe('Notice');
-      expect(meta.subtitle).toBe('Message:');
-      expect(meta.tip).toBeUndefined();
+      render(React.createElement(NotificationCard, {
+        item: { id: 'notice', type: 'alert', message, timestamp: '' },
+        onDismiss: vi.fn(),
+      }));
+      expect(screen.getByRole('alert').textContent).toContain('Notice');
+      expect(screen.getByText(message)).toBeDefined();
+      expect(screen.queryByText('Next step')).toBeNull();
     });
   });
 
@@ -91,10 +98,7 @@ describe('Factual notification popups', () => {
   });
 
   describe('NotificationCard interactions', () => {
-    it('shows the source message without invented advice and retains explicit advice', async () => {
-      const { NotificationCard } = await import('../../components/notifications/NotificationCard');
-      const { render, screen } = await import('@testing-library/react');
-      const React = await import('react');
+    it('shows the source message without invented advice and retains explicit advice', () => {
       const item = {
         id: 'session-notice', type: 'warning' as const,
         message: 'Session settings changed.', timestamp: new Date().toISOString()
@@ -111,9 +115,7 @@ describe('Factual notification popups', () => {
       expect(screen.getByText('Review the displayed configuration.')).toBeDefined();
     });
 
-    it('calls onDismiss when the dismiss button is clicked or Escape is pressed', async () => {
-      const { NotificationCard } = await import('../../components/notifications/NotificationCard');
-      const { render, screen, fireEvent } = await import('@testing-library/react');
+    it('calls onDismiss when the dismiss button is clicked or Escape is pressed', () => {
       const onDismiss = vi.fn();
 
       const item = {
@@ -123,17 +125,17 @@ describe('Factual notification popups', () => {
         timestamp: new Date().toISOString()
       };
 
-      const React = await import('react');
       render(React.createElement(NotificationCard, { item, onDismiss }));
 
+      const closeButton = screen.getByRole('button', { name: /dismiss notification/i });
+
       // Hovering pauses the countdown and must not dismiss
-      const alertEl = screen.getByRole('alert');
+      const alertEl = closeButton.closest('div')!;
       fireEvent.mouseEnter(alertEl);
       fireEvent.mouseLeave(alertEl);
       expect(onDismiss).not.toHaveBeenCalled();
 
       // Dismiss button
-      const closeButton = screen.getByRole('button', { name: /dismiss notification/i });
       expect(closeButton).toBeDefined();
       fireEvent.click(closeButton);
       expect(onDismiss).toHaveBeenCalledWith('test-item-1');
@@ -141,6 +143,8 @@ describe('Factual notification popups', () => {
       // Verify Escape key dismisses
       onDismiss.mockClear();
       fireEvent.keyDown(window, { key: 'Escape' });
+      expect(onDismiss).not.toHaveBeenCalled();
+      fireEvent.keyDown(closeButton, { key: 'Escape' });
       expect(onDismiss).toHaveBeenCalledWith('test-item-1');
     });
   });

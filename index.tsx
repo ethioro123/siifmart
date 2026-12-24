@@ -8,6 +8,7 @@ import { FulfillmentDataProvider } from './components/fulfillment/FulfillmentDat
 import { RosterProvider } from './contexts/RosterContext';
 import { GamificationProvider } from './contexts/GamificationContext';
 import { LanguageProvider } from './contexts/LanguageContext';
+import { NotificationContainer } from './components/notifications/NotificationContainer';
 import { GlobalErrorBoundary } from './components/GlobalErrorBoundary';
 import { consumeUserApprovedUpdate, getUpdateSafetySnapshot } from './utils/updateSafety';
 
@@ -136,6 +137,7 @@ root.render(
       <StoreProvider>
         <DataProvider>
           <LanguageProvider>
+            <NotificationContainer />
             <FulfillmentDataProvider>
               <RosterProvider>
                 <GamificationProvider>

@@ -9,7 +9,7 @@ import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { systemLogsService } from '../services/local-logs.service';
 import { systemLogsService as dbSystemLogsService } from '../services/supabase.service';
 import { APP_CONFIG } from '../config/app.config';
-import { NotificationContainer } from '../components/notifications/NotificationContainer';
+import { notificationBus } from '../services/notification-bus';
 import { usePresence } from '../hooks/useRealtime';
 import { logger } from '../utils/logger';
 import { fetchLoginLocation } from '../utils/geolocationHelper';
@@ -17,9 +17,6 @@ import { evaluateGeofence } from '../utils/geofence';
 import { getDeviceDetails } from '../utils/deviceHelper';
 import { formatRole } from '../utils/formatting';
 import { useTheme, type ThemePreference } from '../hooks/useTheme';
-interface ToastMessage {
-  id: string; message: string; type: 'info' | 'warning' | 'error' | 'success'; duration?: number; title?: string;
-}
 interface StoreContextType {
   user: User | null; originalUser?: User | null;
   login: (email: string, password: string) => Promise<boolean>; logout: () => void;
@@ -40,12 +37,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isServerDown, setIsServerDown] = useState(false);
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Session warning handler
   const showToast = useCallback((message: string, type: 'info' | 'warning' | 'error' | 'success' = 'info', duration?: number, title?: string) => {
-    const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
-    setToasts(prev => [...prev, { id, message, type, duration, title }]);
+    notificationBus.notify({ message, type, duration, title });
   }, []);
 
   const handleSessionWarning = useCallback((warning: SessionWarning) => {
@@ -411,10 +406,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setIsSidebarOpen(prev => !prev);
   };
 
-  const removeToast = (id: string) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
-  };
-
   const [originalUser, setOriginalUser] = useState<User | null>(null);
 
   // ... existing state ...
@@ -474,8 +465,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return (
     <StoreContext.Provider value={value}>
       {children}
-      {/* Real-time On-Screen Explanatory Notification Cards */}
-      <NotificationContainer toasts={toasts} onRemoveToast={removeToast} />
     </StoreContext.Provider>
   );
 }
