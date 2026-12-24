@@ -68,7 +68,10 @@ export function calculateProductProfit(
     product: Product,
     sales: SaleRecord[]
 ): { unitProfit: number; totalProfit: number; margin: number } {
-    const costPrice = product.costPrice || product.price * 0.6; // Assume 40% margin if no cost
+    if (!product.costPrice || product.costPrice <= 0 || !product.price || product.price <= 0) {
+        return { unitProfit: 0, totalProfit: 0, margin: 0 };
+    }
+    const costPrice = product.costPrice;
     const unitProfit = product.price - costPrice;
     const margin = (unitProfit / product.price) * 100;
 
@@ -81,9 +84,9 @@ export function calculateProductProfit(
     const totalProfit = unitProfit * totalSold;
 
     return {
-        unitProfit: Math.round(unitProfit * 100) / 100,
-        totalProfit: Math.round(totalProfit * 100) / 100,
-        margin: Math.round(margin * 100) / 100
+        unitProfit: Math.round(unitProfit),
+        totalProfit: Math.round(totalProfit),
+        margin: Math.round(margin)
     };
 }
 
@@ -106,8 +109,23 @@ export function calculateBreakEven(
     fixedCosts: number,
     sales: SaleRecord[]
 ): BreakEvenAnalysis {
+    // Current units sold
+    const currentUnits = sales.reduce((sum, sale) => {
+        const item = sale.items.find(i => i.id === product.id);
+        return sum + (item?.quantity || 0);
+    }, 0);
+
+    if (!product.costPrice || product.costPrice <= 0 || !product.price || product.price <= 0) {
+        return {
+            breakEvenUnits: 0,
+            breakEvenRevenue: 0,
+            currentUnits,
+            unitsToBreakEven: 0
+        };
+    }
+
     const sellingPrice = product.price;
-    const variableCost = product.costPrice || product.price * 0.6;
+    const variableCost = product.costPrice;
     const contributionMargin = sellingPrice - variableCost;
 
     // Break-even units = Fixed Costs / Contribution Margin
@@ -116,18 +134,11 @@ export function calculateBreakEven(
         : 0;
 
     const breakEvenRevenue = breakEvenUnits * sellingPrice;
-
-    // Current units sold
-    const currentUnits = sales.reduce((sum, sale) => {
-        const item = sale.items.find(i => i.id === product.id);
-        return sum + (item?.quantity || 0);
-    }, 0);
-
     const unitsToBreakEven = Math.max(0, breakEvenUnits - currentUnits);
 
     return {
         breakEvenUnits,
-        breakEvenRevenue: Math.round(breakEvenRevenue * 100) / 100,
+        breakEvenRevenue: Math.round(breakEvenRevenue),
         currentUnits,
         unitsToBreakEven
     };
@@ -220,7 +231,6 @@ export function calculateOptimalPrice(
     priceElasticity: number = -1.5 // Typical elasticity
 ): PriceOptimization {
     const currentPrice = product.price;
-    const costPrice = product.costPrice || currentPrice * 0.6;
 
     // Calculate current demand
     const currentDemand = sales.reduce((sum, sale) => {
@@ -228,14 +238,29 @@ export function calculateOptimalPrice(
         return sum + (item?.quantity || 0);
     }, 0);
 
-    // Optimal price = Cost / (1 + 1/elasticity)
-    // This maximizes profit given the elasticity
-    const optimalPrice = costPrice / (1 + 1 / priceElasticity);
+    if (!product.costPrice || product.costPrice <= 0 || !currentPrice || currentPrice <= 0) {
+        return {
+            currentPrice: Math.round(currentPrice || 0),
+            optimalPrice: Math.round(currentPrice || 0),
+            expectedRevenue: Math.round((currentPrice || 0) * currentDemand),
+            expectedProfit: 0,
+            priceElasticity
+        };
+    }
 
-    // Estimate new demand at optimal price
+    const costPrice = product.costPrice;
+    const minMarginPrice = Math.ceil(costPrice / 0.85);
+
+    // Optimal price = Cost / (1 + 1/elasticity) when demand is elastic (elasticity < -1)
+    const rawOptimalPrice = Number.isFinite(priceElasticity) && priceElasticity < -1
+        ? costPrice / (1 + 1 / priceElasticity)
+        : Math.max(Math.round(currentPrice), minMarginPrice);
+    const optimalPrice = Math.max(minMarginPrice, Math.round(rawOptimalPrice));
+
+    // Estimate new demand at optimal price (guard against negative demand)
     const priceChange = (optimalPrice - currentPrice) / currentPrice;
-    const demandChange = priceElasticity * priceChange;
-    const newDemand = currentDemand * (1 + demandChange);
+    const demandChange = Number.isFinite(priceElasticity) ? priceElasticity * priceChange : 0;
+    const newDemand = Math.max(0, currentDemand * (1 + demandChange));
 
     // Calculate expected revenue and profit
     const expectedRevenue = optimalPrice * newDemand;
@@ -243,7 +268,7 @@ export function calculateOptimalPrice(
 
     return {
         currentPrice: Math.round(currentPrice),
-        optimalPrice: Math.round(optimalPrice),
+        optimalPrice,
         expectedRevenue: Math.round(expectedRevenue),
         expectedProfit: Math.round(expectedProfit),
         priceElasticity

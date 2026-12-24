@@ -59,8 +59,14 @@ export const validateMarkdownProduct = (product: Product | null, metrics?: Produ
     if (product.status === 'archived' || (product.isOnSale && (Math.round(product.salePrice || 0)<Math.round(product.costPrice || 0) || !Number.isFinite(product.salePrice) || !product.salePrice || product.salePrice <= 0 || product.salePrice > product.price))) {
         missingFields.push('status'); reasons.push('Archived products or invalid current sale prices cannot be planned.');
     }
+    const hasPositiveDemand = Boolean(
+        metrics?.hasOrderHistory && (
+            (Number.isFinite(metrics.unitsSold30d) && metrics.unitsSold30d > 0) ||
+            (Number.isFinite(metrics.dailyRunRate) && metrics.dailyRunRate > 0)
+        )
+    );
     return { isValid:missingFields.length===0, missingFields, reasons,
-        hasZeroVelocity:!metrics?.hasOrderHistory || !Number.isFinite(metrics.dailyRunRate) || metrics.dailyRunRate <= 0 };
+        hasZeroVelocity:!hasPositiveDemand };
 };
 
 /** Calendar-day arithmetic avoids UTC input parsing and daylight-saving offsets. */
@@ -96,7 +102,11 @@ export const calculateMarkdownGlidePath = ({ product, targetExitDate, metrics, n
     const nominalDiscounts=[0,10,20,35,50,60,70,75];
     const stages:GlidePathStage[]=[];
     let openingStock=initialStock, revenue=0, previousDemand=0;
-    const rate=metrics?.hasOrderHistory && Number.isFinite(metrics.dailyRunRate) ? Math.max(0,metrics.dailyRunRate) : 0;
+    const rate = metrics?.hasOrderHistory
+        ? (Number.isFinite(metrics.unitsSold30d) && metrics.unitsSold30d > 0
+            ? metrics.unitsSold30d / 30
+            : (Number.isFinite(metrics.dailyRunRate) ? Math.max(0, metrics.dailyRunRate) : 0))
+        : 0;
     const start=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
     const formatDate=(offset:number)=>new Date(start+offset*86400000).toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
     for (let i=0;i<numStages;i++) {

@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Loader2, Tags, AlertCircle, CheckCircle2 } from 'lucide-react';
 import Modal from '../Modal';
 import type { Promotion } from '../../types';
+import { localDateInput, validateTargetExitDate } from '../../utils/markdownGlidePath';
 
 interface PromoModalProps {
    isOpen: boolean;
@@ -35,17 +36,15 @@ export const PromoModal: React.FC<PromoModalProps> = ({
    const valueValid = wholeValue > 0 && (!isPercentage || wholeValue <= 100);
 
    const minExpiryDate = useMemo(() => {
-      const d = new Date(Date.now() + 86400000);
-      return d.toISOString().split('T')[0];
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      return localDateInput(d);
    }, []);
 
    const expiryDate = newPromo.expiryDate || '';
    const isExpiryValid = useMemo(() => {
       if (!expiryDate) return false;
-      const exp = new Date(expiryDate);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      return !isNaN(exp.getTime()) && exp > today;
+      return validateTargetExitDate(expiryDate).isValid;
    }, [expiryDate]);
 
    const isValid = codeValid && valueValid && isExpiryValid;

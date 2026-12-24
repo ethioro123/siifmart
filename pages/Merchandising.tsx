@@ -88,13 +88,13 @@ export default function Pricing() {
       const marginProducts = products.filter(p => sellingMargin(p) !== null);
       const totalMargin = marginProducts.reduce((sum, p) => sum + (sellingMargin(p) || 0), 0);
       const calculatedAvgMargin = marginProducts.length > 0
-         ? (totalMargin / marginProducts.length).toFixed(1) + '%'
+         ? `${Math.round(totalMargin / marginProducts.length)}%`
          : '—';
       const pricedProducts = products.filter(p => p.price > 0);
 
-      const compProducts = pricedProducts.filter(p => p.competitorPrice && p.competitorPrice > 0);
+      const compProducts = pricedProducts.filter(p => (effectivePrice(p) || 0) > 0 && p.competitorPrice && p.competitorPrice > 0);
       const calculatedPriceIndex = compProducts.length > 0
-         ? ((compProducts.reduce((sum, p) => sum + ((effectivePrice(p) || 0) / p.competitorPrice!), 0) / compProducts.length) * 100).toFixed(1)
+         ? String(Math.round((compProducts.reduce((sum, p) => sum + ((effectivePrice(p) || 0) / p.competitorPrice!), 0) / compProducts.length) * 100))
          : '—';
 
       return { avgMargin: calculatedAvgMargin, priceIndex: calculatedPriceIndex };
@@ -138,7 +138,7 @@ export default function Pricing() {
                moduleName="Merchandising"
                guardrailBadge={
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] text-xs font-semibold">
-                     <span>Corporate Margin Floor: 15.0% Min</span>
+                     <span>Corporate Margin Floor: 15% Min</span>
                   </div>
                }
             />

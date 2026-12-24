@@ -222,21 +222,27 @@ export const useMerchandisingState = (): MerchandisingContextType => {
       try {
          const product = products.find(p => p.id === id);
          if (product) {
-            const proposal = {
-               price: editForm.price,
-               costPrice: editForm.cost,
-               salePrice: editForm.salePrice,
-               isOnSale: editForm.isOnSale
-            };
-            const targets = editForm.applyToAll && product.sku
-               ? products.filter(p => p.sku === product.sku)
-               : [product];
-            batch.stagePriceBatch(targets.map(p => ({ product: p, proposal })), 'Manual price edit');
+            let targets: Product[] = [product];
+            if (editForm.applyToAll && product.sku) {
+               const regionalIds = sites.filter(site => !activeRegionCode || (site.regionCode || site.region_code) === activeRegionCode).map(site => site.id);
+               const siteIds = filters.sites.length ? filters.sites.filter(siteId => regionalIds.includes(siteId)) : regionalIds;
+               if (!siteIds.length) throw new Error('No locations match the active scope.');
+               targets = await priceManagerService.getGroupTargets(activeCountry, [product], { ...filters, sites: siteIds });
+            }
+            batch.stagePriceBatch(targets.map(p => ({
+               product: p,
+               proposal: {
+                  price: editForm.price,
+                  costPrice: p.costPrice,
+                  salePrice: editForm.isOnSale ? editForm.salePrice : undefined,
+                  isOnSale: editForm.isOnSale
+               }
+            })), 'Manual price edit');
             setEditingId(null);
          }
       } catch (error) {
          logger.error('useMerchandisingState', "Error saving price:", error);
-         addNotification('alert', 'Failed to submit price change');
+         addNotification('alert', (error as Error)?.message || 'Failed to submit price change');
       } finally {
          setIsSubmitting(false);
       }
@@ -284,8 +290,17 @@ export const useMerchandisingState = (): MerchandisingContextType => {
          if (scope !== latestPriceScope.current) return;
          const changes = targets.flatMap(product => {
             const current = Math.round(product.price);
-            const price = target === '5' ? (current % 10 === 5 ? current : Math.floor((current - 1) / 10) * 10 + 5) : Math.floor((current - 1) / 10) * 10;
-            return price > 0 && price !== current ? [{ product, proposal: { price, costPrice: product.costPrice, salePrice: product.salePrice, isOnSale: product.isOnSale } }] : [];
+            const price = target === '0'
+               ? (current % 10 === 0 ? current : Math.floor(current / 10) * 10)
+               : (current % 10 === 5 ? current : (current % 10 > 5 ? Math.floor(current / 10) * 10 + 5 : Math.floor((current - 10) / 10) * 10 + 5));
+            if (price <= 0 || price === current) return [];
+            const clearsSale = Boolean(product.isOnSale && product.salePrice && product.salePrice >= price);
+            return [{
+               product,
+               proposal: clearsSale
+                  ? { price, costPrice: product.costPrice, isOnSale: false, salePrice: undefined }
+                  : { price, costPrice: product.costPrice, salePrice: product.salePrice, isOnSale: product.isOnSale }
+            }];
          });
          batch.stagePriceBatch(changes, `Selected products · matching locations · prices ending in ${target}`);
       } catch (error) { if (scope === latestPriceScope.current) addNotification('info', (error as Error).message); }

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { validateTargetExitDate } from '../utils/markdownGlidePath';
 
 export interface CampaignProposal {
   id: string;
@@ -133,10 +134,7 @@ export const merchandisingCampaignsService = {
       throw new Error('Percentage discount cannot exceed 100%');
     }
 
-    const expiry = new Date(input.expiryDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (isNaN(expiry.getTime()) || expiry <= today) {
+    if (!validateTargetExitDate(input.expiryDate).isValid) {
       throw new Error('Expiry date must be in the future');
     }
 

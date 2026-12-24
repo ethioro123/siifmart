@@ -57,12 +57,14 @@ function evaluateCondition(
             const daysUntilExpiry = Math.floor(
                 (new Date(product.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
             );
-            return daysUntilExpiry < rule.threshold;
+            return daysUntilExpiry >= 0 && daysUntilExpiry <= rule.threshold;
 
         case 'Sales < X':
             const last30Days = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
             let unitsSold = 0;
             for (const s of sales) {
+                if (s.status && s.status !== 'Completed') continue;
+                if (product.siteId && s.siteId && s.siteId !== product.siteId) continue;
                 const sDate = new Date(s.date || (s as any).created_at || 0);
                 if (sDate >= last30Days && Array.isArray(s.items)) {
                     for (const item of s.items) {
@@ -80,34 +82,44 @@ function evaluateCondition(
 }
 
 function applyPricingAction(product: Product, rule: PricingRule): Product {
-    let newPrice = product.price;
-
     switch (rule.action) {
-        case 'Decrease Price %':
-            newPrice = product.price * (1 - rule.value / 100);
-            break;
+        case 'Decrease Price %': {
+            const costFloor = product.costPrice && product.costPrice > 0 ? Math.round(product.costPrice) : 1;
+            const newPrice = Math.max(costFloor, Math.round(product.price * (1 - rule.value / 100)));
+            return {
+                ...product,
+                salePrice: newPrice < product.price ? newPrice : undefined,
+                isOnSale: newPrice < product.price
+            };
+        }
 
-        case 'Increase Price %':
-            newPrice = product.price * (1 + rule.value / 100);
-            break;
+        case 'Increase Price %': {
+            const newPrice = Math.max(1, Math.round(product.price * (1 + rule.value / 100)));
+            const clearsSale = Boolean(product.isOnSale && product.salePrice && product.salePrice >= newPrice);
+            return {
+                ...product,
+                price: newPrice,
+                ...(clearsSale ? { salePrice: undefined, isOnSale: false } : {})
+            };
+        }
 
-        case 'Set to Cost + Margin':
-            if (product.costPrice && product.costPrice > 0) {
-                // Gross margin on selling price: Price = Cost / (1 - Margin %)
-                const targetMargin = Math.min(90, Math.max(5, rule.value));
-                newPrice = product.costPrice / (1 - targetMargin / 100);
+        case 'Set to Cost + Margin': {
+            if (!product.costPrice || product.costPrice <= 0 || rule.value <= 0 || rule.value >= 100) {
+                return product;
             }
-            break;
+            // Gross margin on selling price: Price = Cost / (1 - Margin %)
+            const targetMargin = Math.min(90, Math.max(5, rule.value));
+            const newPrice = Math.max(1, Math.round(product.costPrice / (1 - targetMargin / 100)));
+            const clearsSale = Boolean(product.isOnSale && product.salePrice && product.salePrice >= newPrice);
+            return {
+                ...product,
+                price: newPrice,
+                ...(clearsSale ? { salePrice: undefined, isOnSale: false } : {})
+            };
+        }
     }
 
-    // Merchandising Whole-Number Rule: Prices must strictly be integers
-    newPrice = Math.round(newPrice);
-
-    return {
-        ...product,
-        salePrice: newPrice,
-        isOnSale: newPrice < product.price
-    };
+    return product;
 }
 
 // ============================================================================
@@ -154,6 +166,8 @@ export function calculateDemandMultiplier(
 ): number {
     const last7Days = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const recentSales = sales.filter(s =>
+        (!s.status || s.status === 'Completed') &&
+        (!product.siteId || !s.siteId || s.siteId === product.siteId) &&
         new Date(s.date) >= last7Days &&
         s.items.some(i => i.id === product.id)
     );
