@@ -1,7 +1,7 @@
 import { computeSellUnitsPerOrderUnit } from '../../../utils/productPackaging';
 import React from 'react';
 import type { Product, Site } from '../../../types';
-import type { UnitConfig, SellMode, UnitScope } from '../../../types/product-control';
+import type { UnitConfig, SellMode } from '../../../types/product-control';
 import { getSellUnit, SELL_UNITS } from '../../../utils/units';
 import { initialUnitConfig, packagingPreview, unitProposal, netContentPreview } from '../../../utils/productControlLogic';
 import { ControlFact, ControlField, ControlSection, ProposalAction, controlInput } from './ControlPrimitives';

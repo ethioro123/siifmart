@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Country } from '../../../utils/localization';
-import type { Product, PricingRule } from '../../../types';
+import type { PricingRule } from '../../../types';
 import type { PriceChangeInput } from '../../../hooks/useSubmitPriceChanges';
 import type { ProductSalesMetrics } from '../../../utils/merchandisingAnalytics';
 import { priceManagerService } from '../../../services/price-manager.service';

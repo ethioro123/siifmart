@@ -65,11 +65,13 @@ function evaluateCondition(
             for (const s of sales) {
                 if (s.status && s.status !== 'Completed') continue;
                 if (product.siteId && s.siteId && s.siteId !== product.siteId) continue;
-                const sDate = new Date(s.date || (s as any).created_at || 0);
+                const legacySale = s as SaleRecord & { created_at?: string };
+                const sDate = new Date(s.date || legacySale.created_at || 0);
                 if (sDate >= last30Days && Array.isArray(s.items)) {
                     for (const item of s.items) {
-                        if (item.id === product.id || (item as any).productId === product.id || (product.sku && (item as any).sku === product.sku)) {
-                            unitsSold += item.quantity || 0;
+                        const itemFields = item as { id?: string; productId?: string; sku?: string; quantity?: number };
+                        if (itemFields.id === product.id || itemFields.productId === product.id || (product.sku && itemFields.sku === product.sku)) {
+                            unitsSold += itemFields.quantity || 0;
                         }
                     }
                 }

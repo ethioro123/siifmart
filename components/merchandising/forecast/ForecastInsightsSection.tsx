@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, AlertTriangle, Truck, CheckCircle2 } from 'lucide-react';
+import { Sparkles, AlertTriangle, Truck } from 'lucide-react';
 import type { ReplenishmentRecommendation } from '../../../utils/merchandisingForecast';
 
 interface ForecastInsightsSectionProps {

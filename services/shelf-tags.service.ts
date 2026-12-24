@@ -17,6 +17,51 @@ export interface ShelfTagAuditRecord {
 
 const AUDIT_STORAGE_PREFIX = 'siifmart_shelf_audit_records_';
 
+interface ShelfTagProductRow {
+  id: string;
+  site_id: string;
+  sku: string;
+  name: string;
+  price: number | string | null;
+  cost_price: number | string | null;
+  sale_price: number | string | null;
+  is_on_sale: boolean | null;
+  category: string;
+  shelf_position: string | null;
+  custom_attributes?: Record<string, unknown> | null;
+  barcode?: string | null;
+  barcode_type?: string | null;
+}
+
+function mapShelfTagProductRow(row: ShelfTagProductRow): Product {
+  const customAttrs = row.custom_attributes || {};
+  const cert = (customAttrs.dietaryCert || customAttrs.dietary_cert) as string | undefined;
+  const isHalal = Boolean(
+    customAttrs.isHalal ||
+    customAttrs.is_halal ||
+    customAttrs.halalVerified ||
+    (typeof cert === 'string' && /^(100%\s*)?(certified[\s_-]*)?halal([\s_-]*certified)?$/i.test(cert.trim()))
+  );
+
+  return {
+    id: row.id,
+    siteId: row.site_id,
+    sku: row.sku,
+    name: row.name,
+    price: Math.round(Number(row.price) || 0),
+    costPrice: Math.round(Number(row.cost_price) || 0),
+    salePrice: row.sale_price ? Math.round(Number(row.sale_price)) : undefined,
+    isOnSale: Boolean(row.is_on_sale),
+    category: row.category,
+    shelfPosition: row.shelf_position ?? undefined,
+    isHalal,
+    dietaryCert: cert,
+    customAttributes: customAttrs,
+    barcode: row.barcode ?? undefined,
+    barcodeType: row.barcode_type ?? undefined
+  } as unknown as Product;
+}
+
 export const shelfTagsService = {
   /**
    * Fetches the authoritative product record directly from Supabase for a given site & SKU,
@@ -39,32 +84,7 @@ export const shelfTagsService = {
     if (error) throw error;
     if (!data) return null;
 
-    const customAttrs = (data as any).custom_attributes || {};
-    const cert = customAttrs.dietaryCert || customAttrs.dietary_cert;
-    const isHalal = Boolean(
-      customAttrs.isHalal ||
-      customAttrs.is_halal ||
-      customAttrs.halalVerified ||
-      (typeof cert === 'string' && /^(100%\s*)?(certified[\s_-]*)?halal([\s_-]*certified)?$/i.test(cert.trim()))
-    );
-
-    return {
-      id: data.id,
-      siteId: data.site_id,
-      sku: data.sku,
-      name: data.name,
-      price: Math.round(Number(data.price) || 0),
-      costPrice: Math.round(Number(data.cost_price) || 0),
-      salePrice: data.sale_price ? Math.round(Number(data.sale_price)) : undefined,
-      isOnSale: Boolean(data.is_on_sale),
-      category: data.category,
-      shelfPosition: data.shelf_position,
-      isHalal,
-      dietaryCert: cert,
-      customAttributes: customAttrs,
-      barcode: data.barcode,
-      barcodeType: data.barcode_type
-    } as unknown as Product;
+    return mapShelfTagProductRow(data as ShelfTagProductRow);
   },
 
   /**
@@ -86,33 +106,8 @@ export const shelfTagsService = {
     const { data, error } = await query;
     if (error) throw error;
 
-    (data || []).forEach((row: any) => {
-      const customAttrs = row.custom_attributes || {};
-      const cert = customAttrs.dietaryCert || customAttrs.dietary_cert;
-      const isHalal = Boolean(
-        customAttrs.isHalal ||
-        customAttrs.is_halal ||
-        customAttrs.halalVerified ||
-        (typeof cert === 'string' && /^(100%\s*)?(certified[\s_-]*)?halal([\s_-]*certified)?$/i.test(cert.trim()))
-      );
-
-      const prod: Product = {
-        id: row.id,
-        siteId: row.site_id,
-        sku: row.sku,
-        name: row.name,
-        price: Math.round(Number(row.price) || 0),
-        costPrice: Math.round(Number(row.cost_price) || 0),
-        salePrice: row.sale_price ? Math.round(Number(row.sale_price)) : undefined,
-        isOnSale: Boolean(row.is_on_sale),
-        category: row.category,
-        shelfPosition: row.shelf_position,
-        isHalal,
-        dietaryCert: cert,
-        customAttributes: customAttrs,
-        barcode: row.barcode,
-        barcodeType: row.barcode_type
-      } as unknown as Product;
+    ((data || []) as ShelfTagProductRow[]).forEach((row) => {
+      const prod = mapShelfTagProductRow(row);
       map.set(prod.id, prod);
     });
 

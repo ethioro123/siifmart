@@ -5,12 +5,10 @@ import type { MerchandisingFilters } from '../MerchandisingContext';
 
 interface UseMerchandisingFiltersProps {
     products: Product[];
-    getMargin: (price: number, cost: number) => number;
 }
 
 export const useMerchandisingFilters = ({
-    products,
-    getMargin
+    products
 }: UseMerchandisingFiltersProps) => {
     const [searchTerm, setSearchTerm] = useState('');
 
@@ -58,7 +56,7 @@ export const useMerchandisingFilters = ({
 
         // Site Filter
         if (filters.sites.length > 0) {
-            result = result.filter(p => filters.sites.includes(p.siteId || (p as any).site_id));
+            result = result.filter(p => filters.sites.includes(p.siteId || p.site_id || ''));
         }
 
         // Velocity Filter
@@ -73,34 +71,42 @@ export const useMerchandisingFilters = ({
 
         // Price Range Filter
         if (filters.minPrice !== '') {
-            result = result.filter(p => p.price >= parseFloat(filters.minPrice));
+            const minPrice = parseFloat(filters.minPrice);
+            if (Number.isFinite(minPrice)) {
+                result = result.filter(p => p.price >= minPrice);
+            }
         }
         if (filters.maxPrice !== '') {
-            result = result.filter(p => p.price <= parseFloat(filters.maxPrice));
+            const maxPrice = parseFloat(filters.maxPrice);
+            if (Number.isFinite(maxPrice)) {
+                result = result.filter(p => p.price <= maxPrice);
+            }
         }
 
         // Margin Range Filter
         if (filters.minMargin !== '' || filters.maxMargin !== '') {
+            const parsedMin = filters.minMargin !== '' ? parseFloat(filters.minMargin) : -Infinity;
+            const parsedMax = filters.maxMargin !== '' ? parseFloat(filters.maxMargin) : Infinity;
+            const min = Number.isFinite(parsedMin) ? parsedMin : -Infinity;
+            const max = Number.isFinite(parsedMax) ? parsedMax : Infinity;
             result = result.filter(p => {
                 const margin = sellingMargin(p);
                 if (margin === null) return false;
-                const min = filters.minMargin !== '' ? parseFloat(filters.minMargin) : -Infinity;
-                const max = filters.maxMargin !== '' ? parseFloat(filters.maxMargin) : Infinity;
                 return margin >= min && margin <= max;
             });
         }
 
         // Sorting
         result.sort((a, b) => {
-            let valA: any;
-            let valB: any;
+            let valA: unknown;
+            let valB: unknown;
 
             if (sortConfig.key === 'margin') {
                 valA = sellingMargin(a);
                 valB = sellingMargin(b);
             } else {
-                valA = a[sortConfig.key as keyof Product];
-                valB = b[sortConfig.key as keyof Product];
+                valA = a[sortConfig.key];
+                valB = b[sortConfig.key];
             }
 
             if (valA === valB) return 0;
@@ -108,14 +114,17 @@ export const useMerchandisingFilters = ({
             if (valB === null || valB === undefined) return -1;
 
             const modifier = sortConfig.direction === 'asc' ? 1 : -1;
-            if (typeof valA === 'string') {
-                return valA.localeCompare(valB as string) * modifier;
+            if (typeof valA === 'string' && typeof valB === 'string') {
+                return valA.localeCompare(valB) * modifier;
             }
-            return (valA - (valB as any)) * modifier;
+            if (typeof valA === 'number' && typeof valB === 'number') {
+                return (valA - valB) * modifier;
+            }
+            return String(valA).localeCompare(String(valB)) * modifier;
         });
 
         return result;
-    }, [products, searchTerm, filters, sortConfig, getMargin]);
+    }, [products, searchTerm, filters, sortConfig]);
 
     // Reset page when search or filters change
     useEffect(() => {

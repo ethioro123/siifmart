@@ -1,7 +1,7 @@
 import type { SimulationResult } from './utils/simulationRunner';
 import type { PriceBatch, PriceBatchResult, PriceChangeInput } from '../../utils/priceManager';
 import React, { createContext, useContext } from 'react';
-import type { Product, Promotion, PricingRule } from '../../types';
+import type { Product, Promotion, PricingRule, Site, PurchaseOrder } from '../../types';
 import type { ProductSalesMetrics } from '../../utils/merchandisingAnalytics';
 
 export type MerchandisingTab = 'pricing' | 'rules' | 'promos' | 'planogram' | 'markdown' | 'forecast' | 'shelf-tags' | 'reviews';
@@ -24,14 +24,14 @@ export interface MerchandisingContextType {
    priceBatch: PriceBatch | null; batchFailures: PriceBatchResult['failures'];
    confirmPriceBatch: () => Promise<void>; cancelPriceBatch: () => void;
    promotions: Promotion[];
-   sites: any[];
-   allOrders: any[];
+   sites: Site[];
+   allOrders: PurchaseOrder[];
    salesMetricsIndex: Map<string, ProductSalesMetrics>;
    refreshData: () => Promise<void>;
-   addNotification: (type: any, message: string) => void;
-   updateProduct: (p: Product) => Promise<any>;
-   updatePricesBySKU: (sku: string, updates: any, targetSiteIds?: string[]) => Promise<any>;
-   addPromotion: (promo: any) => Promise<any>;
+   addNotification: (type: 'alert' | 'success' | 'info', message: string, userId?: string, isGlobal?: boolean) => void;
+   updateProduct: (product: Partial<Product> & { id: string }, updatedBy?: string) => Promise<Product | undefined>;
+   updatePricesBySKU: (sku: string, updates: { price: number; costPrice?: number; salePrice?: number; isOnSale?: boolean }, targetSiteIds?: string[]) => Promise<void>;
+   addPromotion: (promo: Promotion) => Promise<void>;
    currencySymbol: string;
    activeCountry: string;
 
@@ -133,7 +133,7 @@ export interface MerchandisingContextType {
    handleRunSimulation: () => void;
    handleShelfSwap: (productId: string) => void;
    handleMoveToShelf: (shelfName: string) => void;
-   submitPlanogram: (changes: Array<{ product: Product; shelfPosition: string }>, customReason?: string) => Promise<any>;
+   submitPlanogram: (changes: Array<{ product: Product; shelfPosition: string }>, customReason?: string) => Promise<unknown>;
 
    runPricingRule: (rule: PricingRule) => Promise<void>;
    toggleRuleStatus: (id: string) => void;

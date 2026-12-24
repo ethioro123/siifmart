@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Modal from '../../Modal';
 import { useQuery } from '@tanstack/react-query';
 import { inventoryRequestsService } from '../../../services/inventory-requests.service';

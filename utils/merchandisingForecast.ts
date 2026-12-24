@@ -155,7 +155,8 @@ export function consolidateInventoryBySku(
             'Shipped', 'Dispatched', 'In-Transit'
         ]);
         for (const transfer of openTransfers) {
-            if (!activeTransferStatuses.has(transfer.status || (transfer as any).transferStatus)) continue;
+            const transferFields = transfer as TransferRecord & { transferStatus?: string };
+            if (!activeTransferStatuses.has(transfer.status || transferFields.transferStatus || '')) continue;
             if (siteId && transfer.destSiteId !== siteId) continue;
 
             for (const item of transfer.items || []) {
@@ -214,13 +215,14 @@ export function computeWeeklyDemand(
         if (sale.status !== 'Completed') continue;
 
         // Border and Site isolation
-        const sCountry = sale.countryCode || (sale as any).country_code || (sale as any).country;
+        const legacySale = sale as SaleRecord & { country_code?: string; country?: string; site_id?: string; createdAt?: string; created_at?: string };
+        const sCountry = sale.countryCode || legacySale.country_code || legacySale.country;
         if (countryCode && sCountry && countryCode.toUpperCase() !== sCountry.toUpperCase()) continue;
 
-        const sSiteId = sale.siteId || (sale as any).site_id;
+        const sSiteId = sale.siteId || legacySale.site_id;
         if (siteId && siteId !== sSiteId) continue;
 
-        const saleDate = new Date(sale.date || (sale as any).createdAt || (sale as any).created_at || 0).getTime();
+        const saleDate = new Date(sale.date || legacySale.createdAt || legacySale.created_at || 0).getTime();
         const ageMs = nowMs - saleDate;
 
         if (!Number.isFinite(saleDate) || ageMs < 0 || ageMs >= 4 * msWeek) continue;

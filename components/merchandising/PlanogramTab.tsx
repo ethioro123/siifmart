@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
-import { Layers, Sparkles, RefreshCw, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
+import { Sparkles, CheckCircle2, Clock } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMerchandising } from './MerchandisingContext';
 import { useStore } from '../../contexts/CentralStore';
@@ -12,7 +12,7 @@ import { PlanogramSelectedPanel } from './planogram/PlanogramSelectedPanel';
 import { PlanogramReviewMovesModal } from './planogram/PlanogramReviewMovesModal';
 import { PlanogramListView } from './planogram/PlanogramListView';
 import { FIXTURE_DEFINITIONS, FixtureType, ProposedPlanogramMove } from './planogram/types';
-import type { Product, PendingInventoryChange, ShelfPosition } from '../../types';
+import type { PendingInventoryChange } from '../../types';
 import { planogramStoreProducts, suggestPlanogramMoves } from '../../utils/planogram';
 import { logger } from '../../utils/logger';
 
@@ -142,7 +142,7 @@ export const PlanogramTab: React.FC = () => {
       submissionLock.current = false;
       setIsSubmittingRevision(false);
     }
-  }, [swapSource, storeProducts, submitPlanogram, addNotification, queryClient, isSubmittingRevision, setSwapSource, pendingRequestsByProductId, pendingLoading, pendingError]);
+  }, [swapSource, storeProducts, submitPlanogram, addNotification, queryClient, setSwapSource, pendingRequestsByProductId, pendingLoading, pendingError]);
 
   // 5. Handle Move to Tier (Submission lock & selection retention on failure)
   const handleMoveToTier = useCallback(async (targetShelf: string) => {
@@ -171,7 +171,7 @@ export const PlanogramTab: React.FC = () => {
       submissionLock.current = false;
       setIsSubmittingRevision(false);
     }
-  }, [swapSource, storeProducts, submitPlanogram, addNotification, queryClient, isSubmittingRevision, setSwapSource, pendingRequestsByProductId, pendingLoading, pendingError]);
+  }, [swapSource, storeProducts, submitPlanogram, addNotification, queryClient, setSwapSource, pendingRequestsByProductId, pendingLoading, pendingError]);
 
   const suggestedMoves = useMemo(() => suggestPlanogramMoves(storeProducts, salesMetricsIndex, new Set(pendingRequestsByProductId.keys())), [storeProducts, salesMetricsIndex, pendingRequestsByProductId]);
 
@@ -231,7 +231,7 @@ export const PlanogramTab: React.FC = () => {
             Layout Workflow:
           </span>
           <div className="flex items-center gap-1.5 text-[var(--theme-text-secondary)]">
-            <span className="text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-semibold flex items-center gap-1">
+            <span className="text-[var(--theme-status-success-text)] font-semibold flex items-center gap-1">
               <CheckCircle2 size={13} /> Current placements
             </span>
             <span>→</span>

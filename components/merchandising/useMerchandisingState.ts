@@ -4,16 +4,14 @@ import { usePriceManagerBatch } from '../../hooks/usePriceManagerBatch';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useData } from '../../contexts/DataContext';
 import { CURRENCY_SYMBOL } from '../../constants';
-import type { Product, Promotion, PricingRule } from '../../types';
+import type { Product, Promotion } from '../../types';
 import type { MerchandisingContextType, MerchandisingTab } from './MerchandisingContext';
 import { useMerchandisingFilters } from './hooks/useMerchandisingFilters';
-import { matchRuleProduct, calculateRulePrice } from './utils/ruleEvaluator';
-import { runMerchandisingSimulation } from './utils/simulationRunner';
 import { logger } from '../../utils/logger';
 import { getCountryProfile, Country } from '../../utils/localization';
 import { usePricingRules } from '../../hooks/usePricingRules';
 import { usePricingRulesActions } from './hooks/usePricingRulesActions';
-import { useSubmitPriceChanges, type PriceChangeInput } from '../../hooks/useSubmitPriceChanges';
+import { useSubmitPriceChanges } from '../../hooks/useSubmitPriceChanges';
 import { useSubmitMerchandisingChanges } from '../../hooks/useSubmitMerchandisingChanges';
 import { useMerchandisingCampaigns } from '../../hooks/useMerchandisingCampaigns';
 import { discountedProposal } from '../../utils/priceManager';
@@ -68,8 +66,7 @@ export const useMerchandisingState = (): MerchandisingContextType => {
       setStatusFilter: setPricingRulesStatus,
       createRule,
       toggleRule,
-      deleteRule,
-      fetchAllActive
+      deleteRule
    } = usePricingRules(activeCountry);
    const { submit: submitPriceChanges } = useSubmitPriceChanges(activeCountry);
    const { submitPlanogram } = useSubmitMerchandisingChanges(activeCountry);
@@ -92,7 +89,7 @@ export const useMerchandisingState = (): MerchandisingContextType => {
       setFilters,
       handleSort,
       filteredProducts: cachedFilteredProducts
-   } = useMerchandisingFilters({ products: cachedProducts, getMargin });
+   } = useMerchandisingFilters({ products: cachedProducts });
    useEffect(() => { setCurrentPage(1); setFilters(previous => ({ ...previous, sites: [] })); }, [activeCountry, activeRegionCode]);
    useEffect(() => { setSelectedMarkdownProduct(null); }, [activeCountry, activeRegionCode, activeSite?.id]);
    const catalog = usePriceManagerCatalog({ country: activeCountry, grouped: true, search: searchTerm, filters, sort: sortConfig, page: currentPage, pageSize: itemsPerPage }, activeTab === 'pricing');
@@ -351,14 +348,14 @@ export const useMerchandisingState = (): MerchandisingContextType => {
       confirmPriceBatch: batch.confirmPriceBatch, cancelPriceBatch: batch.cancelPriceBatch,
       promotions: countryPromotions,
       sites,
-      allOrders: sales || [],
+      allOrders: allOrders || [],
       refreshData,
       addNotification,
       updateProduct,
       updatePricesBySKU,
       currencySymbol,
       activeCountry,
-      addPromotion: async (promo: any) => {
+      addPromotion: async (promo: Promotion) => {
          addPromotion(promo);
       },
 

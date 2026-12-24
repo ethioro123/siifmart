@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Site } from '../../../types';
 import { FIXTURE_DEFINITIONS, type FixtureType } from './types';
 

@@ -114,7 +114,7 @@ export const pricingRulesService = {
 
     async create(rule: Omit<PricingRule, 'id'>, countryCode: string, createdBy: string): Promise<PricingRule> {
         // Normalize action identifier to match database CHECK constraint
-        const normalizedAction: PricingRule['action'] = (rule.action as any) === 'Set Margin %' || rule.action?.includes('Margin')
+        const normalizedAction: PricingRule['action'] = String(rule.action) === 'Set Margin %' || String(rule.action).includes('Margin')
             ? 'Set to Cost + Margin'
             : rule.action;
 

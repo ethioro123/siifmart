@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Loader2, Tags, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Loader2, Tags, CheckCircle2 } from 'lucide-react';
 import Modal from '../Modal';
 import type { Promotion } from '../../types';
 import { localDateInput, validateTargetExitDate } from '../../utils/markdownGlidePath';

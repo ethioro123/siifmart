@@ -1,6 +1,6 @@
 import React from 'react';
-import { Package, MousePointer2, Plus, Clock, AlertCircle } from 'lucide-react';
-import type { FixtureDefinition, FixtureTier } from './types';
+import { Package, MousePointer2, Plus, Clock } from 'lucide-react';
+import type { FixtureDefinition } from './types';
 import type { Product, PendingInventoryChange } from '../../../types';
 import type { ProductSalesMetrics } from '../../../utils/merchandisingAnalytics';
 
@@ -52,14 +52,14 @@ export const PlanogramShelfRack: React.FC<PlanogramShelfRackProps> = ({
 
         {showHeatmap && (
           <div className="flex items-center gap-3 text-xs bg-[var(--theme-bg-card)] px-3 py-1.5 rounded-xl border border-[var(--theme-border)]">
-            <span className="flex items-center gap-1.5 text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-medium">
+            <span className="flex items-center gap-1.5 text-[var(--theme-status-success-text)] font-medium">
               <span className="w-2 h-2 rounded-full bg-[var(--theme-status-success-bg)]"></span> High Vel
             </span>
-            <span className="flex items-center gap-1.5 text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-medium">
+            <span className="flex items-center gap-1.5 text-[var(--theme-status-warning-text)] font-medium">
               <span className="w-2 h-2 rounded-full bg-[var(--theme-status-warning-bg)]"></span> Med
             </span>
             <span className="flex items-center gap-1.5 text-[var(--theme-text-secondary)] font-medium">
-              <span className="w-2 h-2 rounded-full bg-[var(--theme-bg-card-hover)] bg-[var(--theme-bg-card-hover)]"></span> Low
+              <span className="w-2 h-2 rounded-full bg-[var(--theme-bg-card-hover)]"></span> Low
             </span>
           </div>
         )}

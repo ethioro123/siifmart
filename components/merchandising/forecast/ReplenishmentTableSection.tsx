@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { Product } from '../../../types';
 import type { ReplenishmentRecommendation } from '../../../utils/merchandisingForecast';
 import { ProductWorkspace } from '../../products/ProductWorkspace';

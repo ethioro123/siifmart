@@ -1,4 +1,3 @@
-import React from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { ServerMarkdownPlan } from '../../services/markdown-planning.service';
 import type { MarkdownGlidePathSimulation } from '../../utils/markdownGlidePath';

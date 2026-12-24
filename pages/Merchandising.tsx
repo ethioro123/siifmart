@@ -3,7 +3,7 @@ import { PriceBatchPreview } from '../components/merchandising/components/PriceB
 import { useSearchParams } from 'react-router-dom';
 import { sellingMargin } from '../utils/priceManager';
 import { effectivePrice } from '../utils/pricingGovernance';
-import React, { useMemo, useEffect } from 'react';
+import { useMemo, useEffect } from 'react';
 import { Tags, Target, TrendingUp, DollarSign, LineChart as LineChartIcon, TrendingDown, BrainCircuit, Layers, Percent, Tag, ClipboardCheck } from 'lucide-react';
 
 // Split Modals
@@ -26,7 +26,6 @@ import { MerchandisingReviewsTab } from '../components/merchandising/Merchandisi
 
 // Hooks
 import { useMerchandisingState } from '../components/merchandising/useMerchandisingState';
-import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
 import { RegionalScopeBanner } from '../components/regional-ops/RegionalScopeBanner';
 
@@ -34,10 +33,6 @@ export default function Pricing() {
    const state = useMerchandisingState();
    const [searchParams] = useSearchParams();
    useEffect(() => { if (searchParams.get('tab') === 'reviews') state.setActiveTab('reviews'); else if (searchParams.get('tab') === 'promos') state.setActiveTab('promos'); }, [searchParams, state.setActiveTab]);
-   const { user } = useStore();
-   const { isRegionalUser } = useData();
-
-   const isRegionalStaff = isRegionalUser || user?.scopeLevel === 'REGIONAL' || (user as any)?.scope_level === 'REGIONAL' || ['regional_operations_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'store_manager'].includes(user?.role || '');
 
    const {
       activeTab,
@@ -137,7 +132,7 @@ export default function Pricing() {
             <RegionalScopeBanner
                moduleName="Merchandising"
                guardrailBadge={
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] text-xs font-semibold">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-xs font-semibold">
                      <span>Corporate Margin Floor: 15% Min</span>
                   </div>
                }

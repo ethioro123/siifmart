@@ -1,6 +1,6 @@
 import React from 'react';
-import { Package, ArrowRightLeft, Clock, CheckCircle, ChevronDown } from 'lucide-react';
-import type { Product, PendingInventoryChange, ShelfPosition } from '../../../types';
+import { Package, ArrowRightLeft, Clock, CheckCircle } from 'lucide-react';
+import type { Product, PendingInventoryChange } from '../../../types';
 import type { ProductSalesMetrics } from '../../../utils/merchandisingAnalytics';
 import { VALID_SHELF_POSITIONS } from '../../../hooks/useSubmitMerchandisingChanges';
 
@@ -118,12 +118,12 @@ export const PlanogramListView: React.FC<PlanogramListViewProps> = ({
 
                     <td className="p-3">
                       {pending ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                           <Clock size={10} />
                           <span>Moving to {pending.proposedChanges?.shelfPosition || 'New Tier'}</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--theme-status-success-text)]">
                           <CheckCircle size={11} />
                           <span>Active Layout</span>
                         </span>

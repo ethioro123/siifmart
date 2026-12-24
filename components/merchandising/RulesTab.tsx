@@ -70,7 +70,7 @@ export const RulesTab: React.FC = () => {
             {/* Overlap & Conflict Warning Banner */}
             {conflicts.length > 0 && (
                <div className="p-3.5 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl space-y-1.5 text-xs">
-                  <div className="flex items-center gap-2 text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-semibold">
+                  <div className="flex items-center gap-2 text-[var(--theme-status-warning-text)] font-semibold">
                      <AlertTriangle size={15} className="shrink-0" />
                      <span>Rule Overlap Detected ({conflicts.length})</span>
                   </div>
@@ -158,7 +158,7 @@ export const RulesTab: React.FC = () => {
                                  {rule.name}
                               </h3>
                               {rule.isActive ? (
-                                 <span className="text-[10px] bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] px-2.5 py-0.5 rounded-full uppercase border border-[var(--theme-status-success-border)] font-semibold tracking-wider">
+                                 <span className="text-[10px] bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] px-2.5 py-0.5 rounded-full uppercase border border-[var(--theme-status-success-border)] font-semibold tracking-wider">
                                     Enabled
                                  </span>
                               ) : (
@@ -224,7 +224,7 @@ export const RulesTab: React.FC = () => {
                            disabled={isSubmitting || isSimulating || pricingRulesMutating}
                            aria-label={`Delete ${rule.name}`}
                            onClick={() => { if (window.confirm(`Delete pricing rule "${rule.name}"? Existing price proposals will remain.`)) deleteRule(rule.id); }}
-                           className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] p-2.5 bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] rounded-2xl transition-colors cursor-pointer"
+                           className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] p-2.5 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] rounded-2xl transition-colors cursor-pointer"
                            title="Delete Rule"
                         >
                            <Trash2 size={16} />
@@ -280,7 +280,7 @@ export const RulesTab: React.FC = () => {
                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Pre-flight impact testing</p>
                      </div>
                   </div>
-                  <span className="text-[10px] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider">
+                  <span className="text-[10px] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider">
                      Model Estimate
                   </span>
                </div>

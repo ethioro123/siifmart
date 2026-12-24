@@ -96,8 +96,8 @@ export const ShelfTagParityVerifier: React.FC<ShelfTagParityVerifierProps> = ({
          } else {
             addNotification('success', `Price Parity Confirmed for ${freshProduct.sku} (${currencySymbol} ${effectiveSysPrice})`);
          }
-      } catch (err: any) {
-         addNotification('alert', `Verification failed: ${err.message || 'Error checking price'}`);
+      } catch (err: unknown) {
+         addNotification('alert', `Verification failed: ${err instanceof Error ? err.message : 'Error checking price'}`);
       } finally {
          setIsVerifying(false);
       }

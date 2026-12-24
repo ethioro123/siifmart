@@ -1,13 +1,12 @@
 import React from 'react';
 import {
-    Search, Tags, Map, Calculator, Zap, Percent, RefreshCw, XCircle, CheckCircle
+    Search, Tags, Map, Calculator, Zap, Percent, RefreshCw, XCircle
 } from 'lucide-react';
 import { useMerchandising } from '../MerchandisingContext';
 import { ALL_CATEGORY_OPTIONS } from '../../../constants';
 
 export const PricingFiltersPanel: React.FC = () => {
     const {
-        searchTerm,
         setSearchTerm,
         isFilterPanelOpen,
         filters,
@@ -296,7 +295,7 @@ export const ActiveFilterChips: React.FC = () => {
                 </div>
             )}
             {filters.onSale && (
-                <div className="flex items-center gap-2 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] px-3 py-1 rounded-full text-xs text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-medium">
+                <div className="flex items-center gap-2 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] px-3 py-1 rounded-full text-xs text-[var(--theme-status-warning-text)] font-medium">
                     <Percent size={12} />
                     <span>On Sale</span>
                     <button

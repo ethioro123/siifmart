@@ -4,7 +4,7 @@ import { useMerchandising } from '../MerchandisingContext';
 
 export const PricingPagination: React.FC = () => {
     const {
-        filteredProducts, catalogCount,
+        catalogCount,
         currentPage,
         setCurrentPage,
         itemsPerPage,

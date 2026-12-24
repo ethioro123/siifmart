@@ -54,7 +54,7 @@ export const ForecastTab: React.FC = () => {
 
     // Gap 5 & 6: PO Initiation with accurate pack multiplier and zero cost guessing
     const handleInitiatePO = (rec: ReplenishmentRecommendation) => {
-        const { product, packSize, suggestedBuyPacks, suggestedBuySellable, unitCost, orderUnitCost, totalCost, costUnrecorded } = rec;
+        const { product, packSize, suggestedBuyPacks, suggestedBuySellable, orderUnitCost, totalCost, costUnrecorded } = rec;
         if (!canCreatePO || isFetching || isError || costUnrecorded || rec.blockedReason) return;
         const supplierId = product.preferredSupplierId || '';
         const packaging = initialUnitConfig(product);

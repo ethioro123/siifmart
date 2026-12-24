@@ -112,14 +112,14 @@ export const ShelfTagAuditHistory: React.FC<ShelfTagAuditHistoryProps> = ({
                                        <button
                                           type="button"
                                           onClick={() => onUpdateStatus(rec.id, 'verified')}
-                                          className="px-2.5 py-1 rounded-lg bg-[var(--theme-status-success-bg)] bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] text-[11px] font-semibold flex items-center gap-1 shadow-xs"
+                                          className="px-2.5 py-1 rounded-lg bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] text-[11px] font-semibold flex items-center gap-1 shadow-xs"
                                        >
                                           <Check size={11} /> Mark Verified
                                        </button>
                                     </>
                                  )}
                                  {isVerified && (
-                                    <span className="text-[11px] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-semibold">
+                                    <span className="text-[11px] text-[var(--theme-status-success-text)] font-semibold">
                                        Resolved
                                     </span>
                                  )}

@@ -168,8 +168,8 @@ export const ShelfTagsTab: React.FC = () => {
             });
             setAuditRecords(shelfTagsService.getStoredAuditRecords(scopeKey));
          }
-      } catch (err: any) {
-         addNotification('alert', `Failed to generate shelf tags: ${err.message}`);
+      } catch (err: unknown) {
+         addNotification('alert', `Failed to generate shelf tags: ${err instanceof Error ? err.message : 'Unknown error'}`);
       } finally {
          setIsPrinting(false);
       }

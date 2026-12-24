@@ -1,13 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import {
    Search,
-   Filter,
    Printer,
    Eye,
-   CheckCircle2,
    ChevronLeft,
-   ChevronRight,
-   Layers
+   ChevronRight
 } from 'lucide-react';
 import type { Product } from '../../../types';
 import { isProductHalal } from '../../../utils/labels/ShelfTagGenerator';

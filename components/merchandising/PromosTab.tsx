@@ -6,11 +6,8 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-  Filter,
   ShieldCheck,
-  UserCheck,
-  Calendar,
-  AlertCircle
+  Calendar
 } from 'lucide-react';
 import { useMerchandising } from './MerchandisingContext';
 import { useMerchandisingCampaigns } from '../../hooks/useMerchandisingCampaigns';
@@ -252,7 +249,7 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
 
                   {isApproved && (
                     <div className="mt-2 rounded-lg bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] p-2 text-[10px]">
-                      <div className="font-semibold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] flex items-center gap-1">
+                      <div className="font-semibold text-[var(--theme-status-success-text)] flex items-center gap-1">
                         <ShieldCheck size={12} />
                         <span>Approved by {proposal.approver?.name || 'Executive'}</span>
                       </div>
@@ -264,7 +261,7 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
 
                   {isRejected && (
                     <div className="mt-2 rounded-lg bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] p-2 text-[10px]">
-                      <div className="font-semibold text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] flex items-center gap-1">
+                      <div className="font-semibold text-[var(--theme-status-danger-text)] flex items-center gap-1">
                         <XCircle size={12} />
                         <span>Rejected by {proposal.rejector?.name || 'Executive'}</span>
                       </div>
@@ -285,7 +282,7 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
                     type="button"
                     disabled={approve.isPending || reject.isPending}
                     onClick={() => handleApprove(proposal)}
-                    className="flex-1 min-h-11 rounded-xl bg-[var(--theme-status-success-bg)] bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] px-3 py-2 text-xs font-semibold transition-opacity disabled:opacity-50 flex items-center justify-center text-center"
+                    className="flex-1 min-h-11 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] px-3 py-2 text-xs font-semibold transition-opacity disabled:opacity-50 flex items-center justify-center text-center"
                   >
                     Approve Plan
                   </button>
@@ -293,7 +290,7 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
                     type="button"
                     disabled={approve.isPending || reject.isPending}
                     onClick={() => setRejectModalProposal(proposal)}
-                    className="min-h-11 rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-50 flex items-center justify-center text-center"
+                    className="min-h-11 rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-50 flex items-center justify-center text-center"
                   >
                     Reject
                   </button>

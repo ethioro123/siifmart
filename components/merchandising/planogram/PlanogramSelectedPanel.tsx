@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Package, X, ArrowRightLeft, MapPin, BarChart3, AlertCircle } from 'lucide-react';
+import { Package, X, ArrowRightLeft } from 'lucide-react';
 import type { Product } from '../../../types';
 import type { ProductSalesMetrics } from '../../../utils/merchandisingAnalytics';
 

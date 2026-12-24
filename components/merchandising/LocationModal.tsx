@@ -1,15 +1,15 @@
 import React from 'react';
 import { Package, Truck, TrendingUp, TrendingDown } from 'lucide-react';
 import Modal from '../Modal';
-import type { Product } from '../../types';
+import type { Product, Site, PurchaseOrder } from '../../types';
 
 interface LocationModalProps {
    isOpen: boolean;
    onClose: () => void;
    selectedLocationProduct: Product | null;
    products: Product[];
-   sites: any[];
-   allOrders: any[];
+   sites: Site[];
+   allOrders: PurchaseOrder[];
    currencySymbol?: string;
 }
 
@@ -75,7 +75,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                         {products
                            .filter(p => p.sku === selectedLocationProduct.sku)
                            .map(p => {
-                              const site = sites.find(s => s.id === p.siteId || s.id === (p as any).site_id);
+                              const site = sites.find(s => s.id === p.siteId || s.id === p.site_id);
                               return (
                                  <tr key={p.id} className="hover:bg-[var(--theme-bg-subtle)] transition-colors">
                                     <td className="p-3.5 font-semibold text-xs text-[var(--theme-text-primary)]">
@@ -104,7 +104,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                                                    </div>
                                                 )}
                                                 {incomingCost > 0 && incomingCost !== (p.costPrice || 0) && (
-                                                   <div className={`text-[10px] font-mono tabular-nums flex items-center gap-1 ${incomingCost > (p.costPrice || 0) ? 'text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]'}`}>
+                                                   <div className={`text-[10px] font-mono tabular-nums flex items-center gap-1 ${incomingCost > (p.costPrice || 0) ? 'text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-status-success-text)]'}`}>
                                                       {incomingCost > (p.costPrice || 0) ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
                                                       New Cost: {currencySymbol} {(incomingCost).toFixed(2)}
                                                    </div>
@@ -114,7 +114,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                                        })()}
                                     </td>
                                     <td className="p-3.5 align-top text-center">
-                                       <span className={`px-2 py-0.5 rounded-lg text-xs font-mono font-medium tabular-nums border ${p.stock < 20 ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]' : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'}`}>
+                                       <span className={`px-2 py-0.5 rounded-lg text-xs font-mono font-medium tabular-nums border ${p.stock < 20 ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]' : 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'}`}>
                                           {p.stock} Units
                                        </span>
                                     </td>

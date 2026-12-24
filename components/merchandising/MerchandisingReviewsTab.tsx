@@ -290,25 +290,25 @@ export const MerchandisingReviewsTab: React.FC = () => {
                         {request.productName}
                       </h3>
                       {isPending && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                           <Clock size={11} />
                           Pending Review
                         </span>
                       )}
                       {isApproved && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                           <CheckCircle size={11} />
                           Approved
                         </span>
                       )}
                       {isRejected && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]">
                           <XCircle size={11} />
                           Rejected
                         </span>
                       )}
                       {(request.layoutRevisionId || request.layout_revision_id) && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]" title="Part of an atomic planogram layout revision; approved and applied together">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]" title="Part of an atomic planogram layout revision; approved and applied together">
                           <Layers size={11} />
                           Layout Revision
                         </span>
@@ -332,7 +332,7 @@ export const MerchandisingReviewsTab: React.FC = () => {
                           type="button"
                           disabled={decision.isPending}
                           onClick={() => decision.mutate({ id: request.id, action: 'finance' })}
-                          className="min-h-11 flex-1 sm:flex-initial rounded-xl border border-[var(--theme-status-warning-border)] bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] px-3 py-2 text-xs font-semibold disabled:opacity-50 transition-colors flex items-center justify-center text-center"
+                          className="min-h-11 flex-1 sm:flex-initial rounded-xl border border-[var(--theme-status-warning-border)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] px-3 py-2 text-xs font-semibold disabled:opacity-50 transition-colors flex items-center justify-center text-center"
                         >
                           Finance signoff
                         </button>
@@ -342,7 +342,7 @@ export const MerchandisingReviewsTab: React.FC = () => {
                           type="button"
                           disabled={decision.isPending}
                           onClick={() => setSelectedRejectRequest(request)}
-                          className="min-h-11 flex-1 sm:flex-initial rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] px-3 py-2 text-xs font-semibold disabled:opacity-50 transition-colors flex items-center justify-center text-center"
+                          className="min-h-11 flex-1 sm:flex-initial rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] px-3 py-2 text-xs font-semibold disabled:opacity-50 transition-colors flex items-center justify-center text-center"
                         >
                           Reject proposal
                         </button>
@@ -378,9 +378,9 @@ export const MerchandisingReviewsTab: React.FC = () => {
                 {/* Rejection Details Banner if Rejected */}
                 {isRejected && (
                   <div className="flex items-start gap-2.5 rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] p-3 text-xs">
-                    <AlertCircle className="shrink-0 text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] mt-0.5" size={15} />
+                    <AlertCircle className="shrink-0 text-[var(--theme-status-danger-text)] mt-0.5" size={15} />
                     <div className="space-y-0.5">
-                      <p className="font-semibold text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)]">
+                      <p className="font-semibold text-[var(--theme-status-danger-text)]">
                         Proposal Rejected {request.rejectedBy ? `by ${request.rejectedBy}` : ''}
                       </p>
                       <p className="text-[var(--theme-text-primary)]">

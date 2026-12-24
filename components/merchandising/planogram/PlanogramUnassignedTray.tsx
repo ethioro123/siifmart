@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Package, Search, Filter, MousePointer2, Plus } from 'lucide-react';
+import { Package, Search, MousePointer2, Plus } from 'lucide-react';
 import type { Product, PendingInventoryChange } from '../../../types';
 import type { ProductSalesMetrics } from '../../../utils/merchandisingAnalytics';
 
@@ -109,7 +109,6 @@ export const PlanogramUnassignedTray: React.FC<PlanogramUnassignedTrayProps> = (
           filteredProducts.map(p => {
             const isSelected = swapSource === p.id;
             const metrics = salesMetricsIndex.get(p.id);
-            const pending = pendingRequestsByProductId.get(p.id);
 
             return (
               <button

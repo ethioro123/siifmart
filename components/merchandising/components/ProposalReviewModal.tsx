@@ -1,6 +1,6 @@
 import { ScopedPriceTargets } from './ScopedPriceTargets';
 import { isPriceProposal } from '../../../utils/priceApproval';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Modal from '../../Modal';
 import { ProposalDiffView } from './ProposalDiffView';
 import { ProductEditApprovalProgress } from '../../inventory/ProductEditApprovalProgress';

@@ -2,7 +2,7 @@
  * Smart Pricing Engine & Financial Utilities - Profit and Analytics Helpers
  */
 
-import { Product, PricingRule, SaleRecord, ExpenseRecord } from '../types';
+import { Product, SaleRecord, ExpenseRecord } from '../types';
 
 // ============================================================================
 // PROFIT ANALYSIS

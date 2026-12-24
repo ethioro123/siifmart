@@ -39,6 +39,28 @@ export interface CampaignListResult {
   pageSize: number;
 }
 
+interface CampaignProposalRow {
+  id: string;
+  scope_site_id: string;
+  country_code: string;
+  region_code: string | null;
+  code: string;
+  discount_type: 'PERCENTAGE' | 'FIXED';
+  discount_value: number | string;
+  expiry_date: string;
+  status: 'pending' | 'approved' | 'rejected';
+  requested_by_employee_id: string;
+  requested_at: string;
+  approved_by_employee_id?: string | null;
+  approved_at?: string | null;
+  rejection_reason?: string | null;
+  rejected_by_employee_id?: string | null;
+  rejected_at?: string | null;
+  requester?: { name: string; role: string } | Array<{ name: string; role: string }> | null;
+  approver?: { name: string; role: string } | Array<{ name: string; role: string }> | null;
+  rejector?: { name: string; role: string } | Array<{ name: string; role: string }> | null;
+}
+
 export const merchandisingCampaignsService = {
   async list(params: CampaignListParams | string): Promise<CampaignListResult> {
     const options: CampaignListParams = typeof params === 'string'
@@ -98,7 +120,7 @@ export const merchandisingCampaignsService = {
 
     if (error) throw error;
 
-    const proposals = ((data || []) as any[]).map(row => ({
+    const proposals = ((data || []) as unknown as CampaignProposalRow[]).map(row => ({
       ...row,
       discount_value: Math.round(Number(row.discount_value) || 0),
       requester: Array.isArray(row.requester) ? row.requester[0] : row.requester,
@@ -138,7 +160,7 @@ export const merchandisingCampaignsService = {
       throw new Error('Expiry date must be in the future');
     }
 
-    const insertPayload: Record<string, any> = {
+    const insertPayload: Record<string, string | number> = {
       code: cleanCode,
       discount_type: input.type,
       discount_value: wholeDiscount,

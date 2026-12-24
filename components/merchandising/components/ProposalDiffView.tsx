@@ -21,11 +21,11 @@ export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
   const { user } = useStore();
   const canSeeCost = showCostPrice ?? canViewCostPrice(user?.role);
   const [showRawJson, setShowRawJson] = useState(false);
-  const proposed = request.proposedChanges || {};
+  const proposed = (request.proposedChanges || {}) as Record<string, unknown>;
   const visibleProposed = canSeeCost
     ? proposed
     : (() => {
-        const { costPrice: _cp, cost_price: _cpSnake, ...safe } = proposed as Record<string, any>;
+        const { costPrice: _cp, cost_price: _cpSnake, ...safe } = proposed;
         return safe;
       })();
 
@@ -39,7 +39,7 @@ export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
   // Normalize fields to inspect
   const diffRows: Array<{ label: string; currentVal: string; proposedVal: string; isChanged: boolean }> = [];
 
-  const addDiff = (label: string, cur: any, prop: any) => {
+  const addDiff = (label: string, cur: unknown, prop: unknown) => {
     if (prop === undefined) return;
     const curStr = cur === undefined || cur === null || cur === '' ? '—' : String(cur);
     const propStr = prop === undefined || prop === null || prop === '' ? '—' : String(prop);
@@ -58,13 +58,13 @@ export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
   if ('description' in proposed) addDiff('Description', baseline.description, proposed.description);
   if ('barcode' in proposed) addDiff('Barcode', baseline.barcode, proposed.barcode);
   if ('minStock' in proposed || 'min_stock' in proposed) {
-    addDiff('Min Stock', baseline.minStock, (proposed as any).minStock ?? (proposed as any).min_stock);
+    addDiff('Min Stock', baseline.minStock, proposed.minStock ?? proposed.min_stock);
   }
   if ('maxStock' in proposed || 'max_stock' in proposed) {
-    addDiff('Max Stock', baseline.maxStock, (proposed as any).maxStock ?? (proposed as any).max_stock);
+    addDiff('Max Stock', baseline.maxStock, proposed.maxStock ?? proposed.max_stock);
   }
   if ('shelfPosition' in proposed || 'shelf_position' in proposed) {
-    addDiff('Shelf Position', baseline.shelfPosition, (proposed as any).shelfPosition ?? (proposed as any).shelf_position);
+    addDiff('Shelf Position', baseline.shelfPosition, proposed.shelfPosition ?? proposed.shelf_position);
   }
 
   const hasPricing = pricingAnalysis.effectiveSellingPrice !== null || (canSeeCost && pricingAnalysis.effectiveCostPrice !== null);
@@ -78,12 +78,12 @@ export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
             <span className="font-semibold text-[var(--theme-text-primary)]">{canSeeCost ? 'Pricing & Margin Impact' : 'Pricing Impact'}</span>
             {canSeeCost && (
               pricingAnalysis.requiresFinance ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                   <AlertTriangle size={12} />
                   Below {MARGIN_FLOOR_PCT}% Floor · Finance Co-Approval Required
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                   <CheckCircle size={12} />
                   Complies with Margin Floor
                 </span>
@@ -114,7 +114,7 @@ export const ProposalDiffView: React.FC<ProposalDiffViewProps> = ({
                 </div>
                 <div>
                   <p className="text-[10px] text-[var(--theme-text-secondary)]">Effective Gross Margin</p>
-                  <p className={`font-bold ${pricingAnalysis.requiresFinance ? 'text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]' : 'text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]'}`}>
+                  <p className={`font-bold ${pricingAnalysis.requiresFinance ? 'text-[var(--theme-status-warning-text)]' : 'text-[var(--theme-status-success-text)]'}`}>
                     {pricingAnalysis.effectiveMarginPct !== null ? `${Math.round(pricingAnalysis.effectiveMarginPct)}%` : 'N/A'}
                     {pricingAnalysis.currentMarginPct !== null && (
                       <span className="text-[10px] font-normal text-[var(--theme-text-secondary)] ml-1">

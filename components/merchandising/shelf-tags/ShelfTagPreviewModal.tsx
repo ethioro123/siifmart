@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Printer, X, Tag, ShieldCheck, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Printer, ChevronLeft, ChevronRight } from 'lucide-react';
 import Modal from '../../Modal';
 import type { ShelfTagItem, ShelfTagMediaSize } from '../../../utils/labels/ShelfTagGenerator';
 import { isProductHalal } from '../../../utils/labels/ShelfTagGenerator';
