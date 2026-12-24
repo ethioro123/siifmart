@@ -57,9 +57,8 @@ export const wmsJobsService = {
             .maybeSingle();
 
         if (error) throw error;
-        if (!data) return null;
-
-        return mapWmsJobRow(data);
+        const visible = data ?? await blindReceivingService.jobById(id);
+        return visible ? mapWmsJobRow(visible) : null;
     },
 
     async getAll(siteId?:string,limit=0,employeeId?:string,countryCode?:string){

@@ -133,7 +133,8 @@ export const transfersService = {
             throw error;
         }
 
-        return data ? mapTransferRow(data) : null;
+        const visible = data ?? await blindReceivingService.transferById(id);
+        return visible ? mapTransferRow(visible) : null;
     },
 
     async create(transfer: Omit<TransferRecord, 'id' | 'sourceSiteName' | 'destSiteName'>): Promise<TransferRecord> {
