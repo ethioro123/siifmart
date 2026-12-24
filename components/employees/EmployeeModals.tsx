@@ -81,7 +81,7 @@ export default function EmployeeModals({
          <ImageCropper {...cropperProps} />
 
          {/* Onboarding Wizard */}
-         <AddEmployeeWizard isOpen={isAddModalOpen} {...wizardProps} user={user} sites={sites} />
+         <AddEmployeeWizard isOpen={isAddModalOpen} {...wizardProps} user={user} sites={wizardProps.hiringSites} />
 
          {/* Staff Profile Modal */}
          <Modal

@@ -29,7 +29,8 @@ export const CandidateModal: React.FC<CandidateModalProps> = ({
 
     const allowedRoles = recruitmentService.getAllowedRolesForManager(user?.role || '');
     const userRoleLevel = recruitmentService.getUserRoleLevel(user?.role || '');
-    const isSiteManager = userRoleLevel === 3;
+    const isStoreHiringManager = user?.role === 'store_manager' || user?.role === 'assistant_store_manager';
+    const isSiteManager = isStoreHiringManager || userRoleLevel === 3;
     const isRegional = ['regional_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_logistics_manager', 'regional_security_manager'].includes(user?.role || '')
         || (user?.role === 'talent_recruiter' && Boolean(user?.regionCode || (user as any)?.region_code));
     const userRegion = user?.regionCode || (user as any)?.region_code || activeSite?.regionCode || (activeSite as any)?.region_code;
@@ -54,18 +55,27 @@ export const CandidateModal: React.FC<CandidateModalProps> = ({
 
     if (!isOpen) return null;
 
-    const selectedReq = requisitions.find(r => r.id === reqId);
+    const eligibleRequisitions = isStoreHiringManager
+        ? requisitions.filter(req => req.site_id === user?.siteId && allowedRoles.some(role => role.id === req.role))
+        : requisitions;
+    const selectedReq = eligibleRequisitions.find(r => r.id === reqId);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
         try {
-            const finalSiteId = selectedReq ? selectedReq.site_id : (siteId || user?.siteId || 'HQ');
-            const finalRole = selectedReq ? selectedReq.role : role;
+            const finalSiteId = isStoreHiringManager ? user?.siteId : selectedReq?.site_id || siteId || user?.siteId || 'HQ';
+            if (!finalSiteId || (isStoreHiringManager && !sites.some(site => site.id === finalSiteId && site.type === 'Store' && site.status === 'Active'))) {
+                throw new Error('Store hiring is limited to your assigned active store');
+            }
+            const finalRole = selectedReq?.role || role;
+            if (isStoreHiringManager && !allowedRoles.some(allowedRole => allowedRole.id === finalRole)) {
+                throw new Error('You may hire only subordinate retail roles within your authority');
+            }
 
             await enrollment.mutateAsync({
                 country_code: country,
-                requisition_id: reqId || undefined,
+                requisition_id: selectedReq?.id,
                 site_id: finalSiteId,
                 role: finalRole,
                 offered_salary: proposedSalary,
@@ -117,10 +127,10 @@ export const CandidateModal: React.FC<CandidateModalProps> = ({
                         Link to Requisition (Optional)
                     </label>
                     <select
-                        value={reqId}
+                        value={selectedReq?.id || ''}
                         onChange={(e) => {
                             setReqId(e.target.value);
-                            const r = requisitions.find(item => item.id === e.target.value);
+                            const r = eligibleRequisitions.find(item => item.id === e.target.value);
                             if (r) {
                                 setRole(r.role);
                                 setProposedSalary(r.target_salary);
@@ -129,7 +139,7 @@ export const CandidateModal: React.FC<CandidateModalProps> = ({
                         className="w-full h-10 px-3 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs text-[var(--theme-text-primary)] focus:ring-2 focus:ring-[var(--theme-accent)]/25 outline-none font-normal cursor-pointer"
                     >
                         <option value="">Direct Local Candidate (No Pre-linked Requisition)</option>
-                        {requisitions.map(r => (
+                        {eligibleRequisitions.map(r => (
                             <option key={r.id} value={r.id}>
                                 {r.title} ({r.role}) — {r.department}
                             </option>

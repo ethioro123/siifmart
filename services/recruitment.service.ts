@@ -4,6 +4,7 @@ import { systemLogsService } from './system-logs.service';
 import { employeesService } from './employees.service';
 import { candidateCommandService } from './candidate-command.service';
 import { SYSTEM_ROLES } from '../utils/roles';
+import { canEmployRole } from '../utils/roleHiring';
 import { logger } from '../utils/logger';
 import {
     getLocalReqs,
@@ -215,8 +216,10 @@ export const recruitmentService = {
     },
 
     getAllowedRolesForManager(userRole: string): typeof SYSTEM_ROLES {
-        const userLevel = this.getUserRoleLevel(userRole);
-        return SYSTEM_ROLES.filter(r => r.level > userLevel);
+        if (userRole === 'talent_recruiter') {
+            return SYSTEM_ROLES.filter(role => role.level > this.getUserRoleLevel(userRole));
+        }
+        return SYSTEM_ROLES.filter(role => canEmployRole(userRole, role.id));
     },
 
     evaluateCandidateRoute: evaluateCandidateHiringRoute,

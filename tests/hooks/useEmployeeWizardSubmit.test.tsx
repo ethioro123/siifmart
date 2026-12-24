@@ -64,6 +64,34 @@ describe('useEmployeeWizard Step 5 submission resilience', () => {
         localStorage.clear();
     });
 
+    it('scopes store hiring to the assigned store when another site is active', async () => {
+        const assignedStore: Site = { ...hqSite, id: 'assigned', code: 'ET-STR-01', type: 'Store' };
+        const otherStore: Site = { ...assignedStore, id: 'other', code: 'ET-STR-02' };
+        const addEmployee = vi.fn();
+        const { result } = renderHook(() => useEmployeeWizard({
+            user: { id: 'manager', role: 'store_manager', siteId: assignedStore.id },
+            employees: [],
+            sites: [otherStore, assignedStore],
+            activeSite: otherStore,
+            addEmployee,
+            addNotification: vi.fn()
+        }));
+
+        act(() => result.current.handleOpenWizard());
+        expect(result.current.hiringSites).toEqual([assignedStore]);
+        expect(result.current.newEmpData.siteId).toBe(assignedStore.id);
+        expect(result.current.getCreatableRoles()).toContain('cashier');
+        expect(result.current.getCreatableRoles()).not.toContain('store_manager');
+
+        act(() => result.current.setNewEmpData(prev => ({
+            ...prev, firstName: 'Test', lastName: 'Candidate', role: 'cashier', siteId: otherStore.id
+        })));
+        await act(async () => {
+            expect(await result.current.handleFinalSubmit()).toContain('Invalid workplace location');
+        });
+        expect(addEmployee).not.toHaveBeenCalled();
+    });
+
     it('finishes and closes immediately after DB save even if audit log / GPS hangs', async () => {
         const addEmployee = vi.fn(async () => undefined);
         const addNotification = vi.fn();

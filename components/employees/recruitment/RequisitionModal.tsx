@@ -22,7 +22,8 @@ export const RequisitionModal: React.FC<RequisitionModalProps> = ({
 
     const allowedRoles = recruitmentService.getAllowedRolesForManager(user?.role || '');
     const userRoleLevel = recruitmentService.getUserRoleLevel(user?.role || '');
-    const isSiteManager = userRoleLevel === 3;
+    const isStoreHiringManager = user?.role === 'store_manager' || user?.role === 'assistant_store_manager';
+    const isSiteManager = isStoreHiringManager || userRoleLevel === 3;
     const isRegional = ['regional_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_logistics_manager', 'regional_security_manager'].includes(user?.role || '');
     const userRegion = user?.regionCode || (user as any)?.region_code || activeSite?.regionCode || (activeSite as any)?.region_code;
 
@@ -39,7 +40,8 @@ export const RequisitionModal: React.FC<RequisitionModalProps> = ({
         ? (user?.siteId || activeSite?.id || '')
         : (availableSites[0]?.id || activeSite?.id || sites[0]?.id || '');
 
-    const [siteId, setSiteId] = useState(defaultSiteId);
+    const [selectedSiteId, setSiteId] = useState(defaultSiteId);
+    const siteId = isStoreHiringManager ? user?.siteId || '' : selectedSiteId;
     const [title, setTitle] = useState('');
     const [department, setDepartment] = useState('Operations');
     const [role, setRole] = useState<string>(allowedRoles[0]?.id || 'stock_clerk');
@@ -57,6 +59,10 @@ export const RequisitionModal: React.FC<RequisitionModalProps> = ({
             return;
         }
 
+        if (isStoreHiringManager && !availableSites.some(site => site.id === siteId && site.type === 'Store' && site.status === 'Active')) {
+            showToast('Store hiring is limited to your assigned active store', 'error');
+            return;
+        }
         setIsSubmitting(true);
         try {
             await recruitmentService.createRequisition({

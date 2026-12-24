@@ -39,7 +39,7 @@ export interface NewEmployeeFormData {
 }
 
 interface UseEmployeeWizardProps {
-   user?: { id?: string; role?: UserRole; name?: string; email?: string } | null;
+   user?: { id?: string; role?: UserRole; name?: string; email?: string; siteId?: string } | null;
    employees: Employee[];
    sites: Site[];
    activeSite: Site | null | undefined;
@@ -52,11 +52,16 @@ const DEPARTMENTS = ['Retail Operations', 'Logistics & Warehouse', 'Finance', 'M
 export function useEmployeeWizard({
    user,
    employees,
-   sites,
+   sites: countrySites,
    activeSite,
    addEmployee,
    addNotification
 }: UseEmployeeWizardProps) {
+   const isStoreHiringManager = user?.role === 'store_manager' || user?.role === 'assistant_store_manager';
+   const sites = isStoreHiringManager
+      ? countrySites.filter(site => site.id === user?.siteId && site.type === 'Store' && site.status === 'Active')
+      : countrySites;
+   const defaultSite = isStoreHiringManager ? sites[0] : activeSite;
    const [addStep, setAddStep] = useState(1);
    const [isSubmitting, setIsSubmitting] = useState(false);
    const isSubmittingRef = useRef(false);
@@ -72,7 +77,7 @@ export function useEmployeeWizard({
       salary: '', specialization: '', address: '',
       emergencyContact: '', joinDate: new Date().toISOString().split('T')[0],
       avatar: '',
-      siteId: activeSite?.id,
+      siteId: defaultSite?.id,
       nationalIdNumber: '',
       nationalIdPhoto: null,
       nationalIdInfo: null,
@@ -83,7 +88,7 @@ export function useEmployeeWizard({
    // Automatically evaluate facility headcount quota when role, site or salary changes
    useEffect(() => {
       const siteId = newEmpData.siteId || activeSite?.id;
-      if (siteId && newEmpData.role) {
+      if (siteId && newEmpData.role && (!isStoreHiringManager || siteId === defaultSite?.id)) {
          const proposedSalary = parseFloat(newEmpData.salary) || undefined;
          headcountQuotaService.evaluateFrontlineOnboarding(siteId, newEmpData.role, proposedSalary)
             .then(res => setQuotaResult(res))
@@ -91,7 +96,7 @@ export function useEmployeeWizard({
       } else {
          setQuotaResult(null);
       }
-   }, [newEmpData.siteId, newEmpData.role, newEmpData.salary, activeSite?.id]);
+   }, [newEmpData.siteId, newEmpData.role, newEmpData.salary, activeSite?.id, defaultSite?.id, isStoreHiringManager]);
 
    const getCreatableRoles = (): UserRole[] => {
       if (!user?.role) return [];
@@ -133,7 +138,9 @@ export function useEmployeeWizard({
       const activeIsValid = activeSite?.id && sites.some(s => s.id === activeSite.id) &&
          canRoleBeAtSiteType(initialRole, activeSite.type) &&
          (!isCorporateHqDirectorateRole(initialRole) || String(activeSite.code || '').toUpperCase().endsWith('-HQ'));
-      if (activeIsValid && activeSite?.id) {
+      if (isStoreHiringManager) {
+         initialSiteId = defaultSite?.id || '';
+      } else if (activeIsValid && activeSite?.id) {
          initialSiteId = activeSite.id;
       } else {
          initialSiteId = autoSelectSiteForRole(initialRole, sites) || activeSite?.id || (sites[0]?.id ?? '');
@@ -470,7 +477,7 @@ export function useEmployeeWizard({
 
    return {
       addStep, setAddStep, isSubmitting, setIsSubmitting, isAddModalOpen, setIsAddModalOpen,
-      newEmpData, setNewEmpData, availableRoles, availableDepartments,
+      newEmpData, setNewEmpData, availableRoles, availableDepartments, hiringSites: sites,
       resetWizard, handleOpenWizard, handleRoleChange, handleFinalSubmit,
       getCreatableRoles, handleWizardNext, handleWizardBack, canAdjustPayroll,
       ...draftManager,
