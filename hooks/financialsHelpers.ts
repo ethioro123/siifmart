@@ -38,7 +38,9 @@ export const getQuarterInfo = (d = new Date()) => {
     const q = Math.floor(d.getMonth() / 3) + 1;
     const year = d.getFullYear();
     const start = new Date(year, (q - 1) * 3, 1);
+    start.setHours(0, 0, 0, 0);
     const end = new Date(year, q * 3, 0);
+    end.setHours(23, 59, 59, 999);
     return { q, year, start, end };
 };
 
@@ -138,21 +140,28 @@ export const calculateEmployeeBonus = (
     getStorePoints: (siteId: string) => any,
     settings: any
 ): number => {
+    if ((emp.status || 'Active') === 'Terminated') return 0;
+
     const empSite = sites.find(s => s.id === emp.siteId || s.id === (emp as any).site_id);
     if (!empSite) return 0;
 
     const storePointsData = getStorePoints(empSite.id);
     if (!storePointsData) return 0;
 
-    const bonusTiers = settings.posBonusTiers || DEFAULT_POS_BONUS_TIERS;
     const roleDistribution = settings.posRoleDistribution || DEFAULT_POS_ROLE_DISTRIBUTION;
-
-    const storeBonus = calculateStoreBonus(storePointsData.monthlyPoints, bonusTiers);
     const roleConfig = roleDistribution.find((r: any) =>
         r.role.toLowerCase() === emp.role.toLowerCase()
     );
+    if (!roleConfig) return 0;
 
-    return roleConfig ? (storeBonus.bonus * roleConfig.percentage) / 100 : 0;
+    if (storePointsData.estimatedBonus !== undefined && storePointsData.estimatedBonus !== null) {
+        const pool = Number(storePointsData.estimatedBonus) || 0;
+        return pool > 0 ? Math.round(((pool * roleConfig.percentage) / 100) * 100) / 100 : 0;
+    }
+
+    const bonusTiers = settings.posBonusTiers || DEFAULT_POS_BONUS_TIERS;
+    const storeBonus = calculateStoreBonus(storePointsData.monthlyPoints, bonusTiers);
+    return Math.round(((storeBonus.bonus * roleConfig.percentage) / 100) * 100) / 100;
 };
 
 export function calculateApAging(orders: PurchaseOrder[]): ApAgingSummary {

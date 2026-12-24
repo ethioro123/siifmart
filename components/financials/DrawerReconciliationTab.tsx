@@ -19,6 +19,7 @@ import { drawerReconciliationService } from '../../services/drawer-reconciliatio
 import type { DrawerReconciliationRecord } from '../../types';
 import { DrawerSignOffModal } from './DrawerSignOffModal';
 import { DrawerReconciliationMobileList } from './DrawerReconciliationMobileList';
+import { isAdminSite } from '../../utils/countryAdmin';
 import { formatCompactNumber } from '../../utils/formatting';
 
 export const DrawerReconciliationTab: React.FC = () => {
@@ -42,9 +43,8 @@ export const DrawerReconciliationTab: React.FC = () => {
         try {
             const data = await drawerReconciliationService.getQueue({
                 countryCode: effectiveCountry,
-                siteId: isRegionalStaff ? undefined : activeSite?.id,
-                status: statusFilter === 'All' ? undefined : statusFilter,
-                onlyFlaggedVariances: onlyFlagged
+                siteId: isRegionalStaff || isAdminSite(activeSite) ? undefined : activeSite?.id,
+                onlyFlaggedVariances: false
             });
             setShifts(data);
         } catch {
@@ -56,7 +56,7 @@ export const DrawerReconciliationTab: React.FC = () => {
 
     useEffect(() => {
         loadQueue();
-    }, [effectiveCountry, activeSite?.id, statusFilter, onlyFlagged]);
+    }, [effectiveCountry, activeSite?.id]);
 
     const handleSignOff = async (shiftId: string, action: 'Reconciled' | 'Flagged', notes: string) => {
         setIsActionLoading(true);
@@ -92,14 +92,18 @@ export const DrawerReconciliationTab: React.FC = () => {
 
     const filteredShifts = useMemo(() => {
         const query = searchQuery.trim().toLowerCase();
-        if (!query) return shifts;
-        return shifts.filter(s =>
-            (s.shiftNumber && s.shiftNumber.toString().toLowerCase().includes(query)) ||
-            (s.cashierName && s.cashierName.toLowerCase().includes(query)) ||
-            (s.supervisorName && s.supervisorName.toLowerCase().includes(query)) ||
-            (s.siteId && s.siteId.toLowerCase().includes(query))
-        );
-    }, [shifts, searchQuery]);
+        return shifts.filter(s => {
+            if (statusFilter !== 'All' && s.reconciliationStatus !== statusFilter) return false;
+            if (onlyFlagged && !s.varianceFlagged) return false;
+            if (!query) return true;
+            return (
+                (s.shiftNumber && s.shiftNumber.toString().toLowerCase().includes(query)) ||
+                (s.cashierName && s.cashierName.toLowerCase().includes(query)) ||
+                (s.supervisorName && s.supervisorName.toLowerCase().includes(query)) ||
+                (s.siteId && s.siteId.toLowerCase().includes(query))
+            );
+        });
+    }, [shifts, searchQuery, statusFilter, onlyFlagged]);
 
     return (
         <div className="space-y-4">

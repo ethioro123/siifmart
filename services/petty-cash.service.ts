@@ -24,8 +24,8 @@ export const pettyCashService = {
                 siteName: data.site_name,
                 countryCode: data.country_code,
                 currency: data.currency || (countryCode === 'KE' ? 'KSh' : 'ETB'),
-                authorizedFloat: Number(data.authorized_float) || 10000,
-                currentBalance: Number(data.current_balance) || 10000,
+                authorizedFloat: data.authorized_float != null ? Number(data.authorized_float) : 0,
+                currentBalance: data.current_balance != null ? Number(data.current_balance) : 0,
                 custodianId: data.custodian_id,
                 custodianName: data.custodian_name,
                 lastReplenishedAt: data.last_replenished_at
@@ -186,5 +186,65 @@ export const pettyCashService = {
             requestedByName: data.requested_by_name,
             createdAt: data.created_at
         };
+    },
+
+    /**
+     * Get country-scoped petty cash accounts & pending replenishments for Treasury Desk
+     */
+    async getCountrySummary(countryCode: string = 'ET'): Promise<{
+        accounts: Array<{
+            id: string;
+            siteId: string;
+            siteName?: string;
+            authorizedFloat: number;
+            currentBalance: number;
+            custodianName?: string;
+        }>;
+        pendingReplenishments: Array<{
+            id: string;
+            siteId: string;
+            amountRequested: number;
+            status: string;
+            createdAt: string;
+        }>;
+    }> {
+        try {
+            const [accRes, repRes] = await Promise.all([
+                supabase
+                    .from('petty_cash_accounts')
+                    .select('id,site_id,site_name,authorized_float,current_balance,custodian_name')
+                    .eq('country_code', countryCode)
+                    .limit(100),
+                supabase
+                    .from('petty_cash_replenishments')
+                    .select('id,site_id,amount_requested,status,created_at')
+                    .eq('country_code', countryCode)
+                    .eq('status', 'Requested')
+                    .limit(100)
+            ]);
+            if (accRes.error) throw accRes.error;
+            if (repRes.error) throw repRes.error;
+
+            return {
+                accounts: (accRes.data || []).map((a: any) => ({
+                    id: a.id,
+                    siteId: a.site_id,
+                    siteName: a.site_name,
+                    authorizedFloat: a.authorized_float != null ? Number(a.authorized_float) : 0,
+                    currentBalance: a.current_balance != null ? Number(a.current_balance) : 0,
+                    custodianName: a.custodian_name
+                })),
+                pendingReplenishments: (repRes.data || []).map((r: any) => ({
+                    id: r.id,
+                    siteId: r.site_id,
+                    amountRequested: Number(r.amount_requested) || 0,
+                    status: r.status,
+                    createdAt: r.created_at
+                }))
+            };
+        } catch (error) {
+            logger.error('pettyCashService', 'getCountrySummary error:', error as Error);
+            return { accounts: [], pendingReplenishments: [] };
+        }
     }
 };

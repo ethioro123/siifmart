@@ -20,6 +20,8 @@ export const TaxTab: React.FC = () => {
     const {
         currentTaxConfig,
         totalRevenue,
+        totalRefunds,
+        netRevenue: ctxNetRevenue,
         estimatedTaxLiability,
         inputTaxCredit,
         netTaxPayable,
@@ -27,6 +29,19 @@ export const TaxTab: React.FC = () => {
         isSubmitting,
         currencySymbol
     } = useFinance();
+
+    const netRevenue = ctxNetRevenue ?? Math.max(0, totalRevenue - totalRefunds);
+
+    const now = new Date();
+    const dayMs = 24 * 3600 * 1000;
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const vatDueDate = now.getDate() <= 20
+        ? new Date(now.getFullYear(), now.getMonth(), 20)
+        : new Date(now.getFullYear(), now.getMonth() + 1, 20);
+    const vatDaysLeft = Math.max(0, Math.round((vatDueDate.getTime() - todayMidnight) / dayMs));
+    const vatDueLabel = vatDueDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const payeDueDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    const payeDueLabel = payeDueDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
     return (
         <div className="space-y-6 animate-in fade-in">
@@ -70,10 +85,10 @@ export const TaxTab: React.FC = () => {
                             Taxable Turnover
                         </div>
                         <div className="text-xl font-bold text-[var(--theme-text-primary)] font-mono tabular-nums mt-0.5">
-                            {currencySymbol} {totalRevenue.toLocaleString()}
+                            {currencySymbol} {netRevenue.toLocaleString()}
                         </div>
                         <div className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
-                            Audited sales base
+                            Net of refunds &amp; credit notes
                         </div>
                     </div>
                 </div>
@@ -154,9 +169,23 @@ export const TaxTab: React.FC = () => {
 
                         <div className="space-y-3">
                             <div className="flex justify-between items-center p-3.5 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)]">
-                                <span className="text-xs text-[var(--theme-text-secondary)] font-medium">Gross Taxable Turnover</span>
+                                <span className="text-xs text-[var(--theme-text-secondary)] font-medium">Gross Sales Turnover</span>
                                 <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">
                                     {currencySymbol} {totalRevenue.toLocaleString()}
+                                </span>
+                            </div>
+
+                            <div className="flex justify-between items-center p-3.5 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)]">
+                                <span className="text-xs text-[var(--theme-text-secondary)] font-medium">Less Returns &amp; Credit Notes</span>
+                                <span className="font-mono tabular-nums font-semibold text-[var(--theme-status-warning-text)]">
+                                    -{currencySymbol} {totalRefunds.toLocaleString()}
+                                </span>
+                            </div>
+
+                            <div className="flex justify-between items-center p-3.5 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)]">
+                                <span className="text-xs text-[var(--theme-text-secondary)] font-medium">Net Taxable Turnover</span>
+                                <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">
+                                    {currencySymbol} {netRevenue.toLocaleString()}
                                 </span>
                             </div>
 
@@ -238,7 +267,7 @@ export const TaxTab: React.FC = () => {
                                         {currentTaxConfig.taxName} Monthly Filing
                                     </p>
                                     <p className="text-[11px] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] mt-0.5">
-                                        Due in 3 Days (Oct 15) • {currentTaxConfig.authority} E-Tax Portal
+                                        {vatDaysLeft === 0 ? `Due Today (${vatDueLabel})` : `Due in ${vatDaysLeft} Day${vatDaysLeft === 1 ? '' : 's'} (${vatDueLabel})`} • {currentTaxConfig.authority} E-Tax Portal
                                     </p>
                                 </div>
                             </div>
@@ -258,7 +287,7 @@ export const TaxTab: React.FC = () => {
                                         Payroll Withholding &amp; Pension (PAYE)
                                     </p>
                                     <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
-                                        Due: Oct 30 • Local Statutory Withholding
+                                        Due: {payeDueLabel} • Local Statutory Withholding
                                     </p>
                                 </div>
                             </div>

@@ -108,6 +108,12 @@ export interface FinanceContextType {
     totalRefunds: number;
     totalCOGS?: number;
     grossProfit?: number;
+    netRevenue?: number;
+    scopedActiveEmployees?: Employee[];
+    expenseStatusCounts?: { pending: number; approved_or_paid: number; voided: number; rejected: number };
+    salesCount?: number;
+    poCount?: number;
+    overrideCountPeriod?: number;
     estimatedTaxLiability: number;
     inputTaxCredit: number;
     netTaxPayable: number;

@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import { useFinance } from './FinanceContext';
 import { budgetReconciliationService } from '../../services/budget-reconciliation.service';
+import { accountsPayableService } from '../../services/accounts-payable.service';
+import { calculateInvoiceApAging, type InvoiceApAgingSummary } from '../../utils/accountsPayable';
 import TenderReconciliationModal from './TenderReconciliationModal';
 import { BudgetTenderMobileList } from './BudgetTenderMobileList';
 import type { TenderReconciliationRecord, DepartmentBudgetRecord } from '../../types';
@@ -35,23 +37,30 @@ export const BudgetTab: React.FC = () => {
         cashflowData,
         forecastData,
         currencySymbol,
-        apAging,
         employees,
+        scopedActiveEmployees,
         effectiveCountry,
         activeSite
     } = useFinance();
 
+    const activeStaff = scopedActiveEmployees ?? employees.filter(e => (e.status || 'Active') !== 'Terminated');
     const [isReconciliationModalOpen, setIsReconciliationModalOpen] = useState(false);
     const [tenderRecords, setTenderRecords] = useState<TenderReconciliationRecord[]>([]);
     const [budgets, setBudgets] = useState<DepartmentBudgetRecord[]>([]);
+    const [apAging, setApAging] = useState<InvoiceApAgingSummary>({
+        current: 0, days1to30: 0, days31to60: 0, days60Plus: 0, totalOutstanding: 0
+    });
 
     const loadReconciliations = async () => {
-        const [tData, bData] = await Promise.all([
-            budgetReconciliationService.getTenderReconciliations(effectiveCountry, isAdminSite(activeSite) ? undefined : activeSite?.id),
-            budgetReconciliationService.getBudgets(effectiveCountry, isAdminSite(activeSite) ? undefined : activeSite?.id)
+        const siteScope = isAdminSite(activeSite) ? undefined : activeSite?.id;
+        const [tData, bData, invoices] = await Promise.all([
+            budgetReconciliationService.getTenderReconciliations(effectiveCountry, siteScope),
+            budgetReconciliationService.getBudgets(effectiveCountry, siteScope),
+            accountsPayableService.getInvoices({ countryCode: effectiveCountry, siteId: siteScope }).catch(() => [])
         ]);
         setTenderRecords(tData);
         setBudgets(bData);
+        setApAging(calculateInvoiceApAging(invoices));
     };
 
     useEffect(() => {
@@ -62,18 +71,15 @@ export const BudgetTab: React.FC = () => {
         const deptMap = new Map<string, { totalSalary: number; headcount: number }>();
         let grandTotal = 0;
 
-        employees.forEach(emp => {
-            const status = emp.status || 'Active';
-            if (status !== 'Terminated') {
-                const dept = emp.department || 'Operations';
-                const salary = Number(emp.salary) || 0;
-                const existing = deptMap.get(dept) || { totalSalary: 0, headcount: 0 };
-                deptMap.set(dept, {
-                    totalSalary: existing.totalSalary + salary,
-                    headcount: existing.headcount + 1
-                });
-                grandTotal += salary;
-            }
+        activeStaff.forEach(emp => {
+            const dept = emp.department || 'Operations';
+            const salary = Number(emp.salary) || 0;
+            const existing = deptMap.get(dept) || { totalSalary: 0, headcount: 0 };
+            deptMap.set(dept, {
+                totalSalary: existing.totalSalary + salary,
+                headcount: existing.headcount + 1
+            });
+            grandTotal += salary;
         });
 
         const palette = [
@@ -90,7 +96,7 @@ export const BudgetTab: React.FC = () => {
                 color: palette[idx % palette.length]
             }))
             .sort((a, b) => b.totalSalary - a.totalSalary);
-    }, [employees]);
+    }, [activeStaff]);
 
     return (
         <div className="space-y-4">
@@ -145,7 +151,7 @@ export const BudgetTab: React.FC = () => {
                                 Department Utilization
                             </h3>
                             <span className="text-xs text-[var(--theme-text-secondary)] font-mono tabular-nums">
-                                {employees.filter(e => (e.status || 'Active') !== 'Terminated').length} Staff
+                                {activeStaff.length} Staff
                             </span>
                         </div>
                         <p className="text-xs text-[var(--theme-text-secondary)] mb-3">
@@ -288,7 +294,7 @@ export const BudgetTab: React.FC = () => {
                         Quarterly Cash Flow Forecast (AI Projected)
                     </h3>
                     <p className="text-xs text-[var(--theme-text-secondary)] mb-5">
-                        Based on trailing 6-month revenue trends and seasonality factors.
+                        Monthly run-rate projected from trailing weekly cashflow.
                     </p>
                     <div className="h-[240px]">
                         <ResponsiveContainer width="100%" height="100%" minHeight={0} initialDimension={{ width: 320, height: 240 }}>

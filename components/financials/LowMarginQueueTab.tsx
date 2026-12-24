@@ -33,10 +33,7 @@ export const LowMarginQueueTab: React.FC = () => {
     const loadData = async () => {
         setLoading(true);
         try {
-            const data = await marginApprovalService.getRequests(
-                effectiveCountry,
-                statusFilter === 'All' ? undefined : statusFilter
-            );
+            const data = await marginApprovalService.getRequests(effectiveCountry);
             setRequests(data);
         } catch {
             addNotification('alert', 'Failed to load margin approval queue');
@@ -47,7 +44,7 @@ export const LowMarginQueueTab: React.FC = () => {
 
     useEffect(() => {
         loadData();
-    }, [effectiveCountry, statusFilter]);
+    }, [effectiveCountry]);
 
     const handleSignOff = async (id: string, action: 'Approved' | 'Rejected', reason?: string) => {
         setIsActionLoading(true);
@@ -72,25 +69,28 @@ export const LowMarginQueueTab: React.FC = () => {
         setIsModalOpen(true);
     };
 
-    // Filter requests by search query
+    // Filter requests by status & search query
     const filteredRequests = useMemo(() => {
-        if (!searchQuery.trim()) return requests;
-        const q = searchQuery.toLowerCase();
-        return requests.filter(
-            (r) =>
+        const q = searchQuery.trim().toLowerCase();
+        return requests.filter((r) => {
+            if (statusFilter !== 'All' && r.status !== statusFilter) return false;
+            if (!q) return true;
+            return (
                 r.productName.toLowerCase().includes(q) ||
                 r.sku.toLowerCase().includes(q) ||
                 (r.requestNumber && r.requestNumber.toLowerCase().includes(q)) ||
                 (r.siteId && r.siteId.toLowerCase().includes(q))
-        );
-    }, [requests, searchQuery]);
+            );
+        });
+    }, [requests, statusFilter, searchQuery]);
 
-    // KPI Metrics calculation
+    // KPI Metrics calculation across all loaded statuses
     const pendingCount = requests.filter((r) => r.status === 'Pending').length;
     const approvedCount = requests.filter((r) => r.status === 'Approved').length;
     const rejectedCount = requests.filter((r) => r.status === 'Rejected').length;
-    const avgDeficit = requests.length > 0
-        ? (requests.reduce((acc, curr) => acc + Math.abs(curr.marginVariancePct), 0) / requests.length).toFixed(1)
+    const deficitRows = requests.filter((r) => r.marginVariancePct < 0);
+    const avgDeficit = deficitRows.length > 0
+        ? (deficitRows.reduce((acc, curr) => acc + Math.abs(curr.marginVariancePct), 0) / deficitRows.length).toFixed(1)
         : '0.0';
 
     return (

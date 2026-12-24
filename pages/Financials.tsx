@@ -146,7 +146,7 @@ export default function Finance() {
 
                   {/* Maker-Checker Sign-off Hub Badge */}
                   {(() => {
-                     const pendingExpenses = (state.expenses || []).filter(e => e.status === 'Pending').length;
+                     const pendingExpenses = state.expenseStatusCounts?.pending ?? 0;
                      const userRole = state.user?.role?.toLowerCase() || '';
                      const isManager = Boolean(userRole && ['country_finance_director', 'regional_finance_manager', 'country_operations_director', 'regional_operations_manager', 'area_operations_manager', 'country_managing_director', 'managing_director', 'group_ceo'].map(r => r.toLowerCase()).includes(userRole));
 

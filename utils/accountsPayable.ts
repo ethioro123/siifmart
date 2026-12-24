@@ -74,3 +74,51 @@ export function calculateApSummaryStats(
         selectedAmount: Math.round(selectedAmount * 100) / 100,
     };
 }
+
+export interface InvoiceApAgingSummary {
+    current: number;
+    days1to30: number;
+    days31to60: number;
+    days60Plus: number;
+    totalOutstanding: number;
+}
+
+/** Computes exact AP Aging brackets from unpaid Vendor Invoices using real due dates. */
+export function calculateInvoiceApAging(invoices: VendorInvoice[]): InvoiceApAgingSummary {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayMs = today.getTime();
+    const dayMs = 24 * 3600 * 1000;
+
+    let current = 0;
+    let days1to30 = 0;
+    let days31to60 = 0;
+    let days60Plus = 0;
+    let totalOutstanding = 0;
+
+    for (const inv of invoices || []) {
+        const remaining = getInvoiceRemainingBalance(inv);
+        if (remaining <= 0) continue;
+
+        const dueStr = inv.dueDate || inv.invoiceDate;
+        const dueDate = dueStr ? new Date(dueStr) : new Date(todayMs);
+        dueDate.setHours(0, 0, 0, 0);
+        const daysOverdue = Math.floor((todayMs - dueDate.getTime()) / dayMs);
+
+        if (daysOverdue <= 0) current += remaining;
+        else if (daysOverdue <= 30) days1to30 += remaining;
+        else if (daysOverdue <= 60) days31to60 += remaining;
+        else days60Plus += remaining;
+
+        totalOutstanding += remaining;
+    }
+
+    const round2 = (n: number) => Math.round(n * 100) / 100;
+    return {
+        current: round2(current),
+        days1to30: round2(days1to30),
+        days31to60: round2(days31to60),
+        days60Plus: round2(days60Plus),
+        totalOutstanding: round2(totalOutstanding),
+    };
+}

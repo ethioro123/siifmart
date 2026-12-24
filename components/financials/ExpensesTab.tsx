@@ -38,7 +38,10 @@ export const ExpensesTab: React.FC = () => {
         isSubmitting,
         user,
         EXPENSES_PER_PAGE,
-        currencySymbol
+        currencySymbol,
+        serverFinancials,
+        totalOpEx,
+        expenseStatusCounts
     } = useFinance();
 
     const [statusFilter, setStatusFilter] = useState<'All' | 'Paid' | 'Pending' | 'Approved' | 'Voided' | 'Rejected'>('All');
@@ -69,24 +72,23 @@ export const ExpensesTab: React.FC = () => {
         'accountant'
     ].includes(user?.role?.toLowerCase() || '');
 
-    // Summary metrics (totalOutlay counts only recognized Approved & Paid expenses)
     const stats = useMemo(() => {
-        let totalOutlay = 0;
-        let pendingCount = 0;
-        let approvedOrPaidCount = 0;
-        let voidedCount = 0;
-
+        if (serverFinancials && expenseStatusCounts) {
+            return {
+                totalOutlay: totalOpEx,
+                pendingCount: expenseStatusCounts.pending,
+                approvedOrPaidCount: expenseStatusCounts.approved_or_paid,
+                voidedCount: expenseStatusCounts.voided
+            };
+        }
+        let totalOutlay = 0, pendingCount = 0, approvedOrPaidCount = 0, voidedCount = 0;
         for (const exp of localExpenses) {
-            if (exp.status === 'Approved' || exp.status === 'Paid') {
-                totalOutlay += Number(exp.amount) || 0;
-            }
+            if (exp.status === 'Approved' || exp.status === 'Paid') { totalOutlay += Number(exp.amount) || 0; approvedOrPaidCount++; }
             if (exp.status === 'Pending') pendingCount++;
-            if (exp.status === 'Approved' || exp.status === 'Paid') approvedOrPaidCount++;
             if (exp.status === 'Voided') voidedCount++;
         }
-
         return { totalOutlay, pendingCount, approvedOrPaidCount, voidedCount };
-    }, [localExpenses]);
+    }, [serverFinancials, expenseStatusCounts, totalOpEx, localExpenses]);
 
     const displayedExpenses = useMemo(() => {
         return localExpenses.filter(exp => {

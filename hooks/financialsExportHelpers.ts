@@ -8,13 +8,20 @@ export function exportPnLReportJson(params: {
     currencySymbol: string;
     totalRevenue: number;
     totalRefunds: number;
+    totalCOGS?: number;
+    grossProfit?: number;
     totalOpEx: number;
     totalSalaries: number;
+    totalBonuses?: number;
     currentTaxConfig: CountryTaxConfig;
     netTaxPayable: number;
     netProfit: number;
     profitMargin: number;
 }) {
+    const netRevenue = Math.max(0, params.totalRevenue - params.totalRefunds);
+    const totalCOGS = params.totalCOGS ?? 0;
+    const grossProfit = params.grossProfit ?? (netRevenue - totalCOGS);
+    const totalBonuses = params.totalBonuses ?? 0;
     const data = {
         country: params.activeCountry,
         currency: params.currencySymbol,
@@ -22,9 +29,13 @@ export function exportPnLReportJson(params: {
         metrics: {
             totalRevenue: params.totalRevenue,
             totalRefunds: params.totalRefunds,
+            netRevenue,
+            totalCOGS,
+            grossProfit,
             totalExpenses: {
                 operating: params.totalOpEx,
-                payroll: params.totalSalaries
+                payroll: params.totalSalaries,
+                bonuses: totalBonuses
             },
             tax: {
                 authority: params.currentTaxConfig.authority,
@@ -82,6 +93,9 @@ export function generateQuarterlyPdf(params: {
     totalRevenue: number;
     totalExpenses: number;
     totalRefunds: number;
+    totalCOGS?: number;
+    grossProfit?: number;
+    totalBonuses?: number;
     netProfit: number;
     profitMargin: number;
     totalSalaries: number;
@@ -92,6 +106,9 @@ export function generateQuarterlyPdf(params: {
         totalRevenue: params.totalRevenue,
         totalExpenses: params.totalExpenses,
         totalRefunds: params.totalRefunds,
+        totalCOGS: params.totalCOGS ?? 0,
+        grossProfit: params.grossProfit ?? Math.max(0, params.totalRevenue - params.totalRefunds) - (params.totalCOGS ?? 0),
+        totalBonuses: params.totalBonuses ?? 0,
         netProfit: params.netProfit,
         profitMargin: params.profitMargin.toFixed(1) + '%',
         totalSalaries: params.totalSalaries,

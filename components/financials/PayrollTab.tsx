@@ -21,6 +21,7 @@ import { getEmployeeJobTitle } from '../../utils/roles';
 export const PayrollTab: React.FC = () => {
     const {
         employees,
+        scopedActiveEmployees,
         payrollSearch,
         setPayrollSearch,
         payrollRoleFilter,
@@ -362,7 +363,7 @@ export const PayrollTab: React.FC = () => {
             {summaryError ? <p role="alert">Payroll summary unavailable. <button type="button" className="min-h-11 px-4 underline" onClick={refreshPayrollState}>Retry payroll summary</button></p> : <PayrollSummaryCard
                 totalSalaries={latestRun?.totalGrossSalaries ?? totalSalaries}
                 totalBonuses={latestRun?.totalBonuses ?? totalBonuses}
-                employeeCount={latestRun?.employeeCount ?? employees.length}
+                employeeCount={latestRun?.employeeCount ?? (scopedActiveEmployees ?? employees.filter(e => (e.status || 'Active') !== 'Terminated')).length}
                 currencySymbol={currencySymbol}
                 latestRun={latestRun}
                 pendingSalaryCount={pendingSalaryCount}

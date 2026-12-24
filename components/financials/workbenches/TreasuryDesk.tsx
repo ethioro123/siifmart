@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Coins,
     CheckCircle2,
     Clock,
-    Download,
     RefreshCw,
     Building2,
     Smartphone,
     ShieldCheck,
-    Send,
-    Check,
-    ArrowUpRight
+    Loader2
 } from 'lucide-react';
 import { useFinance } from '../FinanceContext';
+import { pettyCashService } from '../../../services/petty-cash.service';
+import { budgetReconciliationService } from '../../../services/budget-reconciliation.service';
+import type { TenderReconciliationRecord } from '../../../types';
 
 interface TreasuryDeskProps {
     currencySymbol: string;
@@ -23,38 +23,44 @@ export const TreasuryDesk: React.FC<TreasuryDeskProps> = ({
     currencySymbol,
     effectiveCountry
 }) => {
-    const { user, addNotification } = useFinance();
+    const { user } = useFinance();
     const isManager = Boolean(user?.role && ['country_finance_director', 'treasury_officer', 'country_managing_director', 'group_ceo'].includes(user.role));
 
-    const [transitStatus, setTransitStatus] = useState<'pending' | 'submitted' | 'authorized'>('pending');
-    const [sweepBatchStatus, setSweepBatchStatus] = useState<'draft' | 'submitted' | 'authorized'>('draft');
+    const [loading, setLoading] = useState(true);
+    const [accounts, setAccounts] = useState<Array<{ id: string; siteId: string; siteName?: string; authorizedFloat: number; currentBalance: number; custodianName?: string }>>([]);
+    const [pendingReplenishments, setPendingReplenishments] = useState<Array<{ id: string; siteId: string; amountRequested: number; status: string; createdAt: string }>>([]);
+    const [tenders, setTenders] = useState<TenderReconciliationRecord[]>([]);
 
-    const handleStaffSubmitSweep = () => {
-        setSweepBatchStatus('submitted');
-        addNotification?.('info', 'Daily vault sweep package submitted to Country Finance Director for bank clearance sign-off.');
+    const loadTreasury = async () => {
+        setLoading(true);
+        try {
+            const [pcSummary, tenderData] = await Promise.all([
+                pettyCashService.getCountrySummary(effectiveCountry),
+                budgetReconciliationService.getTenderReconciliations(effectiveCountry)
+            ]);
+            setAccounts(pcSummary.accounts);
+            setPendingReplenishments(pcSummary.pendingReplenishments);
+            setTenders(tenderData);
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const handleStaffSubmitTransit = () => {
-        setTransitStatus('submitted');
-        addNotification?.('info', 'Branch vault replenishment request submitted to Country Finance Director for disbursement approval.');
-    };
+    useEffect(() => {
+        void loadTreasury();
+    }, [effectiveCountry]);
 
-    const handleManagerAuthorizeSweep = () => {
-        setSweepBatchStatus('authorized');
-        addNotification?.('success', 'Daily vault sweep authorized and signed off for commercial clearing bank settlement.');
-    };
-
-    const handleManagerAuthorizeTransit = () => {
-        setTransitStatus('authorized');
-        addNotification?.('success', 'Branch vault replenishment release authorized and signed off.');
-    };
+    const totalVaultBalance = accounts.reduce((sum, a) => sum + a.currentBalance, 0);
+    const totalPendingReplenishment = pendingReplenishments.reduce((sum, r) => sum + r.amountRequested, 0);
+    const matchedTenders = tenders.filter(t => t.status === 'Reconciled' || t.status === 'Matched').length;
+    const matchRateLabel = tenders.length > 0 ? `${((matchedTenders / tenders.length) * 100).toFixed(1)}% Matched` : '—';
+    const totalGatewayStatements = tenders.reduce((sum, t) => sum + (Number(t.statementAmount) || 0), 0);
 
     return (
         <div className="space-y-5 animate-in fade-in">
-            {/* Header Card */}
             <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex flex-wrap justify-between items-center gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
                         <Coins size={20} />
                     </div>
                     <div>
@@ -62,56 +68,52 @@ export const TreasuryDesk: React.FC<TreasuryDeskProps> = ({
                             Daily Cash Sweeps &amp; Electronic Settlement Desk
                         </h4>
                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                            Consolidated view of branch vaults, Telebirr / M-Pesa digital float sweeps, and commercial bank clearing accounts.
+                            Live summary of branch petty cash vaults, replenishment requests, and gateway settlement records.
                         </p>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] text-[11px] font-semibold font-mono">
+                    <span className="px-2.5 py-1 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] text-[11px] font-semibold font-mono">
                         {effectiveCountry} SOVEREIGN LEDGER
                     </span>
-                    {isManager ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold">
-                            <ShieldCheck size={12} />
-                            <span>Checker • Manager Sign-Off</span>
-                        </span>
-                    ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--theme-status-info-bg)] text-[var(--theme-accent)] dark:text-[var(--theme-accent)] border border-[var(--theme-border-focus)]/20 text-[11px] font-semibold">
-                            <Clock size={12} />
-                            <span>Maker • Staff Draft</span>
-                        </span>
-                    )}
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold">
+                        <ShieldCheck size={12} />
+                        <span>{isManager ? 'Checker • Manager Sign-Off' : 'Maker • Staff View'}</span>
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => void loadTreasury()}
+                        className="p-2 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] cursor-pointer"
+                        aria-label="Refresh treasury metrics"
+                    >
+                        <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+                    </button>
                 </div>
             </div>
 
-            {/* 3 Metric KPI Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
                     <span className="text-[11px] font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider block">
                         Vault Cash Balance
                     </span>
-                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] mt-1">
-                        {currencySymbol} 485,000
+                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-status-success-text)] mt-1">
+                        {loading ? '…' : `${currencySymbol} ${totalVaultBalance.toLocaleString()}`}
                     </div>
                     <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">
-                        Across 8 verified retail store vaults
+                        Across {accounts.length} configured vault{accounts.length === 1 ? '' : 's'}
                     </span>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
                     <span className="text-[11px] font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider block">
-                        Pending Float Sweeps
+                        Pending Float Replenishments
                     </span>
-                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] mt-1">
-                        {currencySymbol} 25,000
+                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-status-warning-text)] mt-1">
+                        {loading ? '…' : `${currencySymbol} ${totalPendingReplenishment.toLocaleString()}`}
                     </div>
                     <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">
-                        {transitStatus === 'authorized'
-                            ? 'All branch floats authorized & released'
-                            : transitStatus === 'submitted'
-                            ? '1 replenishment request awaiting manager sign-off'
-                            : '1 replenishment draft pending preparation'}
+                        {pendingReplenishments.length} open request{pendingReplenishments.length === 1 ? '' : 's'}
                     </span>
                 </div>
 
@@ -119,175 +121,88 @@ export const TreasuryDesk: React.FC<TreasuryDeskProps> = ({
                     <span className="text-[11px] font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider block">
                         Gateway Settlement Status
                     </span>
-                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-accent)] dark:text-[var(--theme-accent)] mt-1">
-                        99.8% Matched
+                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-accent)] mt-1">
+                        {loading ? '…' : matchRateLabel}
                     </div>
-                    <span className="text-[11px] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] mt-1 block">
-                        Zero anomalous leakage detected
+                    <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">
+                        {matchedTenders} of {tenders.length} tender reconciliation{tenders.length === 1 ? '' : 's'} matched
                     </span>
                 </div>
             </div>
 
-            {/* Sweep Breakdowns & Clearing Channels */}
             <div className="rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] overflow-hidden shadow-sm">
-                <div className="p-4 border-b border-[var(--theme-border)] flex items-center justify-between">
-                    <div>
-                        <h5 className="text-sm font-semibold text-[var(--theme-text-primary)]">
-                            Vault &amp; Digital Float Liquidity Distribution
-                        </h5>
-                        <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                            Real-time channel breakdown between physical cash reserves and mobile wallets.
-                        </p>
-                    </div>
+                <div className="p-4 border-b border-[var(--theme-border)]">
+                    <h5 className="text-sm font-semibold text-[var(--theme-text-primary)]">
+                        Vault &amp; Gateway Liquidity Distribution
+                    </h5>
+                    <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+                        Live recorded balances from petty cash vaults and gateway reconciliations.
+                    </p>
+                </div>
 
-                    <div className="flex items-center gap-2">
-                        {isManager ? (
-                            <button
-                                type="button"
-                                onClick={handleManagerAuthorizeSweep}
-                                disabled={sweepBatchStatus === 'authorized'}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm ${
-                                    sweepBatchStatus === 'authorized'
-                                        ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] opacity-70 cursor-not-allowed'
-                                        : 'bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] text-[var(--theme-text-primary)] cursor-pointer'
-                                }`}
-                            >
-                                <Check size={13} />
-                                {sweepBatchStatus === 'authorized' ? 'Sweeps Authorized (Signed Off)' : 'Authorize & Release Sweeps'}
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={handleStaffSubmitSweep}
-                                disabled={sweepBatchStatus !== 'draft'}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm ${
-                                    sweepBatchStatus === 'draft'
-                                        ? 'bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] text-[var(--theme-text-primary)] cursor-pointer'
-                                        : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] opacity-80 cursor-not-allowed'
-                                }`}
-                            >
-                                <Send size={13} />
-                                {sweepBatchStatus === 'draft' ? 'Submit Sweep for Manager Review' : 'Submitted for Sign-Off'}
-                            </button>
+                {loading ? (
+                    <div className="p-8 text-center text-xs text-[var(--theme-text-secondary)]">
+                        <Loader2 size={16} className="inline animate-spin mr-2" /> Loading live treasury records…
+                    </div>
+                ) : accounts.length === 0 && tenders.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-[var(--theme-text-secondary)]">
+                        No vault balances or gateway reconciliations recorded for {effectiveCountry} yet.
+                    </div>
+                ) : (
+                    <div className="divide-y divide-[var(--theme-border)] text-xs">
+                        {accounts.map(acc => (
+                            <div key={acc.id} className="p-4 flex items-center justify-between hover:bg-[var(--theme-bg-subtle)] transition-colors">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
+                                        <Building2 size={16} />
+                                    </div>
+                                    <div>
+                                        <span className="font-semibold text-[var(--theme-text-primary)] block">
+                                            {acc.siteName || acc.siteId}
+                                        </span>
+                                        <span className="text-[11px] text-[var(--theme-text-secondary)]">
+                                            Custodian: {acc.custodianName || 'Unassigned'} · Float: {currencySymbol} {acc.authorizedFloat.toLocaleString()}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <span className="font-mono tabular-nums font-bold text-[var(--theme-text-primary)] text-sm block">
+                                        {currencySymbol} {acc.currentBalance.toLocaleString()}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-status-success-text)]">
+                                        <CheckCircle2 size={11} /> Recorded Vault
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+
+                        {tenders.length > 0 && (
+                            <div className="p-4 flex items-center justify-between hover:bg-[var(--theme-bg-subtle)] transition-colors">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                                        <Smartphone size={16} />
+                                    </div>
+                                    <div>
+                                        <span className="font-semibold text-[var(--theme-text-primary)] block">
+                                            Electronic Gateway Statements
+                                        </span>
+                                        <span className="text-[11px] text-[var(--theme-text-secondary)]">
+                                            {tenders.length} recorded statement{tenders.length === 1 ? '' : 's'} ({matchedTenders} matched)
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <span className="font-mono tabular-nums font-bold text-[var(--theme-text-primary)] text-sm block">
+                                        {currencySymbol} {totalGatewayStatements.toLocaleString()}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-accent)]">
+                                        <Clock size={11} /> {matchRateLabel}
+                                    </span>
+                                </div>
+                            </div>
                         )}
-
-                        <button
-                            type="button"
-                            className="px-3 py-1.5 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] text-xs font-medium text-[var(--theme-text-primary)] border border-[var(--theme-border)] transition-all flex items-center gap-1.5"
-                        >
-                            <Download size={13} /> Export Ledger
-                        </button>
                     </div>
-                </div>
-
-                <div className="divide-y divide-[var(--theme-border)] text-xs">
-                    <div className="p-4 flex items-center justify-between hover:bg-[var(--theme-bg-subtle)] transition-colors">
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
-                                <Building2 size={16} />
-                            </div>
-                            <div>
-                                <span className="font-semibold text-[var(--theme-text-primary)] block">
-                                    Retail Central Vault Reserves (HQ)
-                                </span>
-                                <span className="text-[11px] text-[var(--theme-text-secondary)]">
-                                    Insured physical vault holdings • Addis Ababa / Nairobi
-                                </span>
-                            </div>
-                        </div>
-                        <div className="text-right">
-                            <span className="font-mono tabular-nums font-bold text-[var(--theme-text-primary)] text-sm block">
-                                {currencySymbol} 320,000
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]">
-                                <CheckCircle2 size={11} /> Reconciled
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="p-4 flex items-center justify-between hover:bg-[var(--theme-bg-subtle)] transition-colors">
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                                <Smartphone size={16} />
-                            </div>
-                            <div>
-                                <span className="font-semibold text-[var(--theme-text-primary)] block">
-                                    Digital Float Sweeps (Telebirr / M-Pesa Merchant)
-                                </span>
-                                <span className="text-[11px] text-[var(--theme-text-secondary)]">
-                                    Mobile money API gateway balance • 10-minute settlement cadence
-                                </span>
-                            </div>
-                        </div>
-                        <div className="text-right">
-                            <span className="font-mono tabular-nums font-bold text-[var(--theme-text-primary)] text-sm block">
-                                {currencySymbol} 140,000
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-accent)] dark:text-[var(--theme-accent)]">
-                                <RefreshCw size={11} /> Real-Time Synced
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="p-4 flex items-center justify-between hover:bg-[var(--theme-bg-subtle)] transition-colors">
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] flex items-center justify-center shrink-0">
-                                <Coins size={16} />
-                            </div>
-                            <div>
-                                <span className="font-semibold text-[var(--theme-text-primary)] block">
-                                    Branch Vault Transit Floats
-                                </span>
-                                <span className="text-[11px] text-[var(--theme-text-secondary)]">
-                                    Cash in transit / scheduled bank deposit sweeps
-                                </span>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="text-right">
-                                <span className="font-mono tabular-nums font-bold text-[var(--theme-text-primary)] text-sm block">
-                                    {currencySymbol} 25,000
-                                </span>
-                                {transitStatus === 'authorized' ? (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]">
-                                        <CheckCircle2 size={11} /> Authorized &amp; Released
-                                    </span>
-                                ) : transitStatus === 'submitted' ? (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]">
-                                        <Clock size={11} /> Pending Manager Sign-Off
-                                    </span>
-                                ) : (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)]">
-                                        <Clock size={11} /> Reconciled In-Store
-                                    </span>
-                                )}
-                            </div>
-
-                            {/* Row Action based on role */}
-                            {isManager ? (
-                                transitStatus !== 'authorized' && (
-                                    <button
-                                        type="button"
-                                        onClick={handleManagerAuthorizeTransit}
-                                        className="px-2.5 py-1 rounded-lg bg-[var(--theme-status-success-bg)] bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] text-[11px] font-semibold transition-all cursor-pointer"
-                                    >
-                                        Authorize Release
-                                    </button>
-                                )
-                            ) : (
-                                transitStatus === 'pending' && (
-                                    <button
-                                        type="button"
-                                        onClick={handleStaffSubmitTransit}
-                                        className="px-2.5 py-1 rounded-lg bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] text-[11px] font-semibold transition-all cursor-pointer"
-                                    >
-                                        Request Top-Up
-                                    </button>
-                                )
-                            )}
-                        </div>
-                    </div>
-                </div>
+                )}
             </div>
         </div>
     );

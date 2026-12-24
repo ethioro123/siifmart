@@ -78,6 +78,6 @@ export function useFinancialsDataFetch({
             }
         };
 
-        if (['overview', 'budget', 'tax'].includes(activeTab)) fetchFinancials();
+        if (['overview', 'expenses', 'budget', 'tax', 'workbenches'].includes(activeTab)) fetchFinancials();
     }, [activeTab, dateRange, activeSiteId, isCountryAdmin, activeCountry]);
 }

@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     ShieldCheck,
     AlertTriangle,
     Eye,
-    Fingerprint,
-    FileSearch,
-    Download,
     Shield,
-    Clock
+    Clock,
+    Loader2,
+    RefreshCw
 } from 'lucide-react';
 import { useFinance } from '../FinanceContext';
+import { drawerReconciliationService } from '../../../services/drawer-reconciliation.service';
+import type { DrawerReconciliationRecord } from '../../../types';
 
 interface InternalAuditDeskProps {
     currencySymbol: string;
@@ -18,23 +19,48 @@ interface InternalAuditDeskProps {
 export const InternalAuditDesk: React.FC<InternalAuditDeskProps> = ({
     currencySymbol
 }) => {
-    const { user, addNotification } = useFinance();
+    const {
+        user,
+        effectiveCountry,
+        overrideCountPeriod = 0,
+        salesCount = 0,
+        expenseStatusCounts
+    } = useFinance();
     const isAuditor = user?.role === 'auditor';
     const isManager = Boolean(user?.role && ['country_compliance_manager', 'auditor', 'country_finance_director', 'country_managing_director', 'group_ceo'].includes(user.role));
 
-    const [inquiryDispatched, setInquiryDispatched] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [flaggedShifts, setFlaggedShifts] = useState<DrawerReconciliationRecord[]>([]);
 
-    const handleIssueInquiry = () => {
-        setInquiryDispatched(true);
-        addNotification?.('info', 'Formal audit inquiry logged on Shift #REC-0042 drawer shortage for store supervisor response.');
+    const loadAuditData = async () => {
+        setLoading(true);
+        try {
+            const shifts = await drawerReconciliationService.getQueue({
+                countryCode: effectiveCountry,
+                onlyFlaggedVariances: true
+            });
+            setFlaggedShifts(shifts);
+        } catch {
+            setFlaggedShifts([]);
+        } finally {
+            setLoading(false);
+        }
     };
+
+    useEffect(() => {
+        void loadAuditData();
+    }, [effectiveCountry]);
+
+    const overrideVelocity = salesCount > 0
+        ? ((overrideCountPeriod / salesCount) * 100).toFixed(1)
+        : '0.0';
+    const voidedCount = expenseStatusCounts?.voided ?? 0;
 
     return (
         <div className="space-y-5 animate-in fade-in">
-            {/* Header Card */}
             <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] flex flex-wrap justify-between items-center gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
                         <ShieldCheck size={20} />
                     </div>
                     <div>
@@ -42,171 +68,110 @@ export const InternalAuditDesk: React.FC<InternalAuditDeskProps> = ({
                             Zero-Trust Internal Audit &amp; Velocity Sentinel
                         </h4>
                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                            Surfaces supervisory override velocities exceeding 3%, soft-voided transactions, and drawer variance patterns.
+                            Live override velocity, voided expenses, and flagged drawer variances in {effectiveCountry}.
                         </p>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold font-mono">
-                        ZERO-TRUST AUDIT LOGS
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold">
+                        {isAuditor ? <Eye size={12} /> : isManager ? <Shield size={12} /> : <Clock size={12} />}
+                        <span>{isAuditor ? 'Independent Auditor' : isManager ? 'Supervisory Review' : 'Staff Telemetry'}</span>
                     </span>
-                    {isAuditor ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold">
-                            <Eye size={12} />
-                            <span>Independent Auditor • Surveillance</span>
-                        </span>
-                    ) : isManager ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold">
-                            <Shield size={12} />
-                            <span>Supervisory Review • Audit Target</span>
-                        </span>
-                    ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--theme-status-info-bg)] text-[var(--theme-accent)] dark:text-[var(--theme-accent)] border border-[var(--theme-border-focus)]/20 text-[11px] font-semibold">
-                            <Clock size={12} />
-                            <span>Staff Telemetry Stream</span>
-                        </span>
-                    )}
+                    <button
+                        type="button"
+                        onClick={() => void loadAuditData()}
+                        className="p-2 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] cursor-pointer"
+                        aria-label="Refresh audit metrics"
+                    >
+                        <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+                    </button>
                 </div>
             </div>
 
-            {/* 3 Metric KPI Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
                     <span className="text-[11px] font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider block">
                         Supervisory Override Velocity
                     </span>
-                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] mt-1">
-                        1.4%
-                    </div>
-                    <span className="text-[11px] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] mt-1 block">
-                        Within zero-trust threshold (&le; 3%)
-                    </span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
-                    <span className="text-[11px] font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider block">
-                        Voided Expenses This Quarter
-                    </span>
-                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-accent)] text-[var(--theme-accent)] mt-1">
-                        4 Records
+                    <div className={`text-xl font-bold font-mono tabular-nums mt-1 ${
+                        Number(overrideVelocity) > 3 ? 'text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-status-success-text)]'
+                    }`}>
+                        {overrideVelocity}%
                     </div>
                     <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">
-                        All with authenticated reason codes
+                        {overrideCountPeriod} override{overrideCountPeriod === 1 ? '' : 's'} / {salesCount} sales
                     </span>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
                     <span className="text-[11px] font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider block">
-                        Unresolved Shift Variances
+                        Voided Expenses (Selected Period)
                     </span>
-                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] mt-1">
-                        {inquiryDispatched ? '0 Pending Inquiries' : '1 Shift'}
+                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-accent)] mt-1">
+                        {voidedCount} Record{voidedCount === 1 ? '' : 's'}
                     </div>
-                    <span className="text-[11px] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] mt-1 block">
-                        {inquiryDispatched ? 'Formal inquiry registered for supervisor' : 'Flagged for CCTV co-inspection'}
+                    <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">
+                        Recorded soft-void audit entries
+                    </span>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)]">
+                    <span className="text-[11px] font-medium text-[var(--theme-text-secondary)] uppercase tracking-wider block">
+                        Flagged Drawer Variances
+                    </span>
+                    <div className="text-xl font-bold font-mono tabular-nums text-[var(--theme-status-warning-text)] mt-1">
+                        {loading ? '…' : `${flaggedShifts.length} Shift${flaggedShifts.length === 1 ? '' : 's'}`}
+                    </div>
+                    <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">
+                        Exceeding variance threshold
                     </span>
                 </div>
             </div>
 
-            {/* Audit Log Sentinel Feed */}
             <div className="rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] overflow-hidden shadow-sm">
-                <div className="p-4 border-b border-[var(--theme-border)] flex items-center justify-between">
-                    <div>
-                        <h5 className="text-sm font-semibold text-[var(--theme-text-primary)]">
-                            High-Risk Supervisory Override Event Stream
-                        </h5>
-                        <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                            Real-time zero-trust capture of dual authorizations, drawer kicks, and margin floor overrides.
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        {isAuditor && !inquiryDispatched && (
-                            <button
-                                type="button"
-                                onClick={handleIssueInquiry}
-                                className="px-3 py-1.5 rounded-xl bg-[var(--theme-accent-muted)] hover:bg-[var(--theme-accent-muted)] text-[var(--theme-text-primary)] text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
-                            >
-                                <Eye size={13} />
-                                Issue Audit Inquiry
-                            </button>
-                        )}
-
-                        <button
-                            type="button"
-                            className="px-3 py-1.5 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] text-xs font-medium text-[var(--theme-text-primary)] border border-[var(--theme-border)] transition-all flex items-center gap-1.5"
-                        >
-                            <Download size={13} /> Export Forensic Log
-                        </button>
-                    </div>
+                <div className="p-4 border-b border-[var(--theme-border)]">
+                    <h5 className="text-sm font-semibold text-[var(--theme-text-primary)]">
+                        Flagged Drawer Variance Stream
+                    </h5>
+                    <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+                        Live shifts flagged for supervisory co-inspection in {effectiveCountry}.
+                    </p>
                 </div>
 
-                <div className="divide-y divide-[var(--theme-border)] text-xs">
-                    <div className="p-4 flex items-center justify-between hover:bg-[var(--theme-bg-subtle)] transition-colors">
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] flex items-center justify-center shrink-0">
-                                <AlertTriangle size={16} />
-                            </div>
-                            <div>
-                                <span className="font-semibold text-[var(--theme-text-primary)] block">
-                                    Drawer Cash Variance Co-Attribution (Shift #REC-0042)
-                                </span>
-                                <span className="text-[11px] text-[var(--theme-text-secondary)]">
-                                    Variance of -{currencySymbol} 450 co-signed by Manager (MGR-02) • Reason: Till shortage under review
-                                </span>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            {inquiryDispatched && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]">
-                                    AUDIT INQUIRY PENDING RESPONSE
-                                </span>
-                            )}
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
-                                CCTV REVIEW
-                            </span>
-                        </div>
+                {loading ? (
+                    <div className="p-8 text-center text-xs text-[var(--theme-text-secondary)]">
+                        <Loader2 size={16} className="inline animate-spin mr-2" /> Loading audit stream…
                     </div>
-
-                    <div className="p-4 flex items-center justify-between hover:bg-[var(--theme-bg-subtle)] transition-colors">
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] flex items-center justify-center shrink-0">
-                                <Fingerprint size={16} />
-                            </div>
-                            <div>
-                                <span className="font-semibold text-[var(--theme-text-primary)] block">
-                                    Promotional Low-Margin Floor Clearance
-                                </span>
-                                <span className="text-[11px] text-[var(--theme-text-secondary)]">
-                                    Finance Director OTP authorized promotional markdown on Organic Honey 500g (Rule 2)
-                                </span>
-                            </div>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
-                            AUTHENTICATED
-                        </span>
+                ) : flaggedShifts.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-[var(--theme-text-secondary)]">
+                        No flagged drawer variances recorded for {effectiveCountry}.
                     </div>
-
-                    <div className="p-4 flex items-center justify-between hover:bg-[var(--theme-bg-subtle)] transition-colors">
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] flex items-center justify-center shrink-0">
-                                <FileSearch size={16} />
-                            </div>
-                            <div>
-                                <span className="font-semibold text-[var(--theme-text-primary)] block">
-                                    Voucher Nullification Audit (EXP-0081)
+                ) : (
+                    <div className="divide-y divide-[var(--theme-border)] text-xs">
+                        {flaggedShifts.slice(0, 15).map(shift => (
+                            <div key={shift.id} className="p-4 flex items-center justify-between gap-3 hover:bg-[var(--theme-bg-subtle)] transition-colors">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] flex items-center justify-center shrink-0">
+                                        <AlertTriangle size={16} />
+                                    </div>
+                                    <div>
+                                        <span className="font-semibold text-[var(--theme-text-primary)] block">
+                                            Shift #{shift.shiftNumber} · {shift.cashierName}
+                                        </span>
+                                        <span className="text-[11px] text-[var(--theme-text-secondary)]">
+                                            Variance: {shift.variance > 0 ? '+' : ''}{currencySymbol} {shift.variance.toLocaleString()}
+                                            {shift.discrepancyReason ? ` · ${shift.discrepancyReason}` : ''}
+                                        </span>
+                                    </div>
+                                </div>
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                                    {shift.reconciliationStatus.toUpperCase()}
                                 </span>
-                                <span className="text-[11px] text-[var(--theme-text-secondary)]">
-                                    Voided expense #{currencySymbol} 3,200 with maker-checker audit trail preserved
-                                </span>
                             </div>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]">
-                            IMMUTABLE
-                        </span>
+                        ))}
                     </div>
-                </div>
+                )}
             </div>
         </div>
     );

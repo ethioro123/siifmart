@@ -97,8 +97,23 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
 
    const [serverFinancials, setServerFinancials] = useState<any>(null);
 
+   // Country & site scoped active employees (exclude Terminated staff)
+   const scopedActiveEmployees = useMemo(() => {
+      const countrySiteIds = new Set(
+         (sites || [])
+            .filter(s => (s.country || 'ET').toUpperCase() === activeCountry)
+            .map(s => s.id)
+      );
+      return (employees || []).filter(emp => {
+         if ((emp.status || 'Active') === 'Terminated') return false;
+         const empSiteId = emp.siteId || (emp as any).site_id;
+         if (isCountryAdmin) return !empSiteId || countrySiteIds.has(empSiteId);
+         return empSiteId === activeSite?.id;
+      });
+   }, [employees, sites, activeCountry, isCountryAdmin, activeSite?.id]);
+
    // Payroll Sub-State Hook
-   const payroll = useFinancialPayrollState(employees);
+   const payroll = useFinancialPayrollState(scopedActiveEmployees);
 
    // Data fetching effects extracted to sub-hook
    useFinancialsDataFetch({
@@ -203,30 +218,32 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
    }, [filteredSales, serverFinancials]);
 
    const totalSalaries = useMemo(() => {
-      return employees.reduce((sum, emp) => {
-         if ((emp.status || 'Active') === 'Terminated') return sum;
-         return sum + (Number(emp.salary) || 0);
-      }, 0);
-   }, [employees]);
+      return scopedActiveEmployees.reduce((sum, emp) => sum + (Number(emp.salary) || 0), 0);
+   }, [scopedActiveEmployees]);
 
    const totalOpEx = useMemo(() => {
-      if (serverFinancials?.total_expenses !== undefined) return serverFinancials.total_expenses;
+      if (serverFinancials?.total_expenses !== undefined) return Number(serverFinancials.total_expenses);
       return approvedFilteredExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
    }, [approvedFilteredExpenses, serverFinancials]);
 
    const totalBonuses = useMemo(() => {
-      return employees.reduce((sum, emp) => sum + localCalculateEmployeeBonus(emp), 0);
-   }, [employees, filteredSales]);
+      return scopedActiveEmployees.reduce((sum, emp) => sum + localCalculateEmployeeBonus(emp), 0);
+   }, [scopedActiveEmployees, localCalculateEmployeeBonus]);
 
    const totalInventoryValue = useMemo(() => {
-      return (allProducts || []).reduce((sum, p) => {
-         const pAny = p as any;
-         const qty = isCountryAdmin
-            ? (pAny.inventory ? Object.values(pAny.inventory).reduce((a: any, b: any) => a + b, 0) : (p.stock || 0))
-            : (pAny.inventory?.[activeSite?.id || ''] ?? (p.stock || 0));
-         return sum + ((qty as number) * (pAny.cost_price || p.costPrice || 0));
-      }, 0);
-   }, [allProducts, isCountryAdmin, activeSite?.id]);
+      if (serverFinancials?.total_inventory_value !== undefined) {
+         return Number(serverFinancials.total_inventory_value);
+      }
+      return (allProducts || [])
+         .filter((p: any) => (p.status || 'active').toLowerCase() !== 'archived')
+         .reduce((sum, p) => {
+            const pAny = p as any;
+            const qty = isCountryAdmin
+               ? (pAny.inventory ? Object.values(pAny.inventory).reduce((a: any, b: any) => a + b, 0) : (p.stock || 0))
+               : (pAny.inventory?.[activeSite?.id || ''] ?? (p.stock || 0));
+            return sum + (Math.max(0, Number(qty) || 0) * (Number(pAny.cost_price ?? p.costPrice) || 0));
+         }, 0);
+   }, [allProducts, isCountryAdmin, activeSite?.id, serverFinancials]);
 
    const totalExpenses = totalOpEx + totalSalaries + totalBonuses;
    const totalRefunds = Number(serverFinancials?.total_refunds ?? 0);
@@ -234,38 +251,71 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
    const netRevenue = Math.max(0, totalRevenue - totalRefunds);
    const grossProfit = netRevenue - totalCOGS;
 
+   const expenseStatusCounts = useMemo(() => {
+      if (serverFinancials?.expense_status_counts) {
+         const counts = serverFinancials.expense_status_counts;
+         return {
+            pending: Number(counts.pending ?? 0),
+            approved_or_paid: Number(counts.approved_or_paid ?? 0),
+            voided: Number(counts.voided ?? 0),
+            rejected: Number(counts.rejected ?? 0),
+         };
+      }
+      let pending = 0;
+      let approved_or_paid = 0;
+      let voided = 0;
+      let rejected = 0;
+      for (const e of targetExpenses) {
+         if (e.status === 'Pending') pending++;
+         else if (e.status === 'Approved' || e.status === 'Paid') approved_or_paid++;
+         else if (e.status === 'Voided') voided++;
+         else if (e.status === 'Rejected') rejected++;
+      }
+      return { pending, approved_or_paid, voided, rejected };
+   }, [serverFinancials, targetExpenses]);
+
+   const salesCount = Number(serverFinancials?.sales_count ?? filteredSales.length);
+   const poCount = Number(serverFinancials?.po_count ?? 0);
+   const overrideCountPeriod = Number(serverFinancials?.override_count_period ?? 0);
+
    // Sovereign Tax Compliance Engine
    const estimatedTaxLiability = useMemo(() => {
       if (!taxOnSelling) return 0;
+      if (serverFinancials?.total_tax_collected !== undefined) {
+         return Math.round(Number(serverFinancials.total_tax_collected) * 100) / 100;
+      }
       const rate = (currentTaxConfig.rate ?? 0) / 100;
-      return netRevenue * rate;
-   }, [taxOnSelling, netRevenue, currentTaxConfig.rate]);
+      return Math.round(netRevenue * rate * 100) / 100;
+   }, [taxOnSelling, netRevenue, currentTaxConfig.rate, serverFinancials]);
 
    const inputTaxCredit = useMemo(() => {
       if (!taxOnPurchasing) return 0;
       const rate = (currentTaxConfig.rate ?? 0) / 100;
-      if (rate <= 0) return 0;
-      return totalOpEx * (rate / (1 + rate));
-   }, [taxOnPurchasing, totalOpEx, currentTaxConfig.rate]);
+      const poTax = Number(serverFinancials?.total_purchasing_tax ?? 0);
+      const opExTax = rate > 0 ? totalOpEx * (rate / (1 + rate)) : 0;
+      return Math.round((poTax + opExTax) * 100) / 100;
+   }, [taxOnPurchasing, totalOpEx, currentTaxConfig.rate, serverFinancials]);
 
-   const netTaxPayable = Math.max(0, estimatedTaxLiability - inputTaxCredit);
+   const netTaxPayable = Math.max(0, Math.round((estimatedTaxLiability - inputTaxCredit) * 100) / 100);
    const netProfit = grossProfit - totalExpenses - netTaxPayable;
    const profitMargin = netRevenue > 0 ? (netProfit / netRevenue) * 100 : 0;
 
    // Accounts Payable Aging & Forecasting
    const apAging = useMemo(() => calculateApAging(allOrders), [allOrders]);
 
+   // Convert weekly cashflow points to monthly run-rate (52 / 12 ≈ 4.3333 weeks per month)
    const forecastData = useMemo(() => {
       const historicalPoints = cashflowData.slice(-6);
-      const avgRevenue = historicalPoints.length > 0
-         ? historicalPoints.reduce((acc: number, p: any) => acc + (p.revenue || p.income || 0), 0) / historicalPoints.length
+      const avgWeeklyRevenue = historicalPoints.length > 0
+         ? historicalPoints.reduce((acc: number, p: any) => acc + (Number(p.revenue ?? p.income) || 0), 0) / historicalPoints.length
          : 0;
+      const avgMonthlyRevenue = avgWeeklyRevenue * (52 / 12);
 
       const growthRate = 1.05;
       return [
-         { name: 'Month +1', projectedRevenue: Math.round(avgRevenue * Math.pow(growthRate, 1)), confidenceLow: Math.round(avgRevenue * 0.95), confidenceHigh: Math.round(avgRevenue * 1.1) },
-         { name: 'Month +2', projectedRevenue: Math.round(avgRevenue * Math.pow(growthRate, 2)), confidenceLow: Math.round(avgRevenue * 0.92), confidenceHigh: Math.round(avgRevenue * 1.15) },
-         { name: 'Month +3', projectedRevenue: Math.round(avgRevenue * Math.pow(growthRate, 3)), confidenceLow: Math.round(avgRevenue * 0.88), confidenceHigh: Math.round(avgRevenue * 1.22) }
+         { name: 'Month +1', projectedRevenue: Math.round(avgMonthlyRevenue * Math.pow(growthRate, 1)), confidenceLow: Math.round(avgMonthlyRevenue * 0.95), confidenceHigh: Math.round(avgMonthlyRevenue * 1.1) },
+         { name: 'Month +2', projectedRevenue: Math.round(avgMonthlyRevenue * Math.pow(growthRate, 2)), confidenceLow: Math.round(avgMonthlyRevenue * 0.92), confidenceHigh: Math.round(avgMonthlyRevenue * 1.15) },
+         { name: 'Month +3', projectedRevenue: Math.round(avgMonthlyRevenue * Math.pow(growthRate, 3)), confidenceLow: Math.round(avgMonthlyRevenue * 0.88), confidenceHigh: Math.round(avgMonthlyRevenue * 1.22) }
       ];
    }, [cashflowData]);
 
@@ -303,8 +353,11 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
          currencySymbol,
          totalRevenue,
          totalRefunds,
+         totalCOGS,
+         grossProfit,
          totalOpEx,
          totalSalaries,
+         totalBonuses,
          currentTaxConfig,
          netTaxPayable,
          netProfit,
@@ -371,6 +424,9 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
          totalRevenue,
          totalExpenses,
          totalRefunds,
+         totalCOGS,
+         grossProfit,
+         totalBonuses,
          netProfit,
          profitMargin,
          totalSalaries,
@@ -389,7 +445,8 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
       setTotalExpensesCount, currentExpensesPage, setCurrentExpensesPage, serverFinancials, setServerFinancials,
       filteredExpenses, filteredSales, expenseBreakdownData, cashflowData, ...payroll, totalRevenue, totalSalaries,
       totalOpEx, calculateEmployeeBonus: localCalculateEmployeeBonus, totalBonuses, totalInventoryValue, totalExpenses,
-      totalRefunds, totalCOGS, grossProfit, estimatedTaxLiability, inputTaxCredit, netTaxPayable, netProfit, profitMargin, forecastData, COLORS,
+      totalRefunds, totalCOGS, grossProfit, netRevenue, scopedActiveEmployees, expenseStatusCounts,
+      salesCount, poCount, overrideCountPeriod, estimatedTaxLiability, inputTaxCredit, netTaxPayable, netProfit, profitMargin, forecastData, COLORS,
       EXPENSES_PER_PAGE, apAging, getQuarterProgress, getDateRangeLabels: localGetDateRangeLabels,
       getQuarterInfo: localGetQuarterInfo, handleDeleteExpense, handleConfirmDeleteExpense,
       ...expenseActions,

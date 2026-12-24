@@ -40,16 +40,7 @@ export const PettyCashTab: React.FC = () => {
                 pettyCashService.getAccount(siteId, effectiveCountry),
                 pettyCashService.getVouchers(siteId, effectiveCountry)
             ]);
-            setAccount(acc || {
-                id: 'PC-DEFAULT',
-                siteId,
-                countryCode: effectiveCountry,
-                currency: currencySymbol,
-                authorizedFloat: 10000,
-                currentBalance: 8400,
-                custodianId: user?.id || 'CUST-001',
-                custodianName: user?.name || 'Branch Manager'
-            });
+            setAccount(acc);
             setVouchers(vchs);
         } catch {
             addNotification('alert', 'Failed to load petty cash records');
@@ -128,12 +119,17 @@ export const PettyCashTab: React.FC = () => {
         });
     }, [vouchers, categoryFilter, searchQuery]);
 
-    const currentBalance = account?.currentBalance || 0;
-    const authorizedFloat = account?.authorizedFloat || 10000;
-    const floatReservePct = Math.min(100, Math.max(0, Math.round((currentBalance / authorizedFloat) * 100)));
+    const currentBalance = account?.currentBalance ?? 0;
+    const authorizedFloat = account?.authorizedFloat ?? 0;
+    const floatReservePct = authorizedFloat > 0 ? Math.min(100, Math.max(0, Math.round((currentBalance / authorizedFloat) * 100))) : 0;
 
     return (
         <div className="space-y-4">
+            {!loading && !account && (
+                <p role="status" className="text-xs text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-4 py-2.5">
+                    No petty cash vault is configured for this site yet. Balances show {currencySymbol} 0 until a float is established.
+                </p>
+            )}
             {/* Executive Float Health Ribbon */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {/* Balance Card */}
