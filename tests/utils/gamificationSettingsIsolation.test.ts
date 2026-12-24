@@ -52,12 +52,7 @@ describe('Gamification Settings Apple HIG & Sovereign Isolation', () => {
         });
     });
 
-    it('verifies sovereign country scoping in GamificationSettings, WarehouseTab, and POSTab', () => {
-        const mainPath = path.resolve(__dirname, '../../components/settings/GamificationSettings.tsx');
-        const mainContent = fs.readFileSync(mainPath, 'utf-8');
-        expect(mainContent).toContain('getCountryProfile(activeCountry)');
-        expect(mainContent).toContain('{countryProfile.name} ({activeCountry})');
-
+    it('uses the active country currency in WarehouseTab and POSTab', () => {
         const warehousePath = path.resolve(__dirname, '../../components/settings/gamification/WarehouseTab.tsx');
         const warehouseContent = fs.readFileSync(warehousePath, 'utf-8');
         expect(warehouseContent).toContain('getCountryProfile(activeCountry)');

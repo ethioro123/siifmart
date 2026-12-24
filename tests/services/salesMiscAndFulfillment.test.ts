@@ -121,8 +121,8 @@ describe('salesService misc items & fulfillment plan', () => {
     expect(state.rpcCalls).toHaveLength(1);
     expect(state.rpcCalls[0].fn).toBe('create_pos_sale_atomic');
     expect(state.rpcCalls[0].args.p_items).toEqual([
-      { product_id: 'prod-cat-1', quantity: 1 },
-      { product_id: null, is_misc: true, product_name: 'Gift Wrap Bag', price: 50, quantity: 1 },
+      { product_id: 'prod-cat-1', quantity: 1, entry_method: 'manual_lookup' },
+      { product_id: null, is_misc: true, product_name: 'Gift Wrap Bag', price: 50, quantity: 1, entry_method: 'manual_lookup' },
     ]);
     expect(created.items[1]).toMatchObject({
       id: 'MISC-sale-1-1',

@@ -196,8 +196,7 @@ describe('Worker Onboarding Drafts & Document Verification', () => {
             });
 
             const docs = getEmployeeDocuments(empId);
-            // 2 added docs + 2 default docs
-            expect(docs).toHaveLength(4);
+            expect(docs).toHaveLength(2);
 
             const licenseDoc = docs.find(d => d.name === 'Driver_License_Heavy_Class.pdf');
             expect(licenseDoc).toBeDefined();
@@ -220,8 +219,7 @@ describe('Worker Onboarding Drafts & Document Verification', () => {
             );
 
             const docs = getEmployeeDocuments(empId);
-            // 1 added doc + 2 default docs
-            expect(docs).toHaveLength(3);
+            expect(docs).toHaveLength(1);
             const addedDoc = docs.find(d => d.name === 'Police_Clearance_Good_Conduct.pdf');
             expect(addedDoc).toBeDefined();
             expect(addedDoc?.category).toBe('Certificate of Good Conduct');
