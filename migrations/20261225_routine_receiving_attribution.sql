@@ -81,6 +81,11 @@ BEGIN
   RETURN jsonb_build_object('jobIds',saved.job_ids,'saved',true,'directStore',direct_store,'stockedQty',CASE WHEN direct_store THEN saved.accepted_qty ELSE 0 END);
  END IF;
  IF p_request IS NULL OR po.status NOT IN('Approved','Ordered','Partially Received') OR jsonb_typeof(p_jobs) IS DISTINCT FROM 'array' OR jsonb_array_length(p_jobs) NOT BETWEEN 1 AND 100 THEN RAISE EXCEPTION 'Open PO and valid receipt splits required'; END IF;
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('independent-floor:'||po.country_code||':'||po.id::text,0));
+ IF EXISTS(SELECT 1 FROM private.floor_stage_handlers h WHERE h.country_code=po.country_code
+  AND h.order_ref IN (po.id::text,po.po_number) AND h.stage<>'RECEIVE' AND h.employee_id=actor.id::text) THEN
+  RAISE EXCEPTION 'Independent worker required for receiving' USING ERRCODE='42501';
+ END IF;
  PERFORM private.ensure_po_receive_job(po);
  IF actor.role NOT IN ('group_ceo','warehouse_manager','store_manager','country_operations_director','country_managing_director')
   AND NOT EXISTS (SELECT 1 FROM public.wms_jobs j WHERE j.site_id=po.site_id AND j.country_code=po.country_code
@@ -139,6 +144,8 @@ BEGIN
    ids:=array_append(ids,job);
   END IF;
  END LOOP;
+ INSERT INTO private.floor_stage_handlers(country_code,order_ref,stage,employee_id)
+ VALUES(po.country_code,po.id::text,'RECEIVE',actor.id::text) ON CONFLICT DO NOTHING;
  UPDATE public.po_items SET received_qty=coalesce(received_qty,0)+total WHERE id=item.id;
  INSERT INTO private.fulfillment_receipts(id,po_id,item_id,employee_id,fingerprint,job_ids,accepted_qty,inspection_lines)
  VALUES(p_request,po.id,item.id,actor.id,fingerprint,ids,accepted,inspection);

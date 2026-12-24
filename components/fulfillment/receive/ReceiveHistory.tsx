@@ -1,3 +1,4 @@
+import { matchesReceivingJob } from '../../../utils/purchaseOrderReceiving';
 import React, { useState, useMemo, useEffect } from 'react';
 import { History as HistoryIcon, Search, ChevronRight, User, Calendar, Clock, PackageCheck, Box, ReceiptText, Undo2 } from 'lucide-react';
 import Pagination from '../../shared/Pagination';
@@ -64,35 +65,19 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
     const perPage = isMobile ? RECEIVE_HISTORY_PER_PAGE_MOBILE : RECEIVE_HISTORY_PER_PAGE;
 
     const filteredHistory = useMemo(() => {
-        const employeeId = employees.find((e: any) => e.email === user?.email || e.name === user?.name || e.id === user?.id)?.id;
+        const employeeId = employees.find((e: any) => e.email === user?.email || e.name === user?.name || e.id === user?.id)?.id || user?.employeeId || user?.id;
         const isStaffWithLimitedAccess = !['country_managing_director', 'warehouse_manager', 'group_ceo', 'dispatcher', 'inventory_specialist'].includes(user?.role || '');
 
         const receivedOrders = orders.filter(o => {
-            const isFullyReceived = (o.lineItems || []).length > 0 &&
-                (o.lineItems || []).every(li => (li.receivedQty || 0) >= convertToSellableUnits(li.quantity, li));
-            const isMarkedReceived = o.status === 'Received' || (o.status as any) === 'Closed';
-
-            if (!isFullyReceived && !isMarkedReceived) return false;
-
-            if (isStaffWithLimitedAccess) {
-                const receiveJob = jobs.find(j => j.type === 'RECEIVE' && j.orderRef === o.id);
-                if (receiveJob && receiveJob.assignedTo !== employeeId) return false;
-            }
-
-            return true;
-        }).map(o => {
-            // Find matching receive job if available to get actual completing worker
-            const matchingJob = jobs?.find(j => j.type === 'RECEIVE' && (j.orderRef === o.id || (o.poNumber && j.jobNumber === o.poNumber))) ||
-                historicalJobs?.find(j => j.type === 'RECEIVE' && (j.orderRef === o.id || (o.poNumber && j.jobNumber === o.poNumber)));
-
-            const rawUserId = o.receivedBy || (o as any).received_by || matchingJob?.completedBy || (matchingJob as any)?.completed_by || (o as any).completedBy || o.approvedBy || o.createdBy;
+            return o.status === 'Received' || (o.status as string) === 'Closed';
+        }).flatMap(o => {
+            const matchingJob = [...historicalJobs, ...jobs].filter(j => matchesReceivingJob(o, j) && j.status === 'Completed')
+                .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''))[0];
+            if (isStaffWithLimitedAccess && matchingJob?.completedBy !== employeeId) return [];
+            if (matchingJob && historicalJobs.some(j => j.id === matchingJob.id)) return [];
             const resolvedWorker = resolveFulfillmentWorker({
-                userId: rawUserId,
-                job: matchingJob,
-                employees,
-                sites,
-                currentUser: user,
-                siteId: o.siteId || (o as any).site_id
+                userId: matchingJob?.completedBy || o.receivedBy, recordedOnly: true,
+                missingLabel: t('warehouse.unknownWorker'), employees, currentUser: user
             });
             const resolvedUser = {
                 name: resolvedWorker.name,
@@ -120,13 +105,13 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
                 reference: o.poNumber || o.po_number || o.id.slice(0, 8),
                 type: 'PO',
                 actionType: t('warehouse.manifestFinalized'),
-                status: o.status === 'Approved' ? 'Received' : o.status,
+                status: o.status,
                 subtitle: (o.lineItems || []).length === 1
                     ? (o.lineItems[0].productName || (o.lineItems[0] as any).name || o.supplierName)
                     : (o.lineItems || []).length > 1
                         ? `${o.lineItems[0].productName || (o.lineItems[0] as any).name} + ${(o.lineItems || []).length - 1} ${t('warehouse.more')}`
                         : o.supplierName,
-                date: o.updatedAt || o.updated_at || o.createdAt || o.created_at || new Date().toISOString(),
+                date: matchingJob?.completedAt || '',
                 resolvedUser,
                 items: (o.lineItems || []).length,
                 rawData: o,
@@ -139,35 +124,14 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
         // Only show RECEIVE jobs here — PUTAWAY has its own history tab
         const relevantJobs = historicalJobs.filter(j => {
             if (j.type !== 'RECEIVE') return false;
-            if (isStaffWithLimitedAccess && j.assignedTo !== employeeId) return false;
+            if (isStaffWithLimitedAccess && j.completedBy !== employeeId) return false;
             return true;
         }).map(j => {
-            // Resolve User Name: Prioritize the person who actually completed the job!
-            const userId = j.completedBy || (j as any).completed_by || j.receivedBy || (j as any).received_by || j.assignedTo || j.createdBy;
-            const isUUID = (str: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
-            let userObj = employees.find(e =>
-                e.id === userId ||
-                (e.name && userId && e.name.toLowerCase() === userId.toLowerCase()) ||
-                (e.email && userId && e.email.toLowerCase() === userId.toLowerCase()) ||
-                (e.code && userId && e.code.toLowerCase() === userId.toLowerCase())
-            );
-            if (!userObj && user && userId && (
-                userId.toLowerCase() === user.id?.toLowerCase() ||
-                userId.toLowerCase() === user.email?.toLowerCase() ||
-                userId.toLowerCase() === user.name?.toLowerCase() ||
-                userId.toLowerCase() === user.employeeId?.toLowerCase()
-            )) {
-                userObj = employees.find(e =>
-                    (e.email && user.email && e.email.toLowerCase() === user.email.toLowerCase()) ||
-                    (e.name && user.name && e.name.toLowerCase() === user.name.toLowerCase()) ||
-                    e.id === user.employeeId
-                );
-            }
-            const displayId = userObj?.code || (userId ? (isUUID(userId) ? userId.slice(0, 8).toUpperCase() : userId) : '');
-            const resolvedUser = {
-                name: userObj?.name || (userId ? userId : 'System'),
-                displayId: displayId || ''
-            };
+            const worker = resolveFulfillmentWorker({
+                userId: j.completedBy, recordedOnly: true, missingLabel: t('warehouse.unknownWorker'),
+                employees, currentUser: user
+            });
+            const resolvedUser = { name: worker.name, displayId: worker.code };
 
             let displayQty = '';
             let qtyItems = j.lineItems || [];
@@ -192,7 +156,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
                 actionType: j.type === 'PUTAWAY' ? (t('warehouse.stockPutaway') || 'Stock Putaway') : t('warehouse.itemsReceived'),
                 status: j.status,
                 subtitle: j.lineItems?.[0]?.name || j.notes || 'Inbound Receipt',
-                date: j.updatedAt || j.updated_at || j.createdAt || j.created_at || new Date().toISOString(),
+                date: j.completedAt || '',
                 resolvedUser,
                 items: j.items || j.lineItems?.length || 0,
                 rawData: j,
@@ -207,7 +171,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
             .filter(e => !isStaffWithLimitedAccess || [user?.id, user?.email, user?.name].filter(Boolean).includes((e.job as any).createdBy))
             .map(e => {
                 const w = resolveFulfillmentWorker({
-                    userId: (e.job as any).createdBy, job: e.job, employees, sites, currentUser: user, siteId: e.job.siteId
+                    userId: e.job.createdBy, recordedOnly: true, missingLabel: t('warehouse.unknownWorker'), employees, currentUser: user
                 });
                 return {
                     id: e.job.id,
@@ -271,6 +235,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
 
     // Helper to format relative time
     const getRelativeTime = (dateString: string) => {
+        if (!dateString) return t('warehouse.completionTimeUnrecorded');
         const date = new Date(dateString);
         const now = new Date();
         const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);

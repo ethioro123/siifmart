@@ -28,7 +28,7 @@ END $$;
 DO $$
 DECLARE
  store uuid:=gen_random_uuid(); warehouse uuid:=gen_random_uuid(); other uuid:=gen_random_uuid();
- kenya uuid:=gen_random_uuid(); manager uuid:=gen_random_uuid(); receiver uuid:=gen_random_uuid();
+ kenya uuid:=gen_random_uuid(); manager uuid:=gen_random_uuid(); receiver uuid:=gen_random_uuid(); putaway_worker uuid:=gen_random_uuid();
  wrong_site uuid:=gen_random_uuid(); wrong_country uuid:=gen_random_uuid(); finance uuid:=gen_random_uuid();
  reviewer uuid:=gen_random_uuid(); operations uuid:=gen_random_uuid(); creator_session uuid:=gen_random_uuid(); supplier uuid:=gen_random_uuid();
  store_po uuid:=gen_random_uuid(); warehouse_po uuid:=gen_random_uuid(); store_line uuid:=gen_random_uuid();
@@ -44,7 +44,8 @@ BEGIN
   (kenya,'Kenya store','Store','KE-T001',904,'KE','active',9,38,100);
  INSERT INTO public.employees(id,name,role,email,join_date,job_title,site_id,status)
  VALUES (manager,'Store manager','store_manager','store@example.test',current_date,'Manager',store,'active'),
-  (receiver,'Warehouse manager','warehouse_manager','warehouse@example.test',current_date,'Manager',warehouse,'active'),
+  (receiver,'Warehouse receiver','receiver','warehouse@example.test',current_date,'Receiver',warehouse,'Active'),
+  (putaway_worker,'Warehouse putaway worker','putaway_operator','putaway@example.test',current_date,'Putaway',warehouse,'Active'),
   (wrong_site,'Other manager','store_manager','other@example.test',current_date,'Manager',other,'active'),
   (wrong_country,'Kenya manager','store_manager','kenya@example.test',current_date,'Manager',kenya,'active'),
   (finance,'Finance maker','country_finance_director','finance@example.test',current_date,'Finance',store,'active'),
@@ -195,8 +196,16 @@ BEGIN
  IF private.procurement_accepted_units(warehouse_po,warehouse_line)<>0 THEN
   RAISE EXCEPTION 'Finance accepted warehouse receipt before audited putaway';
  END IF;
+ denied:=false;
+ BEGIN PERFORM private.place_putaway_stock(job_id,0,3,'A-01-01');
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'The receiving worker also performed putaway'; END IF;
+ PERFORM pg_temp.rmp_actor(putaway_worker,creator_session);
  PERFORM private.place_putaway_stock(job_id,0,3,'A-01-01');
- UPDATE public.wms_jobs SET status='Completed',completed_at=clock_timestamp(),completed_by=receiver::text WHERE id=job_id;
+ UPDATE public.wms_jobs SET status='Completed' WHERE id=job_id;
+ IF NOT EXISTS(SELECT 1 FROM public.wms_jobs WHERE id=job_id AND completed_by=putaway_worker::text AND completed_at IS NOT NULL) THEN
+  RAISE EXCEPTION 'Putaway completion did not record the actual worker and time';
+ END IF;
  result:=public.finalize_po_from_putaway(job_id);
  IF result->>'state' IS DISTINCT FROM 'synced'
   OR private.procurement_accepted_units(warehouse_po,warehouse_line)<>3

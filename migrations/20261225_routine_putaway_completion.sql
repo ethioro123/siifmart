@@ -150,3 +150,16 @@ REVOKE ALL ON FUNCTION private.stamp_confirmed_putaway_completion() FROM PUBLIC,
 CREATE TRIGGER aa_confirm_putaway_completion BEFORE UPDATE OF status ON public.wms_jobs
  FOR EACH ROW WHEN (OLD.type='PUTAWAY' AND NEW.status='Completed' AND OLD.status IS DISTINCT FROM NEW.status)
  EXECUTE FUNCTION private.stamp_confirmed_putaway_completion();
+
+CREATE POLICY wms_routine_receipt_and_putaway_read ON public.wms_jobs FOR SELECT TO authenticated
+USING (
+ site_id=public.get_my_site_id() AND country_code=public.get_my_country_code_strict()
+ AND (
+  (type='RECEIVE' AND status='Completed' AND completed_by=auth.uid()::text AND line_items='[]'::jsonb)
+  OR (type='PUTAWAY' AND status IN ('Pending','In-Progress') AND nullif(assigned_to,'') IS NULL
+   AND public.normalize_role(public.get_my_role()) IN (
+    'picker','packer','receiver','inventory_specialist','forklift_operator','stock_clerk','driver',
+    'receiving_operator','putaway_operator','inbound_qc_inspector','returns_operator','returns_clerk'
+   ))
+ )
+);

@@ -95,6 +95,8 @@ const SITE_DEFAULT_MANAGERS: Record<string, { name: string; code: string }> = {
 };
 
 interface ResolveWorkerOptions {
+    recordedOnly?: boolean;
+    missingLabel?: string;
     userId?: string | null;
     job?: any;
     employees?: any[];
@@ -109,6 +111,8 @@ interface ResolveWorkerOptions {
  */
 export function resolveFulfillmentWorker({
     userId,
+    recordedOnly = false,
+    missingLabel = '',
     job,
     employees = [],
     sites = [],
@@ -116,7 +120,7 @@ export function resolveFulfillmentWorker({
     siteId
 }: ResolveWorkerOptions): ResolvedFulfillmentWorker {
     // 1. Identify Candidate Raw Identifiers
-    const rawId = (
+    const rawId = recordedOnly ? userId : (
         userId ||
         job?.completedBy ||
         job?.completed_by ||
@@ -192,6 +196,8 @@ export function resolveFulfillmentWorker({
             return buildResult(regByName.name, regByName.code);
         }
     }
+
+    if (recordedOnly) return buildResult(missingLabel, cleanRaw.slice(0, 8).toUpperCase());
 
     // 5. Facility-Level Manager Fallback (when job has no staff id or staff is outside current scope)
     const effectiveSiteId = siteId || job?.siteId || job?.site_id || job?.sourceSiteId;

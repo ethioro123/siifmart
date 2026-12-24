@@ -42,13 +42,15 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
     // Resolve User Name: prioritize actual completion author for completed jobs
     const completedUserId = selectedItem.completedBy || (selectedItem as any).completed_by;
     const assignedUserId = selectedItem.assignedTo || (selectedItem as any).assigned_to;
-    const rawTargetUserId = (isCompleted || completedUserId) ? (completedUserId || assignedUserId) : (assignedUserId || completedUserId);
+    const rawTargetUserId = (isCompleted || completedUserId) ? completedUserId : (assignedUserId || completedUserId);
     const workerLabel = (isCompleted || Boolean(completedUserId))
         ? (t('warehouse.completedBy') || 'Completed By')
         : (t('warehouse.assignedTo') || 'Assigned To');
 
     const resolvedWorker = resolveFulfillmentWorker({
         userId: rawTargetUserId,
+        recordedOnly: isCompleted,
+        missingLabel: t('warehouse.unknownWorker'),
         job: selectedItem,
         employees,
         sites,
@@ -70,7 +72,7 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
         reference: formatJobId(selectedItem),
         title: selectedItem.type === 'REPLENISH' ? t('warehouse.tabs.replenish') : t('warehouse.putaway.putaway'),
         status: selectedItem.status,
-        date: selectedItem.updatedAt || selectedItem.createdAt || new Date().toISOString(),
+        date: isCompleted ? selectedItem.completedAt : selectedItem.updatedAt || selectedItem.createdAt,
         user: userName,
         items: selectedItem.lineItems || [],
         location: resolvedLocation,
@@ -111,7 +113,7 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                 {/* Metadata Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)] relative z-10 min-w-0">
                     {[
-                        { label: t('warehouse.date'), icon: <Calendar size={18} />, value: formatDateTime(data.date), mono: true },
+                        { label: t('warehouse.date'), icon: <Calendar size={18} />, value: data.date ? formatDateTime(data.date, { showTime: true }) : t('warehouse.completionTimeUnrecorded'), mono: true },
                         { label: workerLabel, icon: <User size={18} />, value: displayId ? `${data.user} (${displayId})` : data.user, mono: false },
                         { label: t('warehouse.putaway.hubTitle'), icon: <MapPin size={18} />, value: data.site ? `${data.site.name} (${data.site.code || data.site.id})` : 'UNLISTED SITE', mono: false }
                     ].map((item, i) => (

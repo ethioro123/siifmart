@@ -1,3 +1,4 @@
+import { matchesReceivingJob } from '../../../utils/purchaseOrderReceiving';
 import React, { useState } from 'react';
 import { X, Calendar, User, Box, Printer, FileText, Package, Truck, ArrowRight, ScanBarcode } from 'lucide-react';
 import { PurchaseOrder, WMSJob } from '../../../types';
@@ -41,16 +42,18 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
     };
 
     const matchingJob = isPO(selectedItem)
-        ? (jobs?.find(j => j.type === 'RECEIVE' && (j.orderRef === selectedItem.id || (selectedItem.poNumber && j.jobNumber === selectedItem.poNumber))) ||
-           historicalJobs?.find(j => j.type === 'RECEIVE' && (j.orderRef === selectedItem.id || (selectedItem.poNumber && j.jobNumber === selectedItem.poNumber))))
-        : null;
+        ? [...historicalJobs, ...jobs].filter(job => matchesReceivingJob(selectedItem, job) && job.status === 'Completed')
+            .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''))[0]
+        : undefined;
 
     const rawTargetUserId = isPO(selectedItem)
-        ? ((selectedItem as any).receivedBy || (selectedItem as any).received_by || matchingJob?.completedBy || (matchingJob as any)?.completed_by || (selectedItem as any).completedBy || selectedItem.createdBy)
-        : (selectedItem.completedBy || (selectedItem as any).completed_by || (selectedItem as any).receivedBy || (selectedItem as any).received_by || selectedItem.assignedTo || selectedItem.createdBy);
+        ? matchingJob?.completedBy || selectedItem.receivedBy
+        : selectedItem.completedBy;
 
     const resolvedWorker = resolveFulfillmentWorker({
         userId: rawTargetUserId,
+        recordedOnly: true,
+        missingLabel: t('warehouse.unknownWorker'),
         job: isPO(selectedItem) ? matchingJob : selectedItem,
         employees,
         sites,
@@ -64,7 +67,7 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
         reference: selectedItem.poNumber || selectedItem.id.slice(0, 8),
         title: selectedItem.supplierName || 'Unknown Supplier',
         status: selectedItem.status,
-        date: selectedItem.updatedAt || selectedItem.createdAt,
+        date: matchingJob?.completedAt,
         user: {
             name: resolvedWorker.name,
             displayId: resolvedWorker.code || resolvedWorker.displayId
@@ -76,7 +79,7 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
         reference: resolveOrderRef(selectedItem.orderRef) || selectedItem.jobNumber,
         title: selectedItem.type === 'PUTAWAY' ? (t('warehouse.itemReceipt') || 'Item Receipt') : selectedItem.type,
         status: selectedItem.status,
-        date: selectedItem.completedAt || selectedItem.updatedAt || selectedItem.createdAt,
+        date: selectedItem.completedAt,
         user: {
             name: resolvedWorker.name,
             displayId: resolvedWorker.code || resolvedWorker.displayId
@@ -146,7 +149,7 @@ export const ReceiveDetailsModal: React.FC<ReceiveDetailsModalProps> = ({
                         </div>
                         <div>
                             <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider leading-none mb-1.5">{t('warehouse.date')}</p>
-                            <p className="text-xs md:text-sm text-[var(--theme-text-primary)] font-mono tracking-tight font-medium">{formatDateTime(data.date, { showTime: true })}</p>
+                            <p className="text-xs md:text-sm text-[var(--theme-text-primary)] font-mono tracking-tight font-medium">{data.date ? formatDateTime(data.date, { showTime: true }) : t('warehouse.completionTimeUnrecorded')}</p>
                         </div>
                     </div>
                     <div className="bg-[var(--theme-bg-card)] p-3 md:p-4 flex items-center gap-2 md:gap-3">

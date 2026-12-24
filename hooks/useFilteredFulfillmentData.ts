@@ -3,6 +3,7 @@ import { User, Site, WMSJob, Product } from '../types';
 import { filterBySite } from '../utils/locationAccess';
 import { logger } from '../utils/logger';
 import { canInspectTransferArrival } from '../utils/shipmentWorkflow';
+import { isDriverRole, isFloorWorkerRole } from '../utils/fulfillmentRoles';
 
 interface UseFilteredFulfillmentDataProps {
     jobs: WMSJob[];
@@ -88,6 +89,8 @@ export const useFilteredFulfillmentData = ({
 
             // Dispatch allocates external transport. Drivers only see their assigned missions.
             roleFiltered = baseFiltered.filter(job => job.assignedTo === employeeId ||
+                (job.type === 'PUTAWAY' && !job.assignedTo && (job.siteId || job.site_id) === siteToFilterBy
+                    && (isFloorWorkerRole(user.role) || isDriverRole(user.role))) ||
                 canInspectTransferArrival(job, user.role, user.siteId || activeSite?.id));
             const driverJobsAfterRole = roleFiltered.filter(j => j.type === 'DISPATCH' || j.type === 'TRANSFER' || j.type === 'DRIVER');
             logger.debug('useFilteredFulfillmentData', `Role [${user.role}] restricted to ${roleFiltered.length} assigned jobs (${driverJobsAfterRole.length} driver jobs) for employee ${employeeId}.`);

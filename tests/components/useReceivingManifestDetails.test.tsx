@@ -23,7 +23,7 @@ describe('on-demand receiving manifests', () => {
   expect(purchaseOrdersService.getById).not.toHaveBeenCalled();
   act(() => result.current.loadManifest('po-1'));
   await waitFor(() => expect(result.current.orders[0].lineItems).toHaveLength(1));
-  expect(purchaseOrdersService.getById).toHaveBeenCalledWith('po-1');
+  expect(purchaseOrdersService.getById).toHaveBeenCalledWith('po-1', { siteId: 'site-1', country: 'ET' });
  });
  it('does not request a different destination site', () => {
   const { result } = setup([{ ...summary, siteId: 'other-site' }]);

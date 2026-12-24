@@ -49,7 +49,7 @@ export const useFulfillmentActions = ({
         if (!validateTransferStart(job)) return;
 
         // 2. Auto-Assign
-        await checkAndAssignJob(job);
+        if (job.type !== 'PUTAWAY') await checkAndAssignJob(job);
 
         // 3. Execute
         await startJobExecution(job);

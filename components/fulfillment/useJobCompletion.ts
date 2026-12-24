@@ -122,7 +122,7 @@ export const useJobCompletion = (deps: UseJobCompletionDeps) => {
             const completedByValue = user?.id || employeeName;
             logger.debug('useJobCompletion', `📝 [completeJob] completedBy will be saved as: "${completedByValue}" (user.id: ${user?.id}, user.name: ${user?.name}, fallback: ${employeeName})`);
 
-                await wmsJobsService.update(jobId, {
+                const completedJob = await wmsJobsService.update(jobId, {
                     status: 'Completed',
                     lineItems: itemsToValidate.map(({ originalIndex: _originalIndex, ...i }: any) => ({
                         ...i,
@@ -134,10 +134,11 @@ export const useJobCompletion = (deps: UseJobCompletionDeps) => {
             logger.debug('useJobCompletion', `💾 Database updated for job ${jobId}`);
 
             // The database closes active assignments in the same transaction as the job.
-            setJobAssignments(prev => prev.map(a => a.jobId === jobId && ['Assigned','Accepted','In-Progress','Paused'].includes(a.status) ? {...a,status:'Completed',completedAt:timestamp || new Date().toISOString()} : a));
+            const completionTime = completedJob?.completedAt || timestamp || new Date().toISOString();
+            const completedBy = completedJob?.completedBy || completedByValue;
+            setJobAssignments(prev => prev.map(a => a.jobId === jobId && ['Assigned','Accepted','In-Progress','Paused'].includes(a.status) ? {...a,status:'Completed',completedAt:completionTime} : a));
 
             stage('Local State Update');
-            const completionTime = timestamp || new Date().toISOString();
             setJobs(prev => prev.map(j => {
                 if (j.id === jobId) {
                     const updatedLineItems = itemsToValidate.map((item: any) => ({
@@ -148,7 +149,7 @@ export const useJobCompletion = (deps: UseJobCompletionDeps) => {
                         ...j,
                         status: 'Completed' as const,
                         lineItems: updatedLineItems,
-                        completedBy: completedByValue,
+                        completedBy,
                         completedAt: completionTime
                     };
                 }
@@ -172,7 +173,7 @@ export const useJobCompletion = (deps: UseJobCompletionDeps) => {
             pointsResult = calculatedPoints;
 
             const eventPayload = {
-                job: { ...job, status: 'Completed', completedBy: completedByValue, completedAt: completionTime },
+                job: { ...job, status: 'Completed', completedBy, completedAt: completionTime },
                 userId: user?.id,
                 employeeId: user?.employeeId || (employees.find((e: any) => e.id === user?.id || e.name === user?.name || e.name === employeeName)?.id),
                 employeeName: employeeName || user?.name,

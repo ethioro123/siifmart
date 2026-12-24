@@ -56,6 +56,7 @@ export const receiving: TranslationBlock = {
     completedAndFinalizedShipments: { en: 'Completed and finalized shipments', am: 'የተጠናቀቁ እና የተረጋገጡ ጭነቶች', or: 'Ergaa xumuramaafi raawwatame' },
     searchHistoryPlaceholder: { en: 'Search history...', am: 'ታሪክ ፈልግ...', or: 'Seenaa barbaadi...' },
     unknownWorker: { en: 'Unknown Worker', am: 'ያልታወቀ ሰራተኛ', or: 'Hojjataa Hin Beekamne' },
+    completionTimeUnrecorded: { en: 'Completion time unavailable', am: 'የተጠናቀቀበት ጊዜ አልተገኘም', or: 'Yeroon itti xumurame hin argamne' },
     completedAtLabel: { en: 'Completed:', am: 'የተጠናቀቀ:', or: 'Xumurame:' },
     itemSingular: { en: 'item', am: 'ዕቃ', or: 'meeshaa' },
     itemPlural: { en: 'items', am: 'ዕቃዎች', or: 'meeshalee' },

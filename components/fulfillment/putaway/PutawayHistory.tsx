@@ -50,9 +50,11 @@ export const PutawayHistory: React.FC<PutawayHistoryProps> = ({
             .filter((j: WMSJob) => j.type === 'PUTAWAY' || j.type === 'REPLENISH')
             .map(j => {
                 const item = j.lineItems?.[0];
-                const rawUserId = j.completedBy || (j as any).completed_by || j.assignedTo || (j as any).assigned_to;
+                const rawUserId = j.completedBy;
                 const resolvedWorker = resolveFulfillmentWorker({
                     userId: rawUserId,
+                    recordedOnly: true,
+                    missingLabel: t('warehouse.unknownWorker'),
                     job: j,
                     employees,
                     sites,
@@ -91,7 +93,7 @@ export const PutawayHistory: React.FC<PutawayHistoryProps> = ({
                     actionType: j.type === 'REPLENISH' ? t('warehouse.tabs.replenish') : t('warehouse.putaway.putaway'),
                     status: j.status,
                     subtitle: item?.name || 'Unknown Product',
-                    date: j.completedAt || j.updatedAt || j.createdAt || new Date().toISOString(),
+                    date: j.completedAt || '',
                     resolvedUser,
                     items: j.items || 1,
                     sku: item?.sku,
@@ -139,6 +141,7 @@ export const PutawayHistory: React.FC<PutawayHistoryProps> = ({
     }, [filteredHistory, currentPage, perPage]);
 
     const getRelativeTime = (dateString: string) => {
+        if (!dateString) return t('warehouse.completionTimeUnrecorded');
         const date = new Date(dateString);
         const now = new Date();
         const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
