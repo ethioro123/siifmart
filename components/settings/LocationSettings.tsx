@@ -130,7 +130,6 @@ export default function LocationSettings() {
                 type: newSite.type,
                 address: newSite.address || '',
                 status: newSite.status || 'Active',
-                manager: newSite.manager,
                 areaManagerId: newSite.type === 'Store' ? newSite.areaManagerId ?? null : null,
                 warehouseManagerId: ['Warehouse', 'Distribution Center'].includes(newSite.type)
                     ? newSite.warehouseManagerId ?? null : null,

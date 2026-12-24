@@ -77,7 +77,7 @@ export function SiteModal({
                 <button
                   key={type}
                   type="button"
-                  onClick={() => !newSite.id && setNewSite({ ...newSite, type: type as SiteType, manager: type === 'Administration' ? undefined : newSite.manager, areaManagerId: type === 'Store' ? newSite.areaManagerId : null, warehouseManagerId: ['Warehouse', 'Distribution Center'].includes(type) ? newSite.warehouseManagerId : null })}
+                  onClick={() => !newSite.id && setNewSite({ ...newSite, type: type as SiteType, areaManagerId: type === 'Store' ? newSite.areaManagerId : null, warehouseManagerId: ['Warehouse', 'Distribution Center'].includes(type) ? newSite.warehouseManagerId : null })}
                   disabled={!!newSite.id}
                   className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer touch-manipulation ${
                     isSelected
@@ -349,14 +349,11 @@ export function SiteModal({
             ) : (
               <>
                 <div>
-                  <label className="ui-label">Store Manager</label>
-                  <input
-                    className="ui-input w-full"
-                    placeholder="Manager name..."
-                    value={newSite.manager || ''}
-                    onChange={(e) => setNewSite({ ...newSite, manager: e.target.value })}
-                    aria-label="Store Manager"
-                  />
+                  <span className="ui-label">Store Manager</span>
+                  <p className="text-sm text-[var(--theme-text-primary)]">{newSite.manager || 'Unassigned'}</p>
+                  <p className="text-[11px] text-[var(--theme-text-muted)] mt-1">
+                    Assign the Store Manager role and this store in the employee directory. The store displays a manager when exactly one active employee matches.
+                  </p>
                 </div>
                 {canAssignAreaManager && (
                   <div>

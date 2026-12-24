@@ -155,7 +155,6 @@ export const sitesService = {
             type: site.type,
             address: site.address,
             status: site.status,
-            manager: site.manager,
             area_manager_id: site.type === 'Store' ? site.areaManagerId ?? null : null,
             warehouse_manager_id: site.type === 'Warehouse' || site.type === 'Distribution Center'
                 ? site.warehouseManagerId ?? null : null,
@@ -191,7 +190,7 @@ export const sitesService = {
         // Fields with identical names in TypeScript and the DB:
         const directFields: (keyof Site)[] = [
             'name', 'type', 'address', 'contact', 'status',
-            'manager', 'capacity', 'region',
+            'capacity', 'region',
             'country', 'currency'
         ];
         for (const field of directFields) {
@@ -263,7 +262,6 @@ export const sitesService = {
                 type: defaults.type,
                 address: defaults.address,
                 status: defaults.status,
-                manager: defaults.manager,
                 country: defaults.country,
                 currency: defaults.currency,
                 region: defaults.region,

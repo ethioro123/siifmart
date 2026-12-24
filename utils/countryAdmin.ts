@@ -11,7 +11,6 @@ export interface CountryAdminDefaults {
     country: Country;
     currency: string;
     status: 'Active';
-    manager: string;
 }
 
 /**
@@ -32,8 +31,7 @@ export function getCountryAdminDefaults(country: Country): CountryAdminDefaults 
             region: 'Addis Ababa',
             country: 'ET',
             currency: 'ETB',
-            status: 'Active',
-            manager: 'Shukri Kamal'
+            status: 'Active'
         };
     }
 
@@ -48,8 +46,7 @@ export function getCountryAdminDefaults(country: Country): CountryAdminDefaults 
         region: profile.regions[0] || 'Central',
         country: countryUpper as Country,
         currency: profile.currencySymbol || (countryUpper === 'KE' ? 'KSh' : 'ETB'),
-        status: 'Active',
-        manager: 'HQ Administration'
+        status: 'Active'
     };
 }
 
