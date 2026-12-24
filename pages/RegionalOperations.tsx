@@ -100,9 +100,8 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
 
   const openDesk = (tab: RegionalDeskTab) => {
     setActiveTab(tab);
-    const target = embedded ? `regional-desk-${tab}` : 'regional-desk-panel';
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById(target)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById('regional-desk-panel')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   };
 
   const handleAuditLPIncidents = () => {
@@ -176,7 +175,6 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
         onSelectTab={openDesk}
       />
 
-      {!embedded && <>
       {/* 5 Desks Navigation Tabs */}
       <div role="group" aria-label="Regional operations desks" className="ui-segmented custom-scrollbar">
         <button
@@ -235,10 +233,9 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
         </button>
       </div>
 
-      </>}
       {/* Desk Content */}
       <div id="regional-desk-panel" className="pt-2">
-        {(embedded || activeTab === 'facilities') && (
+        {activeTab === 'facilities' && (
           <div id="regional-desk-facilities" className="space-y-6">
             <RegionalInventoryHealthDeck
               totalValue={inventoryMetrics.totalValue}
@@ -262,7 +259,7 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
           </div>
         )}
 
-        {(embedded || activeTab === 'transfers') && (
+        {activeTab === 'transfers' && (
           <section id="regional-desk-transfers">
           <RegionalTransferDesk
             regionCode={regionCode}
@@ -273,7 +270,7 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
           </section>
         )}
 
-        {(embedded || activeTab === 'procurement') && (
+        {activeTab === 'procurement' && (
           <section id="regional-desk-procurement">
           <RegionalProcurementDesk
             currentRegion={currentRegion}
@@ -290,7 +287,7 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
           </section>
         )}
 
-        {(embedded || activeTab === 'workforce') && (
+        {activeTab === 'workforce' && (
           <section id="regional-desk-workforce">
           <RegionalWorkforceDesk
             regionCode={regionCode}
@@ -301,7 +298,7 @@ function RegionalOperationsDetail({ embedded = false }: { embedded?: boolean }) 
           </section>
         )}
 
-        {(embedded || activeTab === 'loss_prevention') && (
+        {activeTab === 'loss_prevention' && (
           <section id="regional-desk-loss_prevention">
           <RegionalLPIncidentDeck
             regionCode={regionCode}

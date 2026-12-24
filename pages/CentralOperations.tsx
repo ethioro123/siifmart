@@ -24,6 +24,7 @@ import { RegionalCommandSection } from '../components/dashboard/sections/Regiona
 import { CatalogGovernanceSection } from '../components/dashboard/sections/CatalogGovernanceSection';
 import { CentralOperationsHeader } from '../components/dashboard/CentralOperationsHeader';
 import { CentralOpsExecutiveDeck } from '../components/dashboard/CentralOpsExecutiveDeck';
+import { SalesTrendPanel } from '../components/dashboard/shared/SalesTrendPanel';
 import { SitePerformance, CentralOpsViewMode, FacilityScope } from '../components/dashboard/types';
 
 import { Download, Activity } from 'lucide-react';
@@ -49,7 +50,6 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
     const currencySymbol = countryProfile.currencySymbol || 'ETB';
 
     // Interactive View Modes & Facility Scoping
-    const [telemetryOpen, setTelemetryOpen] = useState(false);
     const [viewMode, setViewMode] = useState<CentralOpsViewMode>('executive');
     const [facilityScope, setFacilityScope] = useState<FacilityScope>('all');
 
@@ -58,7 +58,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
         queryKey: ['systemLogs', 'centralOperations', activeCountry],
         queryFn: () => systemLogsService.getAll(undefined, 25, activeCountry),
         staleTime: 1000 * 60 * 10,
-        enabled: telemetryOpen || viewMode === 'telemetry' || viewMode === 'all',
+        enabled: viewMode === 'telemetry' || viewMode === 'all',
     });
     const systemLogs = fetchedLogs || contextLogs || [];
 
@@ -267,7 +267,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
             <SystemTicker />
 
             {/* Fiscal Year Deck (Condition: Year View & Financial/All Mode) */}
-            {(dateRange === 'This Year' || dateRange === 'Last Year') && (embedded || viewMode === 'financial' || viewMode === 'all') && (
+            {(dateRange === 'This Year' || dateRange === 'Last Year') && (viewMode === 'financial' || viewMode === 'all') && (
                 <div className="mb-6">
                     <FiscalYearDeck
                         year={dateRange === 'Last Year' ? new Date().getFullYear() - 1 : new Date().getFullYear()}
@@ -283,46 +283,51 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
             )}
 
             {/* --- DOMAIN ROUTING VIEWS --- */}
-            {(embedded || viewMode === 'executive') && (
-                <CentralOpsExecutiveDeck
-                    metrics={metrics}
-                    currencySymbol={currencySymbol}
-                    sitePerformance={sitePerformance}
-                    revenueBySiteData={revenueBySiteData}
-                    topProducts={topProducts}
-                    allProducts={allProducts || []}
-                    accentColor={accentColor}
-                    chartGridColor={chartGridColor}
-                    chartAxisColor={chartAxisColor}
-                    tooltipBg={tooltipBg}
-                    tooltipBorder={tooltipBorder}
-                    tooltipText={tooltipText}
-                    dateRange={dateRange}
-                    inventoryValue={inventoryValue}
-                    pendingEscalatedPOCount={pendingEscalatedPOCount}
-                    interRegionTransfersCount={interRegionTransfersCount}
-                />
+            {viewMode === 'executive' && (
+                <div className="space-y-6">
+                    <SalesTrendPanel sales={filteredSales} currencySymbol={currencySymbol} dateRange={dateRange} />
+                    <CentralOpsExecutiveDeck
+                        metrics={metrics}
+                        currencySymbol={currencySymbol}
+                        sitePerformance={sitePerformance}
+                        revenueBySiteData={revenueBySiteData}
+                        topProducts={topProducts}
+                        allProducts={allProducts || []}
+                        accentColor={accentColor}
+                        chartGridColor={chartGridColor}
+                        chartAxisColor={chartAxisColor}
+                        tooltipBg={tooltipBg}
+                        tooltipBorder={tooltipBorder}
+                        tooltipText={tooltipText}
+                        dateRange={dateRange}
+                        inventoryValue={inventoryValue}
+                        pendingEscalatedPOCount={pendingEscalatedPOCount}
+                        interRegionTransfersCount={interRegionTransfersCount}
+                    />
+                </div>
             )}
 
-            {(embedded || viewMode === 'financial') && (
-                <FinancialSection
-                    metrics={metrics}
-                    revenueBySiteData={revenueBySiteData}
-                    revenueByCategory={revenueByCategory}
-                    accentColor={accentColor}
-                    chartGridColor={chartGridColor}
-                    chartAxisColor={chartAxisColor}
-                    tooltipBg={tooltipBg}
-                    tooltipBorder={tooltipBorder}
-                    tooltipText={tooltipText}
-                    currencySymbol={currencySymbol}
-                    dateRange={dateRange}
-                    inventoryValue={inventoryValue}
-                    embedded={embedded}
-                />
+            {viewMode === 'financial' && (
+                <div className="space-y-6">
+                    <SalesTrendPanel sales={filteredSales} currencySymbol={currencySymbol} dateRange={dateRange} />
+                    <FinancialSection
+                        metrics={metrics}
+                        revenueBySiteData={revenueBySiteData}
+                        revenueByCategory={revenueByCategory}
+                        accentColor={accentColor}
+                        chartGridColor={chartGridColor}
+                        chartAxisColor={chartAxisColor}
+                        tooltipBg={tooltipBg}
+                        tooltipBorder={tooltipBorder}
+                        tooltipText={tooltipText}
+                        currencySymbol={currencySymbol}
+                        dateRange={dateRange}
+                        inventoryValue={inventoryValue}
+                    />
+                </div>
             )}
 
-            {(embedded || viewMode === 'inventory') && (
+            {viewMode === 'inventory' && (
                 <InventorySection
                     metrics={metrics}
                     activeAlerts={activeAlerts}
@@ -333,11 +338,10 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                     tooltipText={tooltipText}
                     currencySymbol={currencySymbol}
                     navigate={navigate}
-                    embedded={embedded}
                 />
             )}
 
-            {(embedded || viewMode === 'network') && (
+            {viewMode === 'network' && (
                 <div className="space-y-8">
                     <NetworkSection
                         metrics={metrics}
@@ -353,7 +357,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                 </div>
             )}
 
-            {(embedded || viewMode === 'team') && (
+            {viewMode === 'team' && (
                 <CentralOpsTeamSection
                     employees={employees}
                     sites={scopedSites}
@@ -362,7 +366,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                 />
             )}
 
-            {(embedded || viewMode === 'regional') && (
+            {viewMode === 'regional' && (
                 <RegionalCommandSection
                     regions={regions}
                     sites={sites}
@@ -375,14 +379,13 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                 />
             )}
 
-            {(embedded || viewMode === 'catalog') && (
+            {viewMode === 'catalog' && (
                 <CatalogGovernanceSection
                     activeCountry={activeCountry}
                     currencySymbol={currencySymbol}
                 />
             )}
 
-            {embedded ? <details onToggle={event=>setTelemetryOpen(event.currentTarget.open)}><summary className="min-h-11 cursor-pointer py-3 text-lg font-semibold">Audit activity</summary>{telemetryOpen&&<TelemetrySection systemLogs={systemLogs} activeCountry={activeCountry}/>}</details> : <>
             {viewMode === 'telemetry' && (
                 <TelemetrySection
                     systemLogs={systemLogs}
@@ -390,10 +393,9 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                 />
             )}
 
-            </>}
-
             {viewMode === 'all' && (
                 <div className="space-y-12">
+                    <SalesTrendPanel sales={filteredSales} currencySymbol={currencySymbol} dateRange={dateRange} />
                     <CentralOpsTeamSection
                         employees={employees}
                         sites={scopedSites}

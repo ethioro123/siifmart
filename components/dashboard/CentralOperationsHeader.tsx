@@ -52,7 +52,60 @@ export const CentralOperationsHeader: React.FC<CentralOperationsHeaderProps> = (
         { id: 'all', label: 'All Modules', icon: Eye }
     ];
 
-    if (embedded) return <section className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-lg font-semibold">Performance and operations</h2><p className="mt-1 text-sm text-[var(--theme-text-secondary)]">{countryProfile.name} · {filteredSitesCount} facilities · selected-period analytics</p></div><div className="flex flex-wrap gap-3"><DateRangeSelector value={dateRange} onChange={onDateRangeChange}/><label className="sr-only" htmlFor="analytics-facility-type">Facility type</label><select id="analytics-facility-type" value={facilityScope} onChange={event=>onFacilityScopeChange(event.target.value as FacilityScope)} className="min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] px-3 text-sm"><option value="all">All facilities</option><option value="store">Stores</option><option value="warehouse">Warehouses</option></select></div></section>;
+    if (embedded) {
+        return (
+            <section className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 className="text-lg font-semibold">Performance and operations</h2>
+                        <p className="mt-1 text-sm text-[var(--theme-text-secondary)]">
+                            {countryProfile.name} · {filteredSitesCount} facilities · selected-period analytics
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                        <DateRangeSelector value={dateRange} onChange={onDateRangeChange} />
+                        <label className="sr-only" htmlFor="analytics-facility-type">Facility type</label>
+                        <select
+                            id="analytics-facility-type"
+                            value={facilityScope}
+                            onChange={event => onFacilityScopeChange(event.target.value as FacilityScope)}
+                            className="min-h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] px-3 text-sm"
+                        >
+                            <option value="all">All facilities</option>
+                            <option value="store">Stores</option>
+                            <option value="warehouse">Warehouses</option>
+                        </select>
+                    </div>
+                </div>
+                <div
+                    role="group"
+                    aria-label="Performance and operations views"
+                    className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-1.5 custom-scrollbar"
+                >
+                    {navTabs.map((tab) => {
+                        const Icon = tab.icon;
+                        const isActive = viewMode === tab.id;
+                        return (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => onViewModeChange(tab.id)}
+                                aria-pressed={isActive}
+                                className={`min-h-11 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
+                                    isActive
+                                        ? 'bg-[var(--theme-accent-muted)] text-[var(--theme-text-primary)] font-bold border border-[var(--theme-accent)]'
+                                        : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)]'
+                                }`}
+                            >
+                                <Icon size={14} aria-hidden="true" />
+                                <span>{tab.label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </section>
+        );
+    }
     return (
         <div className="space-y-4 mb-6">
             <DashboardHeader title={DASHBOARD_NAMES.executive} description={`${countryProfile.name} · ${filteredSitesCount} of ${totalSitesCount} facilities in view`} actions={<><DateRangeSelector value={dateRange} onChange={onDateRangeChange} className="w-full sm:w-auto" /><div className="hidden sm:block"><CyberClock country={activeCountry} /></div></>} />

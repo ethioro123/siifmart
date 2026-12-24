@@ -2,16 +2,90 @@ import React from 'react';
 import { ChartExplorer, type ChartDataset } from './ChartExplorer';
 import type { useDashboardData } from '../../../hooks/useDashboardData';
 import { hasPermission } from '../../../utils/permissions';
-export function DashboardCharts({ data, currency }: {data:ReturnType<typeof useDashboardData>;currency:string}) {
-    const {rows,territory,territorial,countryWide,user}=data;
-    const categories=territorial?(countryWide?territory.regionalSummaries.map(item=>({name:item.region.name,rows:item.rows})):territory.sites.map(site=>({name:site.name,rows:rows.filter(row=>row.site_id===site.id)}))):[];
-    const compare=(id:string,label:string,key:'today_sales_total'|'staff_count'|'pending_receives'|'low_stock_count',unit?:string):ChartDataset=>({id,label,unit,values:categories.map(item=>({name:item.name,value:item.rows.reduce((sum,row)=>sum+row[key],0)}))});
-    const sum=(key:'optimal_stock_count'|'low_stock_count'|'out_of_stock_count'|'pending_picks'|'in_progress_packs'|'pending_receives')=>rows.reduce((total,row)=>total+row[key],0);
-    const datasets:ChartDataset[]=[
-        {id:'inventory',label:'Inventory health',values:[{name:'Optimal stock',value:sum('optimal_stock_count')},{name:'Low stock',value:sum('low_stock_count')},{name:'Out of stock',value:sum('out_of_stock_count')}]},
-        {id:'work',label:'Active work queues',values:[{name:'Picking',value:sum('pending_picks')},{name:'Packing',value:sum('in_progress_packs')},{name:'Receiving',value:sum('pending_receives')}]},
+import { summarizeOperatingRows } from '../../../utils/dashboardAnalytics';
+
+export function DashboardCharts({
+    data,
+    currency,
+}: {
+    data: ReturnType<typeof useDashboardData>;
+    currency: string;
+}) {
+    const { rows, territory, territorial, countryWide, user } = data;
+    const summary = summarizeOperatingRows(rows);
+    const categories = territorial
+        ? countryWide
+            ? territory.regionalSummaries.map(item => ({
+                  name: item.region.name,
+                  rollup: summarizeOperatingRows(item.rows),
+              }))
+            : territory.sites.map(site => ({
+                  name: site.name,
+                  rollup: summarizeOperatingRows(rows.filter(row => row.site_id === site.id)),
+              }))
+        : [];
+
+    const byCategory = (
+        id: string,
+        label: string,
+        pick: (rollup: ReturnType<typeof summarizeOperatingRows>) => number,
+        unit?: string
+    ): ChartDataset => ({
+        id,
+        label,
+        unit,
+        values: categories.map(item => ({ name: item.name, value: pick(item.rollup) })),
+    });
+
+    const datasets: ChartDataset[] = [
+        {
+            id: 'inventory',
+            label: 'Inventory health',
+            values: [
+                { name: 'Optimal stock', value: summary.optimalStock },
+                { name: 'Low stock', value: summary.lowStock },
+                { name: 'Out of stock', value: summary.outOfStock },
+            ],
+        },
+        {
+            id: 'work',
+            label: 'Active work queues',
+            values: [
+                { name: 'Picking', value: summary.pendingPicks },
+                { name: 'Packing', value: summary.inProgressPacks },
+                { name: 'Receiving', value: summary.pendingReceives },
+            ],
+        },
     ];
-    if(territorial)datasets.unshift(compare('staff','People by location','staff_count'),compare('receiving','Receiving by location','pending_receives'),compare('stock','Low stock by location','low_stock_count'));
-    if(territorial&&hasPermission(user?.role,'VIEW_REVENUE'))datasets.unshift(compare('sales','Today sales by location','today_sales_total',currency));
-    return <ChartExplorer title="Operating picture" description="Explore observed values for your authorised scope. Region, facility and queue comparisons are categories, not a historical timeline." datasets={datasets} />;
+
+    if (territorial) {
+        const locationLabel = countryWide ? 'region' : 'location';
+        datasets.unshift(
+            byCategory('stockHealth', `Inventory health by ${locationLabel}`, r => r.stockHealthPct ?? 0, '%'),
+            byCategory('backlog', `Fulfilment backlog by ${locationLabel}`, r => r.totalBacklog),
+            byCategory('receiving', `Receiving by ${locationLabel}`, r => r.pendingReceives),
+            byCategory('stock', `Low stock by ${locationLabel}`, r => r.lowStock),
+            byCategory('stockouts', `Out of stock by ${locationLabel}`, r => r.outOfStock),
+            byCategory('variances', `Cash variances by ${locationLabel}`, r => r.varianceShiftCount),
+            byCategory('staff', `People by ${locationLabel}`, r => r.staffCount)
+        );
+    }
+
+    if (territorial && hasPermission(user?.role, 'VIEW_REVENUE')) {
+        const locationLabel = countryWide ? 'region' : 'location';
+        datasets.unshift(
+            byCategory('sales', `Today sales by ${locationLabel}`, r => r.todaySales, currency),
+            byCategory('monthSales', `Month sales by ${locationLabel}`, r => r.monthlySales, currency),
+            byCategory('poSpend', `Monthly PO spend by ${locationLabel}`, r => r.monthlyPoSpend, currency),
+            byCategory('inventoryValue', `Inventory value by ${locationLabel}`, r => r.inventoryValue, currency)
+        );
+    }
+
+    return (
+        <ChartExplorer
+            title="Operating picture"
+            description="Explore observed values for your authorised scope. Region, facility and queue comparisons are categories, not a historical timeline."
+            datasets={datasets}
+        />
+    );
 }
