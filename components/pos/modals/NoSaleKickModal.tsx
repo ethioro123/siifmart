@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
+import { ShieldAlert } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import { useStore } from '../../../contexts/CentralStore';
 import { useData } from '../../../contexts/DataContext';
+import type { OverrideReasonCode } from '../../../types/pos-zero-trust';
 import Modal from '../../Modal';
-import PinPad from '../PinPad';
-import { matchStaffPin } from '../../../utils/employeeIdGenerator';
-import { posOverridesService } from '../../../services/pos-overrides.service';
-import { OverrideReasonCode } from '../../../types/pos-zero-trust';
-import { audioFeedback } from '../../../utils/audioFeedback';
-import { KeyRound, ShieldAlert, CheckCircle2, Loader2 } from 'lucide-react';
+import { SupervisorApprovalForm } from './SupervisorApprovalForm';
 
 interface NoSaleKickModalProps {
     isOpen: boolean;
@@ -17,66 +13,8 @@ interface NoSaleKickModalProps {
 
 export const NoSaleKickModal: React.FC<NoSaleKickModalProps> = ({ isOpen, onClose }) => {
     const { t } = useLanguage();
-    const { user } = useStore();
-    const { activeSite, employees, addNotification, effectiveCountry } = useData();
-
+    const { activeSite } = useData();
     const [reasonCode, setReasonCode] = useState<OverrideReasonCode>('change_making');
-    const [reasonDetails, setReasonDetails] = useState('');
-    const [supervisorPin, setSupervisorPin] = useState('');
-    const [pinError, setPinError] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-
-    const handleConfirmKick = async () => {
-        if (!user) return;
-        const enteredPin = supervisorPin.trim();
-
-        const supervisors = (employees || []).filter(e =>
-            ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_finance_director', 'regional_operations_manager', 'store_manager', 'assistant_store_manager', 'shift_supervisor'].includes(e.role?.toLowerCase() || '')
-        );
-
-        const authorizedSupervisor = supervisors.find(s => s.code?.trim() && matchStaffPin(s.code.trim(), enteredPin));
-
-        if (!authorizedSupervisor) {
-            setPinError('Invalid Supervisor PIN. An authorized manager must sign off on opening the drawer without a sale.');
-            setSupervisorPin('');
-            return;
-        }
-
-        // 4-Eyes Check
-        if (authorizedSupervisor.id === user.id || (user.code && authorizedSupervisor.code === user.code)) {
-            setPinError('4-Eyes Violation: Cashier cannot self-authorize a no-sale drawer kick.');
-            setSupervisorPin('');
-            return;
-        }
-
-        setIsSubmitting(true);
-        try {
-            await posOverridesService.logOverride({
-                country_code: activeSite?.country || effectiveCountry || 'ET',
-                site_id: activeSite?.id || 'SITE-001',
-                cashier: { id: user.id, name: user.name, code: user.code },
-                supervisor: { id: authorizedSupervisor.id, name: authorizedSupervisor.name, role: authorizedSupervisor.role, code: authorizedSupervisor.code },
-                override_type: 'no_sale_drawer_kick',
-                reason_code: reasonCode,
-                reason_details: reasonDetails || 'Manual cash drawer kick without sale'
-            });
-
-            // Auto-kick drawer via Electron API
-            if (typeof window !== 'undefined' && window.electronAPI?.isElectron) {
-                window.electronAPI.openCashDrawer().catch(() => {});
-            }
-
-            audioFeedback.playScanSuccess();
-            addNotification('info', `No-Sale Drawer Kick Authorized by ${authorizedSupervisor.name}`);
-            onClose();
-            setSupervisorPin('');
-            setPinError('');
-        } catch (err: any) {
-            setPinError(err.message || 'Failed to authorize drawer kick.');
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
 
     return (
         <Modal
@@ -99,11 +37,13 @@ export const NoSaleKickModal: React.FC<NoSaleKickModalProps> = ({ isOpen, onClos
                     </div>
                 </div>
 
+                {isOpen && <SupervisorApprovalForm siteId={activeSite?.id} type="no_sale_drawer_kick"
+                    reason={reasonCode} submitLabel={t('pos.authorizeDrawerKick')} onCancel={onClose} onApproved={onClose}>
                 <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[var(--theme-text-secondary)]">
+                    <label htmlFor="drawer-approval-reason" className="text-xs font-bold text-[var(--theme-text-secondary)]">
                         {t('pos.operationalReason')}
                     </label>
-                    <select
+                    <select id="drawer-approval-reason"
                         value={reasonCode}
                         onChange={(e) => setReasonCode(e.target.value as OverrideReasonCode)}
                         className="w-full px-3 py-2.5 bg-[var(--theme-input-bg)] border border-[var(--theme-input-border)] rounded-xl text-xs text-[var(--theme-input-text)] font-semibold outline-none focus:border-[var(--theme-border-focus)] transition-colors"
@@ -115,35 +55,7 @@ export const NoSaleKickModal: React.FC<NoSaleKickModalProps> = ({ isOpen, onClos
                     </select>
                 </div>
 
-                {pinError && (
-                    <div className="p-3 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] text-[var(--theme-status-danger-text)] text-xs font-bold text-center rounded-xl">
-                        {pinError}
-                    </div>
-                )}
-
-                <div className="flex flex-col items-center">
-                    <p className="text-xs text-[var(--theme-text-secondary)] font-bold mb-2">{t('pos.supervisorEnterPin')}</p>
-                    <PinPad pin={supervisorPin} setPin={setSupervisorPin} onEnter={handleConfirmKick} />
-                </div>
-
-                <div className="flex gap-3">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="flex-1 min-h-11 py-3 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl font-bold text-xs cursor-pointer transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
-                    >
-                        {t('common.cancel')}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleConfirmKick}
-                        disabled={supervisorPin.length < 4 || isSubmitting}
-                        className="flex-2 min-h-11 py-3 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
-                    >
-                        {isSubmitting ? <Loader2 className="animate-spin" size={16} /> : <KeyRound size={16} />}
-                        {t('pos.authorizeDrawerKick')}
-                    </button>
-                </div>
+                </SupervisorApprovalForm>}
             </div>
         </Modal>
     );

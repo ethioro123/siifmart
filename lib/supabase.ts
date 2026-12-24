@@ -50,6 +50,15 @@ export const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '', {
     }
 });
 
+export const createIsolatedAuthClient = () => createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+        storageKey: `siifmart-supervisor-${crypto.randomUUID()}`
+    }
+});
+
 // Helper to check if Supabase is configured
 export const isSupabaseConfigured = (): boolean => {
     return !!(rawSupabaseUrl && supabaseAnonKey);

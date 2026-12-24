@@ -1,9 +1,10 @@
+import { openAuthorizedCashDrawer } from './authorizedDrawer';
 import { app, BrowserWindow, ipcMain, nativeImage, shell } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { setupAppMenu } from './menu';
-import { getSystemPrinters, printHtmlDirect, openCashDrawer, ElectronPrintOptions } from './printer';
+import { getSystemPrinters, printHtmlDirect, ElectronPrintOptions } from './printer';
 import {
     setupAutoUpdater,
     checkForDesktopUpdates,
@@ -206,8 +207,11 @@ ipcMain.handle('printer:print-direct', async (_event, { html, options }: { html:
     return printHtmlDirect(html, options);
 });
 
-ipcMain.handle('printer:open-cash-drawer', async (_event, printerName?: string) => {
-    return openCashDrawer(printerName);
+ipcMain.handle('printer:open-authorized-cash-drawer', async (event, id: unknown, type: unknown, token: unknown) => {
+    if (event.sender !== mainWindow?.webContents || event.senderFrame !== event.sender.mainFrame) {
+        return { success: false, error: 'Drawer authorization was not confirmed' };
+    }
+    return openAuthorizedCashDrawer(id, type, token);
 });
 
 ipcMain.on('app:beep', () => {

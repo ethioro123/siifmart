@@ -217,7 +217,6 @@ export interface POSContextType {
     handleConfirmPrint: () => void;
     handleEmailReceipt: () => void;
     handleConfirmEmailReceipt: () => void;
-    handleOpenDrawer: () => void;
     handleReprintLast: () => void;
     handleConfirmReceiving: () => Promise<void>;
     handleSelectTransferForReceiving: (transferId: string) => void;
@@ -228,7 +227,7 @@ export interface POSContextType {
     handleSubmitShift: () => Promise<void>;
     handleSearchForReturn: () => void;
     updateReturnConfig: (itemId: string, field: string, value: any) => void;
-    handleProcessReturn: (refundMethod?: string, customerPhone?: string, hqOtp?: string) => Promise<void>;
+    handleProcessReturn: (refundMethod?: string, customerPhone?: string) => Promise<void>;
     handleSearchKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => Promise<void>;
     handleSelectCustomer: (customer: Customer) => void;
     getCustomerHistory: (customerId: string) => SaleRecord[];

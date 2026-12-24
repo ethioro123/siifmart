@@ -4,13 +4,15 @@ import { posOverridesService } from '../../services/pos-overrides.service';
 import { SOVEREIGN_CASH_POLICIES } from '../../types/pos-zero-trust';
 import { supabase } from '../../lib/supabase';
 
-// Mock Supabase
+const supervisor = vi.hoisted(() => ({ auth: { signInWithPassword: vi.fn(), signOut: vi.fn() }, rpc: vi.fn() }));
+
 vi.mock('../../lib/supabase', () => {
     const mockFrom = vi.fn();
     return {
         supabase: {
             from: mockFrom, rpc: vi.fn()
         },
+        createIsolatedAuthClient: () => supervisor,
         isSupabaseConfigured: () => true
     };
 });
@@ -96,37 +98,34 @@ describe('Zero-Trust POS & Cash Governance Suite', () => {
     });
 
     describe('Supervisory Overrides & Velocity Service (Rule 18)', () => {
-        it('blocks override when cashier and supervisor are the same person', async () => {
-            await expect(
-                posOverridesService.logOverride({
-                    country_code: 'ET',
-                    site_id: 'SITE-001',
-                    cashier: { id: 'EMP-001', name: 'Cashier Staff', code: '1111' },
-                    supervisor: { id: 'EMP-001', name: 'Manager Self', role: 'store_manager', code: '1111' },
-                    override_type: 'cart_void',
-                    reason_code: 'customer_walkout'
-                })
-            ).rejects.toThrow(/4-Eyes Violation/i);
+        const credentials = {
+            siteId: 'site-1', type: 'cart_void', reason: 'customer_walkout',
+            email: 'manager@example.invalid', password: 'test-password'
+        } as const;
+
+        it('requires confirmed authorization from the separate supervisor client', async () => {
+            vi.mocked(supabase.rpc).mockResolvedValueOnce({ data: 'approval', error: null } as never);
+            supervisor.auth.signInWithPassword.mockResolvedValue({ data: { session: {} }, error: null });
+            supervisor.auth.signOut.mockResolvedValue({ error: null });
+            supervisor.rpc.mockResolvedValue({ data: 'approval', error: null });
+
+            await expect(posOverridesService.authorize(credentials)).resolves.toBe('approval');
+            expect(supervisor.rpc).toHaveBeenCalledWith('approve_pos_supervisor_request', { p_request: 'approval' });
+            expect(supervisor.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+            expect(supabase.from).not.toHaveBeenCalled();
         });
 
-        it('records supervisory override with reason code and manager role', async () => {
-            const mockInsert = vi.fn().mockResolvedValue({ error: null });
-            (supabase.from as any).mockReturnValue({ insert: mockInsert });
+        it('fails closed when the server denies approval or redemption', async () => {
+            vi.mocked(supabase.rpc)
+                .mockResolvedValueOnce({ data: 'approval', error: null } as never)
+                .mockResolvedValueOnce({ data: false, error: null } as never);
+            supervisor.auth.signInWithPassword.mockResolvedValue({ data: { session: {} }, error: null });
+            supervisor.auth.signOut.mockResolvedValue({ error: null });
+            supervisor.rpc.mockResolvedValue({ data: null, error: { code: '42501' } });
 
-            const record = await posOverridesService.logOverride({
-                country_code: 'ET',
-                site_id: 'SITE-001',
-                cashier: { id: 'EMP-001', name: 'Cashier Staff', code: '1111' },
-                supervisor: { id: 'EMP-002', name: 'Manager Authorized', role: 'store_manager', code: '2222' },
-                override_type: 'cart_void',
-                reason_code: 'customer_walkout',
-                original_value: 3500
-            });
-
-            expect(record.override_type).toBe('cart_void');
-            expect(record.reason_code).toBe('customer_walkout');
-            expect(record.supervisor_id).toBe('EMP-002');
-            expect(mockInsert).toHaveBeenCalled();
+            await expect(posOverridesService.authorize(credentials)).rejects.toThrow('POS approval failed');
+            await expect(posOverridesService.consumeVoid('approval')).rejects.toThrow('POS approval was not redeemed');
+            expect(supabase.from).not.toHaveBeenCalled();
         });
 
         it('correctly calculates override velocity and flags excessive overrides (> 3.0%)', async () => {

@@ -8,7 +8,6 @@ export interface UseElectronReturn {
     isLoadingPrinters: boolean;
     fetchPrinters: () => Promise<PrinterInfo[]>;
     printDirect: (html: string, options?: PrintOptions) => Promise<{ success: boolean; error?: string }>;
-    openCashDrawer: (printerName?: string) => Promise<{ success: boolean; error?: string }>;
     beep: (type?: 'success' | 'warning' | 'error') => void;
     toggleFullscreen: () => Promise<boolean>;
     minimize: () => void;
@@ -78,13 +77,6 @@ export function useElectron(): UseElectronReturn {
         }
     }, [isElectron]);
 
-    const openCashDrawer = useCallback(async (printerName?: string): Promise<{ success: boolean; error?: string }> => {
-        if (isElectron && window.electronAPI) {
-            return window.electronAPI.openCashDrawer(printerName);
-        }
-        return { success: false, error: 'Cash drawer trigger requires Electron desktop environment' };
-    }, [isElectron]);
-
     const beep = useCallback((type: 'success' | 'warning' | 'error' = 'success') => {
         if (isElectron && window.electronAPI) {
             window.electronAPI.beep(type);
@@ -138,7 +130,6 @@ export function useElectron(): UseElectronReturn {
         isLoadingPrinters,
         fetchPrinters,
         printDirect,
-        openCashDrawer,
         beep,
         toggleFullscreen,
         minimize,

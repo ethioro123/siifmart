@@ -75,7 +75,7 @@ export const usePOSReturnActions = ({
         }));
     }, [setReturnConfig]);
 
-    const handleProcessReturn = React.useCallback(async (refundMethod: string = 'STORE_CREDIT', customerPhone: string = '', hqOtp?: string) => {
+    const handleProcessReturn = React.useCallback(async (refundMethod: string = 'STORE_CREDIT', customerPhone: string = '') => {
         if (!foundSaleForReturn||returnLock.current) return;
         returnLock.current=true;
         try{
@@ -101,12 +101,9 @@ export const usePOSReturnActions = ({
         });
         refundTotal = Math.round(refundTotal * 100) / 100;
         if (returnItems.length > 0) {
-            const trimmedOtp = hqOtp?.trim() || '';
             const options: ReturnSubmissionOptions = {
                 refundMethod: refundMethod as RefundTenderMethod,
-                customerPhone: customerPhone?.trim() || undefined,
-                hqOtpVerified: refundMethod === 'CASH' && trimmedOtp.length === 6,
-                supervisorVerified: refundMethod !== 'CASH' && trimmedOtp.length >= 4
+                customerPhone: customerPhone?.trim() || undefined
             };
             await processReturn(foundSaleForReturn.id, returnItems, refundTotal, user?.name || 'System', options);
             addNotification('success',t('warehouse.returnPendingSaved'));

@@ -1,3 +1,4 @@
+import { expectCashReceiptDrawer, openDrawerForPostedCashReceipt } from '../../services/pos-drawer.service';
 import { movementIntegrity } from '../../utils/translations/warehouse/movementIntegrity';
 import { useCallback, useRef } from 'react';
 import type {
@@ -53,7 +54,8 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
         receiptNumber?: string,
         roundedTotal?: number,
         discountCodeId?: string | null,
-        mobileDetails?: {channel?: string; ref?: string; phone?: string; verified?: boolean}
+        mobileDetails?: {channel?: string; ref?: string; phone?: string; verified?: boolean},
+        shiftId?: string
     ): Promise<{ saleId: string; receiptNumber: string; offlineReceiptNumber?: string; pointsResult?: any }> => {
         try {
             const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -112,6 +114,7 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
                 amountTendered: tendered,
                 change,
                 cashierName: user,
+                shiftId,
                 type,
                 discountCodeId: discountCodeId || null,
                 pointsRedeemed: pointsRedeemed || 0,
@@ -122,6 +125,7 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
             };
 
             await posDB.saveSale(saleRecord);
+            if (method === 'Cash' && type === 'In-Store') expectCashReceiptDrawer(saleId);
             const queued = await localJournal.enqueueSale({
                 ...saleRecord,
                 pointsRedeemed: pointsRedeemed || 0,
@@ -135,6 +139,7 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
                 const persistedSale = await salesService.create(saleRecord, sanitizedItems, discountCodeId);
                 saleRecord = { ...saleRecord, ...persistedSale, items: sanitizedItems };
                 await posDB.saveSale(saleRecord);
+                openDrawerForPostedCashReceipt(saleId);
             }
             posCheckQueue();
 

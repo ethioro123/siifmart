@@ -236,7 +236,7 @@ export const usePOSCheckoutActions = ({
             const { saleId, receiptNumber, offlineReceiptNumber, pointsResult } = await processSale(
                 cart, selectedPaymentMethod, user?.name || 'Cashier', tendered, change,
                 selectedCustomer?.id, undefined, 'In-Store', taxBreakdown, undefined,
-                total, appliedDiscountCode, mobileDetails
+                total, appliedDiscountCode, mobileDetails, activeShift.id
             );
             if (appliedDiscountCode) {
                 useDiscountCode(appliedDiscountCode);
@@ -269,11 +269,6 @@ export const usePOSCheckoutActions = ({
             if (pointsResult) {
                 setEarnedPointsData(pointsResult);
                 setShowPointsPopup(true);
-            }
-
-            // Electron Desktop: Auto-kick cash drawer on cash payments
-            if (selectedPaymentMethod === 'Cash' && typeof window !== 'undefined' && window.electronAPI?.isElectron) {
-                window.electronAPI.openCashDrawer().catch(() => {});
             }
 
             setIsProcessing(false);
@@ -423,20 +418,6 @@ export const usePOSCheckoutActions = ({
         setIsEmailReceiptModalOpen(false);
     }, [settings, t, emailReceiptAddress, lastSale, setIsEmailReceiptModalOpen]);
 
-    const handleOpenDrawer = React.useCallback(() => {
-        if (typeof window !== 'undefined' && window.electronAPI?.isElectron) {
-            window.electronAPI.openCashDrawer().then(res => {
-                if (res.success) {
-                    addNotification('success', "Cash Drawer Opened");
-                } else {
-                    addNotification('alert', `Drawer pulse sent (${res.error || 'Check printer/drawer cable'})`);
-                }
-            });
-        } else {
-            addNotification('info', "SYSTEM: Trigger sent to Cash Drawer (COM3) [KICK_DRAWER]");
-        }
-    }, [addNotification]);
-
     const handleReprintLast = React.useCallback(() => {
         setIsReprint(true);
         if (lastSale) {
@@ -475,7 +456,6 @@ export const usePOSCheckoutActions = ({
         handleConfirmPrint,
         handleEmailReceipt,
         handleConfirmEmailReceipt,
-        handleOpenDrawer,
         handleReprintLast,
         applyDiscountFromCode,
         handleValidateDiscountCode,

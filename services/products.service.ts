@@ -9,7 +9,6 @@ import {
     cascadeDeleteProduct,
     clearLocationForEmptyProducts,
     deleteGhostPlaceholders,
-    adjustStock,
     updatePriceBySku
 } from './products/products-mutations';
 import { ensureTransferReceiptProduct } from './products/products-transfer-receipt';
@@ -318,5 +317,4 @@ export const productsService = {
     cascadeDelete: cascadeDeleteProduct,
     clearLocationForEmptyProducts,
     deleteGhostPlaceholders,
-    adjustStock
 };

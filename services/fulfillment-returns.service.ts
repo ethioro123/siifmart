@@ -31,7 +31,7 @@ export const fulfillmentReturnsService={
   if(!data?.id||!Array.isArray(data.items))throw new Error('Receipt details were not confirmed');return data;
  },
  async submit(request:string,sale:ReturnSale,lines:ReturnInput[],options?:ReturnSubmissionOptions):Promise<{id:string;status:string;refundAmount:number}>{
-  const hasMeta=Boolean(options?.refundMethod||options?.customerPhone||options?.supervisorVerified||options?.hqOtpVerified);
+  const hasMeta=Boolean(options?.refundMethod||options?.customerPhone);
   const payload=hasMeta
    ?{
      p_request:request,
@@ -41,10 +41,7 @@ export const fulfillmentReturnsService={
      p_lines:lines,
      p_refund_method:options?.refundMethod??null,
      p_customer_phone:options?.customerPhone?.trim()||null,
-     p_dual_control_meta:{
-      supervisorVerified:Boolean(options?.supervisorVerified),
-      hqOtpVerified:Boolean(options?.hqOtpVerified)
-     }
+     p_dual_control_meta:null
     }
    :{p_request:request,p_sale:sale.id,p_site:sale.siteId,p_country:sale.countryCode,p_lines:lines};
   const {data,error}=await supabase.rpc('submit_fulfillment_return',payload);if(error)throw error;

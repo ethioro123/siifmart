@@ -48,7 +48,6 @@ export const POSCartPanel: React.FC = () => {
         handleHoldOrder,
         clearCart,
         setIsReturnModalOpen,
-        handleOpenDrawer,
         handleCloseShift,
         handleReprintLast,
         staleCartPriceChanges,

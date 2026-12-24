@@ -55,8 +55,8 @@ const electronAPI = {
         return ipcRenderer.invoke('printer:print-direct', { html, options });
     },
 
-    openCashDrawer: (printerName?: string): Promise<{ success: boolean; error?: string }> => {
-        return ipcRenderer.invoke('printer:open-cash-drawer', printerName);
+    openAuthorizedCashDrawer: (id: string, type: 'cash_sale' | 'no_sale_drawer_kick', token: string): Promise<{ success: boolean; error?: string }> => {
+        return ipcRenderer.invoke('printer:open-authorized-cash-drawer', id, type, token);
     },
 
     beep: (type: 'success' | 'warning' | 'error' = 'success'): void => {

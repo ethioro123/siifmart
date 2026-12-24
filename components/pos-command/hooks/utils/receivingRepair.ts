@@ -43,7 +43,7 @@ export const repairShipmentInventoryHelper = async ({
 
     try {
         const destSiteId = job.destSiteId || (job as any).dest_site_id || activeSite?.id;
-        let repairCount = 0;
+        let requestCount = 0;
 
         for (const item of items) {
             const received = item.receivedQty || (item as any).quantity || item.expectedQty || item.pickedQty ||
@@ -100,7 +100,6 @@ export const repairShipmentInventoryHelper = async ({
                         productId: templateProduct?.productId || templateProduct?.id
                     } as any);
                     targetId = created?.id;
-                    repairCount++;
                 }
 
                 if (targetId) {
@@ -111,12 +110,13 @@ export const repairShipmentInventoryHelper = async ({
                         `${t('posCommand.startingRepair')}: ${formatJobId(job as any)}`,
                         user?.name || t('posCommand.posRepair')
                     );
+                    requestCount++;
                 }
             }
         }
 
         await refreshData();
-        addNotification('success', `${t('posCommand.repairComplete')} ${repairCount} missing records.`);
+        if (requestCount > 0) addNotification('info', t('posCommand.stockCorrectionRequested'));
     } catch (err: any) {
         logger.error('usePOSReceiving', 'Repair failed:', err);
         addNotification('alert', `${t('posCommand.repairFailed')} ${err.message}`);

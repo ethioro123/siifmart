@@ -1,3 +1,4 @@
+import { posSupervisor } from './posSupervisor';
 import { barcodeResolution } from './barcodeResolution';
 import { counterControl } from './counterControl';
 import { approvalInbox } from './approvalInbox';
@@ -29,7 +30,7 @@ export const pos: TranslationBlock = {
     salesHistoryStockMovements: { en: 'Stock movements', am: 'የክምችት እንቅስቃሴዎች', or: 'Sochiiwwan kuusaa' },
     salesHistoryNoStockMovements: { en: 'No linked stock movements are available for this sale.', am: 'ከዚህ ሽያጭ ጋር የተያያዙ የክምችት እንቅስቃሴዎች አይገኙም።', or: 'Sochiin kuusaa gurgurtaa kanaan walqabatu hin jiru.' },
     salesHistoryUnknownStore: { en: 'Unknown store', am: 'ያልታወቀ መደብር', or: 'Suuqii hin beekamne' },
-    ...manualPayments,
+    ...manualPayments, ...posSupervisor,
     ...barcodeResolution,
     printPreparing: { en: 'Preparing print…', am: 'ህትመት በማዘጋጀት ላይ…', or: 'Maxxansa qopheessaa jira…' },
     printLabelCount: { en: 'Print {count} labels', am: '{count} መለያዎችን አትም', or: 'Asxaawwan {count} maxxansi' },
@@ -132,7 +133,6 @@ export const pos: TranslationBlock = {
     method: { en: 'Method', am: 'ዘዴ', or: 'Akkaataa' },
     digitalCopy: { en: 'Digital Copy', am: 'ዲጂታል ቅጂ', or: 'Kooppii Nagahee' },
     newOrder: { en: 'New Order', am: 'አዲስ ትዕዛዝ', or: 'Gurgurtaa Haaraa' },
-
     // Receipt
     receipt: { en: 'Receipt', am: 'ደረሰኝ', or: 'Nagahee' },
     printReceipt: { en: 'Print Receipt', am: 'ደረሰኝ አትም', or: 'Nagahee Maxxansi' },

@@ -6,9 +6,8 @@
  * Traceability: .agent/RULES.md (Rule 1, Rule 3, Rule 5, Rule 18)
  */
 
-import { supabase } from '../lib/supabase';
-import type { SupervisoryOverrideRecord, OverrideType, OverrideReasonCode } from '../types/pos-zero-trust';
-import { logger } from '../utils/logger';
+import { createIsolatedAuthClient, supabase } from '../lib/supabase';
+import type { SupervisoryOverrideRecord, OverrideReasonCode } from '../types/pos-zero-trust';
 
 export interface OverrideVelocityStats {
     totalOverrides: number;
@@ -22,131 +21,45 @@ export interface OverrideVelocityStats {
 }
 
 class POSOverridesService {
-    private localCache: SupervisoryOverrideRecord[] = [];
-
-    /**
-     * Records a supervisory override with authenticated manager credentials and mandatory reason code.
-     * Enforces Rule 18 and maker-checker validation.
-     */
-    async logOverride(params: {
-        country_code: string;
-        site_id: string;
-        shift_id?: string;
-        cashier: { id: string; name: string; code?: string };
-        supervisor: { id: string; name: string; role: string; code?: string };
-        override_type: OverrideType;
-        reason_code: OverrideReasonCode;
-        reason_details?: string;
-        item_sku?: string;
-        item_name?: string;
-        original_value?: number;
-        override_value?: number;
-        device_id?: string;
-        gps_coordinates?: string;
-    }): Promise<SupervisoryOverrideRecord> {
-        // 1. Dual-Control 4-Eyes Check
-        if (params.cashier.id === params.supervisor.id ||
-            (params.cashier.code && params.cashier.code === params.supervisor.code)) {
-            throw new Error('4-Eyes Violation: Cashier cannot supervise or approve their own override.');
-        }
-
-        const now = new Date().toISOString();
-        const record: SupervisoryOverrideRecord = {
-            id: crypto.randomUUID(),
-            country_code: params.country_code || 'ET',
-            site_id: params.site_id,
-            shift_id: params.shift_id,
-            cashier_id: params.cashier.id,
-            cashier_name: params.cashier.name,
-            supervisor_id: params.supervisor.id,
-            supervisor_name: params.supervisor.name,
-            supervisor_role: params.supervisor.role,
-            override_type: params.override_type,
-            reason_code: params.reason_code,
-            reason_details: params.reason_details,
-            item_sku: params.item_sku,
-            item_name: params.item_name,
-            original_value: params.original_value || 0,
-            override_value: params.override_value || 0,
-            device_id: params.device_id,
-            gps_coordinates: params.gps_coordinates,
-            created_at: now
-        };
-
-        // 2. Persist to Supabase
+    async authorize(params: {
+        siteId: string;
+        type: 'cart_void' | 'no_sale_drawer_kick';
+        reason: OverrideReasonCode;
+        details?: string;
+        value?: number;
+        email: string;
+        password: string;
+    }): Promise<string> {
+        const { data: request, error } = await supabase.rpc('request_pos_supervisor_approval', {
+            p_site: params.siteId, p_type: params.type, p_reason: params.reason,
+            p_details: params.details ?? null, p_value: params.value ?? 0
+        });
+        if (error || typeof request !== 'string') throw new Error('POS approval request failed');
+        const supervisor = createIsolatedAuthClient();
         try {
-            const { error } = await supabase
-                .from('pos_supervisory_overrides')
-                .insert({
-                    id: record.id,
-                    country_code: record.country_code,
-                    site_id: record.site_id,
-                    shift_id: record.shift_id,
-                    cashier_id: record.cashier_id,
-                    cashier_name: record.cashier_name,
-                    supervisor_id: record.supervisor_id,
-                    supervisor_name: record.supervisor_name,
-                    supervisor_role: record.supervisor_role,
-                    override_type: record.override_type,
-                    reason_code: record.reason_code,
-                    reason_details: record.reason_details,
-                    item_sku: record.item_sku,
-                    item_name: record.item_name,
-                    original_value: record.original_value,
-                    override_value: record.override_value,
-                    device_id: record.device_id,
-                    gps_coordinates: record.gps_coordinates,
-                    created_at: record.created_at
-                });
-
-            if (error) {
-                logger.warn('posOverridesService', 'Remote insert failed, using local cache:', { error: error.message });
-                this.localCache.unshift(record);
-            }
-        } catch (err) {
-            logger.warn('posOverridesService', 'Offline fallback during override insert:', { error: String(err) });
-            this.localCache.unshift(record);
+            const result = await supervisor.auth.signInWithPassword({ email: params.email, password: params.password });
+            if (result.error || !result.data.session) throw new Error('Supervisor authentication failed');
+            const approval = await supervisor.rpc('approve_pos_supervisor_request', { p_request: request });
+            if (approval.error || approval.data !== request) throw new Error('POS approval failed');
+            return request;
+        } finally {
+            await supervisor.auth.signOut({ scope: 'local' }).catch(() => {});
         }
-
-        // 3. Tamper-Proof Audit Logging into system_logs
-        try {
-            const { systemLogsService } = await import('./supabase.service');
-            await systemLogsService.create({
-                module: 'SUPERVISORY_OVERRIDE_AUDIT',
-                action: `OVERRIDE_${record.override_type.toUpperCase()}`,
-                user_name: `${record.supervisor_name} (${record.supervisor_role})`,
-                details: `Supervisory override granted for Cashier ${record.cashier_name}. Type: ${record.override_type}, Reason: ${record.reason_code}. Details: ${record.reason_details || 'N/A'}. GPS: ${record.gps_coordinates || 'N/A'}`
-            });
-        } catch {
-            // Non-blocking log
-        }
-
-        return record;
     }
 
-    /**
-     * Retrieve recent supervisory overrides for a site
-     */
-    async getRecentOverrides(siteId: string, limit: number = 50): Promise<SupervisoryOverrideRecord[]> {
-        try {
-            let query = supabase
-                .from('pos_supervisory_overrides')
-                .select('*');
+    async consumeVoid(id: string): Promise<void> {
+        const { data, error } = await supabase.rpc('consume_pos_drawer_or_void', { p_id: id, p_type: 'cart_void' });
+        if (error || data !== true) throw new Error('POS approval was not redeemed');
+    }
 
-            if (siteId && siteId !== 'All') {
-                query = query.eq('site_id', siteId);
-            }
-
-            const { data, error } = await query
-                .order('created_at', { ascending: false })
-                .limit(limit);
-
-            if (error) throw error;
-            if (data && data.length > 0) return data as SupervisoryOverrideRecord[];
-        } catch {
-            // Fallback to local cache
-        }
-        return this.localCache.filter(o => !siteId || siteId === 'All' || o.site_id === siteId);
+    async getRecentOverrides(siteId: string, limit: number = 25): Promise<SupervisoryOverrideRecord[]> {
+        let query = supabase.from('pos_supervisory_overrides').select(
+            'id,country_code,site_id,shift_id,cashier_id,cashier_name,supervisor_id,supervisor_name,supervisor_role,override_type,reason_code,reason_details,item_sku,item_name,original_value,override_value,device_id,gps_coordinates,created_at'
+        );
+        if (siteId && siteId !== 'All') query = query.eq('site_id', siteId);
+        const { data, error } = await query.order('created_at', { ascending: false }).limit(Math.min(500, limit));
+        if (error) throw error;
+        return (data ?? []) as SupervisoryOverrideRecord[];
     }
 
     /**

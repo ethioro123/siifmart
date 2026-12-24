@@ -2,8 +2,7 @@ import { payrollRunsService } from '../../services/payroll-runs.service';
 import { useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ExpenseRecord, Employee, Product, Supplier, SystemLog } from '../../types';
-import { productsService, suppliersService } from '../../services/supabase.service';
-import { supabase } from '../../lib/supabase';
+import { inventoryRequestsService, suppliersService } from '../../services/supabase.service';
 import { logger } from '../../utils/logger';
 
 interface UseFinanceActionsDeps {
@@ -23,8 +22,7 @@ interface UseFinanceActionsDeps {
 export function useFinanceActions(deps: UseFinanceActionsDeps) {
     const {
         activeSiteId, activeSite, products, allProducts, employees,
-        setProducts, setExpenses, setSuppliers,
-        addNotification, logSystemEvent, queries
+        setExpenses, setSuppliers, addNotification, logSystemEvent
     } = deps;
     const queryClient = useQueryClient();
 
@@ -49,54 +47,28 @@ export function useFinanceActions(deps: UseFinanceActionsDeps) {
     }, [activeSite, addNotification, logSystemEvent, queryClient]);
 
     const adjustStock = useCallback(async (productId: string, qty: number, type: 'IN' | 'OUT', reason: string, user: string) => {
-        try {
-            // 1. Optimistic Update
-            setProducts(prev => prev.map(p => {
-                if (p.id === productId) {
-                    const newStock = type === 'IN' ? p.stock + qty : Math.max(0, p.stock - qty);
-                    return { ...p, stock: newStock };
-                }
-                return p;
-            }));
-
-            // 2. Server Update
-            const product = products.find(p => p.id === productId) || allProducts.find(p => p.id === productId);
-
-            if (product) {
-                const newStock = type === 'IN' ? product.stock + qty : Math.max(0, product.stock - qty);
-                await productsService.update(productId, { stock: newStock });
-
-                // 3. Log Movement to DB
-                try {
-                    const dbMovement = {
-                        site_id: product.siteId || product.site_id || activeSiteId || '',
-                        product_id: productId,
-                        product_name: product.name,
-                        type: type === 'IN' ? 'IN' : type === 'OUT' ? 'OUT' : 'ADJUSTMENT',
-                        quantity: qty,
-                        reason: reason,
-                        movement_date: new Date().toISOString(),
-                        performed_by: user
-                    };
-
-                    await supabase.from('stock_movements').insert([dbMovement]);
-                    logger.debug('useFinanceActions', `✅ Stock movement recorded: ${qty} ${type} for ${product.name} (Site: ${dbMovement.site_id})`);
-                } catch (movementError) {
-                    logger.error('useFinanceActions', '❌ Failed to log stock movement to DB:', movementError);
-                }
-            } else {
-                throw new Error('Product not found. Stock adjustment was not saved.');
-            }
-
-            addNotification('success', 'Stock adjusted successfully');
-            logSystemEvent('Adjust Stock', `${type} ${qty} for ${productId}: ${reason}`, user, 'Inventory');
-
-        } catch (error) {
-            logger.error('useFinanceActions', 'Failed to adjust stock:', error);
-            addNotification('alert', 'Failed to adjust stock');
-            queries.refetchAll(['products', 'movements']);
+        const product = products.find(item => item.id === productId) ?? allProducts.find(item => item.id === productId);
+        const siteId = product?.siteId || product?.site_id;
+        if (!product || !siteId) throw new Error('Stock adjustment product was not found');
+        if (!Number.isFinite(qty) || qty <= 0 || reason.trim().length < 3) {
+            throw new Error('Stock adjustment requires a positive quantity and a reason');
         }
-    }, [products, activeSiteId, activeSite, addNotification, logSystemEvent, queries]);
+
+        await inventoryRequestsService.create({
+            productId,
+            productName: product.name,
+            productSku: product.sku,
+            siteId,
+            changeType: 'stock_adjustment',
+            requestedBy: user,
+            requestedAt: new Date().toISOString(),
+            status: 'pending',
+            adjustmentType: type,
+            adjustmentQty: qty,
+            adjustmentReason: reason
+        });
+        await queryClient.invalidateQueries({ queryKey: ['inventory_requests'] });
+    }, [products, allProducts, queryClient]);
 
     const addExpense = useCallback(async (expense: ExpenseRecord) => {
         try {

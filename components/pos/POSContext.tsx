@@ -264,7 +264,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const {
         handleInitiatePayment, handleProcessPayment, handlePrintReceipt,
         handleConfirmPrint, handleEmailReceipt, handleConfirmEmailReceipt,
-        handleOpenDrawer, handleReprintLast, applyDiscountFromCode,
+        handleReprintLast, applyDiscountFromCode,
         handleValidateDiscountCode, handleRemoveDiscount
     } = usePOSCheckoutActions({
         cart, selectedPaymentMethod, setSelectedPaymentMethod, amountTendered, setAmountTendered,
@@ -398,7 +398,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         handleHoldOrder, handleConfirmHoldOrder, handleRecallOrder, handleConfirmOverwriteCart,
         applyDiscountFromCode, handleValidateDiscountCode, handleRemoveDiscount, handleInitiatePayment,
         handleProcessPayment, handlePrintReceipt, handleConfirmPrint, handleEmailReceipt, handleConfirmEmailReceipt,
-        handleOpenDrawer, handleReprintLast, handleConfirmReceiving, handleSelectTransferForReceiving,
+        handleReprintLast, handleConfirmReceiving, handleSelectTransferForReceiving,
         handleUpdateTransferItem, handleConfirmTransferReceiving, handleCloseShift, getShiftSummary,
         handleSubmitShift, handleSearchForReturn, updateReturnConfig, handleProcessReturn, handleSearchKeyDown,
         handleSelectCustomer, getCustomerHistory, getCustomerStats

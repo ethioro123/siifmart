@@ -1,3 +1,4 @@
+import { openDrawerForPostedCashReceipt } from '../services/pos-drawer.service';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { posDB } from '../services/db/pos.db';
 import { localJournal } from '../services/db/localJournal';
@@ -162,6 +163,8 @@ export const usePosSync = (onSyncComplete?: (count: number) => void): UsePosSync
                         if (typeof posDB.updateSale === 'function') {
                             await posDB.updateSale({ ...salePayload, ...persistedSale, items });
                         }
+
+                        openDrawerForPostedCashReceipt(persistedSale.id);
 
                         // Customer points/spending are posted atomically by the sale RPC.
 

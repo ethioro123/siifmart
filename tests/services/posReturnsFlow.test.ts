@@ -108,10 +108,7 @@ describe('POS & Fulfillment Returns flow (Item 2)', () => {
       ],
       p_refund_method: 'TELEBIRR',
       p_customer_phone: '+251911223344',
-      p_dual_control_meta: {
-        supervisorVerified: true,
-        hqOtpVerified: true,
-      },
+      p_dual_control_meta: null,
     });
   });
 
@@ -169,10 +166,7 @@ describe('POS & Fulfillment Returns flow (Item 2)', () => {
       ],
       p_refund_method: 'CASH',
       p_customer_phone: null,
-      p_dual_control_meta: {
-        supervisorVerified: false,
-        hqOtpVerified: true,
-      },
+      p_dual_control_meta: null,
     });
   });
 

@@ -16,6 +16,8 @@ function mapSaleRow(s: any): any {
         method: s.payment_method,
         amountTendered: s.amount_tendered,
         cashierName: s.cashier_name,
+        cashierId: s.cashier_id,
+        shiftId: s.shift_id,
         customerId: s.customer_id,
         receiptNumber: s.receipt_number,
         offlineReceiptNumber: s.offline_receipt_number || undefined,
@@ -53,7 +55,7 @@ export const salesService = {
             ? 'id,site_id,sale_date,status,country_code,sale_items(product_id,product_name,quantity,price,products(sku))'
             : filters?.includeItems
             ? '*, sale_items(*, products(category)), customers!left(*)'
-            : 'id, site_id, customer_id, sale_date, subtotal, tax, total, payment_method, status, amount_tendered, change, cashier_name, receipt_number, offline_receipt_number, fulfillment_status, release_status, country_code, currency, created_at, mobile_payment_channel, mobile_transaction_ref, customer_phone, sale_items(count), customers!left(name)';
+            : 'id, site_id, customer_id, sale_date, subtotal, tax, total, payment_method, status, amount_tendered, change, cashier_name, cashier_id, shift_id, receipt_number, offline_receipt_number, fulfillment_status, release_status, country_code, currency, created_at, mobile_payment_channel, mobile_transaction_ref, customer_phone, sale_items(count), customers!left(name)';
 
         let query = supabase
             .from('sales')
@@ -125,6 +127,7 @@ export const salesService = {
                 manual_payment_verified: (sale as SaleRecord & {manualPaymentVerified?: boolean}).manualPaymentVerified === true,
                 id: sale.id,
                 site_id: sale.siteId,
+                shift_id: sale.shiftId,
                 customer_id: sale.customerId,
                 points_redeemed: sale.pointsRedeemed || 0,
                 payment_method: sale.method,
@@ -192,6 +195,8 @@ export const salesService = {
             amountTendered: result.amount_tendered,
             change: result.change,
             cashierName: result.cashier_name,
+            cashierId: result.cashier_id,
+            shiftId: result.shift_id,
             receiptNumber: result.receipt_number,
             offlineReceiptNumber: result.offline_receipt_number || undefined,
             offline_receipt_number: result.offline_receipt_number || undefined,

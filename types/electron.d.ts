@@ -69,7 +69,7 @@ export interface ElectronAPI {
     onUpdateStatus: (callback: (state: DesktopUpdateStatus) => void) => () => void;
     getPrinters: () => Promise<PrinterInfo[]>;
     printDirect: (html: string, options?: PrintOptions) => Promise<{ success: boolean; error?: string }>;
-    openCashDrawer: (printerName?: string) => Promise<{ success: boolean; error?: string }>;
+    openAuthorizedCashDrawer: (id: string, type: 'cash_sale' | 'no_sale_drawer_kick', token: string) => Promise<{ success: boolean; error?: string }>;
     beep: (type?: 'success' | 'warning' | 'error') => void;
     toggleFullscreen: () => Promise<boolean>;
     minimize: () => void;

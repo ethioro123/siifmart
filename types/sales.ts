@@ -38,6 +38,7 @@ export interface SaleRecord {
   amountTendered?: number;
   change?: number;
   cashierName?: string;
+  shiftId?: string;
   cashierId?: string;
   cashier_id?: string;
   type?: 'In-Store' | 'Delivery' | 'Pickup';

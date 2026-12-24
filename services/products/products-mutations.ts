@@ -1,6 +1,5 @@
 import { supabase } from '../../lib/supabase';
 import type { Product } from '../../types';
-import { stockMovementsService } from '../stock-movements.service';
 import { _mapProduct, _calculateStatus } from './products-helpers';
 import { handleAutoReplenish } from './products-replenish';
 import { logger } from '../../utils/logger';
@@ -389,59 +388,6 @@ export {
     clearLocationForEmptyProducts,
     deleteGhostPlaceholders
 } from './products-cleanup';
-
-export async function adjustStock(
-    productId: string,
-    quantity: number,
-    type: 'IN' | 'OUT' | 'ADJUSTMENT',
-    reason: string = 'Stock Adjustment',
-    user: string = 'System',
-    expiryDate?: string,
-    batchNumber?: string,
-    timestamp?: string
-) {
-    const { data: productData, error: productError } = await supabase
-        .from('products')
-        .select('*')
-        .eq('id', productId)
-        .single();
-
-    if (productError) throw productError;
-    const product = _mapProduct(productData);
-
-    const currentStock = Number(product.stock || 0);
-    const adjustQty = Number(quantity);
-
-    let newStock = currentStock;
-    if (type === 'OUT') {
-        newStock = currentStock - adjustQty;
-    } else {
-        newStock = currentStock + adjustQty;
-    }
-
-    if (isNaN(newStock)) {
-        throw new Error('Stock calculation resulted in NaN');
-    }
-
-    const updates: Partial<Product> = { stock: newStock };
-    if (expiryDate) updates.expiryDate = expiryDate;
-    if (batchNumber) updates.batchNumber = batchNumber;
-
-    const updated = await updateProduct(productId, updates);
-
-    await stockMovementsService.create({
-        site_id: product.siteId,
-        product_id: productId,
-        product_name: product.name,
-        type: type === 'ADJUSTMENT' ? 'IN' : type,
-        quantity: adjustQty,
-        movement_date: timestamp || new Date().toISOString(),
-        performed_by: user,
-        reason: reason || `Stock ${type.toLowerCase()}`
-    } as any);
-
-    return updated;
-}
 
 export async function updatePriceBySku(sku: string, siteId: string, newPrice: number) {
     const roundedPrice = Math.round(Number(newPrice) || 0);

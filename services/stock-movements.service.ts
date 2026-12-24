@@ -68,37 +68,6 @@ export const stockMovementsService = {
         return { data: mappedData, count: count || 0 };
     },
 
-    async create(movement: any) {
-        const payload: Record<string, any> = {
-            site_id: movement.site_id || movement.siteId,
-            product_id: movement.product_id || movement.productId,
-            product_name: movement.product_name || movement.productName,
-            type: movement.type,
-            quantity: movement.quantity,
-            movement_date: movement.movement_date || movement.movementDate || movement.date || new Date().toISOString(),
-            performed_by: movement.performed_by || movement.performedBy || movement.user || 'System',
-            reason: movement.reason,
-            batch_number: movement.batch_number || movement.batchNumber
-        };
-
-        // Remove undefined keys
-        Object.keys(payload).forEach(key => {
-            if (payload[key] === undefined) delete payload[key];
-        });
-
-        const { data, error } = await supabase
-            .from('stock_movements')
-            .insert(payload)
-            .select()
-            .single();
-
-        if (error) {
-            logger.error('stockMovementsService', 'Failed to create movement:', error);
-            throw error;
-        }
-        return data;
-    },
-
     // Server-Side Warehouse Analytics with Multi-Country Isolation
     async getAnalytics(siteId?: string, startDate?: string, endDate?: string, countryCode?: string) {
         const params: any = {};

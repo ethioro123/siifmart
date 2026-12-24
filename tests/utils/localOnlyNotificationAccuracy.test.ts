@@ -9,7 +9,7 @@ import type { Employee, ExpenseRecord, HeldOrder, Promotion } from '../../types'
 const mocks = vi.hoisted(() => ({ update: vi.fn(), invalidate: vi.fn(), from: vi.fn(), saveHeldOrders: vi.fn() }));
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ setQueryData: mocks.invalidate }) }));
 vi.mock('../../services/supabase.service', () => ({
-  productsService: { update: mocks.update }, suppliersService: { create: vi.fn() }
+  inventoryRequestsService: { create: vi.fn() }, suppliersService: { create: vi.fn() }
 }));
 vi.mock('../../lib/supabase', () => ({ supabase: { from: mocks.from } }));
 vi.mock('../../services/db/pos.db', () => ({ posDB: { saveHeldOrders: mocks.saveHeldOrders } }));
@@ -46,9 +46,8 @@ describe('Omit unconfirmed save and payment notices', () => {
   it('does not announce a stock adjustment when the product does not exist', async () => {
     const deps = financeDeps();
     const { result } = renderHook(() => useFinanceActions(deps));
-    await result.current.adjustStock('missing', 5, 'IN', 'Correction', 'Manager');
+    await expect(result.current.adjustStock('missing', 5, 'IN', 'Correction', 'Manager')).rejects.toThrow('Stock adjustment product was not found');
     expect(mocks.update).not.toHaveBeenCalled();
-    expect(deps.addNotification).toHaveBeenCalledWith('alert', 'Failed to adjust stock');
     expect(deps.addNotification).not.toHaveBeenCalledWith('success', expect.anything());
   });
 
