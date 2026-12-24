@@ -229,14 +229,17 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
    }, [allProducts, isCountryAdmin, activeSite?.id]);
 
    const totalExpenses = totalOpEx + totalSalaries + totalBonuses;
-   const totalRefunds = serverFinancials?.total_refunds ?? 0;
+   const totalRefunds = Number(serverFinancials?.total_refunds ?? 0);
+   const totalCOGS = Number(serverFinancials?.total_cogs ?? 0);
+   const netRevenue = Math.max(0, totalRevenue - totalRefunds);
+   const grossProfit = netRevenue - totalCOGS;
 
    // Sovereign Tax Compliance Engine
    const estimatedTaxLiability = useMemo(() => {
       if (!taxOnSelling) return 0;
       const rate = (currentTaxConfig.rate ?? 0) / 100;
-      return (totalRevenue - totalRefunds) * rate;
-   }, [taxOnSelling, totalRevenue, totalRefunds, currentTaxConfig.rate]);
+      return netRevenue * rate;
+   }, [taxOnSelling, netRevenue, currentTaxConfig.rate]);
 
    const inputTaxCredit = useMemo(() => {
       if (!taxOnPurchasing) return 0;
@@ -246,8 +249,8 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
    }, [taxOnPurchasing, totalOpEx, currentTaxConfig.rate]);
 
    const netTaxPayable = Math.max(0, estimatedTaxLiability - inputTaxCredit);
-   const netProfit = totalRevenue - totalRefunds - totalExpenses - netTaxPayable;
-   const profitMargin = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+   const netProfit = grossProfit - totalExpenses - netTaxPayable;
+   const profitMargin = netRevenue > 0 ? (netProfit / netRevenue) * 100 : 0;
 
    // Accounts Payable Aging & Forecasting
    const apAging = useMemo(() => calculateApAging(allOrders), [allOrders]);
@@ -256,7 +259,7 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
       const historicalPoints = cashflowData.slice(-6);
       const avgRevenue = historicalPoints.length > 0
          ? historicalPoints.reduce((acc: number, p: any) => acc + (p.revenue || p.income || 0), 0) / historicalPoints.length
-         : 10000;
+         : 0;
 
       const growthRate = 1.05;
       return [
@@ -386,7 +389,7 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
       setTotalExpensesCount, currentExpensesPage, setCurrentExpensesPage, serverFinancials, setServerFinancials,
       filteredExpenses, filteredSales, expenseBreakdownData, cashflowData, ...payroll, totalRevenue, totalSalaries,
       totalOpEx, calculateEmployeeBonus: localCalculateEmployeeBonus, totalBonuses, totalInventoryValue, totalExpenses,
-      totalRefunds, estimatedTaxLiability, inputTaxCredit, netTaxPayable, netProfit, profitMargin, forecastData, COLORS,
+      totalRefunds, totalCOGS, grossProfit, estimatedTaxLiability, inputTaxCredit, netTaxPayable, netProfit, profitMargin, forecastData, COLORS,
       EXPENSES_PER_PAGE, apAging, getQuarterProgress, getDateRangeLabels: localGetDateRangeLabels,
       getQuarterInfo: localGetQuarterInfo, handleDeleteExpense, handleConfirmDeleteExpense,
       ...expenseActions,

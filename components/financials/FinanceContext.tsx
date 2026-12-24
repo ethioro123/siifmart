@@ -106,6 +106,8 @@ export interface FinanceContextType {
     totalInventoryValue: number;
     totalExpenses: number;
     totalRefunds: number;
+    totalCOGS?: number;
+    grossProfit?: number;
     estimatedTaxLiability: number;
     inputTaxCredit: number;
     netTaxPayable: number;

@@ -24,8 +24,8 @@ export function useInventoryOverviewData({
 }) {
     // Dynamic Stock Turnover Rate (Annualized ratio)
     const stockTurnoverRate = useMemo(() => {
-        if (serverMetrics?.stock_turnover_rate && serverMetrics.stock_turnover_rate > 0) {
-            return Number(serverMetrics.stock_turnover_rate.toFixed(1));
+        if (serverMetrics?.stock_turnover_rate !== undefined && serverMetrics?.stock_turnover_rate !== null) {
+            return Number(Number(serverMetrics.stock_turnover_rate).toFixed(1));
         }
 
         if (!filteredProducts.length) return 0;
@@ -47,13 +47,13 @@ export function useInventoryOverviewData({
 
     // Dynamic Dead Stock Value (> 90 days slow moving / low velocity stock)
     const deadStockValue = useMemo(() => {
-        if (serverMetrics?.dead_stock_value && serverMetrics.dead_stock_value > 0) {
-            return serverMetrics.dead_stock_value;
+        if (serverMetrics?.dead_stock_value !== undefined && serverMetrics?.dead_stock_value !== null) {
+            return Number(serverMetrics.dead_stock_value);
         }
 
         return filteredProducts
             .filter(p => (p.stock || 0) > 0 && (p.salesVelocity === 'Low' || p.status === 'out_of_stock'))
-            .reduce((sum, p) => sum + ((p.stock || 0) * (p.costPrice || (p.price || 0) * 0.7)), 0);
+            .reduce((sum, p) => sum + ((p.stock || 0) * (p.costPrice || 0)), 0);
     }, [serverMetrics, filteredProducts]);
 
     // Dynamic Low Stock Count

@@ -126,19 +126,21 @@ export const productsService = {
         return this.getAll(siteId, limit, offset, { ...filters, forecast: false, inventorySummary: true, country }, sort);
     },
 
-    async getMetrics(siteId?: string) {
+    async getMetrics(siteId?: string, countryCode?: string) {
         const { data, error } = await supabase.rpc('get_inventory_metrics', {
-            p_site_id: siteId && siteId !== 'All' ? siteId : null
+            p_site_id: siteId && siteId !== 'All' ? siteId : null,
+            p_country_code: countryCode || null
         });
         if (error) throw error;
         return data;
     },
 
-    async getFinancialMetrics(siteId?: string, startDate?: string, endDate?: string) {
+    async getFinancialMetrics(siteId?: string, startDate?: string, endDate?: string, countryCode?: string) {
         const { data, error } = await supabase.rpc('get_financial_metrics', {
             p_site_id: siteId && siteId !== 'All' ? siteId : null,
             p_start_date: startDate,
-            p_end_date: endDate
+            p_end_date: endDate,
+            p_country_code: countryCode || 'ET'
         });
         if (error) throw error;
         return data;

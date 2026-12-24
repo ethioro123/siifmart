@@ -14,8 +14,10 @@ import {
 interface PnLWaterfallCardProps {
     totalRevenue: number;
     totalRefunds: number;
+    totalCOGS?: number;
     totalOpEx: number;
     totalSalaries: number;
+    totalBonuses?: number;
     estimatedTaxLiability: number;
     netProfit: number;
     currencySymbol: string;
@@ -25,15 +27,18 @@ interface PnLWaterfallCardProps {
 export const PnLWaterfallCard: React.FC<PnLWaterfallCardProps> = ({
     totalRevenue,
     totalRefunds,
+    totalCOGS = 0,
     totalOpEx,
     totalSalaries,
+    totalBonuses = 0,
     estimatedTaxLiability,
     netProfit,
     currencySymbol,
     taxName
 }) => {
     const netRevenue = Math.max(0, totalRevenue - totalRefunds);
-    const operatingEbitda = netRevenue - totalOpEx - totalSalaries;
+    const grossProfit = netRevenue - totalCOGS;
+    const operatingEbitda = grossProfit - totalOpEx - totalSalaries - totalBonuses;
 
     const rows = [
         {
@@ -67,6 +72,26 @@ export const PnLWaterfallCard: React.FC<PnLWaterfallCardProps> = ({
             bg: 'bg-[var(--theme-bg-subtle)]'
         },
         {
+            id: 'cogs',
+            label: 'Cost of Goods Sold (COGS)',
+            sublabel: 'Recorded product unit cost across completed sales',
+            amount: totalCOGS,
+            type: 'subtract' as const,
+            icon: ArrowDownRight,
+            color: 'text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)]',
+            bg: 'bg-[var(--theme-status-danger-bg)]'
+        },
+        {
+            id: 'gross_profit',
+            label: 'Gross Profit',
+            sublabel: 'Net revenue less recorded cost of goods sold',
+            amount: grossProfit,
+            type: 'subtotal' as const,
+            icon: Equal,
+            color: grossProfit >= 0 ? 'text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]' : 'text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)]',
+            bg: 'bg-[var(--theme-bg-subtle)]'
+        },
+        {
             id: 'opex',
             label: 'Operating Expenses (OpEx)',
             sublabel: 'Logistics, utilities, facility & administration outlays',
@@ -78,9 +103,9 @@ export const PnLWaterfallCard: React.FC<PnLWaterfallCardProps> = ({
         },
         {
             id: 'payroll',
-            label: 'Payroll & Statutory Staff Compensation',
-            sublabel: 'Verified gross wages, benefits & pension accruals',
-            amount: totalSalaries,
+            label: 'Payroll & Performance Bonuses',
+            sublabel: 'Verified wages, benefits & store bonus accruals',
+            amount: totalSalaries + totalBonuses,
             type: 'subtract' as const,
             icon: Users,
             color: 'text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)]',
@@ -98,8 +123,8 @@ export const PnLWaterfallCard: React.FC<PnLWaterfallCardProps> = ({
         },
         {
             id: 'tax',
-            label: `Sovereign Tax Provision (${taxName})`,
-            sublabel: 'Estimated statutory obligation per fiscal period',
+            label: `Net Sovereign Tax Provision (${taxName})`,
+            sublabel: 'Estimated output tax less eligible input tax credit',
             amount: estimatedTaxLiability,
             type: 'subtract' as const,
             icon: Percent,

@@ -40,11 +40,14 @@ export const OverviewTab: React.FC = () => {
         totalRevenue,
         totalExpenses,
         totalRefunds,
+        totalCOGS = 0,
+        totalBonuses = 0,
         totalInventoryValue,
         netProfit,
         profitMargin,
         totalSalaries,
         totalOpEx,
+        netTaxPayable,
         estimatedTaxLiability,
         cashflowData,
         expenseBreakdownData,
@@ -404,9 +407,11 @@ export const OverviewTab: React.FC = () => {
             <PnLWaterfallCard
                 totalRevenue={totalRevenue}
                 totalRefunds={totalRefunds}
+                totalCOGS={totalCOGS}
                 totalOpEx={totalOpEx}
                 totalSalaries={totalSalaries}
-                estimatedTaxLiability={estimatedTaxLiability}
+                totalBonuses={totalBonuses}
+                estimatedTaxLiability={netTaxPayable ?? estimatedTaxLiability}
                 netProfit={netProfit}
                 currencySymbol={currencySymbol}
                 taxName={currentTaxConfig.taxName}

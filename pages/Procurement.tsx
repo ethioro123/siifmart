@@ -8,6 +8,7 @@ import { PurchaseOrder, Supplier, Product } from '../types';
 import { purchaseOrdersService, suppliersService } from '../services/supabase.service';
 import { realtimeService } from '../services/realtime.service';
 import { useDateFilter } from '../hooks/useDateFilter';
+import { getDateRangeBounds } from '../hooks/financialsHelpers';
 import { ProcurementDashboard } from '../components/procurement/ProcurementDashboard';
 import { PurchaseOrdersList } from '../components/procurement/PurchaseOrdersList';
 import { SupplierManagement } from '../components/procurement/SupplierManagement';
@@ -103,74 +104,21 @@ export default function Procurement() {
         setLoading(true);
         try {
             if (activeTab === 'overview') {
-                // Fetch metrics
-                // This logic mirrors the original aggregated calculation
-                // For simplicity, we fetch all relevant POs to calculate metrics locally or use a stats endpoint if available
-                // Original code calculated from 'orders' state, but 'orders' state is paginated now? 
-                // Original fetched ALL orders for metrics?
-                // Let's assume we need to fetch a summary or "all" for metrics.
-                // RULE 10: Cap metrics query to 50 lightweight header records
-                const res = await purchaseOrdersService.getAll(undefined, 50, 0, {
-                    isRequest: false,
-                    siteIds: countrySiteIds,
+                const { startDate, endDate } = getDateRangeBounds(dateRange);
+                const metrics = await purchaseOrdersService.getMetrics(undefined, {
+                    startDate,
+                    endDate,
                     countryCode: activeCountry
                 });
-                const allPOs: PurchaseOrder[] = res.data;
-
-                const filteredPOs = allPOs.filter(po => isWithinRange(po.date || po.created_at || ''));
-
-                // Calculate metrics
-                const totalSpend = filteredPOs.reduce((sum, po) => sum + (po.totalAmount || 0), 0);
-                const openPO = filteredPOs.filter(po => ['Pending', 'Ordered', 'Approved'].includes(po.status)).length;
-                const pendingValue = filteredPOs
-                    .filter(po => ['Pending', 'Ordered', 'Approved'].includes(po.status))
-                    .reduce((sum, po) => sum + (po.totalAmount || 0), 0);
-
-                // Potential Revenue (Calculated from line items retail prices where available, or estimated margin)
-                const potentialRevenue = filteredPOs.reduce((sum, po) =>
-                    sum + (po.lineItems?.reduce((isum, item) => isum + (item.retailPrice ? item.quantity * item.retailPrice : (item.totalCost || 0)), 0) || ((po.totalAmount || 0) * 1.25)), 0);
-
-                // Category Data
-                const categorySpend: Record<string, number> = {};
-                filteredPOs.forEach(po => {
-                    if (po.lineItems && po.lineItems.length > 0) {
-                        po.lineItems.forEach(item => {
-                            const cat = item.category || 'General';
-                            categorySpend[cat] = (categorySpend[cat] || 0) + (item.totalCost || 0);
-                        });
-                    } else if (po.supplierName) {
-                        const cat = po.supplierName || 'General';
-                        categorySpend[cat] = (categorySpend[cat] || 0) + (po.totalAmount || 0);
-                    }
-                });
-                const categoryData = Object.entries(categorySpend)
-                    .map(([name, value]) => ({ name, value }))
-                    .sort((a, b) => b.value - a.value)
-                    .slice(0, 5);
-
-                // Trend Data (Grouped from actual PO order dates)
-                const monthlySpend: Record<string, number> = {};
-                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                filteredPOs.forEach(po => {
-                    if (po.date || po.created_at) {
-                        const d = new Date(po.date || po.created_at || Date.now());
-                        const m = monthNames[d.getMonth()] || 'Month';
-                        monthlySpend[m] = (monthlySpend[m] || 0) + (po.totalAmount || 0);
-                    }
-                });
-                const trendData = Object.keys(monthlySpend).length > 0
-                    ? Object.entries(monthlySpend).map(([name, spend]) => ({ name, spend }))
-                    : [{ name: 'Current', spend: totalSpend }];
-
                 setProcurementMetrics({
-                    totalSpend,
-                    openPO,
-                    pendingValue,
-                    potentialRevenue,
-                    categoryData,
-                    trendData
+                    totalSpend: Number(metrics?.totalSpend ?? 0),
+                    openPO: Number(metrics?.openPO ?? 0),
+                    pendingValue: Number(metrics?.pendingValue ?? 0),
+                    potentialRevenue: Number(metrics?.potentialRevenue ?? 0),
+                    categoryData: Array.isArray(metrics?.categoryData) ? metrics.categoryData : [],
+                    trendData: Array.isArray(metrics?.trendData) ? metrics.trendData : []
                 });
-                setPendingSignOffsCount(allPOs.filter(po => po.status === 'Draft' || po.status === 'Pending').length);
+                setPendingSignOffsCount(Number(metrics?.pendingSignOffs ?? 0));
 
             } else if (activeTab === 'orders') {
                 const offset = (currentPage - 1) * ITEMS_PER_PAGE;

@@ -189,7 +189,7 @@ export default function Inventory() {
                 try {
                     let metricSiteId = activeSite?.id;
                     if (!metricSiteId && filters.siteId !== 'All') metricSiteId = filters.siteId;
-                    const metrics = await productsService.getMetrics(metricSiteId);
+                    const metrics = await productsService.getMetrics(metricSiteId, activeCountry);
                     setServerMetrics(metrics);
                 } catch (err) {
                     logger.error('Inventory', 'Failed inventory metrics:', err);
@@ -197,15 +197,15 @@ export default function Inventory() {
             }
         };
         fetchMetrics();
-    }, [activeSite?.id, activeTab, filters.siteId, localProducts.length]);
+    }, [activeSite?.id, activeCountry, activeTab, filters.siteId, localProducts.length]);
 
     const activeSiteProducts = useMemo(() => {
         if (!activeSite?.id) return allProducts;
         return allProducts.filter(p => p.siteId === activeSite.id || p.site_id === activeSite.id);
     }, [allProducts, activeSite?.id]);
 
-    const totalInventoryValueCost = serverMetrics?.total_value_cost || activeSiteProducts.reduce((sum, p) => sum + ((p.stock || 0) * (p.costPrice || (p.price || 0) * 0.7)), 0);
-    const totalInventoryValueRetail = serverMetrics?.total_value_retail || activeSiteProducts.reduce((sum, p) => sum + ((p.stock || 0) * (p.price || 0)), 0);
+    const totalInventoryValueCost = serverMetrics?.total_value_cost ?? activeSiteProducts.reduce((sum, p) => sum + ((p.stock || 0) * (p.costPrice || 0)), 0);
+    const totalInventoryValueRetail = serverMetrics?.total_value_retail ?? activeSiteProducts.reduce((sum, p) => sum + ((p.stock || 0) * ((p.isOnSale && p.salePrice && p.salePrice > 0) ? p.salePrice : (p.price || 0))), 0);
 
     const { stockTurnoverRate, deadStockValue, lowStockCount, categoryData, abcData } = useInventoryOverviewData({
         serverMetrics,

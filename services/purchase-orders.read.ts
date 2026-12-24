@@ -217,17 +217,21 @@ export async function getAll(siteId?: string, limit: number = 25, offset: number
 // getMetrics
 // ============================================================================
 
-export async function getMetrics(siteId?: string, filters?: any) {
-    const params: any = {};
-    if (siteId) params.p_site_id = siteId;
+export async function getMetrics(
+    siteId?: string,
+    filters?: { startDate?: string; endDate?: string; countryCode?: string }
+) {
+    const params: Record<string, string> = {};
+    if (siteId && siteId !== 'All') params.p_site_id = siteId;
     if (filters?.startDate) params.p_start_date = `${filters.startDate}T00:00:00`;
     if (filters?.endDate) params.p_end_date = `${filters.endDate}T23:59:59`;
+    if (filters?.countryCode) params.p_country_code = filters.countryCode;
 
     const { data, error } = await supabase.rpc('get_procurement_metrics', params);
 
     if (error) {
         logger.error('PurchaseOrdersRead', 'Error fetching procurement metrics', error as Error);
-        return { totalSpend: 0, openPO: 0, pendingValue: 0, potentialRevenue: 0, categoryData: [], trendData: [] };
+        return { totalSpend: 0, openPO: 0, pendingValue: 0, pendingSignOffs: 0, potentialRevenue: 0, categoryData: [], trendData: [] };
     }
     return data;
 }
