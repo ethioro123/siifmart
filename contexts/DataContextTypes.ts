@@ -99,7 +99,6 @@ export interface DataContextType {
   // Gamification Actions (POS - Team)
   storePoints: StorePoints[];
   getStorePoints: (siteId: string) => StorePoints | undefined;
-  awardStorePoints: (siteId: string, points: number, revenue: number, transactionCount?: number) => void;
   getStoreLeaderboard: () => StorePoints[];
 
   // Customer Actions

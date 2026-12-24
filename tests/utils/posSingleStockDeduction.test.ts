@@ -128,7 +128,6 @@ describe('POS Single Stock Deduction (No 2x / 3x Deduction)', () => {
             sites: [],
             employees: [],
             customers,
-            storePoints: [],
             setSales,
             setAllSales,
             setProducts,
@@ -138,7 +137,6 @@ describe('POS Single Stock Deduction (No 2x / 3x Deduction)', () => {
             logSystemEvent: vi.fn(),
             triggerSync,
             posCheckQueue,
-            awardStorePoints: vi.fn()
         });
 
         const cartItem: CartItem = {
@@ -197,10 +195,9 @@ describe('POS Single Stock Deduction (No 2x / 3x Deduction)', () => {
         const setSales = vi.fn();
         const actions = useSaleActions({
             activeSite: undefined, settings: { posBonusEnabled: false } as any,
-            products: [], sites: [], employees: [], customers: [], storePoints: [],
+            products: [], sites: [], employees: [], customers: [], posCheckQueue: vi.fn(),
             setSales, setAllSales: vi.fn(), setProducts: vi.fn(), setCustomers: vi.fn(),
             addNotification, logSystemEvent: vi.fn(), triggerSync: vi.fn(),
-            posCheckQueue: vi.fn(), awardStorePoints: vi.fn()
         });
         await expect(actions.processSale([], 'Cash', 'Cashier', 0, 0)).rejects.toThrow('could not be queued');
         expect(setSales).not.toHaveBeenCalled();
@@ -215,10 +212,9 @@ describe('POS Single Stock Deduction (No 2x / 3x Deduction)', () => {
         const addNotification = vi.fn();
         const actions = useSaleActions({
             activeSite: undefined, settings: { posBonusEnabled: false } as any,
-            products: [], sites: [], employees: [], customers: [], storePoints: [],
+            products: [], sites: [], employees: [], customers: [], posCheckQueue: vi.fn(),
             setSales: vi.fn(), setAllSales: vi.fn(), setProducts: vi.fn(), setCustomers: vi.fn(),
             addNotification, logSystemEvent: vi.fn(), triggerSync: vi.fn(),
-            posCheckQueue: vi.fn(), awardStorePoints: vi.fn()
         });
         const pending = actions.processSale([], 'Cash', 'Cashier', 0, 0);
         if (succeeds) {

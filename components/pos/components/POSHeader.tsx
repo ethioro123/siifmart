@@ -3,14 +3,12 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     ArrowLeft, Search, ArrowRight, X, Link,
-    RefreshCw, WifiOff, CloudOff, CheckCircle, Trophy, SlidersHorizontal, Store
+    RefreshCw, WifiOff, CloudOff, CheckCircle, SlidersHorizontal, Store
 } from 'lucide-react';
 import { usePOS } from '../POSContext';
 import { useData } from '../../../contexts/DataContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import Button from '../../shared/Button';
-import { CURRENCY_SYMBOL } from '../../../constants';
-import { formatCompactNumber } from '../../../utils/formatting';
 import { native } from '../../../utils/native';
 
 import { CyberClock } from '../../dashboard/widgets/CyberClock';
@@ -34,14 +32,10 @@ export const POSHeader: React.FC<POSHeaderProps> = ({ setIsFilterPanelOpen, acti
         setUnknownBarcode,
         setCapturedBarcodeForModal,
         setIsUnknownBarcodeModalOpen,
-        currentStorePoints,
-        storeBonus,
-        userBonusShare
     } = usePOS();
 
     const { triggerSync, posSyncStatus, posPendingSyncCount, posLatencyMs, settings, activeSite, effectiveCountry } = useData();
     const activeCountry = (activeSite?.country || effectiveCountry || settings?.country || 'ET') as Country;
-    const [showBonusDetails, setShowBonusDetails] = React.useState(false);
 
     // Helper to check for Neutralino (native app mode)
     const isNativeApp = typeof window !== 'undefined' && (window as any).Neutralino;
@@ -213,38 +207,7 @@ export const POSHeader: React.FC<POSHeaderProps> = ({ setIsFilterPanelOpen, acti
                 <CyberClock country={activeCountry} compact showCalendar={false} />
             </div>
 
-            {/* Store Bonus Widget */}
-            {settings.posBonusEnabled !== false && currentStorePoints && storeBonus && (
-                <div className="relative hidden lg:block shrink-0" onKeyDown={event => { if (event.key === 'Escape') setShowBonusDetails(false); }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setShowBonusDetails(false); }}>
-                    <button type="button" aria-expanded={showBonusDetails} aria-controls="pos-terminal-bonus-details" onClick={() => setShowBonusDetails(previous => !previous)} className="min-h-11 flex items-center gap-2 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card-hover)] rounded-xl px-3.5 py-2 text-sm font-semibold text-[var(--theme-text-primary)] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]">
-                        <div className="w-5 h-5 rounded-md bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] flex items-center justify-center shrink-0">
-                            <Trophy size={13} />
-                        </div>
-                        <span className="tabular-nums text-xs tracking-tight">{currentStorePoints.monthlyPoints.toLocaleString()} {t('pos.pts')}</span>
-                    </button>
 
-                    {/* Popover Breakdown on Hover */}
-                    <div id="pos-terminal-bonus-details" className={`absolute right-0 top-full mt-2 z-50 w-56 p-3 ui-popover ${showBonusDetails ? 'block' : 'hidden'}`}>
-                        <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs font-semibold text-[var(--theme-text-primary)]">{t('pos.teamBonus')}</span>
-                            <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)]">
-                                {storeBonus.tier.tierName}
-                            </span>
-                        </div>
-                        <p className="text-xs text-[var(--theme-text-secondary)] tabular-nums">
-                            {currentStorePoints.monthlyPoints.toLocaleString()} {t('pos.pts')}
-                        </p>
-                        {userBonusShare && (
-                            <div className="mt-2 pt-2 border-t border-[var(--theme-border-subtle)] flex items-center justify-between">
-                                <span className="text-xs text-[var(--theme-text-secondary)]">{t('pos.yourShare')}</span>
-                                <span className="text-xs  font-bold text-[var(--theme-text-primary)] tabular-nums">
-                                    {formatCompactNumber(userBonusShare.amount, { currency: CURRENCY_SYMBOL, maxFractionDigits: 0 })}
-                                </span>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
         </div>
     );
 };

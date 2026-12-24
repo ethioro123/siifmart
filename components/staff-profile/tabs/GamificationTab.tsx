@@ -32,7 +32,8 @@ export default function GamificationTab({
     let storePointsData = null;
 
     if (isWarehouse && empPoints) {
-        const bonusTiers = settings.bonusTiers || DEFAULT_BONUS_TIERS;
+        const partition = empSite?.country ? settings.countryConfigs?.[empSite.country] : undefined;
+        const bonusTiers = (empSite?.type === 'Distribution Center' ? partition?.dcBonusTiers : partition?.bonusTiers) || DEFAULT_BONUS_TIERS;
         const bonusInfo = calculateBonus(empPoints.monthlyPoints, bonusTiers);
         empBonus = bonusInfo.bonus;
         empTierName = bonusInfo.tier.tierName;

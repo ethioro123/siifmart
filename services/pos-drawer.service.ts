@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 const cashReceiptsAwaitingDrawer = new Set<string>();
 
 export async function openAuthorizedDrawer(id: string, type: 'cash_sale' | 'no_sale_drawer_kick'): Promise<boolean> {
-    if (!window.electronAPI?.isElectron || !window.electronAPI.openAuthorizedCashDrawer) return false;
+    if (typeof window === 'undefined' || !window.electronAPI?.isElectron || !window.electronAPI.openAuthorizedCashDrawer) return false;
     const { data } = await supabase.auth.getSession();
     if (!data.session) return false;
     const result = await window.electronAPI.openAuthorizedCashDrawer(id, type, data.session.access_token);
@@ -11,7 +11,7 @@ export async function openAuthorizedDrawer(id: string, type: 'cash_sale' | 'no_s
 }
 
 export function expectCashReceiptDrawer(id: string) {
-    if (!window.electronAPI?.isElectron || !navigator.onLine) return;
+    if (typeof window === 'undefined' || !window.electronAPI?.isElectron || !navigator.onLine) return;
     cashReceiptsAwaitingDrawer.add(id);
     window.setTimeout(() => cashReceiptsAwaitingDrawer.delete(id), 90_000);
 }

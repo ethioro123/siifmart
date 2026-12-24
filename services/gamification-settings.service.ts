@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase';
 import type { SystemConfig } from '../types';
 import type { Country } from '../utils/localization';
 
-export type BonusSettingsSection = 'warehouse' | 'pos';
+export type BonusSettingsSection = 'warehouse' | 'pos' | 'dc' | 'store' | 'participation';
 
 export async function saveCountryBonusSettings(
     country: Country,

@@ -265,10 +265,9 @@ export const DataProvider = ({ children }: { children?: ReactNode }) => {
   }, [posTriggerSync, refreshData]);
 
   const saleActions = useSaleActions({
-    activeSite, settings, products, sites, employees, customers, storePoints,
+    activeSite, settings, products, sites, employees, customers,
     setSales, setAllSales, setProducts, setAllProducts, setCustomers,
     addNotification, logSystemEvent, triggerSync, posCheckQueue,
-    awardStorePoints: gamificationActions.awardStorePoints
   });
 
   const employeeActions = useEmployeeActions({
@@ -438,7 +437,6 @@ export const DataProvider = ({ children }: { children?: ReactNode }) => {
     // Gamification Actions (from hook)
     storePoints,
     getStorePoints: gamificationActions.getStorePoints,
-    awardStorePoints: gamificationActions.awardStorePoints,
     calculateWorkerBonusShare: gamificationActions.calculateWorkerBonusShare,
     getStoreLeaderboard: gamificationActions.getStoreLeaderboard,
 

@@ -235,6 +235,14 @@ export interface SystemConfig {
   bonusCurrency?: string;
   warehousePointsEligibleRoles?: { role: string; enabled: boolean; label: string }[];
   warehousePointRules?: WarehousePointRule[];
+  dcPointsEnabled?: boolean;
+  dcPointRules?: WarehousePointRule[];
+  dcBonusTiers?: BonusTier[];
+  dcPointsEligibleRoles?: { role: string; enabled: boolean; label: string }[];
+  dcBonusPayoutFrequency?: 'weekly' | 'biweekly' | 'monthly';
+  storeProfitPerPoint?: number;
+  storeCommissionPerPoint?: number;
+  storeManagerShare?: number;
   posBonusEnabled?: boolean;
   posBonusPayoutFrequency?: 'weekly' | 'biweekly' | 'monthly';
   posBonusTiers?: BonusTier[];

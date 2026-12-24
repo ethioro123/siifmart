@@ -1,12 +1,11 @@
 import React from 'react';
-import { Gift, Calendar, DollarSign, Package, Users, UserCheck, Zap, Plus, Star, Medal, Edit2, Trash2, TrendingUp, Info } from 'lucide-react';
+import { Calendar, DollarSign, Package, Users, UserCheck, Zap, Plus, Star, Medal, Edit2, Trash2, TrendingUp, Info } from 'lucide-react';
 import { useGamification } from './GamificationContext';
 import { useData } from '../../../contexts/DataContext';
 import { Country, getCountryProfile } from '../../../utils/localization';
 
-export const WarehouseTab: React.FC = () => {
+export function WarehouseTab({ distributionCenter = false }: { distributionCenter?: boolean }) {
     const {
-        bonusEnabled, setBonusEnabled,
         payoutFrequency, setPayoutFrequency,
         sites, toggleStoreBonusEligibility,
         warehousePointsRoles, setWarehousePointsRoles,
@@ -22,36 +21,13 @@ export const WarehouseTab: React.FC = () => {
     const countryProfile = getCountryProfile(activeCountry);
     const currency = countryProfile.currencySymbol || countryProfile.currencyCode;
 
-    const warehouses = sites.filter(s => s.type === 'Warehouse' || s.type === 'Distribution Center');
+    const workplaceLabel = distributionCenter ? 'Distribution center' : 'Warehouse';
+    const warehouses = sites.filter(s => s.type === (distributionCenter ? 'Distribution Center' : 'Warehouse') && s.country === activeCountry);
 
     return (
         <div className="space-y-6 animate-in fade-in">
             {/* MAIN CONTROLS */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="ui-card p-4 shadow-xs">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
-                                <Gift size={20} />
-                            </div>
-                            <div>
-                                <h4 className="font-semibold text-[var(--theme-text-primary)] text-xs">Bonus System</h4>
-                                <p className="text-[11px] text-[var(--theme-text-secondary)]">Enable worker bonuses</p>
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            role="switch"
-                            aria-checked={bonusEnabled}
-                            onClick={() => setBonusEnabled(!bonusEnabled)}
-                            aria-label="Toggle warehouse bonuses"
-                            className={`w-11 h-6 rounded-full p-0.5 transition-colors relative cursor-pointer flex-shrink-0 touch-manipulation ${bonusEnabled ? 'bg-[var(--theme-accent)]' : 'bg-[var(--theme-border)]'}`}
-                        >
-                            <div className={`w-5 h-5 rounded-full bg-[var(--theme-bg-card)] shadow-xs transition-transform ${bonusEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-                        </button>
-                    </div>
-                </div>
-
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="ui-card p-4 shadow-xs">
                     <div className="flex items-center gap-3 mb-2.5">
                         <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] flex items-center justify-center">
@@ -96,10 +72,10 @@ export const WarehouseTab: React.FC = () => {
                     <div>
                         <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
                             <Package className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" size={18} />
-                            Warehouse Eligibility
+                            {workplaceLabel} eligibility
                         </h3>
                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                            Control which warehouses participate in the worker bonus program
+                            Choose which workplaces participate
                         </p>
                     </div>
                 </div>
@@ -107,7 +83,7 @@ export const WarehouseTab: React.FC = () => {
                 {warehouses.length === 0 ? (
                     <div className="text-center py-8 text-[var(--theme-text-secondary)] text-xs">
                         <Package size={28} className="mx-auto mb-2 opacity-40" />
-                        <p>No warehouses configured</p>
+                        <p>No workplaces configured</p>
                     </div>
                 ) : (
                     <div className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -153,11 +129,11 @@ export const WarehouseTab: React.FC = () => {
                 <div className="flex gap-4 text-xs">
                     <div className="flex items-center gap-1.5 text-[var(--theme-status-success-text)] font-semibold">
                         <div className="w-2 h-2 rounded-full bg-[var(--theme-status-success-bg)]"></div>
-                        {warehouses.filter(w => w.warehouseBonusEnabled !== false).length} warehouses enabled
+                        {warehouses.filter(w => w.warehouseBonusEnabled !== false).length} enabled
                     </div>
                     <div className="flex items-center gap-1.5 text-[var(--theme-text-secondary)]">
                         <div className="w-2 h-2 rounded-full bg-[var(--theme-border)]"></div>
-                        {warehouses.filter(w => w.warehouseBonusEnabled === false).length} warehouses disabled
+                        {warehouses.filter(w => w.warehouseBonusEnabled === false).length} disabled
                     </div>
                 </div>
             </div>

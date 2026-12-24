@@ -10,11 +10,19 @@ import { getColorClass, calculateExampleBonus } from '../utils';
 import { useGamificationSettingsMutation } from '../../../../hooks/useGamificationSettingsMutation';
 import { useSettingsDraft } from '../../../../hooks/useSettingsDraft';
 
-export const useGamificationState = () => {
+export const useGamificationState = (distributionCenter = false) => {
     const { showToast } = useStore();
     const { settings: systemSettings, effectiveCountry, sites, updateSite } = useData();
     const country = effectiveCountry || systemSettings.country;
-    const settings = country ? systemSettings.countryConfigs?.[country] || {} : {};
+    const partition = country ? systemSettings.countryConfigs?.[country] || {} : {};
+    const settings = distributionCenter ? {
+        ...partition,
+        bonusEnabled: partition.dcPointsEnabled,
+        bonusTiers: partition.dcBonusTiers,
+        bonusPayoutFrequency: partition.dcBonusPayoutFrequency,
+        warehousePointsEligibleRoles: partition.dcPointsEligibleRoles,
+        warehousePointRules: partition.dcPointRules,
+    } : partition;
     const { save, canSave } = useGamificationSettingsMutation();
 
     // Tab state
@@ -82,14 +90,17 @@ export const useGamificationState = () => {
                 return;
             }
         }
-        const changes = activeTab === 'warehouse' ? {
+        const changes = distributionCenter ? {
+            dcPointsEnabled: bonusEnabled, dcBonusTiers: bonusTiers, dcBonusPayoutFrequency: payoutFrequency,
+            dcPointsEligibleRoles: warehousePointsRoles, dcPointRules: warehousePointRules,
+        } : activeTab === 'warehouse' ? {
             bonusEnabled, bonusTiers, bonusPayoutFrequency: payoutFrequency,
             warehousePointsEligibleRoles: warehousePointsRoles, warehousePointRules,
         } : {
             posBonusEnabled, posBonusTiers, posBonusPayoutFrequency: posPayoutFrequency,
             posRoleDistribution, posPointRules,
         };
-        save.mutate({ country, section: activeTab, changes }, {
+        save.mutate({ country, section: distributionCenter ? 'dc' : activeTab, changes }, {
             onSuccess: () => {
                 if (activeTab === 'warehouse') {
                     acknowledgeBonusEnabled(bonusEnabled);

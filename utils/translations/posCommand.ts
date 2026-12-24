@@ -1,8 +1,10 @@
+import { storePerformance } from './storePerformance';
 import { posManagerReview } from './posManagerReview';
 import { counterControl } from './counterControl';
 import { TranslationBlock } from './types';
 
 export const posCommand: TranslationBlock = {
+    ...storePerformance,
     adjustPhoto: { en: 'Adjust profile photo', am: 'የመገለጫ ፎቶ አስተካክል', or: 'Suuraa piroofaayilii sirreessi' },
     adjustPhotoDesc: { en: 'Resize, rotate, and adjust your photo', am: 'ፎቶውን አሳንስ፣ አዙር እና አስተካክል', or: 'Suuraa kee guddina jijjiiri, marsi, sirreessi' },
     resizeCrop: { en: 'Resize and crop', am: 'መጠን ቀይር እና ቁረጥ', or: 'Guddina jijjiiri fi muri' },

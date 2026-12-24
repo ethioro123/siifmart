@@ -3,14 +3,13 @@ import React, { createContext, useContext, useState, useMemo, useEffect, useCall
 import { useNavigate } from 'react-router-dom';
 import { CURRENCY_SYMBOL } from '../../constants';
 import { formatCompactNumber, formatDateTime } from '../../utils/formatting';
-import { Product, CartItem, PaymentMethod, SaleRecord, ReturnCondition, ReturnReason, ReturnItem, ShiftRecord, HeldOrder, Customer, DEFAULT_POS_BONUS_TIERS, DEFAULT_POS_ROLE_DISTRIBUTION, TransferRecord } from '../../types';
+import { Product, CartItem, PaymentMethod, SaleRecord, ReturnCondition, ReturnReason, ReturnItem, ShiftRecord, HeldOrder, Customer, TransferRecord } from '../../types';
 import { useStore } from '../../contexts/CentralStore';
 import { useData } from '../../contexts/DataContext';
 import { useFulfillmentData } from '../fulfillment/FulfillmentDataProvider';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { native } from '../../utils/native';
 import { customersService, productsService } from '../../services/supabase.service';
-import { calculateStoreBonus } from '../StoreBonusDisplay';
 import { needsQuantityPrompt, getSellUnit, normalizeQuantity } from '../../utils/units';
 
 import { usePOSCartActions } from './hooks/usePOSCartActions';
@@ -45,7 +44,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         products, activeSite, shifts, startShift, addNotification,
         processSale, processReturn, holdOrder, releaseHold, heldOrders,
         customers, sales, closeShift, updateProduct, sites, refreshData, settings,
-        getStorePoints, posSyncStatus, posPendingSyncCount, triggerSync,
+        posSyncStatus, posPendingSyncCount, triggerSync,
         validateDiscountCode, useDiscountCode, getTaxForSite,
     } = useData();
     const { transfers, receiveTransfer } = useFulfillmentData();
@@ -168,27 +167,6 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
         return localMatches;
     }, [customers, customerSearchTerm, serverCustomerResults]);
-
-    const currentStorePoints = useMemo(() => {
-        if (!activeSite?.id) return undefined;
-        return getStorePoints(activeSite.id);
-    }, [activeSite?.id, getStorePoints]);
-
-    const storeBonus = useMemo(() => {
-        if (!currentStorePoints) return null;
-        return calculateStoreBonus(currentStorePoints.monthlyPoints, settings.posBonusTiers || DEFAULT_POS_BONUS_TIERS);
-    }, [currentStorePoints, settings.posBonusTiers]);
-
-    const userBonusShare = useMemo(() => {
-        if (!storeBonus || !user?.role) return null;
-        const roleDistribution = settings.posRoleDistribution || DEFAULT_POS_ROLE_DISTRIBUTION;
-        const roleConfig = roleDistribution.find((r: any) => r.role.toLowerCase() === user.role.toLowerCase());
-        if (!roleConfig) return null;
-        return {
-            percentage: roleConfig.percentage,
-            amount: (storeBonus.bonus * roleConfig.percentage) / 100
-        };
-    }, [storeBonus, user?.role, settings.posRoleDistribution]);
 
     // Math
     const activeCountry = (activeSite?.country || settings.country || 'ET') as string;
@@ -391,7 +369,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         customerSearchTerm, setCustomerSearchTerm, isReceiptPreviewOpen, setIsReceiptPreviewOpen,
         receiptPreviewHTML, setReceiptPreviewHTML, isUnknownBarcodeModalOpen, setIsUnknownBarcodeModalOpen,
         unknownBarcode, setUnknownBarcode, capturedBarcodeForModal, setCapturedBarcodeForModal, searchInputRef,
-        filteredProducts, categories, currentStorePoints, storeBonus, userBonusShare, subtotal, tax, taxBreakdown,
+        filteredProducts, categories, subtotal, tax, taxBreakdown,
         rawTotal, total, changeDue, isPaymentValid, filteredCustomers, needsStoreSelection,
         addToCart, handleScanProduct, addMiscItem, updateQuantity, setCartItemQuantity, updateCartItemPrice, removeFromCart, clearCart,
         weightPromptProduct, setWeightPromptProduct, confirmWeightEntry,
@@ -423,7 +401,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         isCustomerModalOpen, customerSearchTerm, isReceiptPreviewOpen, receiptPreviewHTML,
         isUnknownBarcodeModalOpen, unknownBarcode, capturedBarcodeForModal,
         // Computed values
-        filteredProducts, categories, currentStorePoints, storeBonus, userBonusShare,
+        filteredProducts, categories,
         subtotal, tax, taxBreakdown, rawTotal, total, changeDue, isPaymentValid,
         filteredCustomers, needsStoreSelection, weightPromptProduct, isNativeApp, updateCartItemPrice,
         retryPriceHistory, loadMorePriceHistory, markPriceHistoryReviewed,

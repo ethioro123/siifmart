@@ -47,6 +47,12 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
     const { employee, isOwnProfile = false, onClose, onRequestPhotoChange } = props;
     const { user, updateUserAvatar, onlineIds } = useStore();
     const { tasks: allTasks, setTasks, sites, employees, addNotification, updateEmployee, settings, getStorePoints } = useData();
+    const pointsSite = sites.find(site => site.id === (employee.siteId || employee.site_id));
+    const pointsConfig = pointsSite?.country ? settings.countryConfigs?.[pointsSite.country] : undefined;
+    const canViewPoints = employee.status?.toLowerCase() === 'active' && pointsSite?.warehouseBonusEnabled !== false &&
+        (pointsSite?.type === 'Warehouse' ? pointsConfig?.bonusEnabled !== false :
+            pointsSite?.type === 'Distribution Center' && pointsConfig?.dcPointsEnabled !== false);
+
     const { getWorkerPoints } = useGamification();
 
     const profile = useStaffProfile({
@@ -183,11 +189,11 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
 
             <StaffProfileNavigation
                 activeProfileTab={profile.activeProfileTab} setActiveProfileTab={profile.setActiveProfileTab}
-                canViewPayroll={canViewPayroll} canViewDocuments={canManageTarget || isOwnProfile}
+                canViewPoints={canViewPoints} canViewPayroll={canViewPayroll} canViewDocuments={canManageTarget || isOwnProfile}
             />
 
             <div className="min-h-[400px]">
-                {['tasks','gamification'].includes(profile.activeProfileTab)&&<FloorAuditTimeline scope={{kind:'employee',id:employee.id,siteId:employee.siteId||'',country:sites.find(s=>s.id===employee.siteId)?.country||''}}/>}
+                {(profile.activeProfileTab === 'tasks' || (profile.activeProfileTab === 'gamification' && canViewPoints))&&<FloorAuditTimeline scope={{kind:'employee',id:employee.id,siteId:employee.siteId||'',country:sites.find(s=>s.id===employee.siteId)?.country||''}}/>}
                 {profile.activeProfileTab === 'overview' && (
                     <OverviewTab
                         employee={employee}
@@ -197,7 +203,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         isOwnProfile={isOwnProfile}
                     />
                 )}
-                {profile.activeProfileTab === 'gamification' && (
+                {canViewPoints && profile.activeProfileTab === 'gamification' && (
                     <GamificationTab
                         employee={employee}
                         settings={settings}
