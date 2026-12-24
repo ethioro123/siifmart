@@ -140,29 +140,9 @@ function setStorageItem(key: string, value: string): void {
 export function getEmployeeDocuments(employeeId: string): EmployeeDocument[] {
     try {
         const stored = getStorageItem(`siifmart_emp_docs_${employeeId}`);
-        if (!stored) {
-            const defaults: EmployeeDocument[] = [
-                {
-                    id: `doc_def_1_${employeeId}`,
-                    name: `Employment_Contract_${employeeId}.pdf`,
-                    size: '1.4 MB',
-                    type: 'pdf',
-                    category: 'Employment Contract / NDA',
-                    uploadedAt: '2025-01-15'
-                },
-                {
-                    id: `doc_def_2_${employeeId}`,
-                    name: 'National_ID_Card.png',
-                    size: '420 KB',
-                    type: 'png',
-                    category: 'National ID / Passport',
-                    uploadedAt: '2025-01-15'
-                }
-            ];
-            setStorageItem(`siifmart_emp_docs_${employeeId}`, JSON.stringify(defaults));
-            return defaults;
-        }
-        return JSON.parse(stored);
+        if (!stored) return [];
+        const parsed: unknown = JSON.parse(stored);
+        return Array.isArray(parsed) ? parsed.filter(doc => typeof doc?.id === 'string' && !doc.id.startsWith('doc_def_')) : [];
     } catch {
         return [];
     }

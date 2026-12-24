@@ -1,12 +1,11 @@
 import React from 'react';
-import { Upload, FileText, Download, Trash2, FileCheck } from 'lucide-react';
+import { Upload, FileText, Download, FileCheck } from 'lucide-react';
 import { EmployeeDocument } from '../../../utils/employeeProfileData';
 
 interface DocumentsTabProps {
     documents: EmployeeDocument[];
     documentInputRef: React.RefObject<HTMLInputElement | null>;
     handleDocumentUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-    handleDeleteDocument: (docId: string) => void;
     canUpload?: boolean;
 }
 
@@ -14,22 +13,10 @@ export default function DocumentsTab({
     documents,
     documentInputRef,
     handleDocumentUpload,
-    handleDeleteDocument,
     canUpload = true
 }: DocumentsTabProps) {
     const handleDownload = (doc: EmployeeDocument) => {
-        if (!doc.dataUrl) {
-            // Create dummy text download if no dataUrl
-            const blob = new Blob([`SIIFMART Verified Document: ${doc.name}\nUploaded: ${doc.uploadedAt}`], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = doc.name;
-            a.click();
-            URL.revokeObjectURL(url);
-            return;
-        }
-
+        if (!doc.dataUrl) return;
         const a = document.createElement('a');
         a.href = doc.dataUrl;
         a.download = doc.name;
@@ -70,7 +57,7 @@ export default function DocumentsTab({
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <h4 className="text-sm font-bold text-[var(--theme-text-primary)] uppercase tracking-wider">
-                        Official Personnel Files ({documents.length})
+                        Personnel Files on This Device ({documents.length})
                     </h4>
                 </div>
 
@@ -115,17 +102,11 @@ export default function DocumentsTab({
                                 <div className="flex items-center gap-1.5 shrink-0">
                                     <button
                                         onClick={() => handleDownload(doc)}
+                                        disabled={!doc.dataUrl}
                                         className="p-2 rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-accent)] hover:bg-[var(--theme-bg-subtle)] transition-colors cursor-pointer"
                                         title="Download / View Document"
                                     >
                                         <Download size={16} />
-                                    </button>
-                                    <button
-                                        onClick={() => handleDeleteDocument(doc.id)}
-                                        className="p-2 rounded-xl text-[var(--theme-text-muted)] text-[var(--theme-status-danger-text)] bg-[var(--theme-status-danger-bg)] transition-colors cursor-pointer"
-                                        title="Delete Document"
-                                    >
-                                        <Trash2 size={16} />
                                     </button>
                                 </div>
                             </div>

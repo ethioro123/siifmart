@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { User, Mail, Phone, MapPin, Briefcase, Calendar, Star, Building, TrendingUp, Shield, Award, CheckCircle2, CheckSquare, Copy, Check, Clock, Laptop, ShieldCheck } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Briefcase, TrendingUp, Shield, Award, CheckCircle2, CheckSquare, Copy, Check, Clock, Laptop } from 'lucide-react';
 import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, Tooltip, Bar } from 'recharts';
-import { Employee, EmployeeTask } from '../../../types';
+import type { Employee, EmployeeTask, Site } from '../../../types';
+import { formatRole } from '../../../utils/formatting';
+import { SYSTEM_ROLES } from '../../../utils/roles';
 import { useStore } from '../../../contexts/CentralStore';
 import { useRoster } from '../../../contexts/RosterContext';
 import { canViewLocation } from '../../../utils/roles';
@@ -10,11 +12,12 @@ import { getWeekMonday, getWeekDates, calculateShiftHours } from '../../../utils
 interface OverviewTabProps {
     employee: Employee;
     employeeTasks: EmployeeTask[];
-    sites: any[];
+    sites: Site[];
+    employees?: Employee[];
     isOwnProfile?: boolean;
 }
 
-export default function OverviewTab({ employee, employeeTasks, sites, isOwnProfile = false }: OverviewTabProps) {
+export default function OverviewTab({ employee, employeeTasks, sites, employees = [], isOwnProfile = false }: OverviewTabProps) {
     const { user } = useStore();
     const { schedules } = useRoster();
     const isOwn = user?.id === employee.id;
@@ -45,11 +48,26 @@ export default function OverviewTab({ employee, employeeTasks, sites, isOwnProfi
 
     const totalScheduledHours = weeklyActivity.reduce((acc, d) => acc + d.hours, 0);
 
-    const workplace = useMemo(() => {
-        const targetSiteId = employee.siteId || (employee as any).site_id;
-        const site = sites.find(s => s.id === targetSiteId);
-        return site?.name || 'Corporate Headquarters';
-    }, [sites, employee]);
+    const workplace = sites.find(site => site.id === (employee.siteId || employee.site_id));
+    const managerName = (id?: string) => id
+        ? employees.find(person => person.id === id)?.name || 'Assigned outside the visible directory'
+        : 'Unassigned';
+    const access = employee.badges?.includes('No App Account') ? 'No app account'
+        : employee.status === 'Pending Approval' ? 'Pending onboarding approval'
+        : employee.status !== 'Active' ? employee.status
+        : (employee.credentialsHandedOverAt || employee.credentials_handed_over_at) ? 'Credentials handed over'
+        : 'Handover pending';
+    const employmentDetails = [
+        ['Job Title', employee.jobTitle || employee.job_title],
+        ['App Access Profile', SYSTEM_ROLES.find(role => role.id === employee.role)?.label || formatRole(employee.role)],
+        ['Assigned Workplace', workplace?.name],
+        ['Department', employee.department],
+        ['Specialization', employee.specialization],
+        ['Start Date', employee.joinDate],
+        ['Primary Manager', managerName(employee.reportsToEmployeeId || employee.reports_to_employee_id)],
+        ['Functional Manager', managerName(employee.functionalManagerEmployeeId || employee.functional_manager_employee_id)],
+        ['App Account', access],
+    ];
 
     const score = employee.performanceScore ?? 95;
     const attendance = employee.attendanceRate ?? 100;
@@ -244,51 +262,18 @@ export default function OverviewTab({ employee, employeeTasks, sites, isOwnProfi
                         </h4>
                     </div>
 
-                    <div className="space-y-3.5">
-                        <div className="flex items-center justify-between py-2.5 border-b border-[var(--theme-border)]">
-                            <span className="text-xs font-semibold text-[var(--theme-text-secondary)] flex items-center gap-2">
-                                <Building size={14} className="text-[var(--theme-text-muted)]" />
-                                Assigned Workplace
-                            </span>
-                            <span className="text-xs font-bold text-[var(--theme-accent)] px-2.5 py-1 rounded-lg bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">
-                                {workplace}
-                            </span>
-                        </div>
-
-                        <div className="flex items-center justify-between py-2.5 border-b border-[var(--theme-border)]">
-                            <span className="text-xs font-semibold text-[var(--theme-text-secondary)] flex items-center gap-2">
-                                <Calendar size={14} className="text-[var(--theme-text-muted)]" />
-                                Date of Joining
-                            </span>
-                            <span className="text-xs font-bold text-[var(--theme-text-primary)]">
-                                {employee.joinDate || 'Official Onboarding'}
-                            </span>
-                        </div>
-
-                        <div className="flex items-center justify-between py-2.5 border-b border-[var(--theme-border)]">
-                            <span className="text-xs font-semibold text-[var(--theme-text-secondary)] flex items-center gap-2">
-                                <Star size={14} className="text-[var(--theme-text-muted)]" />
-                                Operational Domain
-                            </span>
-                            <span className="text-xs font-bold text-[var(--theme-text-primary)]">
-                                {employee.specialization || employee.department || 'Retail Operations'}
-                            </span>
-                        </div>
-
-                        <div className="flex items-center justify-between py-2.5 border-b border-[var(--theme-border)]">
-                            <span className="text-xs font-semibold text-[var(--theme-text-secondary)] flex items-center gap-2">
-                                <ShieldCheck size={14} className="text-[var(--theme-text-muted)]" />
-                                Account Standing
-                            </span>
-                            <span className="text-xs font-bold text-[var(--theme-status-success-text)]">
-                                {employee.status === 'Active' ? 'Active & Compliant' : employee.status}
-                            </span>
-                        </div>
-                    </div>
+                    <dl className="divide-y divide-[var(--theme-border)]">
+                        {employmentDetails.map(([label, value]) => (
+                            <div key={label} className="grid grid-cols-2 items-start gap-3 py-2.5">
+                                <dt className="text-xs font-medium text-[var(--theme-text-secondary)]">{label}</dt>
+                                <dd className="text-right text-xs font-semibold text-[var(--theme-text-primary)] break-words">{value || 'Unavailable'}</dd>
+                            </div>
+                        ))}
+                    </dl>
 
                     {employee.emergencyContact && (
                         <div className="mt-5 pt-4 border-t border-[var(--theme-border)]">
-                            <p className="text-[11px] text-[var(--theme-text-muted)] uppercase font-semibold tracking-wider mb-2">Emergency Safety Contact</p>
+                            <p className="text-[11px] text-[var(--theme-text-muted)] uppercase font-semibold tracking-wider mb-2">Emergency Contact</p>
                             <div className="p-3 bg-[var(--theme-status-danger-bg)] rounded-xl border border-[var(--theme-status-danger-border)] flex items-center gap-2.5 text-xs text-[var(--theme-status-danger-text)] font-semibold">
                                 <Phone size={14} />
                                 <span>{employee.emergencyContact}</span>

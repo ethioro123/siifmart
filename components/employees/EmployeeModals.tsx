@@ -50,6 +50,7 @@ export default function EmployeeModals({
    setPendingOnboardingImageSrc,
    handleSaveOnboardingPhoto
 }: EmployeeModalsProps) {
+   const profileEmployee = selectedEmployee && (employees.find(employee => employee.id === selectedEmployee.id) ?? selectedEmployee);
    return (
       <>
          {/* Image Editor for Onboarding */}
@@ -84,17 +85,18 @@ export default function EmployeeModals({
 
          {/* Staff Profile Modal */}
          <Modal
-            isOpen={!!selectedEmployee}
+            isOpen={!!profileEmployee}
             onClose={() => setSelectedEmployee(null)}
-            title={selectedEmployee ? `${selectedEmployee.name} · Staff Profile` : 'Staff Profile'}
+            title={profileEmployee ? `${profileEmployee.name} · Staff Profile` : 'Staff Profile'}
             size="3xl"
             mobileFullScreen={true}
          >
-            {selectedEmployee && (
+            {profileEmployee && (
                <StaffProfileView
-                  employee={selectedEmployee}
+                  key={profileEmployee.id}
+                  employee={profileEmployee}
                   onClose={() => setSelectedEmployee(null)}
-                  onApprove={approveProps?.onOpen ? () => approveProps.onOpen(selectedEmployee) : undefined}
+                  onApprove={approveProps?.onOpen ? () => approveProps.onOpen(profileEmployee) : undefined}
                   {...terminateProps}
                />
             )}

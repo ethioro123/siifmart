@@ -15,10 +15,11 @@ interface StaffProfileNavigationProps {
     activeProfileTab: string;
     setActiveProfileTab: (id: string) => void;
     canViewPayroll: boolean;
+    canViewDocuments?: boolean;
 }
 
 export default function StaffProfileNavigation({
-    activeProfileTab, setActiveProfileTab, canViewPayroll
+    activeProfileTab, setActiveProfileTab, canViewPayroll, canViewDocuments = true
 }: StaffProfileNavigationProps) {
     const activeTab = PROFILE_TABS.find(t => t.id === activeProfileTab) || PROFILE_TABS[0];
 
@@ -28,7 +29,7 @@ export default function StaffProfileNavigation({
             <div className="hidden md:flex items-center gap-1 p-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl overflow-x-auto no-scrollbar select-none" role="tablist" aria-label="Profile sections">
                 {PROFILE_TABS.map((tab) => {
                     const isSelected = activeProfileTab === tab.id;
-                    if (tab.id === 'payroll' && !canViewPayroll) return null;
+                    if ((tab.id === 'payroll' && !canViewPayroll) || (tab.id === 'docs' && !canViewDocuments)) return null;
                     return (
                         <button
                             key={tab.id}
@@ -53,7 +54,7 @@ export default function StaffProfileNavigation({
             <div className="md:hidden -mx-1 overflow-x-auto no-scrollbar overscroll-x-contain" role="tablist" aria-label="Profile sections">
                 <div className="flex w-max min-w-full gap-2 px-1 pb-1">
                     {PROFILE_TABS.map((tab) => {
-                        if (tab.id === 'payroll' && !canViewPayroll) return null;
+                        if ((tab.id === 'payroll' && !canViewPayroll) || (tab.id === 'docs' && !canViewDocuments)) return null;
                         const isSelected = activeProfileTab === tab.id;
                         return (
                             <button

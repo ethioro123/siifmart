@@ -264,7 +264,7 @@ export default function SettingsTab({
                         setNationalIdNumber={setEditNationalIdNumber}
                     />
 
-                    <ProfileSecurityCard
+                    {isOwnProfile && <ProfileSecurityCard
                         currentPasswordInput={currentPasswordInput}
                         setCurrentPasswordInput={setCurrentPasswordInput}
                         newPasswordInput={newPasswordInput}
@@ -273,7 +273,7 @@ export default function SettingsTab({
                         setConfirmPasswordInput={setConfirmPasswordInput}
                         isChangingPassword={isChangingPassword}
                         handleUpdatePassword={handleUpdatePassword}
-                    />
+                    />}
                 </div>
 
                 {/* Column 2: Role, Department & Contact Details */}

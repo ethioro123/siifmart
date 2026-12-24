@@ -7,7 +7,6 @@ import {
     PayslipRecord,
     getEmployeeDocuments,
     addEmployeeDocument,
-    removeEmployeeDocument,
     getEmployeeLeaveRequests,
     addEmployeeLeaveRequest,
     updateEmployeeLeaveRequestStatus
@@ -190,17 +189,6 @@ export function useStaffProfile({
         reader.readAsDataURL(file);
     };
 
-    const handleDeleteDocument = async (docId: string) => {
-        try {
-            await employeeDocumentsService.deleteDocument(docId, employee.id, user?.name || 'Authorized Staff');
-            removeEmployeeDocument(employee.id, docId);
-            setDocuments(prev => prev.filter(d => d.id !== docId));
-            addNotification('info', 'Document removed');
-        } catch (err: any) {
-            addNotification('alert', err?.message || 'Employee documents are permanent records and cannot be deleted.');
-        }
-    };
-
     const handleRequestTimeOff = async (request: { type: string; startDate: string; endDate: string; reason?: string }) => {
         const newReq = addEmployeeLeaveRequest(employee.id, request);
         setLeaveRequests(prev => [newReq, ...prev]);
@@ -365,7 +353,7 @@ export function useStaffProfile({
         newTaskPriority, setNewTaskPriority,
         isSavingTask,
         handleAddTask, handleCompleteTask,
-        documents, handleDocumentUpload, handleDeleteDocument,
+        documents, handleDocumentUpload,
         leaveRequests, handleRequestTimeOff, handleApproveLeave, handleRejectLeave,
         selectedPayslip, setSelectedPayslip,
         isPayslipModalOpen, setIsPayslipModalOpen,

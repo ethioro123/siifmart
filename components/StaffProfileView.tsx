@@ -46,7 +46,7 @@ interface StaffProfileViewProps {
 export default function StaffProfileView(props: StaffProfileViewProps) {
     const { employee, isOwnProfile = false, onClose, onRequestPhotoChange } = props;
     const { user, updateUserAvatar, onlineIds } = useStore();
-    const { tasks: allTasks, setTasks, sites, addNotification, updateEmployee, settings, getStorePoints } = useData();
+    const { tasks: allTasks, setTasks, sites, employees, addNotification, updateEmployee, settings, getStorePoints } = useData();
     const { getWorkerPoints } = useGamification();
 
     const profile = useStaffProfile({
@@ -183,7 +183,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
 
             <StaffProfileNavigation
                 activeProfileTab={profile.activeProfileTab} setActiveProfileTab={profile.setActiveProfileTab}
-                canViewPayroll={canViewPayroll}
+                canViewPayroll={canViewPayroll} canViewDocuments={canManageTarget || isOwnProfile}
             />
 
             <div className="min-h-[400px]">
@@ -193,6 +193,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         employee={employee}
                         employeeTasks={allTasks.filter(t => t.assignedTo === employee.id)}
                         sites={sites}
+                        employees={employees}
                         isOwnProfile={isOwnProfile}
                     />
                 )}
@@ -229,16 +230,15 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         countryCode={employee.country || (employee as any).country_code || 'ET'}
                     />
                 )}
-                {profile.activeProfileTab === 'docs' && (
+                {profile.activeProfileTab === 'docs' && (canManageTarget || isOwnProfile) && (
                     <DocumentsTab
                         documents={profile.documents}
                         documentInputRef={profile.documentInputRef}
                         handleDocumentUpload={profile.handleDocumentUpload}
-                        handleDeleteDocument={profile.handleDeleteDocument}
                         canUpload={canManageTarget || isOwnProfile}
                     />
                 )}
-                {profile.activeProfileTab === 'payroll' && (
+                {profile.activeProfileTab === 'payroll' && canViewPayroll && (
                     <PayrollTab
                         employee={employee}
                         canManageEmployees={canManageTarget}

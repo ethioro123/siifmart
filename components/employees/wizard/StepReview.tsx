@@ -1,6 +1,6 @@
 import React from 'react';
 import { User, Briefcase, DollarSign, Key, IdCard, FileText, CheckCircle2, ShieldCheck, Award } from 'lucide-react';
-import { Site } from '../../../types';
+import type { Employee, Site } from '../../../types';
 import { getJobTitleForRole, SYSTEM_ROLES } from '../../../utils/roles';
 
 import { isDirectOnboardingAuthorized } from '../../../utils/employeeOnboardingGovernance';
@@ -8,6 +8,7 @@ import { isDirectOnboardingAuthorized } from '../../../utils/employeeOnboardingG
 interface StepReviewProps {
     newEmpData: any;
     sites: Site[];
+    employees?: Employee[];
     currencySymbol: string;
     user: any;
     quotaResult?: any;
@@ -16,10 +17,12 @@ interface StepReviewProps {
 export default function StepReview({
     newEmpData,
     sites,
+    employees = [],
     currencySymbol,
     user,
     quotaResult
 }: StepReviewProps) {
+    const managerName = (id?: string) => id ? employees.find(employee => employee.id === id)?.name || 'Assigned outside the visible directory' : 'Unassigned';
     const assignedSite = sites.find(s => s.id === newEmpData.siteId);
     const isDirect = isDirectOnboardingAuthorized(user?.role, newEmpData.role, Boolean(quotaResult?.canAutoActivate));
     const activatesImmediately = user?.role === 'group_ceo';
@@ -63,16 +66,20 @@ export default function StepReview({
                             <span className="text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] font-bold">{newEmpData.firstName} {newEmpData.lastName}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-[var(--theme-text-secondary)]">Phone:</span>
+                            <span className="text-[var(--theme-text-secondary)]">Phone Number</span>
                             <span className="text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] font-medium">{newEmpData.phone || 'N/A'}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-[var(--theme-text-secondary)]">Join Date:</span>
+                            <span className="text-[var(--theme-text-secondary)]">Start Date</span>
                             <span className="text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] font-medium">{newEmpData.joinDate}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-[var(--theme-text-secondary)]">Address:</span>
+                            <span className="text-[var(--theme-text-secondary)]">Residential Address</span>
                             <span className="text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] font-medium truncate max-w-[140px]">{newEmpData.address || 'N/A'}</span>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                            <span className="text-[var(--theme-text-secondary)]">Emergency Contact</span>
+                            <span className="text-right break-words text-[var(--theme-text-primary)]">{newEmpData.emergencyContact || 'Unavailable'}</span>
                         </div>
                     </div>
                 </div>
@@ -84,25 +91,35 @@ export default function StepReview({
                     </h4>
                     <div className="space-y-2 text-xs">
                         <div className="flex justify-between">
-                            <span className="text-[var(--theme-text-secondary)]">Job Title:</span>
+                            <span className="text-[var(--theme-text-secondary)]">Job Title</span>
                             <span className="text-[var(--theme-primary)] dark:text-[var(--theme-text-secondary)] font-bold">{newEmpData.jobTitle || getJobTitleForRole(newEmpData.role)}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-[var(--theme-text-secondary)]">App Access:</span>
-                            <span className="text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] font-medium">{newEmpData.createAppAccount === false ? 'No login' : 'Login requested'} · {SYSTEM_ROLES.find(role => role.id === newEmpData.role)?.label || newEmpData.role}</span>
+                            <span className="text-[var(--theme-text-secondary)]">App Access Profile</span>
+                            <span className="text-[var(--theme-text-primary)] font-medium">{SYSTEM_ROLES.find(role => role.id === newEmpData.role)?.label || newEmpData.role}</span>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                            <span className="text-[var(--theme-text-secondary)]">App Account</span>
+                            <span className="text-[var(--theme-text-primary)] font-medium">{newEmpData.createAppAccount === false ? 'No app account' : 'Login requested'}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-[var(--theme-text-secondary)]">Department:</span>
+                            <span className="text-[var(--theme-text-secondary)]">Department</span>
                             <span className="text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] font-medium">{newEmpData.department}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-[var(--theme-text-secondary)]">Workplace:</span>
+                            <span className="text-[var(--theme-text-secondary)]">Assigned Workplace</span>
                             <span className="text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] font-bold truncate max-w-[140px]">{assignedSite?.name || 'Unassigned'}</span>
                         </div>
-                        <div className="flex justify-between">
-                            <span className="text-[var(--theme-text-secondary)]">Site Type:</span>
-                            <span className="text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] font-medium">{assignedSite?.type || 'Standard'}</span>
-                        </div>
+                        {[
+                            ['Specialization', newEmpData.specialization || 'Generalist'],
+                            ['Primary Manager', managerName(newEmpData.reportsToEmployeeId)],
+                            ['Functional Manager', managerName(newEmpData.functionalManagerEmployeeId)],
+                        ].map(([label, value]) => (
+                            <div key={label} className="grid grid-cols-2 gap-3">
+                                <span className="text-[var(--theme-text-secondary)]">{label}</span>
+                                <span className="text-right break-words text-[var(--theme-text-primary)]">{value}</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
 

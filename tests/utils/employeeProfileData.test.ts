@@ -65,10 +65,12 @@ describe('employeeProfileData utils', () => {
     });
 
     describe('Documents Storage', () => {
-        it('should provide default documents when storage is empty', () => {
-            const docs = getEmployeeDocuments('emp-test-01');
-            expect(docs.length).toBeGreaterThan(0);
-            expect(docs[0].name).toContain('Employment_Contract');
+        it('shows no documents without uploads and ignores legacy placeholders', () => {
+            expect(getEmployeeDocuments('emp-test-01')).toEqual([]);
+            localStorage.setItem('siifmart_emp_docs_emp-test-01', JSON.stringify([
+                { id: 'doc_def_1_emp-test-01', name: 'Example Contract.pdf' },
+            ]));
+            expect(getEmployeeDocuments('emp-test-01')).toEqual([]);
         });
 
         it('should add a document and persist in storage', () => {

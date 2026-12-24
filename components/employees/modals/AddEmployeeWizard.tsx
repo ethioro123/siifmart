@@ -204,6 +204,7 @@ export default function AddEmployeeWizard({
                         <StepReview
                             newEmpData={newEmpData}
                             sites={sites}
+                            employees={employees}
                             currencySymbol={currencySymbol}
                             user={user}
                             quotaResult={quotaResult}
