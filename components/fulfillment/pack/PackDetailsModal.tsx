@@ -103,7 +103,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
         reference: formatJobId(selectedItem),
         title: t('warehouse.packJobTitle'),
         status: selectedItem.status,
-        date: selectedItem.updatedAt || selectedItem.createdAt || new Date().toISOString(),
+        date: isCompleted ? (selectedItem.completedAt || selectedItem.updatedAt || '') : (selectedItem.updatedAt || selectedItem.createdAt || ''),
         userName: resolvedWorker.name,
         userDisplayId: resolvedWorker.code || resolvedWorker.displayId,
         sourceSite: sourceSite,
@@ -159,7 +159,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                         </div>
                         <div className="min-w-0">
                             <p className="text-[10px] md:text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider leading-none mb-1">{t('warehouse.completed')}</p>
-                            <p className="text-xs text-[var(--theme-text-primary)] font-mono tabular-nums tracking-tight break-words leading-tight">{formatDateTime(data.date, { showTime: true })}</p>
+                            <p className="text-xs text-[var(--theme-text-primary)] font-mono tabular-nums tracking-tight break-words leading-tight">{data.date ? formatDateTime(data.date, { showTime: true }) : t('warehouse.completionTimeUnrecorded')}</p>
                         </div>
                     </div>
 

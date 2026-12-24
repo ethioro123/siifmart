@@ -242,7 +242,7 @@ export const PickHistory: React.FC<PickHistoryProps> = ({
                                             <div className="flex items-center gap-1.5 mt-1.5 font-mono">
                                                 <Calendar size={12} className="text-[var(--theme-accent)]" />
                                                 <span className="text-[11px] font-semibold text-[var(--theme-accent)] bg-[var(--theme-accent)]/10 px-2 py-0.5 rounded-md border border-[var(--theme-accent)]/20 uppercase">
-                                                    {formatDateTime(job.updatedAt || job.createdAt || '', { showTime: true })}
+                                                    {formatDateTime(job.completedAt || job.updatedAt || job.createdAt || '', { showTime: true })}
                                                 </span>
                                             </div>
                                         </div>

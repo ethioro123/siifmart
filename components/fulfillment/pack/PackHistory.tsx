@@ -305,7 +305,7 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
                                         <div className="flex items-center flex-wrap gap-2 text-[11px] font-mono">
                                             <span className="flex items-center gap-1">
                                                 <Calendar size={11} className="text-[var(--theme-accent)]" />
-                                                {formatDateTime(job.updatedAt || job.createdAt || '', { showTime: true })}
+                                                {formatDateTime(job.completedAt || job.updatedAt || job.createdAt || '', { showTime: true })}
                                             </span>
                                             <span className="opacity-40">•</span>
                                             <span className="flex items-center gap-1">

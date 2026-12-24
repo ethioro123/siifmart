@@ -228,7 +228,7 @@ export const TransferHistory: React.FC<TransferHistoryProps> = ({
                                                 </div>
                                                 <div className="flex items-center gap-1.5 text-[11px] text-[var(--theme-text-secondary)] font-mono tabular-nums">
                                                     <Calendar size={12} className="shrink-0" />
-                                                    <span>{formatDateTime((transfer as any).date || (transfer as any).createdAt)}</span>
+                                                    <span>{formatDateTime(transfer.completedAt || (transfer as any).date || (transfer as any).updatedAt || (transfer as any).createdAt || '', { showTime: true })}</span>
                                                 </div>
                                                 {/* Completed By Attribution */}
                                                 <div className="flex items-center gap-1.5 text-[11px] text-[var(--theme-text-secondary)] font-medium">

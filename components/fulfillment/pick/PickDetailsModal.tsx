@@ -78,7 +78,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
         reference: formatJobId(selectedItem),
         title: t('warehouse.pickJobs'),
         status: selectedItem.status,
-        date: selectedItem.updatedAt || selectedItem.createdAt || new Date().toISOString(),
+        date: isCompleted ? (selectedItem.completedAt || selectedItem.updatedAt || '') : (selectedItem.updatedAt || selectedItem.createdAt || ''),
         user: resolvedWorker.name,
         items: itemsArray,
         sourceSite: sites.find(s => s.id === (selectedItem.siteId || (selectedItem as any).site_id)),
@@ -153,7 +153,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                         </div>
                         <div className="min-w-0 flex-1">
                             <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider leading-none mb-1">{t('warehouse.timeSort')}</p>
-                            <p className="text-xs text-[var(--theme-text-primary)] font-mono break-words leading-tight">{formatDateTime(data.date, { showTime: true })}</p>
+                            <p className="text-xs text-[var(--theme-text-primary)] font-mono break-words leading-tight">{data.date ? formatDateTime(data.date, { showTime: true }) : t('warehouse.completionTimeUnrecorded')}</p>
                         </div>
                     </div>
 
