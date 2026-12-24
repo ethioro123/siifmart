@@ -41,6 +41,7 @@ function mapSaleRow(s: any): any {
                 costPrice: i.cost_price ?? i.costPrice,
                 sku: i.products?.sku || i.sku || (!i.product_id ? 'MISC' : undefined),
                 category: i.products?.category || i.category,
+                entryMethod: (i.entry_method || i.entryMethod) === 'scanned' ? 'scanned' : 'manual_lookup',
                 ...(i.product_id ? {} : { isMisc: true })
             }))
             : []
@@ -154,11 +155,13 @@ export const salesService = {
                         product_name: String(item.name || 'Miscellaneous Item').trim().slice(0, 120),
                         price: Number(item.price),
                         quantity: Number(item.quantity),
+                        entry_method: 'manual_lookup',
                     };
                 }
                 return {
                     product_id: rawId,
-                    quantity: item.quantity
+                    quantity: item.quantity,
+                    entry_method: item.entryMethod === 'scanned' ? 'scanned' : 'manual_lookup'
                 };
             })
         });
@@ -176,6 +179,7 @@ export const salesService = {
             price: item.price,
             cost_price: item.cost_price ?? 0,
             costPrice: item.cost_price ?? 0,
+            entryMethod: item.entry_method === 'scanned' ? 'scanned' : 'manual_lookup',
             ...(item.is_misc || !item.product_id ? { isMisc: true, sku: 'MISC' } : {})
         }));
 

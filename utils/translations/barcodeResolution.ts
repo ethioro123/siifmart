@@ -32,4 +32,8 @@ export const barcodeResolution: TranslationBlock = {
     barcodeSite: {"en": "Active location", "am": "የአሁኑ ቦታ", "or": "Bakka ammaa"},
     barcodeWatermark: {"en": "SIIFMART • {barcode} • {format}", "am": "SIIFMART • {barcode} • {format}", "or": "SIIFMART • {barcode} • {format}"},
     barcodeCaptureDetails: {"en": "{staff} • {site} • {time}", "am": "{staff} • {site} • {time}", "or": "{staff} • {site} • {time}"},
+    entryScanned: {"en": "Scanned", "am": "የተቃኘ", "or": "Iskaan ta’e"},
+    entryManualLookup: {"en": "Manual lookup", "am": "በእጅ የተፈለገ", "or": "Barbaacha harkaa"},
+    entryMethodSummary: {"en": "Scanned: {scanned} · Manual lookup: {manual}", "am": "የተቃኙ፦ {scanned} · በእጅ የተፈለጉ፦ {manual}", "or": "Iskaan: {scanned} · Harkaa: {manual}"},
+    entryScanReminder: {"en": "Scan barcodes whenever possible for full Store Points credit.", "am": "ሙሉ የመደብር ነጥብ ለማግኘት በተቻለ መጠን ባርኮድ ይቃኙ።", "or": "Qabxii suuqii guutuu argachuuf yeroo danda’amu hunda baarkoodii iskaan godhi."},
 };

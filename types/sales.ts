@@ -13,10 +13,13 @@ export interface Customer {
   notes?: string;
 }
 
+export type SaleEntryMethod = 'scanned' | 'manual_lookup';
+
 export interface CartItem extends Product {
   productId?: string; // Compatibility alias
   quantity: number;
   isMisc?: boolean;
+  entryMethod?: SaleEntryMethod;
 }
 
 export interface SaleRecord {

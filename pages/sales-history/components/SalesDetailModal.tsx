@@ -163,9 +163,14 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                 <div className="border-y border-[color-mix(in_srgb,var(--theme-print-text)_20%,transparent)] py-3 mb-4 space-y-2.5">
                                     {Array.isArray(selectedSale.items) && selectedSale.items.length > 0 ? (
                                         selectedSale.items.map((item, i) => (
-                                            <div key={i} className="flex justify-between text-xs">
+                                            <div key={i} className="flex justify-between gap-2 text-xs">
                                                 <div>
-                                                    <div className="font-semibold text-[var(--theme-print-text)]">{item.name || 'Item'}</div>
+                                                    <div className="font-semibold text-[var(--theme-print-text)] flex flex-wrap items-center gap-1.5">
+                                                        <span>{item.name || 'Item'}</span>
+                                                        <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border border-[color-mix(in_srgb,var(--theme-print-text)_20%,transparent)] text-[color-mix(in_srgb,var(--theme-print-text)_75%,transparent)]">
+                                                            {item.entryMethod === 'scanned' ? t('pos.entryScanned') : t('pos.entryManualLookup')}
+                                                        </span>
+                                                    </div>
                                                     <div className="text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_65%,transparent)] font-mono tabular-nums">
                                                         {item.quantity ?? 1} × {currencySymbol} {formatPriceValue(item.price)}
                                                     </div>
@@ -293,6 +298,15 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5 font-mono">
                                             Site: {sites.find(s => s.id === selectedSale.siteId)?.name || t('pos.salesHistoryUnknownStore')}
                                         </p>
+                                        {Array.isArray(selectedSale.items) && selectedSale.items.length > 0 && (() => {
+                                            const scannedCount = selectedSale.items.filter(item => item.entryMethod === 'scanned').length;
+                                            const manualCount = selectedSale.items.length - scannedCount;
+                                            return (
+                                                <p className="text-xs text-[var(--theme-text-secondary)] mt-1 font-mono tabular-nums">
+                                                    {t('pos.entryMethodSummary', { scanned: scannedCount, manual: manualCount })}
+                                                </p>
+                                            );
+                                        })()}
                                     </div>
                                 </div>
                             </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Product, CartItem, Site, User } from '../../../types';
+import { Product, CartItem, SaleEntryMethod, Site, User } from '../../../types';
 import { needsQuantityPrompt, getSellUnit, normalizeQuantity } from '../../../utils/units';
 
 interface UsePOSCartActionsProps {
@@ -40,12 +40,15 @@ export const usePOSCartActions = ({
     user
 }: UsePOSCartActionsProps) => {
 
-    const addToCart = React.useCallback((product: Product) => {
+    const pendingEntryMethodRef = React.useRef<SaleEntryMethod>('manual_lookup');
+
+    const addToCart = React.useCallback((product: Product, entryMethod: SaleEntryMethod = 'manual_lookup') => {
         if ((product.stock ?? 0) <= 0) {
             addNotification('alert', `${product.name} is out of stock.`);
             return;
         }
         if (needsQuantityPrompt(product.unit)) {
+            pendingEntryMethodRef.current = entryMethod;
             setWeightPromptProduct(product);
             return;
         }
@@ -57,9 +60,12 @@ export const usePOSCartActions = ({
                     addNotification('alert', `Cannot add more. Only ${product.stock} units in stock.`);
                     return prev;
                 }
-                return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
+                const nextEntryMethod: SaleEntryMethod = existing.entryMethod === 'manual_lookup' || entryMethod === 'manual_lookup'
+                    ? 'manual_lookup'
+                    : 'scanned';
+                return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1, entryMethod: nextEntryMethod } : item);
             }
-            return [...prev, { ...product, price: effectivePrice, quantity: 1 }];
+            return [...prev, { ...product, price: effectivePrice, quantity: 1, entryMethod }];
         });
     }, [addNotification, setWeightPromptProduct, setCart]);
 
@@ -69,6 +75,7 @@ export const usePOSCartActions = ({
             return;
         }
         const product = weightPromptProduct;
+        const entryMethod = pendingEntryMethodRef.current;
         const unit = getSellUnit(product.unit);
         const normalizedQty = normalizeQuantity(qty, product.unit);
         const effectivePrice = product.isOnSale && product.salePrice ? product.salePrice : product.price;
@@ -80,10 +87,14 @@ export const usePOSCartActions = ({
                     addNotification('alert', `Cannot add more. Only ${product.stock} ${unit.shortLabel} in stock.`);
                     return prev;
                 }
-                return prev.map(item => item.id === product.id ? { ...item, quantity: normalizeQuantity(newQty, product.unit) } : item);
+                const nextEntryMethod: SaleEntryMethod = existing.entryMethod === 'manual_lookup' || entryMethod === 'manual_lookup'
+                    ? 'manual_lookup'
+                    : 'scanned';
+                return prev.map(item => item.id === product.id ? { ...item, quantity: normalizeQuantity(newQty, product.unit), entryMethod: nextEntryMethod } : item);
             }
-            return [...prev, { ...product, price: effectivePrice, quantity: normalizedQty }];
+            return [...prev, { ...product, price: effectivePrice, quantity: normalizedQty, entryMethod }];
         });
+        pendingEntryMethodRef.current = 'manual_lookup';
         setWeightPromptProduct(null);
     }, [weightPromptProduct, addNotification, setWeightPromptProduct, setCart]);
 
@@ -100,6 +111,7 @@ export const usePOSCartActions = ({
             stock: 9999,
             sku: 'MISC',
             isMisc: true,
+            entryMethod: 'manual_lookup',
             image: 'https://ui-avatars.com/api/?name=Misc+Item&background=random&color=fff',
             status: 'active'
         };

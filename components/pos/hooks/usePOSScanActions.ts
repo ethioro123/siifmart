@@ -1,5 +1,5 @@
 import React, { useEffect, useCallback } from 'react';
-import { Product, Site } from '../../../types';
+import { Product, SaleEntryMethod, Site } from '../../../types';
 import { productsService } from '../../../services/supabase.service';
 import { audioFeedback } from '../../../utils/audioFeedback';
 import { logger } from '../../../utils/logger';
@@ -12,7 +12,7 @@ interface UsePOSScanActionsProps {
     unknownBarcode: string;
     setUnknownBarcode: React.Dispatch<React.SetStateAction<string>>;
     setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
-    addToCart: (product: Product) => void;
+    addToCart: (product: Product, entryMethod?: SaleEntryMethod) => void;
     addNotification: (type: 'alert' | 'success' | 'info', message: string, userId?: string, isGlobal?: boolean) => void;
     isUnknownBarcodeModalOpen: boolean;
     weightPromptProduct: Product | null;
@@ -68,7 +68,7 @@ export const usePOSScanActions = ({
                 return false;
             }
             if (unknownBarcode) setUnknownBarcode('');
-            addToCart(product);
+            addToCart(product, 'scanned');
             audioFeedback.playScanSuccess();
             addNotification('success', `Added ${product.name}`);
             return true;
@@ -85,7 +85,7 @@ export const usePOSScanActions = ({
                     addNotification('alert', spCheck.errorMessage || 'Foreign SKU Detected');
                     return false;
                 }
-                addToCart(sp);
+                addToCart(sp, 'scanned');
                 audioFeedback.playScanSuccess();
                 addNotification('success', `Added ${sp.name} (Found via server)`);
                 return true;

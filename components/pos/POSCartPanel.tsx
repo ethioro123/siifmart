@@ -11,7 +11,8 @@ import { native } from '../../utils/native';
 import {
     ArrowLeft, ArrowRight, User, CreditCard, Minus, Plus, Trash2,
     Tag, PlayCircle, PauseCircle, RotateCcw, Box, Lock, Printer,
-    DollarSign, Settings, Scale, X, ChevronDown, ChevronUp, ArrowDownCircle
+    DollarSign, Settings, Scale, X, ChevronDown, ChevronUp, ArrowDownCircle,
+    ScanBarcode, Search
 } from 'lucide-react';
 import { CashDropModal } from './modals/CashDropModal';
 import { NoSaleKickModal } from './modals/NoSaleKickModal';
@@ -131,9 +132,15 @@ export const POSCartPanel: React.FC = () => {
                                         <h4 className="text-[var(--theme-text-primary)] text-sm font-semibold leading-snug whitespace-normal break-words" title={item.name}>
                                             {item.name}
                                         </h4>
-                                        <p className="text-[var(--theme-text-secondary)] font-medium text-sm leading-snug mt-1 whitespace-normal break-words tabular-nums">
-                                            {CURRENCY_SYMBOL} {formatPriceValue(item.price)}{unit.code !== 'UNIT' ? `/${unit.shortLabel}` : ''}
-                                        </p>
+                                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                            <p className="text-[var(--theme-text-secondary)] font-medium text-sm leading-snug whitespace-normal break-words tabular-nums">
+                                                {CURRENCY_SYMBOL} {formatPriceValue(item.price)}{unit.code !== 'UNIT' ? `/${unit.shortLabel}` : ''}
+                                            </p>
+                                            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium border ${item.entryMethod === 'scanned' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]' : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'}`}>
+                                                {item.entryMethod === 'scanned' ? <ScanBarcode size={11} aria-hidden="true" /> : <Search size={11} aria-hidden="true" />}
+                                                {item.entryMethod === 'scanned' ? t('pos.entryScanned') : t('pos.entryManualLookup')}
+                                            </span>
+                                        </div>
                                         {stalePrice && (
                                             <div role="status" className="mt-2 text-[var(--theme-status-warning-text)] flex flex-wrap items-center justify-between gap-1.5">
                                                 <span className="text-sm font-semibold leading-snug whitespace-normal break-words">

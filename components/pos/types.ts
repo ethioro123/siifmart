@@ -1,5 +1,5 @@
 import React from 'react';
-import { Product, CartItem, PaymentMethod, SaleRecord, ReturnCondition, ReturnReason, Customer, ShiftRecord } from '../../types';
+import { Product, CartItem, SaleEntryMethod, PaymentMethod, SaleRecord, ReturnCondition, ReturnReason, Customer, ShiftRecord } from '../../types';
 import type { ProductPriceHistoryEntry } from '../../services/product-price-history.service';
 
 export interface POSContextType {
@@ -190,7 +190,7 @@ export interface POSContextType {
     needsStoreSelection: boolean;
 
     // Functions
-    addToCart: (product: Product) => void;
+    addToCart: (product: Product, entryMethod?: SaleEntryMethod) => void;
     handleScanProduct: (barcode: string) => Promise<boolean>;
     addMiscItem: () => void;
     updateQuantity: (id: string, delta: number) => void;

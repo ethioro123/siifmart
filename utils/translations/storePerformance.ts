@@ -17,4 +17,7 @@ export const storePerformance: TranslationBlock = {
     performanceReview: { en: 'Review {count} counter discrepancies', am: 'የ{count} መቁጠሪያ ልዩነቶችን ይመርምሩ', or: 'Garaagarummaa kaawuntarii {count} gamaaggami' },
     performanceCount: { en: 'A store stock count is in progress. Continue in Fulfillment → Count.', am: 'የመደብር ቆጠራ በሂደት ላይ ነው። በማሟላት → ቆጠራ ይቀጥሉ።', or: 'Lakkoofsi kuusaa suuqii adeemsa irra jira. Raawwii → Lakkaa’i keessatti itti fufi.' },
     performanceCheck: { en: 'Check shelf availability for profitable products. Completed sales update your points.', am: 'ትርፋማ ዕቃዎች መደርደሪያ ላይ መኖራቸውን ያረጋግጡ። የተጠናቀቁ ሽያጮች ነጥቦችን ያዘምናሉ።', or: 'Oomishaaleen bu’aa qaban sheelfii irra jiraachuu ilaali. Gurgurtaan xumurame qabxii haaromsa.' },
+    performanceScanRate: { en: 'Barcode scan rate', am: 'የባርኮድ ቅኝት መጠን', or: 'Saffisa iskaanii baarkoodii' },
+    performanceScanBreakdown: { en: '{scanned} scanned · {manual} manual lookup', am: '{scanned} የተቃኙ · {manual} በእጅ የተፈለጉ', or: '{scanned} iskaan · {manual} barbaacha harkaa' },
+    performanceScanTip: { en: 'Scanned items earn 100% points credit; manual lookup items earn 50%.', am: 'የተቃኙ ዕቃዎች 100% ነጥብ ያስገኛሉ፤ በእጅ የተፈለጉ ዕቃዎች 50% ያስገኛሉ።', or: 'Oomishni iskaan ta’e qabxii 100% argamsiisa; barbaachi harkaa 50% argamsiisa.' },
 };

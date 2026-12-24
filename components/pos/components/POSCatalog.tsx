@@ -60,7 +60,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                 type="button"
                                 key={product.id}
                                 onClick={() => {
-                                    addToCart(product);
+                                    addToCart(product, 'manual_lookup');
                                     native.haptic();
                                 }}
                                 disabled={product.stock <= 0}

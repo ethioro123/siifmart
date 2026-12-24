@@ -6,6 +6,9 @@ import type { Site } from '../../types';
 interface Performance {
     enabled: boolean;
     points: number;
+    scannedItems?: number;
+    manualLookupItems?: number;
+    scanRatePct?: number;
     managerEstimate: number;
     teamEstimate: number;
     counterReviews: number;
@@ -16,6 +19,8 @@ interface Performance {
         eligible_profit: number;
         profit_per_point: number;
         points: number;
+        scanned_items?: number;
+        manual_lookup_items?: number;
         recorded_at: string;
     }>;
 }
@@ -41,9 +46,10 @@ export function StorePerformancePanel({ site, userId, onReview }: { site: Site; 
                 <p className="text-sm text-[var(--theme-text-secondary)]">{t('posCommand.performanceThisMonth')}</p>
             </div>
             {performance.enabled ? <>
-                <dl className="grid gap-3 sm:grid-cols-3">
+                <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {[
                         [t('posCommand.storePoints'), performance.points.toLocaleString()],
+                        [t('posCommand.performanceScanRate'), `${performance.scanRatePct ?? 100}%`],
                         [t('posCommand.performanceManager'), money.format(performance.managerEstimate)],
                         [t('posCommand.performanceTeam'), money.format(performance.teamEstimate)],
                     ].map(([label, value]) => <div className="ui-card p-4" key={label}>
@@ -58,6 +64,12 @@ export function StorePerformancePanel({ site, userId, onReview }: { site: Site; 
                     </button>}
                     {performance.stockCountOpen && <p className="text-sm">{t('posCommand.performanceCount')}</p>}
                     <p className="text-sm text-[var(--theme-text-secondary)]">{t('posCommand.performanceCheck')}</p>
+                    <p className="text-xs text-[var(--theme-text-secondary)]">
+                        {t('posCommand.performanceScanTip')}
+                        {(performance.scannedItems !== undefined || performance.manualLookupItems !== undefined)
+                            ? ` (${t('posCommand.performanceScanBreakdown', { scanned: performance.scannedItems ?? 0, manual: performance.manualLookupItems ?? 0 })})`
+                            : ''}
+                    </p>
                 </div>
             </> : <p role="status">{t('posCommand.performanceOff')}</p>}
             <div className="ui-card space-y-2 p-4">
@@ -71,6 +83,9 @@ export function StorePerformancePanel({ site, userId, onReview }: { site: Site; 
                     </summary>
                     <p className="pb-3 text-sm text-[var(--theme-text-secondary)]">
                         {t('posCommand.performanceProfitRule', { profit: money.format(row.eligible_profit), threshold: money.format(row.profit_per_point) })}
+                        {row.source_type === 'sale' && (row.scanned_items !== undefined || row.manual_lookup_items !== undefined)
+                            ? ` · ${t('posCommand.performanceScanBreakdown', { scanned: row.scanned_items ?? 0, manual: row.manual_lookup_items ?? 0 })}`
+                            : ''}
                         {' · '}<time dateTime={row.recorded_at}>{new Date(row.recorded_at).toLocaleString()}</time>
                     </p>
                 </details>)}
