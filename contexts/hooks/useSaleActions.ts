@@ -2,9 +2,8 @@ import { movementIntegrity } from '../../utils/translations/warehouse/movementIn
 import { useCallback, useRef } from 'react';
 import type {
     CartItem, SaleRecord, Site, Product, Customer, SystemConfig,
-    PaymentMethod, ReturnItem, ReturnSubmissionOptions, SystemLog, StorePoints
+    PaymentMethod, ReturnItem, ReturnSubmissionOptions, SystemLog
 } from '../../types';
-import { DEFAULT_STORE_POINT_RULES } from '../../types';
 import { productsService, salesService } from '../../services/supabase.service';
 import { posDB } from '../../services/db/pos.db';
 import { localJournal } from '../../services/db/localJournal';
@@ -20,7 +19,6 @@ interface UseSaleActionsDeps {
     sites: Site[];
     employees: any[];
     customers: Customer[];
-    storePoints: StorePoints[];
     setSales: React.Dispatch<React.SetStateAction<SaleRecord[]>>;
     setAllSales: React.Dispatch<React.SetStateAction<SaleRecord[]>>;
     setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
@@ -30,14 +28,13 @@ interface UseSaleActionsDeps {
     logSystemEvent: (action: string, details: string, user: string, module: SystemLog['module']) => void;
     triggerSync: () => void;
     posCheckQueue: () => Promise<void>;
-    awardStorePoints: (siteId: string, points: number, revenue: number, transactionCount?: number) => void;
 }
 
 export function useSaleActions(deps: UseSaleActionsDeps) {
     const {
         activeSite, settings, products, customers,
         setSales, setAllSales, setProducts, setAllProducts, setCustomers,
-        addNotification, triggerSync, awardStorePoints, posCheckQueue
+        addNotification, triggerSync, posCheckQueue
     } = deps;
 
     const processSale = useCallback(async (
@@ -53,7 +50,8 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
         receiptNumber?: string,
         roundedTotal?: number,
         discountCodeId?: string | null,
-        mobileDetails?: {channel?: string; ref?: string; phone?: string; verified?: boolean}
+        mobileDetails?: {channel?: string; ref?: string; phone?: string; verified?: boolean},
+        shiftId?: string
     ): Promise<{ saleId: string; receiptNumber: string; offlineReceiptNumber?: string; pointsResult?: any }> => {
         try {
             const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -112,6 +110,7 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
                 amountTendered: tendered,
                 change,
                 cashierName: user,
+                shiftId,
                 type,
                 discountCodeId: discountCodeId || null,
                 pointsRedeemed: pointsRedeemed || 0,
@@ -203,58 +202,13 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
 
             if (queued && navigator.onLine) void triggerSync();
 
-            // 6. Gamification Logic
-            let pointsResult = null;
-            const siteBonusAllowed = activeSite?.bonusEnabled !== false && (activeSite as any)?.bonus_enabled !== false;
-            if (settings.posBonusEnabled !== false && siteBonusAllowed && activeSite?.id) {
-                const storeRules = (settings.posPointRules && settings.posPointRules.length > 0)
-                    ? settings.posPointRules
-                    : DEFAULT_STORE_POINT_RULES;
-                let totalStorePoints = 0;
-                const pointsBreakdown: { item: string; rule: string; points: number }[] = [];
-
-                cart.forEach(item => {
-                    let itemPoints = 0;
-                    let appliedRuleName = 'none';
-
-                    const categoryRule = storeRules.find(r => r.enabled && r.type === 'category' && r.categoryId === item.category);
-                    const productRule = storeRules.find(r => r.enabled && r.type === 'product' && r.productSku === item.sku);
-                    const activeRule = productRule || categoryRule;
-
-                    if (activeRule) {
-                        itemPoints = item.quantity * (activeRule.pointsPerUnit || 1);
-                        if (activeRule.multiplier) itemPoints *= activeRule.multiplier;
-                        if (activeRule.minQuantity && item.quantity < activeRule.minQuantity) itemPoints = 0;
-                        if (activeRule.maxPointsPerTransaction && itemPoints > activeRule.maxPointsPerTransaction) itemPoints = activeRule.maxPointsPerTransaction;
-                        appliedRuleName = activeRule.name;
-                    }
-
-                    if (itemPoints > 0) {
-                        pointsBreakdown.push({ item: item.name, rule: appliedRuleName, points: Math.floor(itemPoints) });
-                        totalStorePoints += Math.floor(itemPoints);
-                    }
-                });
-
-                const revenueRule = storeRules.find(r => r.type === 'revenue' && r.enabled);
-                if (revenueRule && revenueRule.revenueThreshold) {
-                    const revenuePoints = Math.floor((subtotal / revenueRule.revenueThreshold) * (revenueRule.pointsPerRevenue || 1));
-                    totalStorePoints += revenuePoints;
-                    pointsBreakdown.push({ item: 'Revenue Bonus', rule: revenueRule.name, points: revenuePoints });
-                }
-
-                if (totalStorePoints > 0) {
-                    awardStorePoints(activeSite.id, totalStorePoints, total, 1);
-                    pointsResult = { points: totalStorePoints, storePoints: totalStorePoints, breakdown: pointsBreakdown };
-                }
-            }
-
             audioFeedback.playSaleComplete();
             if (queued) {
                 addNotification('info', 'Sale queued on this device for synchronization.');
             } else {
                 addNotification('success', 'Sale saved to the server.');
             }
-            return { saleId, receiptNumber: saleRecord.receiptNumber || finalReceiptNumber, offlineReceiptNumber: offlineReceiptReference, pointsResult };
+            return { saleId, receiptNumber: saleRecord.receiptNumber || finalReceiptNumber, offlineReceiptNumber: offlineReceiptReference };
 
         } catch (error) {
             logger.error('useSaleActions', "Process Sale Failed:", error);
@@ -263,7 +217,7 @@ export function useSaleActions(deps: UseSaleActionsDeps) {
         }
     }, [
         activeSite, settings, addNotification, triggerSync, products,
-        customers, awardStorePoints, posCheckQueue, setProducts, setAllProducts,
+        customers, posCheckQueue, setProducts, setAllProducts,
         setSales, setAllSales, setCustomers
     ]);
 

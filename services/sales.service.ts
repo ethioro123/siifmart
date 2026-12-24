@@ -125,6 +125,7 @@ export const salesService = {
                 manual_payment_verified: (sale as SaleRecord & {manualPaymentVerified?: boolean}).manualPaymentVerified === true,
                 id: sale.id,
                 site_id: sale.siteId,
+                shift_id: sale.shiftId,
                 customer_id: sale.customerId,
                 points_redeemed: sale.pointsRedeemed || 0,
                 payment_method: sale.method,

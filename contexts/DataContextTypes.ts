@@ -74,7 +74,7 @@ export interface DataContextType {
   updatePO: (po: PurchaseOrder) => Promise<void>;
   deletePO: (poId: string) => void;
 
-  processSale: (cart: CartItem[], method: PaymentMethod, user: string, tendered: number, change: number, customerId?: string, pointsRedeemed?: number, type?: 'In-Store' | 'Delivery' | 'Pickup', taxBreakdown?: any[], receiptNumber?: string, roundedTotal?: number, discountCodeId?: string | null, mobileDetails?: {channel?: string; ref?: string; phone?: string; verified?: boolean}) => Promise<{ saleId: string; receiptNumber: string; offlineReceiptNumber?: string; pointsResult?: any }>;
+  processSale: (cart: CartItem[], method: PaymentMethod, user: string, tendered: number, change: number, customerId?: string, pointsRedeemed?: number, type?: 'In-Store' | 'Delivery' | 'Pickup', taxBreakdown?: any[], receiptNumber?: string, roundedTotal?: number, discountCodeId?: string | null, mobileDetails?: {channel?: string; ref?: string; phone?: string; verified?: boolean}, shiftId?: string) => Promise<{ saleId: string; receiptNumber: string; offlineReceiptNumber?: string; pointsResult?: any }>;
   processReturn: (saleId: string, items: ReturnItem[], totalRefund: number, user: string, options?: ReturnSubmissionOptions) => Promise<void> | void;
   closeShift: (shift: ShiftRecord) => void;
   startShift: (cashierId: string, openingFloat: number, counterNumber?: string) => void;
@@ -99,7 +99,6 @@ export interface DataContextType {
   // Gamification Actions (POS - Team)
   storePoints: StorePoints[];
   getStorePoints: (siteId: string) => StorePoints | undefined;
-  awardStorePoints: (siteId: string, points: number, revenue: number, transactionCount?: number) => void;
   getStoreLeaderboard: () => StorePoints[];
 
   // Customer Actions

@@ -73,7 +73,6 @@ export const DATA_CONTEXT_FALLBACK: DataContextType = {
   deleteEmployee: async () => { },
   storePoints: [],
   getStorePoints: () => undefined,
-  awardStorePoints: () => { },
   calculateWorkerBonusShare: () => undefined,
   getStoreLeaderboard: () => [],
   addCustomer: () => { },

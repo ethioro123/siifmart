@@ -236,7 +236,7 @@ export const usePOSCheckoutActions = ({
             const { saleId, receiptNumber, offlineReceiptNumber, pointsResult } = await processSale(
                 cart, selectedPaymentMethod, user?.name || 'Cashier', tendered, change,
                 selectedCustomer?.id, undefined, 'In-Store', taxBreakdown, undefined,
-                total, appliedDiscountCode, mobileDetails
+                total, appliedDiscountCode, mobileDetails, activeShift.id
             );
             if (appliedDiscountCode) {
                 useDiscountCode(appliedDiscountCode);

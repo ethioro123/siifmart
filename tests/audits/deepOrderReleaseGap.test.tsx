@@ -11,7 +11,7 @@ import {useSaleActions} from '../../contexts/hooks/useSaleActions';
 afterEach(cleanup);beforeEach(()=>{vi.clearAllMocks();Object.defineProperty(navigator,'onLine',{configurable:true,value:true});});
 function setup(){
  const setSales=vi.fn(),setAllSales=vi.fn();
- const hook=renderHook(()=>useSaleActions({activeSite:{id:'warehouse'} as Site,settings:{country:'ET'} as SystemConfig,products:[],sites:[],employees:[],customers:[],storePoints:[],setSales,setAllSales,setProducts:vi.fn(),setCustomers:vi.fn(),addNotification:vi.fn(),logSystemEvent:vi.fn(),triggerSync:vi.fn(),posCheckQueue:vi.fn(),awardStorePoints:vi.fn()}));
+ const hook=renderHook(()=>useSaleActions({activeSite:{id:'warehouse'} as Site,settings:{country:'ET'} as SystemConfig,products:[],sites:[],employees:[],customers:[],setSales,setAllSales,setProducts:vi.fn(),setCustomers:vi.fn(),addNotification:vi.fn(),logSystemEvent:vi.fn(),triggerSync:vi.fn(),posCheckQueue:vi.fn()}));
  return {...hook,setSales,setAllSales};
 }
 it('releases through the picking transaction and changes the cache only after confirmation',async()=>{

@@ -245,9 +245,10 @@ export const GamificationProvider = ({ children }: { children: ReactNode }) => {
             // Check if site and settings allow warehouse bonus
             const targetSiteId = job?.siteId || activeSiteId;
             const targetSite = sites.find(s => s.id === targetSiteId);
-            const isWarehouseBonusAllowed = settings.bonusEnabled !== false &&
-                targetSite?.warehouseBonusEnabled !== false &&
-                (targetSite as any)?.warehouse_bonus_enabled !== false;
+            const config = targetSite?.country ? settings.countryConfigs?.[targetSite.country] : undefined;
+            const isWarehouseBonusAllowed = !!targetSite && targetSite.warehouseBonusEnabled !== false &&
+                (targetSite.type === 'Warehouse' ? config?.bonusEnabled !== false :
+                    targetSite.type === 'Distribution Center' && config?.dcPointsEnabled !== false);
 
             if (!isWarehouseBonusAllowed) {
                 logger.debug('GamificationContext', 'Warehouse bonus disabled for this site or globally.');

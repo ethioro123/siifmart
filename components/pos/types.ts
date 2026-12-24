@@ -179,9 +179,6 @@ export interface POSContextType {
     // Computed Values
     filteredProducts: Product[];
     categories: string[];
-    currentStorePoints: any;
-    storeBonus: any;
-    userBonusShare: any;
     subtotal: number;
     tax: number;
     taxBreakdown: any[];

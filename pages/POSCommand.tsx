@@ -36,8 +36,7 @@ registerTranslationNamespace('posCommand', posCommand as Record<string, unknown>
 // External Existing Components Used inside the layout
 import SiteRoster from '../components/SiteRoster';
 import RosterManager from '../components/RosterManager';
-import { LeaderboardWidget } from '../components/WorkerPointsDisplay';
-import StoreBonusDisplay from '../components/StoreBonusDisplay';
+import { StorePerformancePanel } from '../components/pos-command/StorePerformancePanel';
 
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
@@ -46,11 +45,9 @@ interface StoreControlsProps { embedded?: boolean }
 const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) => {
   const { t } = useLanguage();
   const { user } = useStore();
-  const { storePoints, activeSite } = useData();
+  const { activeSite } = useData();
 
   const {
-    myPoints,
-    siteWorkerPoints,
     isLocked,
     setIsLocked,
     pin,
@@ -60,8 +57,14 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
   const [pinError, setPinError] = useState('');
   const [isSafeLedgerOpen, setIsSafeLedgerOpen] = useState(false);
   const [isOnboardModalOpen, setIsOnboardModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'audit' | 'roster' | 'all'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'audit' | 'roster' | 'performance' | 'all'>('overview');
   const canOnboard = isManagerialRole(user?.role) && ['store_manager', 'assistant_store_manager', 'shift_supervisor', 'group_ceo', 'country_managing_director', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
+
+  const canSeePerformance = activeSite?.type === 'Store' && !!user && [
+    'group_ceo', 'country_managing_director', 'country_operations_director', 'country_finance_director',
+    'regional_operations_manager', 'regional_finance_manager', 'area_operations_manager',
+    'store_manager', 'assistant_store_manager', 'shift_supervisor',
+  ].includes(user.role);
 
   const handleUnlock = () => {
     const userPin = user?.code?.trim();
@@ -121,12 +124,13 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
               { id: 'overview', label: t('posCommand.tabOverview'), icon: ReceiptText },
               { id: 'audit', label: t('posCommand.tabAudit'), icon: ShieldCheck },
               { id: 'roster', label: t('posCommand.tabRoster'), icon: Users2 },
+              ...(canSeePerformance ? [{ id: 'performance', label: t('posCommand.performanceTitle'), icon: ReceiptText }] : []),
               { id: 'all', label: t('posCommand.tabAll'), icon: LayoutGrid },
             ].map(tab => (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id as 'overview' | 'audit' | 'roster' | 'all')}
+                onClick={() => setActiveTab(tab.id as 'overview' | 'audit' | 'roster' | 'performance' | 'all')}
                 aria-pressed={activeTab === tab.id}
                 className="ui-segment flex-1 sm:flex-initial touch-manipulation"
               >
@@ -194,21 +198,12 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
               <div className={`${posCommandSurfaceClass} lg:col-span-6 relative overflow-hidden isolate`}>
                 <RosterManager />
               </div>
-              <div className="lg:col-span-8">
-                <StoreBonusDisplay
-                  storePoints={storePoints.find(sp => sp.siteId === activeSite?.id)}
-                  siteName={activeSite?.name}
-                  siteId={activeSite?.id}
-                  currentUserRole={user?.role}
-                  workerPoints={myPoints}
-                  leaderboard={siteWorkerPoints}
-                />
-              </div>
-              <div className="lg:col-span-4">
-                <LeaderboardWidget workers={siteWorkerPoints} currentUserId={user?.id} />
-              </div>
             </div>
           </div>
+        )}
+
+        {canSeePerformance && activeSite && user && (activeTab === 'performance' || activeTab === 'all') && (
+          <StorePerformancePanel site={activeSite} userId={user.id} onReview={() => setActiveTab('audit')} />
         )}
 
         {/* All Modals */}

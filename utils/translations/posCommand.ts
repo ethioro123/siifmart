@@ -1,8 +1,10 @@
+import { storePerformance } from './storePerformance';
 import { posManagerReview } from './posManagerReview';
 import { counterControl } from './counterControl';
 import { TranslationBlock } from './types';
 
 export const posCommand: TranslationBlock = {
+    ...storePerformance,
     adjustPhoto: { en: 'Adjust profile photo', am: 'የመገለጫ ፎቶ አስተካክል', or: 'Suuraa piroofaayilii sirreessi' },
     adjustPhotoDesc: { en: 'Resize, rotate, and adjust your photo', am: 'ፎቶውን አሳንስ፣ አዙር እና አስተካክል', or: 'Suuraa kee guddina jijjiiri, marsi, sirreessi' },
     resizeCrop: { en: 'Resize and crop', am: 'መጠን ቀይር እና ቁረጥ', or: 'Guddina jijjiiri fi muri' },
@@ -358,7 +360,7 @@ export const posCommand: TranslationBlock = {
     startingRepair: { en: 'Starting repair for shipment', am: 'የጭነት ጥገና በመጀመር ላይ', or: 'Ergaa suphuu jalqabaa jira' },
     restoredProduct: { en: 'Restored Product', am: 'የተመለሰ ምርት', or: 'Oomisha Deebifame' },
     posRepair: { en: 'POS Repair', am: 'የPOS ጥገና', or: 'Suphaa POS' },
-    repairComplete: { en: 'Repair complete! Processed', am: 'ጥገና ተጠናቋል! ተካሂዷል', or: 'Suphaan xumurameera! Hojjetameera' },
+    stockCorrectionRequested: { en: 'Stock correction requests were submitted for independent approval.', am: 'የክምችት ማስተካከያ ጥያቄዎች ለገለልተኛ ማጽደቅ ቀርበዋል።', or: 'Gaaffileen sirreeffama kuusaa raggaasisa walabaaf galfamaniiru.' },
     repairFailed: { en: 'Repair failed:', am: 'ጥገና አልተሳካም:', or: 'Suphaan hin danda\'amne:' },
     printingReceipt: { en: 'Printing last receipt...', am: 'የመጨረሻውን ደረሰኝ በማተም ላይ...', or: 'Nagahee dhumaa maxxansaa jira...' },
     noShiftFound: { en: 'No active shift found to close.', am: 'ለመዝጋት ምንም ንቁ ፈረቃ አልተገኘም።', or: 'Shifii cufamu hin argamne.' },
