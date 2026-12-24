@@ -93,6 +93,19 @@ export const workerPointsService = {
         return data.map(mapWorkerPointsRow);
     },
 
+    async getProfilePoints(employeeId: string, siteId: string) {
+        const { data, error } = await supabase.from('worker_points')
+            .select('monthly_points,total_points,level,level_title,rank,achievements')
+            .eq('employee_id', employeeId).eq('site_id', siteId).maybeSingle();
+        if (error) throw error;
+        if (!data) return null;
+        return {
+            monthlyPoints: Number(data.monthly_points) || 0, totalPoints: Number(data.total_points) || 0,
+            level: data.level, levelTitle: data.level_title, rank: Number(data.rank) || 0,
+            achievements: (data.achievements || []) as WorkerPoints['achievements']
+        };
+    },
+
     async getByEmployee(employeeId: string) {
         const { data, error } = await supabase
             .from('worker_points')

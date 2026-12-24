@@ -13,6 +13,7 @@ import { useStaffProfile } from '../hooks/useStaffProfile';
 import { AlertCircle, CheckCircle, Key } from 'lucide-react';
 
 import StaffProfileHeader from './staff-profile/StaffProfileHeader';
+import PersonalProfileHeader from './staff-profile/PersonalProfileHeader';
 import StaffProfileNavigation from './staff-profile/StaffProfileNavigation';
 import OverviewTab from './staff-profile/tabs/OverviewTab';
 import GamificationTab from './staff-profile/tabs/GamificationTab';
@@ -21,22 +22,24 @@ import TimeOffTab from './staff-profile/tabs/TimeOffTab';
 import DocumentsTab from './staff-profile/tabs/DocumentsTab';
 import PayrollTab from './staff-profile/tabs/PayrollTab';
 import SettingsTab from './staff-profile/tabs/SettingsTab';
+import PersonalContactSettings from './staff-profile/tabs/settings/PersonalContactSettings';
+import { ProfileSecurityCard } from './staff-profile/tabs/settings/ProfileSecurityCard';
 
 import ResetPasswordModal from './staff-profile/modals/ResetPasswordModal';
 import SendMessageModal from './staff-profile/modals/SendMessageModal';
 import AdjustSalaryModal from './staff-profile/modals/AdjustSalaryModal';
-import { RequestTimeOffModal } from './staff-profile/modals/RequestTimeOffModal';
-import { PayslipModal } from './staff-profile/modals/PayslipModal';
 import { CredentialHandoverModal } from './employees/CredentialHandoverModal';
 import EmployeeIDCard from './EmployeeIDCard';
 import ImageEditorModal from './ImageEditorModal';
-import { Employee } from '../types';
+import { Employee, Site } from '../types';
 
 interface StaffProfileViewProps {
     employee: Employee;
     isOwnProfile?: boolean;
     onClose?: () => void;
     onRequestPhotoChange?: () => void;
+    onProfileChanged?: () => void;
+    assignedSite?: Site;
     // Termination props passed from Employees.tsx
     terminateInput?: string;
     setTerminateInput?: (val: string) => void;
@@ -47,18 +50,16 @@ interface StaffProfileViewProps {
 export default function StaffProfileView(props: StaffProfileViewProps) {
     const { employee, isOwnProfile = false, onClose, onRequestPhotoChange } = props;
     const { user, updateUserAvatar, onlineIds } = useStore();
-    const { tasks: allTasks, setTasks, sites, employees, addNotification, updateEmployee, settings } = useData();
+    const { tasks: allTasks, setTasks, sites: visibleSites, employees, addNotification, updateEmployee, settings } = useData();
+    const sites = props.assignedSite ? [...visibleSites, props.assignedSite] : visibleSites;
     const pointsSite = sites.find(site => site.id === (employee.siteId || employee.site_id));
     const canViewPoints = canViewStaffPoints(employee, pointsSite, settings);
 
-    const { getWorkerPoints } = useGamification();
-
     const profile = useStaffProfile({
-        employee, user, allTasks, setTasks, updateEmployee, addNotification, updateUserAvatar
+        employee, user, allTasks, setTasks, onProfileChanged: props.onProfileChanged, addNotification, updateUserAvatar
     });
 
-    const activeProfileTab = profile.activeProfileTab === 'gamification' && !canViewPoints
-        ? 'overview' : profile.activeProfileTab;
+    const tabId = React.useId();
 
     const [isHandoverOpen, setIsHandoverOpen] = React.useState(false);
     const [handoverCompletedAt, setHandoverCompletedAt] = React.useState<string | null>(null);
@@ -88,7 +89,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
     // Subordinate roles (including Country MD) cannot manage or adjust Global CEO.
     // Non-CEOs cannot manage anyone of equal or higher hierarchy. Self cannot manage self.
     const canManageTarget = !isOwnProfile && (isActorCEO || (hasPermission(user?.role, 'EDIT_EMPLOYEE') && !isTargetCEO && isSuperiorToTarget));
-    const canManageTasks = hasPermission(user?.role, 'EDIT_EMPLOYEE') && (isActorCEO || !isTargetCEO);
+    const canAssignTasks = canManageTarget || (isOwnProfile && Boolean(user?.role && isManagerialRole(user.role)));
     const canViewPayroll = hasPermission(user?.role, 'VIEW_PAYROLL') || isOwnProfile;
     const canTerminate = (['group_ceo', 'country_managing_director', 'hr_generalist', 'country_hr_director', 'regional_hr_manager', 'regional_operations_manager', 'country_operations_director'].includes(user?.role || '')) && userRoleLevel > targetRoleLevel && !isOwnProfile && !isTargetCEO;
     const canDelete = user?.role === 'group_ceo' && userRoleLevel > targetRoleLevel && !isOwnProfile && !isTargetCEO;
@@ -114,8 +115,13 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
         }
     };
 
-    const siteName = sites.find(s => s.id === employee.siteId || s.id === (employee as any).site_id)?.name || 'Headquarters';
-    const currencySymbol = (employee as any).salaryCurrency || settings?.currency || 'ETB';
+    const profileCountry = (pointsSite?.country || employee.country || employee.country_code || '').toUpperCase();
+    const canViewDocuments = canManageTarget || isOwnProfile;
+    const activeProfileTab = (profile.activeProfileTab === 'gamification' && !canViewPoints)
+        || (profile.activeProfileTab === 'docs' && !canViewDocuments)
+        || (profile.activeProfileTab === 'payroll' && !canViewPayroll) ? 'overview' : profile.activeProfileTab;
+    const displayedEmployee = profile.savedAvatar ? { ...employee, avatar: profile.savedAvatar } : employee;
+    const openPhoto = onRequestPhotoChange || (() => profile.profilePhotoInputRef.current?.click());
 
     const canResetPassword = !isOwnProfile &&
         employee.status === 'Active' &&
@@ -125,18 +131,22 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
 
     return (
         <div className="space-y-5 sm:space-y-6">
-            <StaffProfileHeader
-                employee={employee} sites={sites} isOwnProfile={isOwnProfile} canManageEmployees={canManageTarget}
+            {isOwnProfile ? (
+                <PersonalProfileHeader employee={displayedEmployee} sites={sites} onPhotoRequest={openPhoto}
+                    onIdCard={() => profile.setIdCardOpen(true)} photoInputRef={profile.profilePhotoInputRef}
+                    onPhotoSelect={profile.handleProfilePhotoSelect} />
+            ) : <StaffProfileHeader
+                employee={displayedEmployee} sites={sites} isOwnProfile={isOwnProfile} canManageEmployees={canManageTarget}
                 canResetPassword={canResetPassword} canTerminate={canTerminate} canDelete={canDelete}
                 canApprove={canApprove} onApprove={handleApprove}
                 canHandoverAccess={canHandoverAccess} onHandoverAccess={() => setIsHandoverOpen(true)}
                 isOnline={isOnline}
-                onPhotoRequest={onRequestPhotoChange || (() => profile.profilePhotoInputRef.current?.click())}
+                onPhotoRequest={openPhoto}
                 onIdCard={() => profile.setIdCardOpen(true)} onMessage={() => profile.setIsMessageModalOpen(true)}
                 onResetPassword={() => profile.setIsPasswordModalOpen(true)}
                 onTerminate={props.handleConfirmTermination || (() => {})} onDelete={() => {}}
                 photoInputRef={profile.profilePhotoInputRef} handleProfilePhotoSelect={profile.handleProfilePhotoSelect}
-            />
+            />}
 
             {employee.status === 'Pending Approval' && (
                 <div className="p-4 sm:p-5 rounded-2xl bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -189,19 +199,21 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
             )}
 
             <StaffProfileNavigation
-                activeProfileTab={activeProfileTab} setActiveProfileTab={profile.setActiveProfileTab}
-                canViewPoints={canViewPoints} canViewPayroll={canViewPayroll} canViewDocuments={canManageTarget || isOwnProfile}
+                idPrefix={tabId} activeProfileTab={activeProfileTab} setActiveProfileTab={profile.setActiveProfileTab}
+                canViewPoints={canViewPoints} canViewPayroll={canViewPayroll} canViewDocuments={canViewDocuments}
             />
 
-            <div className="min-h-[400px]">
-                {(activeProfileTab === 'tasks' || (activeProfileTab === 'gamification' && canViewPoints))&&<FloorAuditTimeline scope={{kind:'employee',id:employee.id,siteId:employee.siteId||'',country:sites.find(s=>s.id===employee.siteId)?.country||''}}/>}
+            <div id={`${tabId}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${activeProfileTab}`} tabIndex={0} className="min-w-0 focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]">
+                {(activeProfileTab === 'tasks' || activeProfileTab === 'gamification') && pointsSite
+                    && ['Warehouse', 'Distribution Center'].includes(pointsSite.type) && profileCountry && (
+                        <FloorAuditTimeline scope={{ kind: 'employee', id: employee.id, siteId: pointsSite.id, country: profileCountry }} />
+                    )}
                 {activeProfileTab === 'overview' && (
                     <OverviewTab
                         employee={employee}
-                        employeeTasks={allTasks.filter(t => t.assignedTo === employee.id)}
+                        employeeTasks={profile.tasksStatus === 'ready' ? profile.employeeTasks : []}
                         sites={sites}
                         employees={employees}
-                        isOwnProfile={isOwnProfile}
                     />
                 )}
                 {canViewPoints && activeProfileTab === 'gamification' && (
@@ -209,14 +221,14 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         employee={employee}
                         settings={settings}
                         sites={sites}
-                        getWorkerPoints={getWorkerPoints}
                     />
                 )}
                 {activeProfileTab === 'tasks' && (
                     <TasksTab
-                        canManageEmployees={canManageTasks}
-                        isOwnProfile={isOwnProfile}
-                        employeeTasks={allTasks.filter(t => t.assignedTo === employee.id)}
+                        canAssign={canAssignTasks} canComplete={isOwnProfile || canManageTarget}
+                        isSavingTask={profile.isSavingTask} completingTaskId={profile.completingTaskId}
+                        isLoading={profile.tasksStatus === 'loading'} hasError={profile.tasksStatus === 'error'} retry={profile.retryTasks}
+                        employeeTasks={profile.employeeTasks}
                         newTaskTitle={profile.newTaskTitle}
                         setNewTaskTitle={profile.setNewTaskTitle}
                         newTaskPriority={profile.newTaskPriority}
@@ -226,48 +238,34 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                     />
                 )}
                 {activeProfileTab === 'timeoff' && (
-                    <TimeOffTab
-                        isOwnProfile={isOwnProfile}
-                        canManageEmployees={canManageTarget}
-                        leaveRequests={profile.leaveRequests}
-                        onRequestTimeOff={() => profile.setIsTimeOffModalOpen(true)}
-                        onApproveRequest={profile.handleApproveLeave}
-                        onRejectRequest={profile.handleRejectLeave}
-                        countryCode={employee.country || (employee as any).country_code || 'ET'}
-                    />
+                    <TimeOffTab employee={employee} isOwnProfile={isOwnProfile} canReview={canManageTarget} country={profileCountry} />
                 )}
-                {activeProfileTab === 'docs' && (canManageTarget || isOwnProfile) && (
-                    <DocumentsTab
-                        documents={profile.documents}
-                        documentInputRef={profile.documentInputRef}
-                        handleDocumentUpload={profile.handleDocumentUpload}
-                        canUpload={canManageTarget || isOwnProfile}
-                    />
+                {activeProfileTab === 'docs' && canViewDocuments && (
+                    <DocumentsTab employeeId={employee.id} country={profileCountry} canUpload={canViewDocuments} />
                 )}
                 {activeProfileTab === 'payroll' && canViewPayroll && (
                     <PayrollTab
                         employee={employee}
                         canManageEmployees={canManageTarget}
                         handleEditSalary={() => profile.setIsSalaryModalOpen(true)}
-                        onViewPayslip={profile.handleViewPayslip}
+                        currency={pointsSite?.currency}
                     />
                 )}
-                {activeProfileTab === 'settings' && (
-                    <SettingsTab
+                {activeProfileTab === 'settings' && (isOwnProfile ? (
+                    <div className="space-y-4">
+                        <PersonalContactSettings employee={employee} onSaved={props.onProfileChanged} />
+                        <ProfileSecurityCard
+                            newPasswordInput={profile.newPasswordInput} setNewPasswordInput={profile.setNewPasswordInput}
+                            confirmPasswordInput={profile.confirmPasswordInput} setConfirmPasswordInput={profile.setConfirmPasswordInput}
+                            isChangingPassword={profile.isChangingPassword} handleUpdatePassword={profile.handleUpdatePassword}
+                        />
+                    </div>
+                ) : <SettingsTab
                         employee={employee}
                         sites={sites}
                         canEditStaff={canManageTarget}
-                        isOwnProfile={isOwnProfile}
                         currentUser={user}
                         updateEmployee={updateEmployee}
-                        currentPasswordInput={''}
-                        setCurrentPasswordInput={() => {}}
-                        newPasswordInput={profile.newPasswordInput}
-                        setNewPasswordInput={profile.setNewPasswordInput}
-                        confirmPasswordInput={profile.confirmPasswordInput}
-                        setConfirmPasswordInput={profile.setConfirmPasswordInput}
-                        isChangingPassword={profile.isChangingPassword}
-                        handleUpdatePassword={profile.handleUpdatePassword}
                     />
                 )}
             </div>
@@ -313,8 +311,8 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
             )}
             {profile.idCardOpen && (
                 <EmployeeIDCard
-                    employee={employee}
-                    siteCode={sites.find(s => s.id === employee.siteId)?.code || 'HQ'}
+                    employee={displayedEmployee}
+                    siteCode={pointsSite?.code || ''}
                     onClose={() => profile.setIdCardOpen(false)}
                 />
             )}
@@ -326,26 +324,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         profile.setIsEditorOpen(false);
                         profile.setPendingImageSrc(null);
                     }}
-                    onSave={(croppedResult) => {
-                        profile.handleSaveEditedPhoto(croppedResult);
-                    }}
-                />
-            )}
-            {profile.isTimeOffModalOpen && (
-                <RequestTimeOffModal
-                    isOpen={profile.isTimeOffModalOpen}
-                    onClose={() => profile.setIsTimeOffModalOpen(false)}
-                    onSubmit={profile.handleRequestTimeOff}
-                />
-            )}
-            {profile.isPayslipModalOpen && profile.selectedPayslip && (
-                <PayslipModal
-                    isOpen={profile.isPayslipModalOpen}
-                    onClose={() => profile.setIsPayslipModalOpen(false)}
-                    employee={employee}
-                    payslip={profile.selectedPayslip}
-                    siteName={siteName}
-                    currencySymbol={currencySymbol}
+                    onSave={profile.handleSaveEditedPhoto}
                 />
             )}
             {isHandoverOpen && (

@@ -10,7 +10,7 @@ interface ImageEditorModalProps {
   isOpen: boolean;
   imageSrc: string;
   onClose: () => void;
-  onSave: (croppedImage: string) => void;
+  onSave: (croppedImage: string) => void | Promise<void>;
 }
 
 export default function ImageEditorModal({
@@ -34,7 +34,7 @@ export default function ImageEditorModal({
   }, []);
 
   const handleSave = async () => {
-    if (!croppedAreaPixels) return;
+    if (!croppedAreaPixels || isSaving) return;
     try {
       setIsSaving(true);
       const croppedImage = await getCroppedImg(
@@ -44,7 +44,7 @@ export default function ImageEditorModal({
         brightness,
         contrast
       );
-      onSave(croppedImage);
+      await onSave(croppedImage);
       onClose();
     } catch (e) {
       logger.error('ImageEditorModal', 'Error cropping image', { error: String(e) });
@@ -54,7 +54,7 @@ export default function ImageEditorModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t('posCommand.adjustPhoto')} size="md" mobileFullScreen>
+    <Modal isOpen={isOpen} onClose={onClose} title={t('posCommand.adjustPhoto')} size="md" mobileFullScreen closeOnEscape={!isSaving} closeOnClickOutside={!isSaving}>
       <div className="space-y-5">
         <p className="text-sm text-[var(--theme-text-secondary)]">{t('posCommand.adjustPhotoDesc')}</p>
 

@@ -1,119 +1,120 @@
-import React from 'react';
-import { Upload, FileText, Download, FileCheck } from 'lucide-react';
-import { EmployeeDocument } from '../../../utils/employeeProfileData';
+import { useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Download, FileText, Upload } from 'lucide-react';
+import { useStore } from '../../../contexts/CentralStore';
+import { employeeDocumentsService } from '../../../services/employee-documents.service';
+import type { DocumentType } from '../../../types/hr-zero-trust';
+import PersonalProfileSectionState from '../PersonalProfileSectionState';
 
 interface DocumentsTabProps {
-    documents: EmployeeDocument[];
-    documentInputRef: React.RefObject<HTMLInputElement | null>;
-    handleDocumentUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-    canUpload?: boolean;
+    employeeId: string;
+    country: string;
+    canUpload: boolean;
 }
 
-export default function DocumentsTab({
-    documents,
-    documentInputRef,
-    handleDocumentUpload,
-    canUpload = true
-}: DocumentsTabProps) {
-    const handleDownload = (doc: EmployeeDocument) => {
-        if (!doc.dataUrl) return;
-        const a = document.createElement('a');
-        a.href = doc.dataUrl;
-        a.download = doc.name;
-        a.click();
-    };
+const documentTypes: DocumentType[] = [
+    'Other', 'National ID', 'Passport', 'Driver License', 'Resume / CV', 'Employment Contract',
+    'Police Clearance', 'Educational Certificate'
+];
+const acceptedTypes = [
+    'application/pdf', 'image/jpeg', 'image/png', 'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+];
+const formatSize = (bytes: number) => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
+
+export default function DocumentsTab({ employeeId, country, canUpload }: DocumentsTabProps) {
+    const { user, showToast } = useStore();
+    const cache = useQueryClient();
+    const input = useRef<HTMLInputElement>(null);
+    const category = useRef<HTMLSelectElement>(null);
+    const queryKey = ['profile-documents', user?.id, employeeId, country];
+    const documents = useQuery({
+        queryKey,
+        queryFn: () => employeeDocumentsService.listDocumentSummaries(employeeId, country),
+        enabled: Boolean(user?.id && country),
+        retry: false
+    });
+    const upload = useMutation({
+        mutationFn: async ({ file, type }: { file: File; type: DocumentType }) => {
+            const fileUrl = await new Promise<string>((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('File could not be read'));
+                reader.onerror = () => reject(new Error('File could not be read'));
+                reader.readAsDataURL(file);
+            });
+            return employeeDocumentsService.addDocument({
+                employee_id: employeeId, country_code: country, name: file.name, doc_type: type,
+                file_url: fileUrl, file_size: file.size, mime_type: file.type, uploaded_by: user!.name
+            });
+        },
+        onSuccess: () => {
+            void cache.invalidateQueries({ queryKey });
+            showToast('Document uploaded', 'success');
+        }
+    });
+    const download = useMutation({
+        mutationFn: async (doc: { id: string; name: string }) => {
+            const href = await employeeDocumentsService.getDocumentFile(doc.id, employeeId, country);
+            const url = new URL(href);
+            const isDocumentData = acceptedTypes.some(type => href.startsWith(`data:${type};base64,`));
+            if (url.protocol !== 'https:' && !isDocumentData) throw new Error('Unsupported file link');
+            const link = document.createElement('a');
+            link.href = href;
+            link.download = doc.name;
+            if (!isDocumentData) {
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+            }
+            link.click();
+        },
+        onError: () => showToast('Could not open this document', 'error')
+    });
 
     return (
-        <div className="space-y-6 animate-in fade-in">
-            {/* Upload Zone */}
-            {canUpload && (
-                <div
-                    onClick={() => documentInputRef.current?.click()}
-                    className="p-8 border-2 border-dashed border-[var(--theme-border)] rounded-2xl text-center hover:border-[var(--theme-accent)]/60 transition-colors cursor-pointer bg-[var(--theme-bg-card)] group relative overflow-hidden shadow-xs"
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') documentInputRef.current?.click(); }}
-                >
-                    <Upload className="mx-auto text-[var(--theme-text-muted)] group-hover:text-[var(--theme-accent)] group-hover:scale-105 transition-all mb-3" size={32} />
-                    <p className="text-base text-[var(--theme-text-primary)] font-bold tracking-normal">
-                        Upload Staff Document
-                    </p>
-                    <p className="text-xs text-[var(--theme-text-secondary)] mt-1 font-medium">
-                        Employment contracts, government IDs, certifications, and compliance forms
-                    </p>
-                </div>
-            )}
-
-            <input
-                type="file"
-                ref={documentInputRef}
-                onChange={handleDocumentUpload}
-                className="hidden"
-                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                title="Upload Document"
-            />
-
-            {/* Documents List */}
-            <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-[var(--theme-text-primary)] uppercase tracking-wider">
-                        Personnel Files on This Device ({documents.length})
-                    </h4>
-                </div>
-
-                {documents.length === 0 ? (
-                    <div className="text-center py-16 bg-[var(--theme-bg-card)] rounded-2xl border border-dashed border-[var(--theme-border)] space-y-2">
-                        <FileText size={40} className="mx-auto text-[var(--theme-text-muted)]" />
-                        <p className="font-semibold text-sm text-[var(--theme-text-primary)]">
-                            No Documents Uploaded Yet
-                        </p>
-                        <p className="text-xs text-[var(--theme-text-secondary)]">
-                            Signed employment agreements, ID cards, and medical certificates will appear here.
-                        </p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {documents.map(doc => (
-                            <div
-                                key={doc.id}
-                                className="p-4 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] hover:border-[var(--theme-accent)]/30 flex items-center justify-between gap-3 shadow-xs group transition-colors"
-                            >
-                                <div className="flex items-center gap-3 min-w-0">
-                                    <div className="p-2.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-accent)] shrink-0">
-                                        <FileCheck size={20} />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <p className="font-semibold text-sm text-[var(--theme-text-primary)] truncate">
-                                                {doc.name}
-                                            </p>
-                                            {doc.category && (
-                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/20 shrink-0">
-                                                    {doc.category}
-                                                </span>
-                                            )}
-                                        </div>
-                                        <p className="text-[11px] text-[var(--theme-text-secondary)] font-mono tabular-nums mt-0.5">
-                                            Uploaded: {doc.uploadedAt} • {doc.size}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                    <button
-                                        onClick={() => handleDownload(doc)}
-                                        disabled={!doc.dataUrl}
-                                        className="p-2 rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-accent)] hover:bg-[var(--theme-bg-subtle)] transition-colors cursor-pointer"
-                                        title="Download / View Document"
-                                    >
-                                        <Download size={16} />
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
+        <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-base font-semibold text-[var(--theme-text-primary)]">Personnel documents</h3>
+                {canUpload && country && (
+                    <div className="flex flex-wrap items-center gap-2">
+                        <select ref={category} aria-label="Document type" className="ui-input min-h-11">
+                            {documentTypes.map(type => <option key={type}>{type}</option>)}
+                        </select>
+                        <button type="button" className="ui-action ui-action--secondary min-h-11 gap-2" disabled={upload.isPending} onClick={() => input.current?.click()}>
+                            <Upload size={16} aria-hidden="true" />{upload.isPending ? 'Uploading…' : 'Upload document'}
+                        </button>
+                        <input ref={input} type="file" hidden aria-label="Choose a personnel document" accept={acceptedTypes.join(',')} onChange={event => {
+                            const file = event.currentTarget.files?.[0];
+                            event.currentTarget.value = '';
+                            if (!file) return;
+                            if (!acceptedTypes.includes(file.type) || file.size === 0 || file.size > 5 * 1048576) {
+                                showToast('Choose a PDF, JPEG, PNG, or Word file up to 5 MB', 'error');
+                                return;
+                            }
+                            upload.mutate({ file, type: (category.current?.value || 'Other') as DocumentType });
+                        }} />
                     </div>
                 )}
             </div>
-        </div>
+            {upload.isError && <p role="alert" className="text-sm text-[var(--theme-status-danger-text)]">Upload failed. Choose the file again to retry.</p>}
+            {!country ? <p className="text-sm text-[var(--theme-text-secondary)]">Documents require a recorded workplace country.</p> : (
+                <PersonalProfileSectionState loading={documents.isPending} error={documents.isError} retry={() => void documents.refetch()} resource="documents" empty={documents.data?.length === 0 ? 'No documents on file.' : undefined} />
+            )}
+            {Boolean(documents.data?.length) && <ul className="ui-panel divide-y divide-[var(--theme-border)]">
+                {documents.data?.map(doc => (
+                    <li key={doc.id} className="flex items-center gap-3 px-4 py-3">
+                        <FileText size={20} className="shrink-0 text-[var(--theme-text-secondary)]" aria-hidden="true" />
+                        <div className="min-w-0 flex-1">
+                            <p className="break-words text-sm font-medium text-[var(--theme-text-primary)]">{doc.name}</p>
+                            <p className="text-xs text-[var(--theme-text-secondary)]">
+                                {doc.doc_type} · {new Date(doc.created_at).toLocaleDateString()}{doc.file_size ? ` · ${formatSize(doc.file_size)}` : ''}{doc.verified ? ' · Verified' : ''}
+                            </p>
+                        </div>
+                        <button type="button" className="ui-action ui-action--secondary min-h-11 min-w-11" disabled={download.isPending} aria-label={`Download ${doc.name}`} onClick={() => download.mutate(doc)}>
+                            <Download size={16} aria-hidden="true" />
+                        </button>
+                    </li>
+                ))}
+            </ul>}
+        </section>
     );
 }

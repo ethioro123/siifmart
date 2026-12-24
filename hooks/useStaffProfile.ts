@@ -1,18 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Employee, EmployeeTask } from '../types';
 import { authService } from '../services/auth.service';
-import {
-    EmployeeDocument,
-    LeaveRequest,
-    PayslipRecord,
-    getEmployeeDocuments,
-    addEmployeeDocument,
-    getEmployeeLeaveRequests,
-    addEmployeeLeaveRequest,
-    updateEmployeeLeaveRequestStatus
-} from '../utils/employeeProfileData';
-import { leaveRequestsService } from '../services/leave-requests.service';
-import { employeeDocumentsService } from '../services/employee-documents.service';
+import { employeesService } from '../services/employees.service';
 import { tasksService } from '../services/tasks.service';
 import { getRoleHierarchy } from '../utils/roles';
 import { isSovereignCEO } from '../utils/employeeGovernance';
@@ -22,7 +11,7 @@ interface UseStaffProfileProps {
     user: any;
     allTasks: EmployeeTask[];
     setTasks: (tasks: EmployeeTask[] | ((prev: EmployeeTask[]) => EmployeeTask[])) => void;
-    updateEmployee: (emp: Employee, user: string) => void | Promise<void>;
+    onProfileChanged?: () => void;
     addNotification: (type: 'success' | 'alert' | 'info', message: string) => void;
     updateUserAvatar: (url: string) => void;
 }
@@ -32,12 +21,11 @@ export function useStaffProfile({
     user,
     allTasks,
     setTasks,
-    updateEmployee,
+    onProfileChanged,
     addNotification,
     updateUserAvatar
 }: UseStaffProfileProps) {
     const [activeProfileTab, setActiveProfileTab] = useState('overview');
-    const [isTimeOffModalOpen, setIsTimeOffModalOpen] = useState(false);
     const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
     const [messageInput, setMessageInput] = useState('');
     const [isSalaryModalOpen, setIsSalaryModalOpen] = useState(false);
@@ -45,8 +33,6 @@ export function useStaffProfile({
     const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
     const [isResetting, setIsResetting] = useState(false);
     const [isChangingPassword, setIsChangingPassword] = useState(false);
-    const [isDeleteDocumentModalOpen, setIsDeleteDocumentModalOpen] = useState(false);
-    const [documentToDelete, setDocumentToDelete] = useState<{ docIndex: number, docName: string } | null>(null);
     const [idCardOpen, setIdCardOpen] = useState(false);
 
     // Password fields
@@ -55,6 +41,7 @@ export function useStaffProfile({
     const [passwordInput, setPasswordInput] = useState('');
 
     // Photo avatar editor
+    const [savedAvatar, setSavedAvatar] = useState<string | null>(null);
     const [pendingImageSrc, setPendingImageSrc] = useState<string | null>(null);
     const [isEditorOpen, setIsEditorOpen] = useState(false);
 
@@ -62,36 +49,28 @@ export function useStaffProfile({
     const [newTaskTitle, setNewTaskTitle] = useState('');
     const [newTaskPriority, setNewTaskPriority] = useState<'Low' | 'Medium' | 'High'>('Medium');
     const [isSavingTask, setIsSavingTask] = useState(false);
-
-    // Documents state
-    const [documents, setDocuments] = useState<EmployeeDocument[]>(() => getEmployeeDocuments(employee.id));
-
-    // Leave requests state
-    const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(() => getEmployeeLeaveRequests(employee.id));
-
-    // Payslip modal state
-    const [selectedPayslip, setSelectedPayslip] = useState<PayslipRecord | null>(null);
-    const [isPayslipModalOpen, setIsPayslipModalOpen] = useState(false);
+    const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
+    const [tasksStatus, setTasksStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+    const [taskRefresh, setTaskRefresh] = useState(0);
+    const [employeeTasks, setEmployeeTasks] = useState<EmployeeTask[]>([]);
 
     const profilePhotoInputRef = useRef<HTMLInputElement>(null);
-    const documentInputRef = useRef<HTMLInputElement>(null);
 
-    // Sync documents, leaves, and persisted tasks when target employee switches
     useEffect(() => {
-        setDocuments(getEmployeeDocuments(employee.id));
-        setLeaveRequests(getEmployeeLeaveRequests(employee.id));
-
         let isMounted = true;
+        setTasksStatus('loading');
         tasksService.getByEmployee(employee.id).then(empTasks => {
             if (!isMounted || !Array.isArray(empTasks)) return;
+            setEmployeeTasks(empTasks);
             setTasks(prevTasks => {
                 const currentTasks = Array.isArray(prevTasks) ? prevTasks : allTasks;
-                const otherTasks = currentTasks.filter(t => t.assignedTo !== employee.id);
-                return [...otherTasks, ...empTasks];
+                const loadedIds = new Set(empTasks.map(task => task.id));
+                return [...currentTasks.filter(task => !loadedIds.has(task.id)), ...empTasks];
             });
-        });
+            setTasksStatus('ready');
+        }).catch(() => { if (isMounted) setTasksStatus('error'); });
         return () => { isMounted = false; };
-    }, [employee.id]);
+    }, [employee.id, taskRefresh]);
 
     const handleAddTask = async () => {
         if (!newTaskTitle.trim() || isSavingTask) return;
@@ -115,6 +94,7 @@ export function useStaffProfile({
             });
 
             if (savedTask && savedTask.id) {
+                setEmployeeTasks(current => [savedTask, ...current.filter(task => task.id !== savedTask.id)]);
                 setTasks(prevTasks => {
                     const current = Array.isArray(prevTasks) ? prevTasks : allTasks;
                     return [...current.filter(t => t.id !== savedTask.id), savedTask];
@@ -132,9 +112,12 @@ export function useStaffProfile({
     };
 
     const handleCompleteTask = async (taskId: string) => {
+        if (completingTaskId) return;
+        setCompletingTaskId(taskId);
         try {
             const updated = await tasksService.update(taskId, { status: 'Completed' });
             if (updated) {
+                setEmployeeTasks(current => current.map(task => task.id === taskId ? updated : task));
                 setTasks(prevTasks => {
                     const current = Array.isArray(prevTasks) ? prevTasks : allTasks;
                     return current.map(t => t.id === taskId ? updated : t);
@@ -145,122 +128,9 @@ export function useStaffProfile({
             }
         } catch (error: any) {
             addNotification('alert', error?.message || 'Failed to complete task.');
+        } finally {
+            setCompletingTaskId(null);
         }
-    };
-
-    const handleDocumentUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        const sizeFormatted = file.size > 1024 * 1024
-            ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-            : `${Math.round(file.size / 1024)} KB`;
-
-        const reader = new FileReader();
-        reader.onload = async () => {
-            const dataUrl = reader.result as string;
-            const newDoc = addEmployeeDocument(employee.id, file.name, sizeFormatted, dataUrl);
-            setDocuments(prev => [newDoc, ...prev]);
-
-            try {
-                const docType = file.name.toLowerCase().includes('id') || file.name.toLowerCase().includes('passport')
-                    ? 'national_id'
-                    : (file.name.toLowerCase().includes('contract') ? 'contract' : 'other');
-
-                await employeeDocumentsService.addDocument({
-                    country_code: employee.country || (employee as any).country_code || 'ET',
-                    employee_id: employee.id,
-                    name: file.name,
-                    doc_type: docType as any,
-                    file_url: dataUrl,
-                    file_size: file.size,
-                    mime_type: file.type || 'application/octet-stream',
-                    uploaded_by: user?.name || 'Authorized Staff'
-                });
-            } catch {
-                // Service fallback handled
-            }
-
-            addNotification('success', `Uploaded document: ${file.name}`);
-            if (documentInputRef.current) {
-                documentInputRef.current.value = '';
-            }
-        };
-        reader.readAsDataURL(file);
-    };
-
-    const handleRequestTimeOff = async (request: { type: string; startDate: string; endDate: string; reason?: string }) => {
-        const newReq = addEmployeeLeaveRequest(employee.id, request);
-        setLeaveRequests(prev => [newReq, ...prev]);
-        setIsTimeOffModalOpen(false);
-
-        try {
-            const start = new Date(request.startDate);
-            const end = new Date(request.endDate);
-            const diffDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
-
-            let lType: any = 'annual';
-            const reqTypeLower = request.type.toLowerCase();
-            if (reqTypeLower.includes('sick') || reqTypeLower.includes('med')) lType = 'sick';
-            else if (reqTypeLower.includes('emergency')) lType = 'emergency';
-            else if (reqTypeLower.includes('unpaid')) lType = 'unpaid';
-
-            await leaveRequestsService.createLeave({
-                country_code: employee.country || (employee as any).country_code || 'ET',
-                site_id: employee.siteId || employee.site_id,
-                employee_id: employee.id,
-                employee_name: employee.name,
-                leave_type: lType,
-                start_date: request.startDate,
-                end_date: request.endDate,
-                days: diffDays,
-                reason: request.reason || 'Formal time-off request',
-                requested_by: user?.name || employee.name
-            });
-        } catch {
-            // Service fallback handled
-        }
-
-        addNotification('success', `Time off request submitted (${request.type})`);
-    };
-
-    const handleApproveLeave = async (requestId: string) => {
-        try {
-            await leaveRequestsService.reviewLeave(
-                requestId,
-                { id: user?.id || 'mgr', name: user?.name || 'Supervisory Manager', role: user?.role || 'hr' },
-                'Approved'
-            );
-        } catch (err: any) {
-            addNotification('alert', err.message || 'Maker-checker validation rejected leave approval.');
-            return;
-        }
-
-        updateEmployeeLeaveRequestStatus(employee.id, requestId, 'Approved');
-        setLeaveRequests(prev => prev.map(r => r.id === requestId ? { ...r, status: 'Approved' } : r));
-        addNotification('success', 'Leave request approved');
-    };
-
-    const handleRejectLeave = async (requestId: string) => {
-        try {
-            await leaveRequestsService.reviewLeave(
-                requestId,
-                { id: user?.id || 'mgr', name: user?.name || 'Supervisory Manager', role: user?.role || 'hr' },
-                'Rejected'
-            );
-        } catch (err: any) {
-            addNotification('alert', err.message || 'Action rejected');
-            return;
-        }
-
-        updateEmployeeLeaveRequestStatus(employee.id, requestId, 'Rejected');
-        setLeaveRequests(prev => prev.map(r => r.id === requestId ? { ...r, status: 'Rejected' } : r));
-        addNotification('info', 'Leave request rejected');
-    };
-
-    const handleViewPayslip = (payslip: PayslipRecord) => {
-        setSelectedPayslip(payslip);
-        setIsPayslipModalOpen(true);
     };
 
     const handleConfirmResetPassword = async () => {
@@ -292,7 +162,12 @@ export function useStaffProfile({
     };
 
     const handleUpdatePassword = async () => {
-        if (!newPasswordInput || newPasswordInput !== confirmPasswordInput) {
+        if (isChangingPassword) return;
+        if (newPasswordInput.length < 6) {
+            addNotification('alert', 'Enter a password with at least six characters');
+            return;
+        }
+        if (newPasswordInput !== confirmPasswordInput) {
             addNotification('alert', 'Passwords do not match');
             return;
         }
@@ -310,54 +185,56 @@ export function useStaffProfile({
     };
 
     const handleProfilePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
+        const file = e.currentTarget.files?.[0];
+        e.currentTarget.value = '';
         if (!file) return;
+        if (!file.type.startsWith('image/') || file.size > 10 * 1048576) {
+            addNotification('alert', 'Choose an image up to 10 MB');
+            return;
+        }
         const reader = new FileReader();
         reader.onloadend = () => {
             const result = reader.result as string;
             setPendingImageSrc(result);
             setIsEditorOpen(true);
         };
+        reader.onerror = () => addNotification('alert', 'Could not open the selected photo');
         reader.readAsDataURL(file);
     };
 
     const handleSaveEditedPhoto = async (croppedResult: string) => {
         try {
-            await updateEmployee({ ...employee, avatar: croppedResult }, user?.name || 'Admin');
-            if (user?.id === employee.id) updateUserAvatar(croppedResult);
+            const saved = await employeesService.update(employee.id, { avatar: croppedResult });
+            if (!saved.avatar) throw new Error('Profile photo update was not confirmed');
+            setSavedAvatar(saved.avatar);
+            if (user?.id === employee.id) updateUserAvatar(saved.avatar);
+            onProfileChanged?.();
             addNotification('success', 'Profile photo updated successfully!');
         } catch (error: any) {
             addNotification('alert', error.message || 'Failed to update profile photo');
+            throw error;
         }
     };
 
     return {
         activeProfileTab, setActiveProfileTab,
-        isTimeOffModalOpen, setIsTimeOffModalOpen,
         isMessageModalOpen, setIsMessageModalOpen,
         messageInput, setMessageInput,
         isSalaryModalOpen, setIsSalaryModalOpen,
         salaryInput, setSalaryInput,
         isPasswordModalOpen, setIsPasswordModalOpen,
         isResetting, isChangingPassword,
-        isDeleteDocumentModalOpen, setIsDeleteDocumentModalOpen,
-        documentToDelete, setDocumentToDelete,
         idCardOpen, setIdCardOpen,
         newPasswordInput, setNewPasswordInput,
         confirmPasswordInput, setConfirmPasswordInput,
         passwordInput, setPasswordInput,
-        profilePhotoInputRef, documentInputRef,
+        profilePhotoInputRef, savedAvatar,
         pendingImageSrc, setPendingImageSrc,
         isEditorOpen, setIsEditorOpen,
         newTaskTitle, setNewTaskTitle,
         newTaskPriority, setNewTaskPriority,
-        isSavingTask,
+        employeeTasks, isSavingTask, completingTaskId, tasksStatus, retryTasks: () => setTaskRefresh(value => value + 1),
         handleAddTask, handleCompleteTask,
-        documents, handleDocumentUpload,
-        leaveRequests, handleRequestTimeOff, handleApproveLeave, handleRejectLeave,
-        selectedPayslip, setSelectedPayslip,
-        isPayslipModalOpen, setIsPayslipModalOpen,
-        handleViewPayslip,
         handleConfirmResetPassword, handleUpdatePassword, handleProfilePhotoSelect,
         handleSaveEditedPhoto
     };

@@ -1,6 +1,5 @@
 import { supabase } from '../lib/supabase';
 import type { EmployeeDocumentRecord, DocumentType } from '../types/hr-zero-trust';
-import { systemLogsService } from './system-logs.service';
 import { logger } from '../utils/logger';
 
 const mapDBToDoc = (row: any): EmployeeDocumentRecord => ({
@@ -41,6 +40,23 @@ export const employeeDocumentsService = {
             logger.warn('employeeDocumentsService', 'Exception fetching docs', { error: String(err) });
             return [];
         }
+    },
+
+    async listDocumentSummaries(employeeId: string, countryCode: string) {
+        const { data, error } = await supabase.from('employee_documents')
+            .select('id,name,doc_type,file_size,created_at,verified')
+            .eq('employee_id', employeeId).eq('country_code', countryCode)
+            .order('created_at', { ascending: false }).order('id').limit(25);
+        if (error) throw error;
+        return (data ?? []) as Array<Pick<EmployeeDocumentRecord, 'id' | 'name' | 'doc_type' | 'file_size' | 'created_at' | 'verified'>>;
+    },
+
+    async getDocumentFile(id: string, employeeId: string, countryCode: string): Promise<string> {
+        const { data, error } = await supabase.from('employee_documents').select('file_url')
+            .eq('id', id).eq('employee_id', employeeId).eq('country_code', countryCode).single();
+        if (error) throw error;
+        if (!data?.file_url) throw new Error('The file is unavailable');
+        return data.file_url;
     },
 
     async addDocument(docData: {
@@ -93,25 +109,7 @@ export const employeeDocumentsService = {
             throw err;
         }
 
-        // Synaptic Neural Mesh: Audit log
-        try {
-            await systemLogsService.create({
-                user_name: docData.uploaded_by,
-                action: 'EMPLOYEE_DOCUMENT_UPLOADED',
-                module: 'Human Resources',
-                details: JSON.stringify({
-                    docId: newDoc.id,
-                    employeeId: docData.employee_id,
-                    docType: docData.doc_type,
-                    fileName: docData.name,
-                    country: country
-                })
-            });
-        } catch (logErr) {
-            logger.warn('employeeDocumentsService', 'Audit log failed', { error: String(logErr) });
-        }
-
-        return newDoc;
+        throw new Error('Document upload was not confirmed');
     },
 
     async deleteDocument(_id: string, _employeeId: string, _actorName: string): Promise<never> {

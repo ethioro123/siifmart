@@ -1,129 +1,74 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import Modal from '../../Modal';
-import { Calendar, AlertCircle } from 'lucide-react';
-import { LeaveRequest } from '../../../utils/employeeProfileData';
+import type { LeaveType } from '../../../types/hr-zero-trust';
 
-interface RequestTimeOffModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    onSubmit: (request: Omit<LeaveRequest, 'id' | 'createdAt' | 'status'>) => void;
+export interface LeaveSubmission {
+    type: LeaveType;
+    startDate: string;
+    endDate: string;
+    days: number;
+    reason: string;
 }
 
-export const RequestTimeOffModal: React.FC<RequestTimeOffModalProps> = ({
-    isOpen,
-    onClose,
-    onSubmit
-}) => {
-    const today = new Date().toISOString().split('T')[0];
-    const [leaveType, setLeaveType] = useState<LeaveRequest['type']>('Annual Leave');
+const leaveTypes: LeaveType[] = ['Annual Leave', 'Sick Leave', 'Maternity/Paternity', 'Bereavement', 'Unpaid Leave', 'Compensatory'];
+
+interface RequestTimeOffModalProps {
+    onClose: () => void;
+    onSubmit: (request: LeaveSubmission) => void;
+    isPending: boolean;
+    hasError: boolean;
+}
+
+export function RequestTimeOffModal({ onClose, onSubmit, isPending, hasError }: RequestTimeOffModalProps) {
+    const localNow = new Date();
+    const today = new Date(localNow.getTime() - localNow.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const [type, setType] = useState<LeaveType>('Annual Leave');
     const [startDate, setStartDate] = useState(today);
     const [endDate, setEndDate] = useState(today);
     const [reason, setReason] = useState('');
+    const days = (Date.parse(endDate) - Date.parse(startDate)) / 86400000 + 1;
+    const canSubmit = Number.isFinite(days) && days >= 1;
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    const diffTime = Math.max(0, end.getTime() - start.getTime());
-    const days = Math.round(diffTime / (1000 * 60 * 60 * 24)) + 1;
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        onSubmit({
-            type: leaveType,
-            startDate,
-            endDate,
-            days,
-            reason: reason.trim() || 'Personal request'
-        });
-        onClose();
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        if (canSubmit && !isPending) onSubmit({ type, startDate, endDate, days, reason: reason.trim() });
     };
 
     return (
-        <Modal
-            isOpen={isOpen}
-            onClose={onClose}
-            title="Request Time Off"
-            size="md"
-        >
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                    <label className="text-xs font-semibold text-[var(--theme-text-secondary)] mb-1.5 block">
-                        Leave Type
-                    </label>
-                    <select
-                        value={leaveType}
-                        onChange={(e) => setLeaveType(e.target.value as any)}
-                        className="w-full min-h-11 px-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-semibold text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] transition-colors"
-                    >
-                        <option value="Annual Leave">Annual Vacation Leave</option>
-                        <option value="Sick Leave">Sick / Medical Leave</option>
-                        <option value="Emergency">Family / Emergency Leave</option>
-                        <option value="Unpaid">Unpaid Personal Leave</option>
+        <Modal isOpen onClose={onClose} title="Request time off" size="md" closeOnClickOutside={!isPending} closeOnEscape={!isPending}>
+            <form className="space-y-4" onSubmit={submit}>
+                <label className="block space-y-1 text-sm">
+                    <span>Leave type</span>
+                    <select className="ui-input w-full min-h-11" value={type} onChange={event => setType(event.target.value as LeaveType)}>
+                        {leaveTypes.map(label => <option key={label}>{label}</option>)}
                     </select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                    <div>
-                        <label className="text-xs font-semibold text-[var(--theme-text-secondary)] mb-1.5 flex items-center gap-1.5">
-                            <Calendar size={13} className="text-[var(--theme-accent)]" /> Start Date
-                        </label>
-                        <input
-                            type="date"
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            min={today}
-                            className="w-full min-h-11 px-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-mono font-semibold text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] transition-colors"
-                            required
-                        />
-                    </div>
-                    <div>
-                        <label className="text-xs font-semibold text-[var(--theme-text-secondary)] mb-1.5 flex items-center gap-1.5">
-                            <Calendar size={13} className="text-[var(--theme-accent)]" /> End Date
-                        </label>
-                        <input
-                            type="date"
-                            value={endDate}
-                            onChange={(e) => setEndDate(e.target.value)}
-                            min={startDate}
-                            className="w-full min-h-11 px-3.5 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-mono font-semibold text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] transition-colors"
-                            required
-                        />
-                    </div>
-                </div>
-
-                <div className="p-3.5 bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] rounded-xl text-xs font-semibold text-[var(--theme-status-success-text)] flex items-center justify-between">
-                    <span>Duration:</span>
-                    <span className="font-mono text-sm font-bold tabular-nums">{days} {days === 1 ? 'Day' : 'Days'}</span>
-                </div>
-
-                <div>
-                    <label className="text-xs font-semibold text-[var(--theme-text-secondary)] mb-1.5 block">
-                        Reason / Notes
+                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block space-y-1 text-sm">
+                        <span>Start date</span>
+                        <input type="date" className="ui-input w-full min-h-11" value={startDate} min={today} required onChange={event => {
+                            const date = event.target.value;
+                            setStartDate(date);
+                            if (date && endDate < date) setEndDate(date);
+                        }} />
                     </label>
-                    <textarea
-                        value={reason}
-                        onChange={(e) => setReason(e.target.value)}
-                        placeholder="Briefly state reason for leave..."
-                        rows={3}
-                        className="w-full p-3 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs text-[var(--theme-text-primary)] focus:outline-none focus:border-[var(--theme-accent)] transition-colors resize-none placeholder:text-[var(--theme-text-muted)]"
-                    />
+                    <label className="block space-y-1 text-sm">
+                        <span>End date</span>
+                        <input type="date" className="ui-input w-full min-h-11" value={endDate} min={startDate || today} required onChange={event => setEndDate(event.target.value)} />
+                    </label>
                 </div>
-
-                <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--theme-border-subtle)]">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="min-h-11 px-4 rounded-xl text-xs font-semibold text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] transition-colors cursor-pointer"
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        type="submit"
-                        className="min-h-11 px-5 text-xs font-semibold rounded-xl bg-[var(--theme-accent)] hover:opacity-95 text-[var(--theme-text-primary)] shadow-xs active:scale-[0.98] transition-all cursor-pointer"
-                    >
-                        Submit Request
-                    </button>
+                {canSubmit && <p className="text-sm text-[var(--theme-text-secondary)]">{days} calendar {days === 1 ? 'day' : 'days'} requested</p>}
+                <label className="block space-y-1 text-sm">
+                    <span>Reason <span className="text-[var(--theme-text-secondary)]">(optional)</span></span>
+                    <textarea className="ui-input w-full" rows={3} value={reason} onChange={event => setReason(event.target.value)} />
+                </label>
+                {hasError && <p role="alert" className="text-sm text-[var(--theme-status-danger-text)]">The request could not be submitted. Your entries are still here.</p>}
+                <div className="flex flex-wrap justify-end gap-2">
+                    <button className="ui-action ui-action--secondary min-h-11" type="button" disabled={isPending} onClick={onClose}>Cancel</button>
+                    <button className="ui-action ui-action--primary min-h-11" type="submit" disabled={!canSubmit || isPending}>{isPending ? 'Submitting…' : 'Submit request'}</button>
                 </div>
             </form>
         </Modal>
     );
-};
+}

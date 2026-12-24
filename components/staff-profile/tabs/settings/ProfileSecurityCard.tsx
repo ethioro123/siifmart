@@ -1,98 +1,40 @@
-import React from 'react';
-import { Key, Loader2, Check } from 'lucide-react';
+import { useId } from 'react';
+import { KeyRound } from 'lucide-react';
 
 interface ProfileSecurityCardProps {
-    currentPasswordInput: string;
-    setCurrentPasswordInput: (val: string) => void;
     newPasswordInput: string;
-    setNewPasswordInput: (val: string) => void;
+    setNewPasswordInput: (value: string) => void;
     confirmPasswordInput: string;
-    setConfirmPasswordInput: (val: string) => void;
+    setConfirmPasswordInput: (value: string) => void;
     isChangingPassword: boolean;
     handleUpdatePassword: () => void;
 }
 
-export const ProfileSecurityCard: React.FC<ProfileSecurityCardProps> = ({
-    currentPasswordInput,
-    setCurrentPasswordInput,
-    newPasswordInput,
-    setNewPasswordInput,
-    confirmPasswordInput,
-    setConfirmPasswordInput,
-    isChangingPassword,
-    handleUpdatePassword
-}) => {
-    const inputClasses = "w-full h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-4 text-xs text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-accent)] transition-colors";
-    const labelClasses = "text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider mb-1.5 block px-1";
-
-    const canSubmit = !isChangingPassword && !!newPasswordInput && newPasswordInput.length >= 6 && newPasswordInput === confirmPasswordInput;
-
+export function ProfileSecurityCard({
+    newPasswordInput, setNewPasswordInput, confirmPasswordInput, setConfirmPasswordInput,
+    isChangingPassword, handleUpdatePassword
+}: ProfileSecurityCardProps) {
+    const hintId = useId();
+    const mismatch = Boolean(confirmPasswordInput && newPasswordInput !== confirmPasswordInput);
     return (
-        <div className="bg-[var(--theme-bg-card)] p-6 rounded-2xl border border-[var(--theme-border)] space-y-4">
-            <div className="flex items-center gap-2.5 border-b border-[var(--theme-border)] pb-3">
-                <div className="p-2 rounded-xl bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]">
-                    <Key size={18} />
+        <section className="ui-panel space-y-4 p-4 sm:p-5">
+            <h4 className="flex items-center gap-2 text-base font-semibold text-[var(--theme-text-primary)]"><KeyRound size={17} aria-hidden="true" />Change password</h4>
+            <form className="space-y-3" onSubmit={event => { event.preventDefault(); handleUpdatePassword(); }}>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block space-y-1 text-sm">
+                        <span>New password</span>
+                        <input type="password" className="ui-input w-full min-h-11" autoComplete="new-password" value={newPasswordInput} onChange={event => setNewPasswordInput(event.target.value)} required minLength={6} />
+                    </label>
+                    <label className="block space-y-1 text-sm">
+                        <span>Confirm password</span>
+                        <input type="password" className="ui-input w-full min-h-11" autoComplete="new-password" value={confirmPasswordInput} onChange={event => setConfirmPasswordInput(event.target.value)} aria-invalid={mismatch} aria-describedby={mismatch ? hintId : undefined} required minLength={6} />
+                    </label>
                 </div>
-                <div>
-                    <h4 className="text-sm font-bold text-[var(--theme-text-primary)]">
-                        Authentication & Security Credentials
-                    </h4>
-                    <p className="text-[11px] text-[var(--theme-text-secondary)]">
-                        Update session login password and cryptographic credentials.
-                    </p>
-                </div>
-            </div>
-
-            <div className="space-y-3.5">
-                <div>
-                    <label className={labelClasses}>Current Password</label>
-                    <input
-                        type="password"
-                        value={currentPasswordInput}
-                        onChange={(e) => setCurrentPasswordInput(e.target.value)}
-                        autoComplete="current-password"
-                        placeholder="••••••••"
-                        className={inputClasses}
-                    />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label className={labelClasses}>New Password</label>
-                        <input
-                            type="password"
-                            value={newPasswordInput}
-                            onChange={(e) => setNewPasswordInput(e.target.value)}
-                            autoComplete="new-password"
-                            placeholder="Min. 6 characters"
-                            className={inputClasses}
-                        />
-                    </div>
-                    <div>
-                        <label className={labelClasses}>Confirm New Password</label>
-                        <input
-                            type="password"
-                            value={confirmPasswordInput}
-                            onChange={(e) => setConfirmPasswordInput(e.target.value)}
-                            autoComplete="new-password"
-                            placeholder="Repeat password"
-                            className={inputClasses}
-                        />
-                    </div>
-                </div>
-
-                <button
-                    onClick={handleUpdatePassword}
-                    disabled={!canSubmit}
-                    className="w-full mt-2 h-11 flex items-center justify-center gap-2 bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent)]/90 font-semibold text-xs uppercase tracking-wider rounded-xl transition-colors disabled:opacity-40 cursor-pointer shadow-xs"
-                >
-                    {isChangingPassword ? (
-                        <Loader2 size={16} className="animate-spin" />
-                    ) : (
-                        <>Update Password Credentials</>
-                    )}
+                {mismatch && <p id={hintId} className="text-sm text-[var(--theme-status-danger-text)]">Passwords do not match.</p>}
+                <button type="submit" className="ui-action ui-action--primary min-h-11" disabled={isChangingPassword || newPasswordInput.length < 6 || newPasswordInput !== confirmPasswordInput}>
+                    {isChangingPassword ? 'Saving…' : 'Update password'}
                 </button>
-            </div>
-        </div>
+            </form>
+        </section>
     );
-};
+}

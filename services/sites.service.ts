@@ -94,6 +94,13 @@ export const sitesService = {
         return data.map((s: any) => mapSiteRow(s, sourcesMap[s.id] ?? []));
     },
 
+    async getProfileWorkplace(id: string): Promise<Site | null> {
+        const { data, error } = await supabase.from('sites')
+            .select('id,name,code,type,status,address,country,currency').eq('id', id).maybeSingle();
+        if (error) throw error;
+        return data as Site | null;
+    },
+
     async getById(id: string) {
         const { data, error } = await supabase
             .from('sites')

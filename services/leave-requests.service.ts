@@ -135,7 +135,8 @@ export const leaveRequestsService = {
             throw new Error(`Failed to submit leave request to server: ${error.message || 'Database error'}`);
         }
 
-        const savedRecord = dbData ? mapDBToLeave(dbData) : newRecord;
+        if (!dbData) throw new Error('Leave submission was not confirmed');
+        const savedRecord = mapDBToLeave(dbData);
         inMemoryLeaves = [savedRecord, ...inMemoryLeaves.filter(l => l.id !== savedRecord.id)];
 
         // Synaptic Neural Mesh: Audit log

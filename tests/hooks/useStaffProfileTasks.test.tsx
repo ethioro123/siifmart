@@ -13,15 +13,6 @@ vi.mock('../../services/tasks.service', () => ({
     }
 }));
 
-vi.mock('../../utils/employeeProfileData', () => ({
-    getEmployeeDocuments: vi.fn().mockReturnValue([]),
-    addEmployeeDocument: vi.fn(),
-    removeEmployeeDocument: vi.fn(),
-    getEmployeeLeaveRequests: vi.fn().mockReturnValue([]),
-    addEmployeeLeaveRequest: vi.fn(),
-    updateEmployeeLeaveRequestStatus: vi.fn()
-}));
-
 describe('useStaffProfile tasks persistence & site scoping', () => {
     const mockEmployee: Employee = {
         id: 'emp-piassa-01',
@@ -64,7 +55,6 @@ describe('useStaffProfile tasks persistence & site scoping', () => {
             }
         });
         const addNotification = vi.fn();
-        const updateEmployee = vi.fn();
         const updateUserAvatar = vi.fn();
 
         const savedTask: EmployeeTask = {
@@ -87,7 +77,6 @@ describe('useStaffProfile tasks persistence & site scoping', () => {
                 user: mockManager,
                 allTasks: currentTasks,
                 setTasks,
-                updateEmployee,
                 addNotification,
                 updateUserAvatar
             })
@@ -132,7 +121,6 @@ describe('useStaffProfile tasks persistence & site scoping', () => {
                 user: mockManager,
                 allTasks: [],
                 setTasks,
-                updateEmployee: vi.fn(),
                 addNotification,
                 updateUserAvatar: vi.fn()
             })
@@ -191,7 +179,6 @@ describe('useStaffProfile tasks persistence & site scoping', () => {
                 user: mockManager,
                 allTasks: currentTasks,
                 setTasks,
-                updateEmployee: vi.fn(),
                 addNotification,
                 updateUserAvatar: vi.fn()
             })

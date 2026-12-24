@@ -12,7 +12,6 @@ import { GovernanceApprovalBadge } from './settings/GovernanceApprovalBadge';
 import { ProfileIdentityCard } from './settings/ProfileIdentityCard';
 import { ProfileRoleDeptCard } from './settings/ProfileRoleDeptCard';
 import { ProfileContactCard } from './settings/ProfileContactCard';
-import { ProfileSecurityCard } from './settings/ProfileSecurityCard';
 import { SubmitChangeRequestModal } from '../modals/SubmitChangeRequestModal';
 
 type EmployeeStatus = 'Active' | 'On Leave' | 'Terminated' | 'Pending Approval';
@@ -21,34 +20,17 @@ interface SettingsTabProps {
     employee: Employee;
     sites: any[];
     canEditStaff?: boolean;
-    isOwnProfile?: boolean;
     currentUser?: any;
     updateEmployee?: (emp: Employee, user: string) => Promise<void> | void;
-    currentPasswordInput: string;
-    setCurrentPasswordInput: (value: string) => void;
-    newPasswordInput: string;
-    setNewPasswordInput: (value: string) => void;
-    confirmPasswordInput: string;
-    setConfirmPasswordInput: (value: string) => void;
-    isChangingPassword: boolean;
-    handleUpdatePassword: () => void;
+
 }
 
 export default function SettingsTab({
     employee,
     sites,
     canEditStaff = false,
-    isOwnProfile = false,
     currentUser,
-    updateEmployee,
-    currentPasswordInput,
-    setCurrentPasswordInput,
-    newPasswordInput,
-    setNewPasswordInput,
-    confirmPasswordInput,
-    setConfirmPasswordInput,
-    isChangingPassword,
-    handleUpdatePassword
+    updateEmployee
 }: SettingsTabProps) {
     // --- Editable State ---
     const [editName, setEditName] = useState(employee.name || '');
@@ -264,16 +246,7 @@ export default function SettingsTab({
                         setNationalIdNumber={setEditNationalIdNumber}
                     />
 
-                    {isOwnProfile && <ProfileSecurityCard
-                        currentPasswordInput={currentPasswordInput}
-                        setCurrentPasswordInput={setCurrentPasswordInput}
-                        newPasswordInput={newPasswordInput}
-                        setNewPasswordInput={setNewPasswordInput}
-                        confirmPasswordInput={confirmPasswordInput}
-                        setConfirmPasswordInput={setConfirmPasswordInput}
-                        isChangingPassword={isChangingPassword}
-                        handleUpdatePassword={handleUpdatePassword}
-                    />}
+
                 </div>
 
                 {/* Column 2: Role, Department & Contact Details */}
@@ -302,7 +275,7 @@ export default function SettingsTab({
 
                     <ProfileContactCard
                         employee={employee}
-                        canEdit={canEditStaff || isOwnProfile}
+                        canEdit={canEditStaff}
                         phone={editPhone}
                         setPhone={setEditPhone}
                         address={editAddress}
@@ -314,7 +287,7 @@ export default function SettingsTab({
             </div>
 
             {/* Bottom Action Suite */}
-            {(canEditStaff || isOwnProfile) && (
+            {(canEditStaff) && (
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] shadow-sm">
                     <div className="text-xs text-[var(--theme-text-muted)]">
                         {governanceResult.blockedReason ? (

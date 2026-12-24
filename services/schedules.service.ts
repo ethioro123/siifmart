@@ -97,6 +97,18 @@ export const schedulesService = {
         return this._mapSchedule(data);
     },
 
+    async getEmployeeWeek(employeeId: string, siteId: string, country: string, start: string, end: string) {
+        const { data, error } = await supabase.from('staff_schedules')
+            .select('id,date,start_time,end_time,status')
+            .eq('employee_id', employeeId).eq('site_id', siteId).eq('country_code', country)
+            .gte('date', start).lte('date', end).neq('status', 'Cancelled')
+            .order('date').order('start_time').limit(25);
+        if (error) throw error;
+        return (data || []).map(row => ({
+            id: row.id, date: row.date, startTime: row.start_time, endTime: row.end_time
+        }));
+    },
+
     async getByDateRange(startDate: string, endDate: string, siteId?: string, regionCode?: string, countryCode?: string): Promise<StaffSchedule[]> {
         let query = supabase.from('staff_schedules')
             .select(SCHEDULE_COLUMNS)

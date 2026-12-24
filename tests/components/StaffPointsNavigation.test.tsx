@@ -11,21 +11,21 @@ const employee = { status: 'Active' } as Employee;
 
 function renderProfileNavigation(type: SiteType | undefined, settings = {} as SystemConfig, worker = employee) {
     const site = type ? { type, country: 'KE' } as Site : undefined;
-    render(<StaffProfileNavigation activeProfileTab="overview" setActiveProfileTab={vi.fn()}
+    render(<StaffProfileNavigation idPrefix="profile-test" canViewDocuments activeProfileTab="overview" setActiveProfileTab={vi.fn()}
         canViewPayroll={false} canViewPoints={canViewStaffPoints(worker, site, settings)} />);
     return screen.queryAllByRole('tab', { name: 'Points' });
 }
 
 describe('staff profile Points tab', () => {
-    it.each(['Store', 'Warehouse', 'Distribution Center'] satisfies SiteType[])('shows both navigation layouts for an enabled %s', type => {
-        expect(renderProfileNavigation(type)).toHaveLength(2);
+    it.each(['Store', 'Warehouse', 'Distribution Center'] satisfies SiteType[])('shows a single Points control for an enabled %s', type => {
+        expect(renderProfileNavigation(type)).toHaveLength(1);
     });
 
     it.each(['Administration', 'Administrative', 'HQ', 'Headquarters', 'Central Operations', 'Dark Store', 'Online Store', undefined] satisfies Array<SiteType | undefined>)(
         'hides Points for %s and leaves Overview available',
         type => {
             expect(renderProfileNavigation(type)).toHaveLength(0);
-            expect(screen.getAllByRole('tab', { name: 'Overview' })).toHaveLength(2);
+            expect(screen.getAllByRole('tab', { name: 'Overview' })).toHaveLength(1);
         },
     );
 

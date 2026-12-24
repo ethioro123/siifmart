@@ -61,23 +61,13 @@ export const tasksService = {
     },
 
     async getByEmployee(employeeId: string): Promise<EmployeeTask[]> {
-        try {
-            const { data, error } = await supabase
-                .from('employee_tasks')
-                .select(TASK_COLUMNS)
-                .eq('assigned_to', employeeId)
-                .order('due_date', { ascending: true });
-
-            if (error) {
-                logger.error('tasksService', 'Error fetching tasks for employee:', error);
-                return [];
-            }
-
-            return (data || []).map(this._mapTask);
-        } catch (error) {
-            logger.error('tasksService', 'Error in tasksService.getByEmployee:', error as Error);
-            return [];
-        }
+        const { data, error } = await supabase
+            .from('employee_tasks')
+            .select(TASK_COLUMNS)
+            .eq('assigned_to', employeeId)
+            .order('due_date', { ascending: false }).order('id').limit(25);
+        if (error) throw error;
+        return (data || []).map(this._mapTask);
     },
 
     async create(task: Omit<EmployeeTask, 'id'>): Promise<EmployeeTask | null> {

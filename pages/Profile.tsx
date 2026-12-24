@@ -1,66 +1,63 @@
-
-import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { CircleAlert, UserRound } from 'lucide-react';
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
 import StaffProfileView from '../components/StaffProfileView';
-import { User } from 'lucide-react';
+import { employeesService } from '../services/employees.service';
+import { sitesService } from '../services/sites.service';
 
 export default function Profile() {
-    const { user } = useStore();
-    const { employees } = useData();
+    const { user, originalUser, loading, stopImpersonation } = useStore();
+    const { sites } = useData();
+    const profile = useQuery({
+        queryKey: ['my-profile', user?.id],
+        queryFn: () => employeesService.getById(user!.id),
+        enabled: Boolean(user?.id && !originalUser && !loading),
+        retry: false
+    });
 
-    // Find the employee record associated with the current user
-    const employee = employees.find(e => e.id === user?.id || e.email === user?.email);
-
-    if (!user) {
-        return (
-            <div className="flex min-h-[50vh] items-center justify-center px-4 py-8">
-                <div className="text-center space-y-4">
-                    <div className="w-16 h-16 bg-[var(--theme-bg-subtle)] rounded-full flex items-center justify-center mx-auto mb-4 border border-[var(--theme-border)]">
-                        <User className="text-[var(--theme-text-muted)]" size={32} />
-                    </div>
-                    <h2 className="text-xl font-bold text-[var(--theme-text-primary)]">Authentication Required</h2>
-                    <p className="text-[var(--theme-text-secondary)]">Please log in to view your profile.</p>
-                </div>
-            </div>
-        );
-    }
-
-    if (!employee) {
-        return (
-            <div className="flex min-h-[50vh] items-center justify-center px-4 py-8">
-                <div className="text-center space-y-4">
-                    <div className="w-16 h-16 bg-[var(--theme-bg-subtle)] rounded-full flex items-center justify-center mx-auto mb-4 border border-[var(--theme-border)]">
-                        <User className="text-[var(--theme-text-muted)]" size={32} />
-                    </div>
-                    <h2 className="text-xl font-bold text-[var(--theme-text-primary)]">Profile Not Found</h2>
-                    <p className="text-[var(--theme-text-secondary)] max-w-md mx-auto">
-                        Your employee record could not be found in the current site database.
-                        Please contact your administrator or HR department to ensure your record is properly linked.
-                    </p>
-                </div>
-            </div>
-        );
-    }
+    const siteId = profile.data?.siteId || profile.data?.site_id;
+    const workplaceInScope = sites.some(site => site.id === siteId);
+    const workplace = useQuery({
+        queryKey: ['my-profile-workplace', user?.id, siteId],
+        queryFn: () => sitesService.getProfileWorkplace(siteId!),
+        enabled: Boolean(user?.id && siteId && !workplaceInScope && !originalUser),
+        retry: false
+    });
 
     return (
-        <div className="mx-auto w-full max-w-7xl animate-in fade-in slide-in-from-bottom-4 duration-500 px-0 sm:px-2">
-            <header className="mb-4 sm:mb-6 flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 px-1 sm:px-0">
-                <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight flex items-center gap-2">
-                        My Profile
-                    </h1>
-                    <p className="text-sm text-[var(--theme-text-secondary)] mt-1">Manage your work details, tasks, and documents.</p>
-                </div>
+        <div className="mx-auto w-full max-w-6xl space-y-5 sm:space-y-6">
+            <header>
+                <h1 className="text-2xl font-semibold tracking-tight text-[var(--theme-text-primary)]">My profile</h1>
             </header>
-
-            <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 shadow-[var(--shadow-sm)]">
+            {originalUser ? (
+                <section className="ui-panel space-y-3 p-5">
+                    <h2 className="font-semibold text-[var(--theme-text-primary)]">Account preview is active</h2>
+                    <button type="button" className="ui-action ui-action--secondary min-h-11" onClick={stopImpersonation}>Return to my account</button>
+                </section>
+            ) : loading || (user && profile.isPending) ? (
+                <div className="ui-panel p-5 text-sm text-[var(--theme-text-secondary)]" role="status">Loading your profile…</div>
+            ) : !user || profile.isError ? (
+                <section className="ui-panel space-y-3 p-5 sm:p-6">
+                    {user ? <CircleAlert size={22} aria-hidden="true" /> : <UserRound size={22} aria-hidden="true" />}
+                    <h2 className="font-semibold text-[var(--theme-text-primary)]">
+                        {user ? 'Your profile could not be loaded' : 'Sign in to see your profile'}
+                    </h2>
+                    {user && (
+                        <button type="button" className="ui-action ui-action--secondary min-h-11" disabled={profile.isFetching} onClick={() => void profile.refetch()}>
+                            {profile.isFetching ? 'Retrying…' : 'Try again'}
+                        </button>
+                    )}
+                </section>
+            ) : profile.data && (
                 <StaffProfileView
-                    employee={employee}
-                    isOwnProfile={true}
+                    key={profile.data.id}
+                    employee={profile.data}
+                    isOwnProfile
+                    assignedSite={workplaceInScope ? undefined : workplace.data ?? undefined}
+                    onProfileChanged={() => { void profile.refetch(); }}
                 />
-            </div>
+            )}
         </div>
     );
 }
-
