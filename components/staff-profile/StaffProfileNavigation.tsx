@@ -3,7 +3,7 @@ import { LayoutDashboard, Trophy, ClipboardList, Calendar, FileText, DollarSign,
 
 export const PROFILE_TABS = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'gamification', label: 'Gamification', icon: Trophy },
+    { id: 'gamification', label: 'Points', icon: Trophy },
     { id: 'tasks', label: 'Tasks', icon: ClipboardList },
     { id: 'timeoff', label: 'Leave', icon: Calendar },
     { id: 'docs', label: 'Documents', icon: FileText },
@@ -16,11 +16,11 @@ interface StaffProfileNavigationProps {
     setActiveProfileTab: (id: string) => void;
     canViewPayroll: boolean;
     canViewDocuments?: boolean;
-    canViewPoints?: boolean;
+    canViewPoints: boolean;
 }
 
 export default function StaffProfileNavigation({
-    activeProfileTab, setActiveProfileTab, canViewPayroll, canViewDocuments = true, canViewPoints = true
+    activeProfileTab, setActiveProfileTab, canViewPayroll, canViewDocuments = true, canViewPoints
 }: StaffProfileNavigationProps) {
     const activeTab = PROFILE_TABS.find(t => t.id === activeProfileTab) || PROFILE_TABS[0];
 

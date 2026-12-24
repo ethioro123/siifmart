@@ -1,3 +1,4 @@
+import { usesFacilityReceivingManifest } from '../utils/purchaseOrderReceiving';
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useMemo } from 'react';
 import {
   Product, PurchaseOrder, Supplier, SaleRecord, ExpenseRecord,
@@ -111,7 +112,6 @@ export const DataProvider = ({ children }: { children?: ReactNode }) => {
     onQueryProgress
   } = useLoadingProgress();
 
-  // Derived state
   const activeSite = React.useMemo(() =>
     sites.find(s => s.id === activeSiteId),
     [sites, activeSiteId]
@@ -122,7 +122,7 @@ export const DataProvider = ({ children }: { children?: ReactNode }) => {
   });
   const queries = useDataQueries({
     siteId: activeSiteId,
-    storeReceivingCountry: user?.role === 'store_manager' && activeSite?.type === 'Store' ? activeSite.country : undefined,
+    storeReceivingCountry: usesFacilityReceivingManifest(user?.role) ? activeSite?.country : undefined,
     enabled: navigator.onLine && Boolean(user),
     onProgress: onQueryProgress
   });

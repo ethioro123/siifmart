@@ -56,8 +56,8 @@ export const useReceivingSplit = (deps: UseReceivingSplitDeps) => {
         receiptLock.current = true;
         try {
             if (!hasValidReceivingCounts(variants)) throw new Error('Enter a positive physical count for every split.');
-            const isStore = activeSite?.type === 'Store';
-            const { po, itemIndex, item } = await loadReceivingPOItem(poId, itemId, activeSite?.id, activeSite?.country, isStore);
+            const hasReceivingScope = Boolean(activeSite?.id && activeSite?.country);
+            const { po, itemIndex, item } = await loadReceivingPOItem(poId, itemId, activeSite?.id, activeSite?.country, hasReceivingScope);
             const poAttrs = extractProductAttributesFromPOItem(item);
             const signature = JSON.stringify([poId, itemId, variants, locationId, custodyEvidenceId]);
             const newSplitTotal = variants.reduce((sum, v) => sum + v.quantity, 0);
@@ -83,7 +83,7 @@ export const useReceivingSplit = (deps: UseReceivingSplitDeps) => {
                 retry.current = null;
 
                 // Refresh PO details in state
-                const updatedPO = await (isStore
+                const updatedPO = await (hasReceivingScope
                     ? purchaseOrdersService.getById(poId, { siteId: activeSite.id, country: activeSite.country })
                     : purchaseOrdersService.getById(poId)).catch(() => null);
                 if (updatedPO) {

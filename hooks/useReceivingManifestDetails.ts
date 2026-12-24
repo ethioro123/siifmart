@@ -1,3 +1,4 @@
+import { usesFacilityReceivingManifest } from '../utils/purchaseOrderReceiving';
 import { useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { useData } from '../contexts/DataContext';
@@ -16,7 +17,7 @@ export function useReceivingManifestDetails(summaries: PurchaseOrder[]) {
     const details = useQueries({ queries: eligible.map(po => ({
         queryKey: ['receiving_manifest', effectiveCountry, scopeSite, user?.id, po.id, po.updated_at, po.status],
         queryFn: async () => {
-            const detail = user?.role === 'store_manager' && scopeSite && effectiveCountry
+            const detail = usesFacilityReceivingManifest(user?.role) && scopeSite && effectiveCountry
                 ? await purchaseOrdersService.getById(po.id, { siteId: scopeSite, country: effectiveCountry })
                 : await purchaseOrdersService.getById(po.id);
             if (!detail || detail.siteId !== scopeSite || (detail.countryCode || detail.country_code) !== effectiveCountry) throw new Error('Receiving manifest unavailable in this facility.');

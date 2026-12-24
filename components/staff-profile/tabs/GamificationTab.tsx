@@ -3,56 +3,46 @@ import { Trophy, Target, Zap, Award, Store, UserCheck, Star, Plus, Package, Chec
 import { CURRENCY_SYMBOL } from '../../../constants';
 import { formatCompactNumber } from '../../../utils/formatting';
 import { calculateBonus } from '../../WorkerPointsDisplay';
-import { calculateStoreBonus } from '../../StoreBonusDisplay';
-import { Employee, DEFAULT_POS_BONUS_TIERS, DEFAULT_POS_ROLE_DISTRIBUTION, DEFAULT_BONUS_TIERS } from '../../../types';
-import { getEmployeeJobTitle } from '../../../utils/roles';
+import { Employee, DEFAULT_BONUS_TIERS } from '../../../types';
 
 interface GamificationTabProps {
     employee: Employee;
     settings: any;
     sites: any[];
     getWorkerPoints: (id: string) => any;
-    getStorePoints: (id: string) => any;
 }
 
 export default function GamificationTab({
     employee,
     settings,
     sites,
-    getWorkerPoints,
-    getStorePoints
+    getWorkerPoints
 }: GamificationTabProps) {
     const empPoints = getWorkerPoints(employee.id);
     const empSite = sites.find(s => s.id === employee.siteId || s.id === employee.site_id);
-    const isWarehouse = empSite?.type === 'Warehouse' || empSite?.type === 'Distribution Center';
+    if (empSite?.type === 'Store') {
+        return (
+            <section className="ui-card space-y-2 p-5">
+                <h3 className="font-semibold text-[var(--theme-text-primary)]">Store team points</h3>
+                <p className="text-sm text-[var(--theme-text-secondary)]">
+                    Verified sales and settled returns update the store's shared points. Authorized managers can view
+                    the receipt breakdown and commission estimate under Store Performance in POS Command.
+                </p>
+            </section>
+        );
+    }
 
     let empBonus = 0;
     let empTierName = '';
     let tierColor = 'gray';
-    let storePointsData = null;
 
-    if (isWarehouse && empPoints) {
+    if (empPoints) {
         const partition = empSite?.country ? settings.countryConfigs?.[empSite.country] : undefined;
         const bonusTiers = (empSite?.type === 'Distribution Center' ? partition?.dcBonusTiers : partition?.bonusTiers) || DEFAULT_BONUS_TIERS;
         const bonusInfo = calculateBonus(empPoints.monthlyPoints, bonusTiers);
         empBonus = bonusInfo.bonus;
         empTierName = bonusInfo.tier.tierName;
         tierColor = bonusInfo.tier.tierColor;
-    } else if (!isWarehouse && empSite) {
-        storePointsData = getStorePoints(empSite.id);
-        if (storePointsData) {
-            const bonusTiers = settings.posBonusTiers || DEFAULT_POS_BONUS_TIERS;
-            const roleDistribution = settings.posRoleDistribution || DEFAULT_POS_ROLE_DISTRIBUTION;
-            const storeBonus = calculateStoreBonus(storePointsData.monthlyPoints, bonusTiers);
-            const roleConfig = roleDistribution.find((r: any) =>
-                r.role.toLowerCase() === employee.role.toLowerCase()
-            );
-            if (roleConfig) {
-                empBonus = (storeBonus.bonus * roleConfig.percentage) / 100;
-                empTierName = storeBonus.tier.tierName;
-                tierColor = storeBonus.tier.tierColor;
-            }
-        }
     }
 
     const getTierColorClass = (color: string) => {
@@ -77,14 +67,14 @@ export default function GamificationTab({
                         </div>
                         <div>
                             <h4 className="text-2xl font-bold text-[var(--theme-text-primary)]">
-                                {isWarehouse ? 'Warehouse Pro' : 'Store Elite'}
+                                {empSite?.type === 'Distribution Center' ? 'Distribution center points' : 'Warehouse points'}
                             </h4>
                             <div className="flex items-center gap-2 mt-1">
                                 <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] uppercase tracking-wider">
                                     {empTierName || 'Standard'}
                                 </span>
                                 <span className="text-[var(--theme-text-secondary)] text-xs font-medium">
-                                    {isWarehouse ? 'Individual Level' : `Team Share: ${empSite?.name}`}
+                                    {empSite?.name}
                                 </span>
                             </div>
                         </div>
@@ -103,7 +93,7 @@ export default function GamificationTab({
 
             {/* Metrics Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {isWarehouse && empPoints ? (
+                {empPoints ? (
                     <>
                         <div className="bg-[var(--theme-bg-card)] p-5 rounded-2xl border border-[var(--theme-border)] text-center shadow-xs group hover:border-[var(--theme-accent)]/30 transition-colors">
                             <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] flex items-center justify-center mx-auto mb-3 text-[var(--theme-status-success-text)]">
@@ -132,37 +122,6 @@ export default function GamificationTab({
                             </div>
                             <p className="text-2xl font-bold font-mono tabular-nums text-[var(--theme-text-primary)]">#{empPoints.rank || '12'}</p>
                             <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mt-1">Leaderboard</p>
-                        </div>
-                    </>
-                ) : storePointsData ? (
-                    <>
-                        <div className="bg-[var(--theme-bg-card)] p-5 rounded-2xl border border-[var(--theme-border)] text-center shadow-xs group hover:border-[var(--theme-accent)]/30 transition-colors">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] flex items-center justify-center mx-auto mb-3 text-[var(--theme-status-info-text)]">
-                                <Store size={20} />
-                            </div>
-                            <p className="text-lg font-bold text-[var(--theme-text-primary)] truncate">{empSite?.name}</p>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mt-1">Origin Site</p>
-                        </div>
-                        <div className="bg-[var(--theme-bg-card)] p-5 rounded-2xl border border-[var(--theme-border)] text-center shadow-xs group hover:border-[var(--theme-accent)]/30 transition-colors">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] flex items-center justify-center mx-auto mb-3 text-[var(--theme-status-warning-text)]">
-                                <Trophy size={20} />
-                            </div>
-                            <p className="text-2xl font-bold font-mono tabular-nums text-[var(--theme-text-primary)]">{storePointsData.monthlyPoints.toLocaleString()}</p>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mt-1">Store Total</p>
-                        </div>
-                        <div className="bg-[var(--theme-bg-card)] p-5 rounded-2xl border border-[var(--theme-border)] text-center shadow-xs group hover:border-[var(--theme-accent)]/30 transition-colors">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent-muted)] border border-[var(--theme-border-accent)] flex items-center justify-center mx-auto mb-3 text-[var(--theme-accent)]">
-                                <UserCheck size={20} />
-                            </div>
-                            <p className="text-lg font-bold text-[var(--theme-text-primary)]">{getEmployeeJobTitle(employee)}</p>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mt-1">Job Title</p>
-                        </div>
-                        <div className="bg-[var(--theme-bg-card)] p-5 rounded-2xl border border-[var(--theme-border)] text-center shadow-xs group hover:border-[var(--theme-accent)]/30 transition-colors">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] flex items-center justify-center mx-auto mb-3 text-[var(--theme-status-info-text)]">
-                                <Target size={20} />
-                            </div>
-                            <p className="text-2xl font-bold font-mono tabular-nums text-[var(--theme-text-primary)]">{storePointsData.totalTransactions}</p>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mt-1">Volume</p>
                         </div>
                     </>
                 ) : (

@@ -1,3 +1,4 @@
+import { canProcessReceivingOrder } from '../../../../utils/purchaseOrderReceiving';
 import { PurchaseOrder, Product } from '../../../../types';
 import { convertToSellableUnits } from '../../useReceiving';
 import { generateBatchNumber } from '../../../../utils/batchNumber';
@@ -28,7 +29,6 @@ interface UseReceiveScanDeps {
 export const useReceiveScan = (deps: UseReceiveScanDeps) => {
     const {
         user, siteId, blind = true,
-        employees,
         jobs,
         orders,
         products,
@@ -157,28 +157,11 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
             }
         }
 
-        const employeeId = employees.find((e: any) => e.email === user?.email || e.name === user?.name || e.id === user?.id)?.id;
-        const isStaffWithLimitedAccess = !['country_managing_director', 'warehouse_manager', 'group_ceo', 'dispatcher', 'inventory_specialist'].includes(user?.role || '');
-
-        let product = findScannedProduct(val);
+        const product = findScannedProduct(val);
 
         if (product) {
-            const relevantPO = orders.find(po => {
-                if (!siteId || po.siteId !== siteId || !['Approved','Ordered','Partially Received'].includes(po.status)) return false;
-                const matchesProduct = po.lineItems?.some((li: any) => li.productId === product!.id);
-                if (!matchesProduct) return false;
-
-                if (isStaffWithLimitedAccess) {
-                    const hasAssignedReceiveJob = jobs.some(j => 
-                        j.type === 'RECEIVE' && 
-                        j.orderRef === po.id && 
-                        j.assignedTo === employeeId &&
-                        !['completed', 'cancelled', 'deleted'].includes(j.status?.toLowerCase() || '')
-                    );
-                    if (!hasAssignedReceiveJob) return false;
-                }
-                return true;
-            });
+            const relevantPO = orders.find(po => canProcessReceivingOrder(po, jobs, user, siteId)
+                && po.lineItems?.some(line => line.productId === product.id));
 
             if (relevantPO) {
                 const lineItem = relevantPO.lineItems?.find((li: any) => li.productId === product!.id);

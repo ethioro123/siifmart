@@ -5,7 +5,7 @@ import { ProgressBar } from '../../shared/ProgressBar';
 import Pagination from '../../shared/Pagination';
 import { formatPOItemDescription, formatPackBadge, isDiscreteGeneralMerch } from '../../procurement/utils';
 import { getSellUnit } from '../../../utils/units';
-import { hasPermission } from '../../../utils/permissions';
+import { canProcessReceivingOrder } from '../../../utils/purchaseOrderReceiving';
 import { convertToSellableUnits } from '../useReceiving';
 import { useData } from '../../../contexts/DataContext';
 import { generateBatchNumber } from '../../../utils/batchNumber';
@@ -66,7 +66,6 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
     isSubmitting,
     itemsPerPage,
     user,
-    employees,
     onAuthenticate
 }) => {
     const { settings, effectiveCountry } = useData();
@@ -163,14 +162,7 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                                     const progress = resolvePOLineItemProgress(item, receivedMaps, allProducts);
                                     const { effectiveReceived: receivedQty, expectedSellable, remaining: remainingQty, isComplete, product, resolvedSku } = progress;
 
-                                    const employeeId = employees?.find((e: any) => e.email === user?.email || e.name === user?.name || e.id === user?.id)?.id;
-                                    const isAssigned = jobs.some(j =>
-                                        j.type === 'RECEIVE' &&
-                                        j.orderRef === po.id &&
-                                        j.assignedTo === employeeId &&
-                                        !['completed', 'cancelled', 'deleted'].includes(j.status?.toLowerCase() || '')
-                                    );
-                                    const isAllowedToReceive = isAssigned || hasPermission(user?.role, 'RECEIVE_PO');
+                                    const isAllowedToReceive = canProcessReceivingOrder(po, jobs, user);
 
                                     return (
                                         <div

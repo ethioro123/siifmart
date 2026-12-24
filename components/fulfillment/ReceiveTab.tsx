@@ -1,3 +1,4 @@
+import { canProcessReceivingOrder, isOpenForReceiving } from '../../utils/purchaseOrderReceiving';
 import { operationsReviewRoles } from '../../types/operations-review';
 import { BlindReceiptReview } from './receive/BlindReceiptReview';
 import { useReceivingLabelPrinting } from '../../hooks/useReceivingLabelPrinting';
@@ -119,15 +120,12 @@ export const ReceiveTab: React.FC = () => {
     }, [receivingPO, jobs]);
 
     const filteredReceiveOrders = useMemo(() => {
-        const employeeId = employees.find((e: any) => e.email === user?.email || e.name === user?.name || e.id === user?.id)?.id;
-        const isStaffWithLimitedAccess = !['country_managing_director', 'warehouse_manager', 'group_ceo', 'dispatcher', 'inventory_specialist'].includes(user?.role || '');
         const activeReceiveRefs = new Set(jobs
             .filter(job => job.type === 'RECEIVE' && job.status === 'In-Progress')
             .map(job => job.orderRef)
             .filter((ref): ref is string => Boolean(ref)));
 
         return orders.filter(o => {
-            const isPendingManifest = o.status === 'Approved' || o.status === 'Partially Received';
             const q = receiveSearch.toLowerCase();
             const items = o.lineItems || [];
             const matchesItems = items.some((item: any) => 
@@ -141,25 +139,13 @@ export const ReceiveTab: React.FC = () => {
                 (o.supplierName || '').toLowerCase().includes(q) ||
                 matchesItems;
 
-            if (!isPendingManifest || !matchesSearch) return false;
-
-            if (isStaffWithLimitedAccess) {
-                const hasAssignedReceiveJob = jobs.some(j => 
-                    j.type === 'RECEIVE' && 
-                    j.orderRef === o.id && 
-                    j.assignedTo === employeeId &&
-                    !['completed', 'cancelled', 'deleted'].includes(j.status?.toLowerCase() || '')
-                );
-                if (!hasAssignedReceiveJob) return false;
-            }
-
-            return true;
+            return matchesSearch && canProcessReceivingOrder(o, jobs, user, activeSite?.id);
         }).sort((a, b) => {
             const activeA = activeReceiveRefs.has(a.id) || activeReceiveRefs.has(a.poNumber || '') || activeReceiveRefs.has(a.po_number || '');
             const activeB = activeReceiveRefs.has(b.id) || activeReceiveRefs.has(b.poNumber || '') || activeReceiveRefs.has(b.po_number || '');
             return Number(activeB) - Number(activeA);
         });
-    }, [orders, receiveSearch, jobs, employees, user]);
+    }, [orders, receiveSearch, jobs, user, activeSite?.id]);
 
     const receiveOrdersTotalPages = Math.ceil(filteredReceiveOrders.length / RECEIVE_ITEMS_PER_PAGE);
     const paginatedReceiveOrders = useMemo(() => {
@@ -200,7 +186,7 @@ export const ReceiveTab: React.FC = () => {
     const receiveStats = useMemo(() => {
         let pending = 0, active = 0, completed = 0;
         orders.forEach(o => {
-            if (o.status === 'Approved' || o.status === 'Partially Received') pending++;
+            if (isOpenForReceiving(o.status)) pending++;
             else if (o.status === 'Received') completed++;
         });
         jobs.forEach(j => {

@@ -8,6 +8,7 @@ import { getRoleHierarchy, isManagerialRole } from '../utils/roles';
 import { canEmployRole } from '../utils/roleHiring';
 import { PASSWORD_ADMIN_ROLES } from '../supabase/functions/admin-reset-password/policy';
 import { isSovereignCEO } from '../utils/employeeGovernance';
+import { canViewStaffPoints } from '../utils/staffPointsEligibility';
 import { useStaffProfile } from '../hooks/useStaffProfile';
 import { AlertCircle, CheckCircle, Key } from 'lucide-react';
 
@@ -46,18 +47,18 @@ interface StaffProfileViewProps {
 export default function StaffProfileView(props: StaffProfileViewProps) {
     const { employee, isOwnProfile = false, onClose, onRequestPhotoChange } = props;
     const { user, updateUserAvatar, onlineIds } = useStore();
-    const { tasks: allTasks, setTasks, sites, employees, addNotification, updateEmployee, settings, getStorePoints } = useData();
+    const { tasks: allTasks, setTasks, sites, employees, addNotification, updateEmployee, settings } = useData();
     const pointsSite = sites.find(site => site.id === (employee.siteId || employee.site_id));
-    const pointsConfig = pointsSite?.country ? settings.countryConfigs?.[pointsSite.country] : undefined;
-    const canViewPoints = employee.status?.toLowerCase() === 'active' && pointsSite?.warehouseBonusEnabled !== false &&
-        (pointsSite?.type === 'Warehouse' ? pointsConfig?.bonusEnabled !== false :
-            pointsSite?.type === 'Distribution Center' && pointsConfig?.dcPointsEnabled !== false);
+    const canViewPoints = canViewStaffPoints(employee, pointsSite, settings);
 
     const { getWorkerPoints } = useGamification();
 
     const profile = useStaffProfile({
         employee, user, allTasks, setTasks, updateEmployee, addNotification, updateUserAvatar
     });
+
+    const activeProfileTab = profile.activeProfileTab === 'gamification' && !canViewPoints
+        ? 'overview' : profile.activeProfileTab;
 
     const [isHandoverOpen, setIsHandoverOpen] = React.useState(false);
     const [handoverCompletedAt, setHandoverCompletedAt] = React.useState<string | null>(null);
@@ -188,13 +189,13 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
             )}
 
             <StaffProfileNavigation
-                activeProfileTab={profile.activeProfileTab} setActiveProfileTab={profile.setActiveProfileTab}
+                activeProfileTab={activeProfileTab} setActiveProfileTab={profile.setActiveProfileTab}
                 canViewPoints={canViewPoints} canViewPayroll={canViewPayroll} canViewDocuments={canManageTarget || isOwnProfile}
             />
 
             <div className="min-h-[400px]">
-                {(profile.activeProfileTab === 'tasks' || (profile.activeProfileTab === 'gamification' && canViewPoints))&&<FloorAuditTimeline scope={{kind:'employee',id:employee.id,siteId:employee.siteId||'',country:sites.find(s=>s.id===employee.siteId)?.country||''}}/>}
-                {profile.activeProfileTab === 'overview' && (
+                {(activeProfileTab === 'tasks' || (activeProfileTab === 'gamification' && canViewPoints))&&<FloorAuditTimeline scope={{kind:'employee',id:employee.id,siteId:employee.siteId||'',country:sites.find(s=>s.id===employee.siteId)?.country||''}}/>}
+                {activeProfileTab === 'overview' && (
                     <OverviewTab
                         employee={employee}
                         employeeTasks={allTasks.filter(t => t.assignedTo === employee.id)}
@@ -203,16 +204,15 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         isOwnProfile={isOwnProfile}
                     />
                 )}
-                {canViewPoints && profile.activeProfileTab === 'gamification' && (
+                {canViewPoints && activeProfileTab === 'gamification' && (
                     <GamificationTab
                         employee={employee}
                         settings={settings}
                         sites={sites}
                         getWorkerPoints={getWorkerPoints}
-                        getStorePoints={getStorePoints}
                     />
                 )}
-                {profile.activeProfileTab === 'tasks' && (
+                {activeProfileTab === 'tasks' && (
                     <TasksTab
                         canManageEmployees={canManageTasks}
                         isOwnProfile={isOwnProfile}
@@ -225,7 +225,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         handleCompleteTask={profile.handleCompleteTask}
                     />
                 )}
-                {profile.activeProfileTab === 'timeoff' && (
+                {activeProfileTab === 'timeoff' && (
                     <TimeOffTab
                         isOwnProfile={isOwnProfile}
                         canManageEmployees={canManageTarget}
@@ -236,7 +236,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         countryCode={employee.country || (employee as any).country_code || 'ET'}
                     />
                 )}
-                {profile.activeProfileTab === 'docs' && (canManageTarget || isOwnProfile) && (
+                {activeProfileTab === 'docs' && (canManageTarget || isOwnProfile) && (
                     <DocumentsTab
                         documents={profile.documents}
                         documentInputRef={profile.documentInputRef}
@@ -244,7 +244,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         canUpload={canManageTarget || isOwnProfile}
                     />
                 )}
-                {profile.activeProfileTab === 'payroll' && canViewPayroll && (
+                {activeProfileTab === 'payroll' && canViewPayroll && (
                     <PayrollTab
                         employee={employee}
                         canManageEmployees={canManageTarget}
@@ -252,7 +252,7 @@ export default function StaffProfileView(props: StaffProfileViewProps) {
                         onViewPayslip={profile.handleViewPayslip}
                     />
                 )}
-                {profile.activeProfileTab === 'settings' && (
+                {activeProfileTab === 'settings' && (
                     <SettingsTab
                         employee={employee}
                         sites={sites}
