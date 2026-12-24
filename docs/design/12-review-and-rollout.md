@@ -16,6 +16,16 @@ Document the control meaning and source of truth: what is selected, what is coun
 
 A handoff need not be a separate presentation. It can be a focused issue, PR, annotated artifact or implementation note with enough evidence for another person to assess the actual result. Do not create ceremonial approval steps that delay already-authorized reversible work.
 
+### Reusable review record
+
+Copy the applicable fields into the existing issue, PR, or verification note. Scale the evidence to the affected task and use the review matrix below for critical workflows.
+
+- **Task and entry point** — [What the user needs to do, where they start, and the expected outcome.]
+- **Scope** — [Affected roles, facility or country boundaries, devices, input methods, and shared components.]
+- **Rendered checks** — [Themes, widths, interaction states, and languages checked. Link to the evidence.]
+- **Confirmed outcome** — [What the server or device confirmed. Record what happened after reload or retry when applicable.]
+- **Remaining gaps** — [What is unverified, the acceptance criterion still open, and its impact on the affected task.]
+
 ## Review matrix
 
 | Dimension | Minimum evidence for an affected critical workflow |

@@ -1,12 +1,14 @@
 # SIIFMART Design Standard
 
-**Edition:** 10 November 2026, Revision F · **Status:** authoritative internal design specification · **Audience:** product, design, engineering and QA.
+**Edition:** 25 December 2026, Revision G · **Status:** authoritative internal design specification · **Audience:** product, design, engineering and QA.
 
 SIIFMART should feel composed, precise and immediate. People should recognize the next action, understand the business consequence, and trust the result. Our design quality comes from the relationships between information, controls and feedback, supported by disciplined visual craft. Every module must work convincingly in daily use, including a country director's large desktop, a store supervisor's phone and a warehouse worker's scanner.
 
 This is SIIFMART's own platform-neutral web standard: modern elegance through simplicity, precision and readable operational information. It draws selectively on Apple, Material and Fluent guidance for our React, Tailwind and browser-based product. It is not an Apple specification, a native-framework implementation, or a claim that our existing screens already conform. Numerical design targets below are SIIFMART decisions unless an external standard is explicitly identified. Native Apple points and web CSS pixels are different units; CSS approximations do not reproduce native Liquid Glass.
 
 ## What changed in this edition
+
+Revision G adds a layout quick start, guidance for blocked and interrupted receiving, and a reusable review record.
 
 Revision F defines the futuristic dashboard and graph system in [chapter 06](design/06-data-and-analytics.md): chart geometry, paired series palettes, graph selection, inspection, motion and responsive composition. It complements the neutral workspace in chapter 18. These are design requirements; dashboard implementation and rendered acceptance remain separate work.
 
@@ -17,6 +19,17 @@ Revision D makes complete UI and UX coverage mandatory. [Chapter 19](design/19-c
 The user selected a **Codex-inspired workspace direction**: quiet neutral surfaces, compact navigation, restrained controls, readable typography and progressive disclosure. [Chapter 18](design/18-codex-workspace-direction.md) is the authoritative visual update. [Chapter 15](design/15-states-and-theme-pairs.md) specifies the complete Light/Dark palette, including main backgrounds. It preserves softly rounded cards and panels where useful, while removing mandatory floating-card treatment from full-height workspaces. This is SIIFMART's interpretation, not an official OpenAI specification or a claim of pixel-identical Codex styling.
 
 Apple, Material and Fluent remain supporting references for behavior and accessibility. Glass and Apple-like decoration are optional, not the design identity. Existing business controls, accessibility requirements and rule-edit permission stay in force. Documentation does not deploy a runtime redesign.
+
+## Choose a layout for the task
+
+| Task | Start with | Keep visible |
+|---|---|---|
+| Desktop review and comparison | Use a dense table for records with shared fields. Open details in an inspector when the reviewer needs to keep the list in view. Use softly shaped cards for independent summaries or decisions. | Record identifiers, comparable values, selection scope, and approval evidence. |
+| Mobile POS | Use a single-column selling flow with a stable basket and an easy-to-reach payment action. Reveal secondary details as needed. | Item, quantity, amount due, tender state, and the confirmed sale result. |
+| Handheld scanning | Put the current item, location, and scan or count action in one focused work area. Use open sections for steps and fields that belong to that same task. | Scan feedback, the allowed correction path, and any exception that needs attention. |
+| Printed receipts, labels, and documents | Use a layout sized for the actual paper, printer, and viewing distance. Group fields by what the reader needs to scan or find. | Business reference, required amounts or quantities, and scannable codes where applicable. |
+
+Use a card edge when it helps someone distinguish an independent object or action. Within a continuous task, group related fields with headings, alignment, and spacing. For exact dimensions and behavior, use the relevant chapter below.
 
 ## Read the handbook
 

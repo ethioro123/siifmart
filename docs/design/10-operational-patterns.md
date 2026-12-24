@@ -26,6 +26,16 @@ Use quantity shortcuts only as optional accelerators. Precise entry and correcti
 
 Separate item intake from final receipt reconciliation. A scan acknowledgement, a saved count and a completed purchase-order receipt are different events. Final completion must reflect the actual required putaway, quality and discrepancy contract. A partial delivery cannot be made visually complete by hiding the outstanding lines.
 
+### Blocked or interrupted receiving
+
+| Situation | What to show | Next action |
+|---|---|---|
+| A required facility setup or permission is missing | Name the prerequisite when the system has confirmed it. Keep the receipt's current state visible. | Offer the configuration action to authorized staff. For other staff, identify the responsible role when it is known. |
+| Part of the delivery is saved | Show which intake has been confirmed and whether the receipt remains open. Keep outstanding work discoverable within the worker's authorized view. | Continue intake or open the existing review path, according to the saved state. Preserve blind quantities in both paths. |
+| A save was attempted and its outcome is unknown | Say that confirmation is unavailable. Preserve entered counts and inspection details where authorization and the workflow allow. | Check the saved receipt first. Offer retry only when the workflow can safely resume the same submission or has confirmed that there is no saved receipt. |
+
+When the server confirms rejection or failure, show the reported reason the worker can act on and keep the relevant item in view. Clear sensitive drafts when the worker, facility, or country changes.
+
 ## Putaway and replenishment
 
 Make the current item, suggested zone/location and physical confirmation step glanceable. A suggestion is not a verified destination. Keep the bin scan or other required confirmation intact, including correction when a location is unavailable, full or inaccessible.
