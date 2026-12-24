@@ -203,51 +203,24 @@ export const transfersService = {
         id: string,
         approver: { approverId?: string; approverName: string; approverRole: string; notes?: string }
     ): Promise<TransferRecord> {
-        try {
-            const { data: rpcData, error: rpcError } = await supabase.rpc('approve_transfer', {
-                p_transfer_id: id,
-                p_approver_id: approver.approverId || 'unknown',
-                p_approver_name: approver.approverName,
-                p_approver_role: approver.approverRole,
-                p_notes: approver.notes || ''
-            });
+        const { data, error } = await supabase.rpc('approve_transfer', {
+            p_transfer_id: id,
+            p_approver_id: approver.approverId || 'unknown',
+            p_approver_name: approver.approverName,
+            p_approver_role: approver.approverRole,
+            p_notes: approver.notes || ''
+        });
 
-            if (!rpcError && rpcData?.success) {
-                const fresh = await this.getById(id);
-                if (fresh) return fresh;
-            }
-
-            if (rpcError) {
-                const msg = rpcError.message || '';
-                if (
-                    msg.includes('Authority Boundary Violation') ||
-                    msg.includes('Segregation of Duties') ||
-                    msg.includes('Zero-Trust') ||
-                    msg.includes('Status Guard')
-                ) {
-                    throw new Error(msg);
-                }
-                logger.warn('transfersService', 'RPC approve_transfer failed, falling back:', { error: String(rpcError.message) });
-            }
-        } catch (rpcErr: any) {
-            if (
-                rpcErr.message?.includes('Authority Boundary Violation') ||
-                rpcErr.message?.includes('Segregation of Duties') ||
-                rpcErr.message?.includes('Zero-Trust')
-            ) {
-                throw rpcErr;
-            }
+        if (error) throw error;
+        if (data?.success !== true || data.transfer_id !== id) {
+            throw new Error('The server did not confirm transfer approval.');
         }
 
-        const now = new Date().toISOString();
-        return this.update(id, {
-            status: 'Approved',
-            transferStatus: 'Approved',
-            approvedBy: approver.approverName,
-            approvedAt: now,
-            approvedByRole: approver.approverRole,
-            approvalNotes: approver.notes || ''
-        } as any);
+        // The approval command already updates the warehouse jobs in the same transaction.
+        // A failed readback must not cause a second write.
+        const approved = await this.getById(id).catch(() => null);
+        if (!approved) throw new Error('Approval was recorded. Refresh the transfer list to see its status.');
+        return approved;
     },
 
     /**

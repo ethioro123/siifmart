@@ -73,13 +73,13 @@ export const RegionalTransferDesk: React.FC<RegionalTransferDeskProps> = ({
     }
 
     try {
-      await transfersService.approve(transferId, {
+      const approved = await transfersService.approve(transferId, {
         approverId: user?.id || user?.employeeId || 'unknown',
         approverName: user?.name || (isHQUser ? 'Corporate Logistics' : 'Regional Operations Manager'),
         approverRole: user?.role || (isHQUser ? 'country_operations_director' : 'regional_operations_manager'),
         notes: isInterRegional ? 'HQ Inter-Regional Authorization' : 'Autonomous Regional Approval'
       });
-      setTransfers(prev => prev.map(t => t.id === transferId ? { ...t, status: 'Approved', approvedBy: user?.name } : t));
+      setTransfers(prev => prev.map(t => t.id === transferId ? { ...t, ...approved } : t));
       addNotification?.('success', isInterRegional ? 'Inter-regional transfer authorized by Corporate Logistics.' : 'Intra-regional transfer approved autonomously.');
     } catch (err: any) {
       logger.error('RegionalTransferDesk', 'Failed to approve transfer', err);

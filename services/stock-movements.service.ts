@@ -2,11 +2,13 @@ import { supabase } from '../lib/supabase';
 import type { StockMovement } from '../types';
 import { logger } from '../utils/logger';
 
+const movementColumns = 'id,site_id,product_id,product_name,type,quantity,movement_date,performed_by,reason,batch_number,created_at';
+
 export const stockMovementsService = {
     async getAll(siteId?: string, productId?: string, limit: number = 25, offset: number = 0, filters?: { search?: string; type?: string }, sort?: { key: string; direction: 'asc' | 'desc' }) {
         let query = supabase
             .from('stock_movements')
-            .select('*', { count: 'exact' });
+            .select(movementColumns, { count: 'exact' });
 
         // Apply Filters
         if (siteId && siteId !== 'All') {
@@ -17,34 +19,37 @@ export const stockMovementsService = {
             query = query.eq('product_id', productId);
         }
 
-        if (filters?.type && filters.type !== 'All') {
+        if (filters?.type === 'TRANSFER') {
+            // A verified transfer receipt retains its inbound direction in the ledger.
+            query = query.or('type.in.(TRANSFER,TRANSFER_IN,TRANSFER_OUT),and(type.eq.IN,reason.ilike."Transfer receipt %")');
+        } else if (filters?.type && filters.type !== 'All') {
             query = query.eq('type', filters.type);
         }
 
-        if (filters?.search) {
-            const term = filters.search.trim().toLowerCase();
+        const term = filters?.search?.trim().toLowerCase();
+        if (term) {
             const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(term);
             const isHex = /^[0-9a-f]{1,8}$/i.test(term);
+            // Quote the operand for PostgREST's OR grammar, including punctuation in product names.
+            const pattern = JSON.stringify(`%${term}%`);
+            const search = [`product_name.ilike.${pattern}`, `reason.ilike.${pattern}`];
 
             if (isUuid) {
-                query = query.or(`product_name.ilike.%${term}%,id.eq.${term}`);
+                search.push(`id.eq.${term}`);
             } else if (isHex) {
-                const paddedMin = term.padEnd(8, '0');
-                const paddedMax = term.padEnd(8, 'f');
-                const minUuid = `${paddedMin}-0000-0000-0000-000000000000`;
-                const maxUuid = `${paddedMax}-ffff-ffff-ffff-ffffffffffff`;
-                query = query.or(`product_name.ilike.%${term}%,and(id.gte.${minUuid},id.lte.${maxUuid})`);
-            } else {
-                query = query.ilike('product_name', `%${term}%`);
+                const minUuid = `${term.padEnd(8, '0')}-0000-0000-0000-000000000000`;
+                const maxUuid = `${term.padEnd(8, 'f')}-ffff-ffff-ffff-ffffffffffff`;
+                search.push(`and(id.gte.${minUuid},id.lte.${maxUuid})`);
             }
+            query = query.or(search.join(','));
         }
 
         // Apply Sort
         if (sort?.key) {
             const dbKey = sort.key === 'date' ? 'created_at' : sort.key === 'quantity' ? 'quantity' : 'created_at';
-            query = query.order(dbKey, { ascending: sort.direction === 'asc' });
+            query = query.order(dbKey, { ascending: sort.direction === 'asc' }).order('id');
         } else {
-            query = query.order('created_at', { ascending: false });
+            query = query.order('created_at', { ascending: false }).order('id');
         }
 
         // Apply Pagination
