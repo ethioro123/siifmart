@@ -39,7 +39,7 @@ const num = (value: unknown): number => {
 
 export function summarizeOperatingRows(
     rows: ReadonlyArray<Partial<RegionalOperatingSummaryRow>>,
-    regions?: ReadonlyArray<Pick<Region, 'monthly_budget'>>
+    regions?: ReadonlyArray<Pick<Region, 'monthly_procurement_budget'>>
 ): OperatingSummaryRollup {
     let todaySales = 0;
     let todaySalesCount = 0;
@@ -84,7 +84,7 @@ export function summarizeOperatingRows(
     }
 
     const monthlyBudget = (regions || []).reduce(
-        (sum, region) => sum + Math.max(0, num(region.monthly_budget)),
+        (sum, region) => sum + Math.max(0, num(region.monthly_procurement_budget)),
         0
     );
 

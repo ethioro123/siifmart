@@ -297,8 +297,8 @@ export function DashboardLocations({ data }: { data: ReturnType<typeof useDashbo
                         <p className="text-xs text-[var(--theme-text-secondary)]">
                             Regional PO limit: {region?.default_currency || profile.currencyCode}{' '}
                             {region?.autonomous_po_limit?.toLocaleString() ?? 'Not configured'}
-                            {region?.monthly_budget
-                                ? ` · Monthly cap: ${region.monthly_budget.toLocaleString()}`
+                            {region?.monthly_procurement_budget
+                                ? ` · Monthly cap: ${region.monthly_procurement_budget.toLocaleString()}`
                                 : ''}
                         </p>
                         {regionRollup && (

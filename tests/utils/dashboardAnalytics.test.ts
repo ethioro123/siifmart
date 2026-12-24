@@ -51,7 +51,7 @@ describe('dashboardAnalytics', () => {
                         total_skus: 100,
                     },
                 ],
-                [{ monthly_budget: 100000 }]
+                [{ monthly_procurement_budget: 100000 }]
             );
 
             expect(rollup.todaySales).toBe(20000);

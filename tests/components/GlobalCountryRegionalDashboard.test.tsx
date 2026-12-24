@@ -42,7 +42,7 @@ describe('Upgraded Global, Country & Regional dashboard components', () => {
                         isSuccess: true,
                         isError: false,
                         data: {
-                            regions: [{ code: 'ET-ADD', country: 'ET', monthly_budget: 100000 }],
+                            regions: [{ code: 'ET-ADD', country: 'ET', monthly_procurement_budget: 100000 }],
                             rows: [
                                 {
                                     site_id: 'et-1',
@@ -76,7 +76,7 @@ describe('Upgraded Global, Country & Regional dashboard components', () => {
                         isSuccess: true,
                         isError: false,
                         data: {
-                            regions: [{ code: 'KE-NRB', country: 'KE', monthly_budget: 200000 }],
+                            regions: [{ code: 'KE-NRB', country: 'KE', monthly_procurement_budget: 200000 }],
                             rows: [
                                 {
                                     site_id: 'ke-1',
@@ -193,7 +193,7 @@ describe('Upgraded Global, Country & Regional dashboard components', () => {
                 },
             ],
             territory: {
-                regions: [{ code: 'ET-ADD', name: 'Addis Ababa', country: 'ET', status: 'active', default_currency: 'ETB', autonomous_po_limit: 10000000, monthly_budget: 200000 }],
+                regions: [{ code: 'ET-ADD', name: 'Addis Ababa', country: 'ET', status: 'active', default_currency: 'ETB', autonomous_po_limit: 10000000, monthly_procurement_budget: 200000 }],
                 sites: [
                     { id: 'st-1', name: 'Bole Flagship', code: 'ADD-ST-01', type: 'Store', status: 'Active', country: 'ET', region_code: 'ET-ADD' },
                     { id: 'wh-1', name: 'Adama Hub', code: 'ADA-WH-01', type: 'Warehouse', status: 'Active', country: 'ET', region_code: 'ET-ADD' },
