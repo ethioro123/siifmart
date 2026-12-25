@@ -2,7 +2,7 @@ import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React from 'react';
 import { DollarSign, Award, TrendingUp, Package, Activity, Layers } from 'lucide-react';
 import {
-    AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip
+    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip
 } from 'recharts';
 import { MeasuredChart } from '../shared/MeasuredChart';
 import { GlassKPICard } from '../widgets/GlassKPICard';
@@ -14,8 +14,8 @@ import { DashboardMetrics } from '../../../utils/metrics';
 
 interface FinancialSectionProps {
     metrics: DashboardMetrics;
-    revenueBySiteData: any[];
-    revenueByCategory: any[];
+    revenueBySiteData: Array<{ name: string; revenue: number; transactions: number }>;
+    revenueByCategory: Array<{ name: string; value: number }>;
     accentColor: string;
     chartGridColor: string;
     chartAxisColor: string;
@@ -71,7 +71,7 @@ export const FinancialSection = ({
                                     }}
                                     itemStyle={{ color: 'var(--theme-text-primary)' }}
                                     labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
-                                    formatter={(val: any) => [`${currencySymbol} ${Number(val).toLocaleString()}`, 'Revenue']}
+                                    formatter={(val: number | string) => [`${currencySymbol} ${Number(val).toLocaleString()}`, 'Revenue']}
                                 />
                                 <Bar dataKey="value" fill="var(--chart-series-2)" barSize={14} radius={[0, 6, 6, 0]} />
                             </BarChart>
@@ -88,7 +88,7 @@ export const FinancialSection = ({
                     <GlassKPICard
                         title={dateRange === 'All Time' ? "Total Revenue" : `${dateRange} Revenue`}
                         value={formatCompactNumber(metrics.totalNetworkRevenue, { currency: currencySymbol })}
-                        sub="vs. Last Month"
+                        sub={`${metrics.transactionCount.toLocaleString()} completed orders`}
                         icon={DollarSign}
                         swatch="silk"
                     />
@@ -130,11 +130,11 @@ export const FinancialSection = ({
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2">
                                 <Activity className="text-[var(--chart-series-1)]" size={20} />
-                                Revenue Velocity <span className="text-xs font-normal text-[var(--theme-text-muted)] ml-2">(Top 10 Sites)</span>
+                                Revenue by Facility <span className="text-xs font-normal text-[var(--theme-text-muted)] ml-2">(Top 10 Sites)</span>
                             </h3>
                         </div>
                         <MeasuredChart height={280}>
-                            <AreaChart data={revenueBySiteData}>
+                            <BarChart data={revenueBySiteData}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                 <XAxis dataKey="name" stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false} />
                                 <YAxis stroke="var(--theme-text-secondary)" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} domain={[0, (dataMax: number) => Math.max(dataMax, 1000)]} tickFormatter={(val) => val === 0 ? '0' : `${val >= 1000 ? (val / 1000).toLocaleString() : val}k`} />
@@ -149,9 +149,10 @@ export const FinancialSection = ({
                                     }}
                                     itemStyle={{ color: 'var(--theme-text-primary)', fontSize: '12px' }}
                                     labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
+                                    formatter={(val: number | string) => [`${currencySymbol} ${Number(val).toLocaleString()}`, 'Revenue']}
                                 />
-                                <Area type="monotone" dataKey="revenue" stroke="var(--chart-series-1)" strokeWidth={2} fillOpacity={0.12} fill="var(--chart-series-1)" />
-                            </AreaChart>
+                                <Bar dataKey="revenue" fill="var(--chart-series-1)" radius={[4, 4, 0, 0]} maxBarSize={44} />
+                            </BarChart>
                         </MeasuredChart>
                     </WidgetErrorBoundary>
                 </div>

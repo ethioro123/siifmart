@@ -1,3 +1,5 @@
+import type React from 'react';
+
 export type CentralOpsViewMode = 'executive' | 'regional' | 'catalog' | 'financial' | 'inventory' | 'network' | 'telemetry' | 'team' | 'all';
 export type FacilityScope = 'all' | 'store' | 'warehouse';
 
@@ -45,7 +47,7 @@ export type NeutralSwatch = 'champagne' | 'cashmere' | 'mocha' | 'walnut' | 'obs
 export interface GlassKPICardProps {
     title: string;
     value: string | number;
-    icon: any;
+    icon: React.ComponentType<{ size?: number; className?: string }>;
     color?: string;
     swatch?: NeutralSwatch;
     sub?: string;

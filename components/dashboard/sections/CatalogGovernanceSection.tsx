@@ -1,18 +1,10 @@
 import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
     Layers, CheckCircle2, XCircle, GitMerge, Search,
-    Package, RefreshCw, Filter, ShieldCheck, DollarSign
+    Package, RefreshCw, ShieldCheck
 } from 'lucide-react';
-import {
-    getMasterProducts,
-    approveMasterProduct,
-    rejectMasterProduct,
-    mergeMasterProduct,
-    getMergeCandidates,
-    ProductMasterRow
-} from '../../../services/products/product-master.service';
+import { useCatalogGovernance, type CatalogGovernanceTab } from '../../../hooks/useCatalogGovernance';
 import { MergeSkuModal } from './catalog/MergeSkuModal';
 import { useStore } from '../../../contexts/CentralStore';
 import { logger } from '../../../utils/logger';
@@ -27,9 +19,8 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
     currencySymbol
 }) => {
     const { user, showToast } = useStore();
-    const queryClient = useQueryClient();
 
-    const [activeSubTab, setActiveSubTab] = useState<'pending' | 'approved' | 'merges'>('pending');
+    const [activeSubTab, setActiveSubTab] = useState<CatalogGovernanceTab>('pending');
     const [searchTerm, setSearchTerm] = useState('');
     const [rejectingId, setRejectingId] = useState<string | null>(null);
     const [rejectReason, setRejectReason] = useState('');
@@ -39,87 +30,37 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
         deprecatedSku: ''
     });
 
-    // 1. Fetch Pending Masters
     const {
-        data: pendingProducts = [],
-        isLoading: loadingPending,
-        refetch: refetchPending
-    } = useQuery({
-        queryKey: ['masterCatalog', activeCountry, 'PENDING'],
-        queryFn: () => getMasterProducts(activeCountry, 'PENDING', 50),
-        staleTime: 1000 * 30
-    });
-
-    // 2. Fetch Approved Masters (on demand)
-    const {
-        data: approvedProducts = [],
-        isLoading: loadingApproved,
-        refetch: refetchApproved
-    } = useQuery({
-        queryKey: ['masterCatalog', activeCountry, 'APPROVED'],
-        queryFn: () => getMasterProducts(activeCountry, 'APPROVED', 100),
-        enabled: activeSubTab === 'approved',
-        staleTime: 1000 * 60
-    });
-
-    // 3. Fetch Merge Candidates
-    const {
-        data: mergeCandidates = [],
-        isLoading: loadingMerges,
-        refetch: refetchMerges
-    } = useQuery({
-        queryKey: ['masterCatalog', activeCountry, 'merges'],
-        queryFn: () => getMergeCandidates(activeCountry),
-        enabled: activeSubTab === 'merges',
-        staleTime: 1000 * 60
-    });
-
-    // Mutations
-    const approveMutation = useMutation({
-        mutationFn: async ({ id }: { id: string }) => {
-            return approveMasterProduct(id, user?.name || 'HQ Executive');
-        },
-        onSuccess: () => {
-            showToast('Master product approved and activated for nationwide sales', 'success');
-            queryClient.invalidateQueries({ queryKey: ['masterCatalog'] });
-            queryClient.invalidateQueries({ queryKey: ['products'] });
-        },
-        onError: (err: Error) => {
-            logger.error('CatalogGovernance', 'Approval failed', { error: err.message });
-            showToast(`Approval failed: ${err.message}`, 'error');
-        }
-    });
-
-    const rejectMutation = useMutation({
-        mutationFn: async ({ id, reason }: { id: string; reason: string }) => {
-            return rejectMasterProduct(id, user?.name || 'HQ Executive', reason);
-        },
-        onSuccess: () => {
+        pendingProducts,
+        loadingPending,
+        refetchPending,
+        approvedProducts,
+        loadingApproved,
+        refetchApproved,
+        mergeCandidates,
+        loadingMerges,
+        refetchMerges,
+        approveMutation,
+        rejectMutation,
+        mergeMutation,
+    } = useCatalogGovernance({
+        activeCountry,
+        activeSubTab,
+        actorName: user?.name || 'HQ Executive',
+        onApproved: () => showToast('Master product approved and activated for nationwide sales', 'success'),
+        onRejected: () => {
             showToast('Proposed product rejected', 'info');
             setRejectingId(null);
             setRejectReason('');
-            queryClient.invalidateQueries({ queryKey: ['masterCatalog'] });
         },
-        onError: (err: Error) => {
-            logger.error('CatalogGovernance', 'Rejection failed', { error: err.message });
-            showToast(`Rejection failed: ${err.message}`, 'error');
-        }
-    });
-
-    const mergeMutation = useMutation({
-        mutationFn: async ({ surviving, deprecated }: { surviving: string; deprecated: string }) => {
-            return mergeMasterProduct(activeCountry, surviving, deprecated);
-        },
-        onSuccess: () => {
+        onMerged: () => {
             showToast('SKU successfully merged and unified across all facilities', 'success');
             setMergeModal({ open: false, survivingSku: '', deprecatedSku: '' });
-            queryClient.invalidateQueries({ queryKey: ['masterCatalog'] });
-            queryClient.invalidateQueries({ queryKey: ['products'] });
         },
-        onError: (err: Error) => {
-            logger.error('CatalogGovernance', 'Merge failed', { error: err.message });
-            showToast(`Merge failed: ${err.message}`, 'error');
-        }
+        onError: (action, err) => {
+            logger.error('CatalogGovernance', `${action} failed`, { error: err.message });
+            showToast(`${action.charAt(0).toUpperCase() + action.slice(1)} failed: ${err.message}`, 'error');
+        },
     });
 
     const filteredPending = pendingProducts.filter(p =>
@@ -167,7 +108,7 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
                     >
                         <span>Pending Review</span>
                         {pendingProducts.length > 0 && (
-                            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]">
+                            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]">
                                 {pendingProducts.length}
                             </span>
                         )}
@@ -249,7 +190,7 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
                                     className={`${dashboardPanelClass} flex flex-col md:flex-row justify-between items-start md:items-center gap-4`}
                                 >
                                     <div className="flex items-start gap-3.5">
-                                        <div className="p-2.5 bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] rounded-xl border border-[var(--theme-status-warning-border)] shrink-0 mt-0.5">
+                                        <div className="p-2.5 bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] rounded-xl border border-[var(--theme-status-warning-border)] shrink-0 mt-0.5">
                                             <Package size={18} />
                                         </div>
                                         <div>
@@ -293,7 +234,7 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
                                                     type="button"
                                                     disabled={!rejectReason.trim() || rejectMutation.isPending}
                                                     onClick={() => rejectMutation.mutate({ id: item.id, reason: rejectReason })}
-                                                    className="px-3 py-1 bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-primary)] text-xs font-semibold rounded-lg bg-[var(--theme-status-danger-bg)] disabled:opacity-50 cursor-pointer"
+                                                    className="px-3 py-1 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
                                                 >
                                                     Confirm
                                                 </button>
@@ -310,7 +251,7 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
                                                 <button
                                                     type="button"
                                                     onClick={() => setRejectingId(item.id)}
-                                                    className="px-3 py-1.5 text-xs font-semibold text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] rounded-xl border border-[var(--theme-status-danger-border)] flex items-center gap-1.5 transition-all cursor-pointer"
+                                                    className="px-3 py-1.5 text-xs font-semibold text-[var(--theme-status-danger-text)] bg-[var(--theme-status-danger-bg)] rounded-xl border border-[var(--theme-status-danger-border)] flex items-center gap-1.5 transition-all cursor-pointer"
                                                 >
                                                     <XCircle size={14} />
                                                     <span>Reject</span>
@@ -319,7 +260,7 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
                                                     type="button"
                                                     disabled={approveMutation.isPending}
                                                     onClick={() => approveMutation.mutate({ id: item.id })}
-                                                    className="px-3.5 py-1.5 text-xs font-semibold text-[var(--theme-text-primary)] bg-[var(--theme-status-success-bg)] bg-[var(--theme-status-success-bg)] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer shadow-sm disabled:opacity-50"
+                                                    className="px-3.5 py-1.5 text-xs font-semibold text-[var(--theme-status-success-text)] bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer shadow-sm disabled:opacity-50"
                                                 >
                                                     <CheckCircle2 size={14} />
                                                     <span>Approve for POS</span>
@@ -429,7 +370,7 @@ export const CatalogGovernanceSection: React.FC<CatalogGovernanceSectionProps> =
                                             survivingSku: c.skus?.[0] || '',
                                             deprecatedSku: c.skus?.[1] || ''
                                         })}
-                                        className="px-3.5 py-1.5 text-xs font-semibold bg-[var(--theme-accent)] text-[var(--theme-text-primary)] rounded-xl flex items-center gap-1.5 cursor-pointer shadow-sm"
+                                        className="px-3.5 py-1.5 text-xs font-semibold bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] rounded-xl flex items-center gap-1.5 cursor-pointer shadow-sm"
                                     >
                                         <GitMerge size={14} />
                                         <span>Consolidate into 1 SKU</span>

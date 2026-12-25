@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildDailySalesTrend, summarizeOperatingRows } from '../../utils/dashboardAnalytics';
+import {
+    OVERRIDE_BREACH_THRESHOLD_PCT,
+    buildDailySalesTrend,
+    summarizeOperatingRows,
+} from '../../utils/dashboardAnalytics';
 
 describe('dashboardAnalytics', () => {
     describe('summarizeOperatingRows', () => {
@@ -78,6 +82,22 @@ describe('dashboardAnalytics', () => {
             expect(rollup.budgetUtilizationPct).toBeNull();
             expect(rollup.overrideRatePct).toBe(0);
             expect(rollup.riskLevel).toBe('healthy');
+        });
+
+        it('applies the unified 3% SOP-MGT-020 override breach threshold', () => {
+            expect(OVERRIDE_BREACH_THRESHOLD_PCT).toBe(3);
+
+            const breached = summarizeOperatingRows([
+                { site_id: 's1', overrides_24h: 1, sales_24h: 30 }, // 3.3%
+            ]);
+            expect(breached.overrideRatePct).toBe(3.3);
+            expect(breached.riskLevel).toBe('attention');
+
+            const clear = summarizeOperatingRows([
+                { site_id: 's1', overrides_24h: 1, sales_24h: 40 }, // 2.5%
+            ]);
+            expect(clear.overrideRatePct).toBe(2.5);
+            expect(clear.riskLevel).toBe('healthy');
         });
     });
 

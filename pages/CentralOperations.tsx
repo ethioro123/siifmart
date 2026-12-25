@@ -146,92 +146,64 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
 
     const pendingEscalatedPOCount = useMemo(() => (allOrders || []).filter(order => needsCountryPoReview(order, regions, sites)).length, [allOrders, regions, sites]);
 
-    const interRegionTransfersCount = useMemo(() => {
-        return (transfers || []).filter(t =>
-            (t as any).isInterRegion && t.status !== 'Completed' && t.status !== 'Cancelled'
-        ).length;
-    }, [transfers]);
+    const isCompleted = (status?: string) => !['void', 'voided', 'cancelled', 'refunded'].includes((status || 'Completed').toLowerCase());
+    const completedSales = useMemo(() => filteredSales.filter(s => isCompleted(s.status)), [filteredSales]);
+    const isLowSku = (p: typeof scopedProducts[number]) => p.stock > 0 && p.status !== 'out_of_stock' && (p.status === 'low_stock' || p.stock <= (p.minStock && p.minStock > 0 ? p.minStock : 10));
+    const interRegionTransfersCount = useMemo(() => (transfers || []).filter(t => t.isInterRegion && t.status !== 'Completed' && t.status !== 'Cancelled').length, [transfers]);
 
-    // Stock Status Data (Scoped to Country & Facility Catalog)
     const stockStatusData = useMemo(() => {
-        const goodStock = scopedProducts.filter(p => p.stock >= 10 && p.status !== 'out_of_stock').length;
-        const lowStock = scopedProducts.filter(p => (p.stock < 10 && p.stock > 0) || p.status === 'low_stock').length;
-        const outStock = scopedProducts.filter(p => p.stock === 0 || p.status === 'out_of_stock').length;
-
+        const active = scopedProducts.filter(p => p.status !== 'archived');
+        const outStock = active.filter(p => p.stock <= 0 || p.status === 'out_of_stock').length;
+        const lowStock = active.filter(isLowSku).length;
+        const goodStock = Math.max(0, active.length - outStock - lowStock);
         return [
             { name: 'Optimal', value: goodStock, color: 'var(--theme-status-success)' },
             { name: 'Low Stock', value: lowStock, color: 'var(--theme-status-warning)' },
             { name: 'Out of Stock', value: outStock, color: 'var(--theme-status-danger)' },
         ].filter(d => d.value > 0);
-
     }, [scopedProducts]);
 
-    // --- SITE PERFORMANCE ---
     const sitePerformance: SitePerformance[] = useMemo(() => {
-        if (!scopedSites || !filteredSales || !employees || !scopedProducts) return [];
-
+        if (!scopedSites || !employees || !scopedProducts) return [];
         return scopedSites.map(site => {
-            const siteSales = filteredSales.filter(s => s.siteId === site.id);
-            const revenue = siteSales.reduce((sum, s) => sum + s.total, 0);
-            const staffCount = employees.filter(e => e.siteId === site.id).length;
-            const lowStock = scopedProducts.filter(p => p.siteId === site.id && p.status === 'low_stock').length;
-
+            const siteSales = completedSales.filter(s => s.siteId === site.id);
             return {
                 ...site,
-                revenue,
-                staffCount,
-                lowStock,
+                revenue: siteSales.reduce((sum, s) => sum + s.total, 0),
+                staffCount: employees.filter(e => e.siteId === site.id).length,
+                lowStock: scopedProducts.filter(p => p.siteId === site.id && p.status !== 'archived' && isLowSku(p)).length,
                 transactionCount: siteSales.length
             };
         }).sort((a, b) => b.revenue - a.revenue);
-    }, [scopedSites, filteredSales, employees, scopedProducts]);
+    }, [scopedSites, completedSales, employees, scopedProducts]);
 
-    const revenueBySiteData = useMemo(() => {
-        if (!sitePerformance) return [];
-        return sitePerformance.slice(0, 10).map(site => ({
-            name: site.name.length > 15 ? site.name.substring(0, 12) + '...' : site.name,
-            revenue: site.revenue,
-            transactions: site.transactionCount
-        }));
-    }, [sitePerformance]);
+    const revenueBySiteData = useMemo(() => sitePerformance.slice(0, 10).map(site => ({
+        name: site.name.length > 15 ? site.name.substring(0, 12) + '...' : site.name,
+        revenue: site.revenue,
+        transactions: site.transactionCount
+    })), [sitePerformance]);
 
     const revenueByCategory = useMemo(() => {
-        if (!filteredSales) return [];
-        const categoryData = new Map();
-        filteredSales.forEach(sale => {
-            (sale.items || []).forEach(item => {
-                const cat = item.category || 'Other';
-                const val = (item.price * item.quantity);
-                categoryData.set(cat, (categoryData.get(cat) || 0) + val);
-            });
-        });
-        return Array.from(categoryData)
-            .map(([name, value]) => ({ name, value }))
-            .sort((a, b) => b.value - a.value)
-            .slice(0, 6);
-    }, [filteredSales]);
+        const categoryData = new Map<string, number>();
+        completedSales.forEach(sale => (sale.items || []).forEach(item => {
+            const cat = item.category || 'Other';
+            categoryData.set(cat, (categoryData.get(cat) || 0) + (item.price * item.quantity));
+        }));
+        return Array.from(categoryData).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 6);
+    }, [completedSales]);
 
-    // --- TOP PRODUCTS ---
     const topProducts = useMemo(() => {
-        if (!filteredSales) return [];
-        const productStats = new Map<string, { name: string, sales: number, count: number }>();
-
-        filteredSales.forEach(sale => {
-            if (sale.status !== 'Completed') return;
-            (sale.items || []).forEach(item => {
-                const current = productStats.get(item.id) || { name: item.name, sales: 0, count: 0 };
-                productStats.set(item.id, {
-                    name: item.name,
-                    sales: current.sales + (item.price * item.quantity),
-                    count: current.count + item.quantity
-                });
-            });
-        });
-
-        return Array.from(productStats.values())
-            .sort((a, b) => b.sales - a.sales)
-            .slice(0, 5);
-    }, [filteredSales]);
+        const productStats = new Map<string, { name: string; sales: number; count: number }>();
+        completedSales.forEach(sale => (sale.items || []).forEach(item => {
+            const current = productStats.get(item.id) || { name: item.name, sales: 0, count: 0 };
+            productStats.set(item.id, { name: item.name, sales: current.sales + (item.price * item.quantity), count: current.count + item.quantity });
+        }));
+        return Array.from(productStats.values()).sort((a, b) => b.sales - a.sales).slice(0, 5);
+    }, [completedSales]);
+    const quarterRevenue = (q: number) => completedSales.filter(s => {
+        const m = Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: countryProfile.timezone }).format(new Date(s.date)));
+        return Math.ceil(m / 3) === q;
+    }).reduce((a, b) => a + b.total, 0);
 
     // Chart styling follows the same tokens as the rest of the workspace.
     const chartAxisColor = 'var(--theme-text-muted)';
@@ -273,10 +245,10 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                         year={dateRange === 'Last Year' ? new Date().getFullYear() - 1 : new Date().getFullYear()}
                         currentQuarter={dateRange === 'Last Year' ? 4 : Math.floor(new Date().getMonth() / 3) + 1}
                         metrics={{
-                            q1: { value: formatCompactNumber(filteredSales.filter(s => { const d = new Date(s.date); return d.getMonth() < 3; }).reduce((a, b) => a + b.total, 0), { currency: currencySymbol }), label: 'Revenue' },
-                            q2: { value: formatCompactNumber(filteredSales.filter(s => { const d = new Date(s.date); return d.getMonth() >= 3 && d.getMonth() < 6; }).reduce((a, b) => a + b.total, 0), { currency: currencySymbol }), label: 'Revenue' },
-                            q3: { value: formatCompactNumber(filteredSales.filter(s => { const d = new Date(s.date); return d.getMonth() >= 6 && d.getMonth() < 9; }).reduce((a, b) => a + b.total, 0), { currency: currencySymbol }), label: 'Revenue' },
-                            q4: { value: formatCompactNumber(filteredSales.filter(s => { const d = new Date(s.date); return d.getMonth() >= 9; }).reduce((a, b) => a + b.total, 0), { currency: currencySymbol }), label: 'Revenue' }
+                            q1: { value: formatCompactNumber(quarterRevenue(1), { currency: currencySymbol }), label: 'Revenue' },
+                            q2: { value: formatCompactNumber(quarterRevenue(2), { currency: currencySymbol }), label: 'Revenue' },
+                            q3: { value: formatCompactNumber(quarterRevenue(3), { currency: currencySymbol }), label: 'Revenue' },
+                            q4: { value: formatCompactNumber(quarterRevenue(4), { currency: currencySymbol }), label: 'Revenue' }
                         }}
                     />
                 </div>
@@ -303,6 +275,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                         inventoryValue={inventoryValue}
                         pendingEscalatedPOCount={pendingEscalatedPOCount}
                         interRegionTransfersCount={interRegionTransfersCount}
+                        onNavigateView={setViewMode}
                     />
                 </div>
             )}
@@ -346,7 +319,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                     <NetworkSection
                         metrics={metrics}
                         sitePerformance={sitePerformance}
-                        allSales={allSales}
+                        allSales={filteredSales}
                         currencySymbol={currencySymbol}
                     />
                     <PointsPerformanceDashboard
@@ -371,7 +344,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                     regions={regions}
                     sites={sites}
                     employees={employees}
-                    allSales={allSales}
+                    allSales={filteredSales}
                     allOrders={allOrders}
                     transfers={transfers}
                     activeCountry={activeCountry}
@@ -433,7 +406,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                     <NetworkSection
                         metrics={metrics}
                         sitePerformance={sitePerformance}
-                        allSales={allSales}
+                        allSales={filteredSales}
                         currencySymbol={currencySymbol}
                     />
 
@@ -441,7 +414,7 @@ export default function CentralOperations({ embedded = false }: { embedded?: boo
                         regions={regions}
                         sites={sites}
                         employees={employees}
-                        allSales={allSales}
+                        allSales={filteredSales}
                         allOrders={allOrders}
                         transfers={transfers}
                         activeCountry={activeCountry}

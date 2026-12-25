@@ -7,7 +7,7 @@ import {
     ShieldAlert,
     Truck,
 } from 'lucide-react';
-import type { OperatingSummaryRollup } from '../../../utils/dashboardAnalytics';
+import { OVERRIDE_BREACH_THRESHOLD_PCT, type OperatingSummaryRollup } from '../../../utils/dashboardAnalytics';
 import { DashboardPanel } from './DashboardLayout';
 
 interface AttentionPill {
@@ -41,7 +41,7 @@ export function ExecutiveAttentionStrip({
         });
     }
 
-    if (summary.sales24h > 0 && summary.overrideRatePct >= 5) {
+    if (summary.sales24h > 0 && summary.overrideRatePct >= OVERRIDE_BREACH_THRESHOLD_PCT) {
         items.push({
             id: 'overrides',
             label: '24h override rate',

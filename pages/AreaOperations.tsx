@@ -19,7 +19,8 @@ export default function AreaOperations({ data, embedded = false }: Props) {
     </div>;
   }
 
-  return <main className={dashboardWorkspaceClass}>
+  const Wrapper = embedded ? 'div' : 'main';
+  return <Wrapper className={dashboardWorkspaceClass}>
     {embedded ? <h2 className="text-lg font-semibold tracking-tight">Assigned store operations</h2> : <DashboardHeader title={DASHBOARD_NAMES.area} description={`Assigned stores in ${data.currentRegion?.name || data.regionCode}`} />}
 
     <section aria-label="Assigned store summary" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -90,5 +91,5 @@ export default function AreaOperations({ data, embedded = false }: Props) {
       <RegionalTransferDesk regionCode={data.regionCode} regionalSites={regionalSites}
         regionalEmployees={regionalEmployees} currencySymbol={currencySymbol} />
     </section>}
-  </main>;
+  </Wrapper>;
 }

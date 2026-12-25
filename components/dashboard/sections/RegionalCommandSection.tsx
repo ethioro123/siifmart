@@ -58,20 +58,20 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
 
         return sovereignRegions.map(region => {
             // Facilities assigned to this region
-            const regionSites = sites.filter(s => s.regionCode === region.code || (s as any).region_code === region.code);
+            const regionSites = sites.filter(s => s.regionCode === region.code || s.region_code === region.code);
             const regionSiteIds = new Set(regionSites.map(s => s.id));
 
             // Workforce assigned to this region
             const regionEmployees = employees.filter(e =>
                 e.regionCode === region.code ||
-                (e as any).region_code === region.code ||
+                e.region_code === region.code ||
                 (e.siteId && regionSiteIds.has(e.siteId))
             );
 
             // Regional Operations and Department Managers
             const regionalManager = employees.find(e =>
                 (e.id === region.regional_manager_id) ||
-                (e.role === 'regional_operations_manager' && (e.regionCode === region.code || (e as any).region_code === region.code))
+                (e.role === 'regional_operations_manager' && (e.regionCode === region.code || e.region_code === region.code))
             );
 
             const leads = {
@@ -89,7 +89,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
             // Purchase Orders in this region for current month
             const regionOrders = allOrders.filter(o =>
                 o.regionCode === region.code ||
-                (o as any).region_code === region.code ||
+                o.region_code === region.code ||
                 (o.siteId && regionSiteIds.has(o.siteId))
             );
             const currentMonthOrders = regionOrders.filter(o =>
@@ -169,7 +169,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
                         <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
                             Regional PO Spend
                         </span>
-                        <div className="p-2 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]">
+                        <div className="p-2 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)]">
                             <DollarSign size={16} />
                         </div>
                     </div>
@@ -186,7 +186,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
                         <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
                             Autonomy Index
                         </span>
-                        <div className="p-2 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)]">
+                        <div className="p-2 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)]">
                             <ShieldCheck size={16} />
                         </div>
                     </div>
@@ -203,7 +203,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
                         <span className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
                             Cross-Region Velocity
                         </span>
-                        <div className="p-2 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)]">
+                        <div className="p-2 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)]">
                             <ArrowRightLeft size={16} />
                         </div>
                     </div>
@@ -265,7 +265,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
                                             {openTransfersCount > 0 && (
                                                 <>
                                                     <span className="text-[var(--theme-border)]">•</span>
-                                                    <span className="flex items-center gap-1 font-medium text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]">
+                                                    <span className="flex items-center gap-1 font-medium text-[var(--theme-status-warning-text)]">
                                                         <ArrowRightLeft size={13} />
                                                         {openTransfersCount} Active Transfers
                                                     </span>
@@ -294,8 +294,8 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
 
                                         <button
                                             type="button"
-                                            onClick={() => navigate(`/regional-ops?regionCode=${region.code}`)}
-                                            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:opacity-90 transition-all flex items-center gap-1.5 shadow-sm"
+                                            onClick={() => navigate(`/dashboard?inspectRegion=${region.code}`)}
+                                            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 transition-all flex items-center gap-1.5 shadow-sm"
                                             title={`Inspect ${region.name} Regional Command`}
                                         >
                                             <span>Inspect</span>
@@ -342,7 +342,7 @@ export const RegionalCommandSection: React.FC<RegionalCommandSectionProps> = ({
 
                                     <div className="flex items-center justify-between text-[11px] text-[var(--theme-text-secondary)] mt-2 pt-2 border-t border-[var(--theme-border)]/60">
                                         <span>Autonomous Cap: <strong className="text-[var(--theme-text-primary)] font-mono">{formatCompactNumber(autonomousLimit, { currency: currencySymbol })}</strong> / PO</span>
-                                        <span className="font-medium text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]">
+                                        <span className="font-medium text-[var(--theme-status-success-text)]">
                                             Revenue: {formatCompactNumber(totalRevenue, { currency: currencySymbol })}
                                         </span>
                                     </div>

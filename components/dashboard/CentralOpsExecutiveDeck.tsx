@@ -7,12 +7,12 @@ import {
     ShieldAlert, Building2, Layers, Truck, ArrowRightLeft
 } from 'lucide-react';
 import {
-    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip
+    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip
 } from 'recharts';
 import { MeasuredChart } from './shared/MeasuredChart';
 import { GlassKPICard } from './widgets/GlassKPICard';
 import { DashboardMetrics } from '../../utils/metrics';
-import { SitePerformance } from './types';
+import { SitePerformance, CentralOpsViewMode } from './types';
 import { formatCompactNumber } from '../../utils/formatting';
 import { formatProductSize, formatPackagingDescription } from '../../utils/units';
 import { Product } from '../../types/product';
@@ -36,6 +36,7 @@ interface CentralOpsExecutiveDeckProps {
     pendingEscalatedPOCount?: number;
     interRegionTransfersCount?: number;
     pendingHeadcountQuotasCount?: number;
+    onNavigateView?: (mode: CentralOpsViewMode) => void;
 }
 
 export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = ({
@@ -55,7 +56,8 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
     inventoryValue,
     pendingEscalatedPOCount = 0,
     interRegionTransfersCount = 0,
-    pendingHeadcountQuotasCount = 0
+    pendingHeadcountQuotasCount = 0,
+    onNavigateView
 }) => {
     const navigate = useNavigate();
     const [chartMode, setChartMode] = useState<'revenue' | 'transactions'>('revenue');
@@ -95,7 +97,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                         sub={`${pendingEscalatedPOCount} POs • ${interRegionTransfersCount} Transfers • ${pendingHeadcountQuotasCount} Quotas`}
                         icon={ShieldAlert}
                         swatch="graphite"
-                        route={pendingHeadcountQuotasCount > 0 ? "/employees" : pendingEscalatedPOCount > 0 ? "/procurement" : "/transfers"}
+                        route={pendingHeadcountQuotasCount > 0 ? "/employees" : pendingEscalatedPOCount > 0 ? "/procurement" : "/wms-ops?tab=TRANSFER"}
                     />
                 </WidgetErrorBoundary>
 
@@ -103,7 +105,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                     <GlassKPICard
                         title="Network Asset Value"
                         value={formatCompactNumber(inventoryValue, { currency: currencySymbol })}
-                        sub={`${metrics.lowStockCount} Low • ${metrics.outOfStockCount} Out of Stock`}
+                        sub={`At base cost · ${metrics.lowStockCount} Low • ${metrics.outOfStockCount} Out of Stock`}
                         icon={Box}
                         swatch="obsidian"
                         route="/inventory"
@@ -119,10 +121,10 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                         <div>
                             <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-base">
                                 <Activity className="text-[var(--chart-series-1)]" size={18} />
-                                Operational Velocity Trend
+                                Top Facilities Comparison
                             </h3>
                             <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                                Top facilities volume and velocity across the active national network
+                                Discrete comparison of top facilities across the active national network
                             </p>
                         </div>
                         <div className="flex items-center gap-1 bg-[var(--theme-bg-subtle)] p-1 rounded-xl shrink-0 border border-[var(--theme-border)]">
@@ -151,7 +153,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
 
                     <div className="h-[240px] sm:h-[280px] w-full min-w-0 relative overflow-hidden">
                         <MeasuredChart>
-                            <AreaChart data={revenueBySiteData}>
+                            <BarChart data={revenueBySiteData}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                                 <XAxis
                                     dataKey="name"
@@ -183,22 +185,20 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                     }}
                                     itemStyle={{ color: 'var(--theme-text-primary)', fontSize: '12px', fontWeight: 600 }}
                                     labelStyle={{ color: 'var(--theme-text-secondary)', fontWeight: 600, marginBottom: '4px' }}
-                                    formatter={(value: any) => [
+                                    formatter={(value: number | string) => [
                                         chartMode === 'revenue'
                                             ? `${currencySymbol} ${Number(value).toLocaleString()}`
                                             : `${Number(value).toLocaleString()} orders`,
                                         chartMode === 'revenue' ? 'Revenue' : 'Transactions'
                                     ]}
                                 />
-                                <Area
-                                    type="monotone"
+                                <Bar
                                     dataKey={chartMode === 'revenue' ? 'revenue' : 'transactions'}
-                                    stroke="var(--chart-series-1)"
-                                    strokeWidth={2}
-                                    fillOpacity={0.12}
                                     fill="var(--chart-series-1)"
+                                    radius={[4, 4, 0, 0]}
+                                    maxBarSize={44}
                                 />
-                            </AreaChart>
+                            </BarChart>
                         </MeasuredChart>
                     </div>
                 </div>
@@ -211,8 +211,8 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                 <ShieldAlert className="text-[var(--theme-status-warning-text)]" size={16} />
                                 Corporate Governance & Escalations
                             </h3>
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)] animate-pulse" />
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success)] animate-pulse" />
                                 HQ Level
                             </span>
                         </div>
@@ -221,15 +221,15 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                             {/* High-Value Regional Procurement Escalation */}
                             <div className="p-3.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-between hover:border-[var(--theme-border-focus)] transition-colors">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                                    <div className="p-2 rounded-lg bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                         <Building2 size={16} />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-bold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]">
+                                        <p className="text-xs font-bold text-[var(--theme-status-warning-text)]">
                                             {pendingEscalatedPOCount} Regional PO Escalations
                                         </p>
                                         <p className="text-[11px] text-[var(--theme-text-muted)]">
-                                            Exceeds regional autonomous ceiling (&gt; 150k)
+                                            Exceeds configured regional autonomous PO ceiling
                                         </p>
                                     </div>
                                 </div>
@@ -245,11 +245,11 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                             {/* Inter-Regional Dispatches & Logistics */}
                             <div className="p-3.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-between hover:border-[var(--theme-border-focus)] transition-colors">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-lg bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)]">
+                                    <div className="p-2 rounded-lg bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)]">
                                         <ArrowRightLeft size={16} />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-bold text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)]">
+                                        <p className="text-xs font-bold text-[var(--theme-status-info-text)]">
                                             {interRegionTransfersCount} Inter-Regional Dispatches
                                         </p>
                                         <p className="text-[11px] text-[var(--theme-text-muted)]">
@@ -258,7 +258,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                     </div>
                                 </div>
                                 <button
-                                    onClick={() => navigate('/fulfillment')}
+                                    onClick={() => navigate('/wms-ops?tab=TRANSFER')}
                                     className="p-1.5 hover:bg-[var(--theme-bg-card)] rounded-lg text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] active:scale-[0.98] transition-colors cursor-pointer"
                                     title="View Inter-Region Transfers"
                                 >
@@ -269,11 +269,11 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                             {/* Sovereign Catalog Governance */}
                             <div className="p-3.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-between hover:border-[var(--theme-border-focus)] transition-colors">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]">
+                                    <div className="p-2 rounded-lg bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]">
                                         <Layers size={16} />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-bold text-[var(--theme-accent)] text-[var(--theme-accent)]">
+                                        <p className="text-xs font-bold text-[var(--theme-accent)]">
                                             {allProducts.length} Sovereign Master SKUs
                                         </p>
                                         <p className="text-[11px] text-[var(--theme-text-muted)]">
@@ -282,7 +282,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                     </div>
                                 </div>
                                 <button
-                                    onClick={() => navigate('/catalog')}
+                                    onClick={() => onNavigateView ? onNavigateView('catalog') : navigate('/inventory')}
                                     className="p-1.5 hover:bg-[var(--theme-bg-card)] rounded-lg text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] active:scale-[0.98] transition-colors cursor-pointer"
                                     title="Manage Master Catalog"
                                 >
@@ -295,7 +295,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                     <div className="pt-4 border-t border-[var(--theme-border)] flex items-center justify-between text-xs font-semibold text-[var(--theme-text-secondary)]">
                         <span>Territorial Governance: Active</span>
                         <button
-                            onClick={() => navigate('/regional-ops')}
+                            onClick={() => onNavigateView ? onNavigateView('regional') : navigate('/dashboard')}
                             className="text-[var(--theme-accent)] hover:underline flex items-center gap-1 text-[11px] font-bold active:scale-[0.98] cursor-pointer"
                         >
                             Open Regional Ops <ArrowRight size={11} />
@@ -331,7 +331,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                         <div className="flex justify-between items-center mb-1 text-xs">
                                             <div className="flex items-center gap-2">
                                                 <span className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${
-                                                    index === 0 ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs' :
+                                                    index === 0 ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] shadow-xs' :
                                                     'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]'
                                                 }`}>
                                                     {index + 1}
@@ -362,7 +362,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                 <div className={`${dashboardPanelClass} lg:col-span-6`}>
                     <div className="flex justify-between items-center mb-4">
                         <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-sm">
-                            <Package className="text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]" size={16} />
+                            <Package className="text-[var(--theme-status-success-text)]" size={16} />
                             Fast-Moving SKUs & Packaging
                         </h3>
                         <span className="text-[11px] font-mono font-semibold text-[var(--theme-text-muted)]">
@@ -387,7 +387,7 @@ export const CentralOpsExecutiveDeck: React.FC<CentralOpsExecutiveDeckProps> = (
                                     <div key={i} className="p-3 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-between">
                                         <div className="flex items-center gap-3 min-w-0">
                                             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
-                                                i === 0 ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] shadow-xs' :
+                                                i === 0 ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] shadow-xs' :
                                                 'bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)]'
                                             }`}>
                                                 {i + 1}

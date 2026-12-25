@@ -64,8 +64,10 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
     ? new Date(metricsQuery.dataUpdatedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
     : null;
 
+  const Wrapper = embedded ? 'div' : 'main';
+
   return (
-    <main className={dashboardWorkspaceClass} data-wms-dashboard>
+    <Wrapper className={dashboardWorkspaceClass} data-wms-dashboard>
       <WMSHeaderBar
         embedded={embedded}
         countryProfile={countryProfile}
@@ -134,6 +136,6 @@ export default function WMSDashboard({ embedded = false }: { embedded?: boolean 
       )}
 
       <OnboardTalentModal isOpen={isOnboardModalOpen} onClose={() => setIsOnboardModalOpen(false)} />
-    </main>
+    </Wrapper>
   );
 }

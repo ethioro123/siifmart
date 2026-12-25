@@ -62,6 +62,28 @@ export interface SiteMetrics {
   pendingJobs: number;
 }
 
+const isCompletedSale = (s: SaleRecord): boolean => {
+  const status = (s.status || 'Completed').toLowerCase();
+  return status !== 'void' && status !== 'voided' && status !== 'cancelled' && status !== 'refunded';
+};
+
+const isNonCancelledSale = (s: SaleRecord): boolean => {
+  const status = (s.status || '').toLowerCase();
+  return status !== 'void' && status !== 'voided' && status !== 'cancelled';
+};
+
+const isOutOfStockProduct = (p: Product): boolean =>
+  p.stock <= 0 || p.status === 'out_of_stock';
+
+const isLowStockProduct = (p: Product): boolean => {
+  if (isOutOfStockProduct(p)) return false;
+  const threshold = p.minStock && p.minStock > 0 ? p.minStock : 10;
+  return p.status === 'low_stock' || p.stock <= threshold;
+};
+
+const effectiveRetailPrice = (p: Product): number =>
+  p.isOnSale && p.salePrice && p.salePrice > 0 ? p.salePrice : p.price;
+
 /**
  * Calculate all metrics for a single site
  */
@@ -73,8 +95,8 @@ export function calculateSiteMetrics(
   employees: Employee[],
   orders: PurchaseOrder[]
 ): SiteMetrics {
-  const siteSales = sales.filter(s => s.siteId === siteId || s.site_id === siteId);
-  const siteProducts = products.filter(p => p.siteId === siteId || p.site_id === siteId);
+  const siteSales = sales.filter(s => (s.siteId === siteId || s.site_id === siteId) && isCompletedSale(s));
+  const siteProducts = products.filter(p => (p.siteId === siteId || p.site_id === siteId) && p.status !== 'archived');
   const siteJobs = jobs.filter(j => j.siteId === siteId || j.site_id === siteId);
   const siteEmployees = employees.filter(e => e.siteId === siteId || e.site_id === siteId);
 
@@ -82,9 +104,9 @@ export function calculateSiteMetrics(
     siteId,
     siteName: '', // Will be filled by caller
     revenue: siteSales.reduce((sum, s) => sum + s.total, 0),
-    stockValue: siteProducts.reduce((sum, p) => sum + (p.stock * p.price), 0),
+    stockValue: siteProducts.reduce((sum, p) => sum + (Math.max(0, p.stock) * effectiveRetailPrice(p)), 0),
     staffCount: siteEmployees.length,
-    lowStockCount: siteProducts.filter(p => p.stock < 10 || p.status === 'low_stock').length,
+    lowStockCount: siteProducts.filter(isLowStockProduct).length,
     transactionCount: siteSales.length,
     pendingJobs: siteJobs.filter(j => j.status === 'Pending').length
   };
@@ -103,12 +125,14 @@ export function calculateMetrics(
   siteId?: string // Optional: filter by site
 ): DashboardMetrics {
   // Filter out archived products first
-  const activeProducts = products.filter(p => (p.status || (p as any).status) !== 'archived');
+  const activeProducts = products.filter(p => p.status !== 'archived');
 
   // Filter by site if provided
   const filteredSales = siteId
     ? sales.filter(s => s.siteId === siteId || s.site_id === siteId)
     : sales;
+  const completedSales = filteredSales.filter(isCompletedSale);
+  const nonCancelledCount = filteredSales.filter(isNonCancelledSale).length;
   const filteredProducts = siteId
     ? activeProducts.filter(p => p.siteId === siteId || p.site_id === siteId)
     : activeProducts;
@@ -119,24 +143,24 @@ export function calculateMetrics(
     ? orders.filter(o => o.siteId === siteId || o.site_id === siteId)
     : orders;
 
-  // Revenue Metrics
-  const totalRevenue = filteredSales.reduce((sum, s) => sum + s.total, 0);
-  const totalCost = filteredSales.reduce((sum, s) =>
+  // Revenue Metrics (completed sales only; no fabricated cost fallback)
+  const totalRevenue = completedSales.reduce((sum, s) => sum + s.total, 0);
+  const totalCost = completedSales.reduce((sum, s) =>
     sum + ((s.items || []).reduce((is, i) =>
-      is + ((i.costPrice || i.price * 0.7) * i.quantity), 0)
+      is + ((Number(i.costPrice) || 0) * i.quantity), 0)
     ), 0
   );
   const netProfit = totalRevenue - totalCost;
   const profitMargin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100) : 0;
-  const transactionCount = filteredSales.length;
+  const transactionCount = completedSales.length;
   const avgBasket = transactionCount > 0 ? totalRevenue / transactionCount : 0;
 
-  // Inventory Metrics
-  const totalStockValue = filteredProducts.reduce((sum, p) => sum + (p.stock * (p.costPrice || p.price * 0.7)), 0);
-  const totalStockValueRetail = filteredProducts.reduce((sum, p) => sum + (p.stock * p.price), 0);
+  // Inventory Metrics (real recorded costPrice only; no 0.7 estimate)
+  const totalStockValue = filteredProducts.reduce((sum, p) => sum + (Math.max(0, p.stock) * (Number(p.costPrice) || 0)), 0);
+  const totalStockValueRetail = filteredProducts.reduce((sum, p) => sum + (Math.max(0, p.stock) * effectiveRetailPrice(p)), 0);
   const stockCount = filteredProducts.reduce((sum, p) => sum + p.stock, 0);
-  const lowStockCount = filteredProducts.filter(p => p.stock < 10 || p.status === 'low_stock').length;
-  const outOfStockCount = filteredProducts.filter(p => p.stock === 0 || p.status === 'out_of_stock').length;
+  const outOfStockCount = filteredProducts.filter(isOutOfStockProduct).length;
+  const lowStockCount = filteredProducts.filter(isLowStockProduct).length;
   const uniqueProducts = filteredProducts.length;
 
   // WMS Metrics
@@ -185,12 +209,12 @@ export function calculateMetrics(
   const activeEmployees = filteredEmployees.filter(e => e.status === 'Active').length;
 
   // Network Metrics (only if no site filter)
-  const totalNetworkRevenue = siteId ? 0 : sales.reduce((sum, s) => sum + s.total, 0);
-  const totalNetworkStockValue = siteId ? 0 : activeProducts.reduce((sum, p) => sum + (p.stock * (p.costPrice || p.price * 0.7)), 0);
-  const totalNetworkStockValueRetail = siteId ? 0 : activeProducts.reduce((sum, p) => sum + (p.stock * p.price), 0);
+  const totalNetworkRevenue = siteId ? 0 : completedSales.reduce((sum, s) => sum + s.total, 0);
+  const totalNetworkStockValue = siteId ? 0 : activeProducts.reduce((sum, p) => sum + (Math.max(0, p.stock) * (Number(p.costPrice) || 0)), 0);
+  const totalNetworkStockValueRetail = siteId ? 0 : activeProducts.reduce((sum, p) => sum + (Math.max(0, p.stock) * effectiveRetailPrice(p)), 0);
   const activeAlerts = siteId
     ? lowStockCount + outOfStockCount
-    : activeProducts.filter(p => p.status === 'low_stock' || p.status === 'out_of_stock').length;
+    : activeProducts.filter(p => isOutOfStockProduct(p) || isLowStockProduct(p)).length;
 
   return {
     totalRevenue,
@@ -220,7 +244,7 @@ export function calculateMetrics(
     totalNetworkStockValue,
     totalNetworkStockValueRetail,
     activeAlerts,
-    returnRate: transactionCount > 0 ? (filteredSales.filter(s => s.status === 'Refunded' || s.status === 'Partially Refunded').length / transactionCount) * 100 : 0,
+    returnRate: nonCancelledCount > 0 ? (filteredSales.filter(s => s.status === 'Refunded' || s.status === 'Partially Refunded').length / nonCancelledCount) * 100 : 0,
     totalReturnedValue: filteredSales
       .filter(s => s.status === 'Refunded' || s.status === 'Partially Refunded')
       .reduce((sum, s) => sum + s.total, 0)

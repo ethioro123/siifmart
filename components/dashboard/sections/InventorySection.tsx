@@ -12,8 +12,8 @@ import { DashboardMetrics, METRIC_ROUTES } from '../../../utils/metrics';
 interface InventorySectionProps {
     metrics: DashboardMetrics;
     activeAlerts: number;
-    stockStatusData: any[];
-    topProducts: any[];
+    stockStatusData: Array<{ name: string; value: number; color: string }>;
+    topProducts: Array<{ name: string; sales: number; count: number }>;
     tooltipBg: string;
     tooltipBorder: string;
     tooltipText: string;
@@ -34,6 +34,10 @@ export const InventorySection = ({
     navigate,
     embedded = false
 }: InventorySectionProps) => {
+    const totalSkus = stockStatusData.reduce((sum, entry) => sum + entry.value, 0);
+    const optimalSkus = stockStatusData.find(entry => entry.name === 'Optimal')?.value ?? 0;
+    const stockHealthPct = totalSkus > 0 ? Math.round((optimalSkus / totalSkus) * 100) : 0;
+
     return (
         <DashboardSection title="Inventory & Logistics Hub" icon={Box} className="col-span-1 md:col-span-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
@@ -105,7 +109,7 @@ export const InventorySection = ({
                                 </PieChart>
                             </ResponsiveContainer>
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                <span className="text-lg font-bold text-[var(--theme-text-primary)]">{metrics.stockCount > 0 ? '100%' : '0%'}</span>
+                                <span className="text-lg font-bold text-[var(--theme-text-primary)]">{stockHealthPct}%</span>
                             </div>
                         </div>
                     </WidgetErrorBoundary>

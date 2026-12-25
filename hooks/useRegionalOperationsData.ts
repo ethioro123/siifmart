@@ -6,6 +6,7 @@ import { useData } from '../contexts/DataContext';
 import { getUserRegion } from '../utils/userCountry';
 import { Country, getCountryProfile } from '../utils/localization';
 import { normalizeCountryCode } from '../utils/siteIdGenerator';
+import { OVERRIDE_BREACH_THRESHOLD_PCT } from '../utils/dashboardAnalytics';
 import { useRegionalDataQueries } from './useRegionalDataQueries';
 import { useAreaStoreMetrics } from './useAreaStoreMetrics';
 import { useRegionalOperatingSummary } from './useRegionalOperatingSummary';
@@ -73,7 +74,7 @@ export function useRegionalOperationsData(): RegionalOperationsData {
   // Filter Facilities Pinned to Region
   const regionalSites = useMemo(() => {
     return sites.filter(s => {
-      const siteRegion = s.regionCode || (s as any).region_code;
+      const siteRegion = s.regionCode || s.region_code;
       return siteRegion === effectiveRegionCode && normalizeCountryCode(s.country) === normalizeCountryCode(activeCountry)
         && (!isAreaManager || (s.type === 'Store' && s.areaManagerId === user?.id));
     });
@@ -180,7 +181,7 @@ export function useRegionalOperationsData(): RegionalOperationsData {
     const site = regionalSites.find(candidate => candidate.id === row.site_id);
     if (!site || row.sales_24h === 0 || row.overrides_24h === 0) return [];
     const velocityRate = Number((row.overrides_24h / row.sales_24h * 100).toFixed(1));
-    return velocityRate >= 3 ? [{
+    return velocityRate >= OVERRIDE_BREACH_THRESHOLD_PCT ? [{
       siteId: site.id, siteName: site.name, managerName: site.manager || 'Unassigned',
       totalOverrides: row.overrides_24h, totalTransactions: row.sales_24h, velocityRate, isBreached: true
     }] : [];

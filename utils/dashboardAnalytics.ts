@@ -1,6 +1,8 @@
 import type { RegionalOperatingSummaryRow } from '../hooks/useRegionalOperatingSummary';
 import type { Region } from '../types';
 
+export const OVERRIDE_BREACH_THRESHOLD_PCT = 3;
+
 export type OperatingRiskLevel = 'healthy' | 'watch' | 'attention';
 
 export interface OperatingSummaryRollup {
@@ -106,7 +108,7 @@ export function summarizeOperatingRows(
         varianceShiftCount > 0 ||
         escalatedPoCount > 0 ||
         outOfStock > 0 ||
-        (sales24h > 0 && overrideRatePct >= 5) ||
+        (sales24h > 0 && overrideRatePct >= OVERRIDE_BREACH_THRESHOLD_PCT) ||
         (budgetUtilizationPct !== null && budgetUtilizationPct > 100)
     ) {
         riskLevel = 'attention';
@@ -189,7 +191,7 @@ export function buildDailySalesTrend(
 
     for (const sale of sales) {
         const status = (sale.status || '').toLowerCase();
-        if (status === 'voided' || status === 'cancelled' || status === 'refunded') continue;
+        if (status === 'void' || status === 'voided' || status === 'cancelled' || status === 'refunded') continue;
 
         const rawDate = sale.date || sale.created_at;
         if (!rawDate) continue;

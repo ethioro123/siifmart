@@ -43,7 +43,7 @@ export const DesktopAppDownloadModal: React.FC<DesktopAppDownloadModalProps> = (
 
     const platforms: Record<OSPlatform, {
         label: string;
-        icon: any;
+        icon: React.ComponentType<{ size?: number; className?: string }>;
         variants: Array<{
             id: string;
             label: string;

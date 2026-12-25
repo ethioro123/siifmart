@@ -1,3 +1,4 @@
+import type { SaleRecord, ShiftRecord, WorkerPoints } from '../../types';
 import { useCounterSummary } from '../../hooks/useCounterControl';
 import React, { createContext, useContext, useState, useMemo, useCallback } from 'react';
 import { useStore } from '../../contexts/CentralStore';
@@ -16,16 +17,40 @@ import { generateReprintReceiptHtml } from './utils/receiptTemplate';
 import { usePOSReceiving } from './hooks/usePOSReceiving';
 import { logger } from '../../utils/logger';
 
+interface ShiftSummarySnapshot {
+    cash: number;
+    card: number;
+    mobile: number;
+    drops: number;
+    total: number;
+    expected: number;
+    blind: boolean;
+}
+
+interface HourlySalesPoint {
+    hour: string;
+    name: string;
+    count: number;
+    amount: number;
+    label: string;
+}
+
+interface PaymentChartPoint {
+    name: string;
+    value: number;
+    [key: string]: string | number;
+}
+
 // Define the shape of the Context
 interface POSCommandContextType {
     // Navigation & Date
     dateRange: DateRangeOption;
     setDateRange: (range: DateRangeOption) => void;
     isWithinRange: (date: string) => boolean;
-    filteredSales: any[];
+    filteredSales: SaleRecord[];
 
     // App State Lookups
-    activeShift: any;
+    activeShift: ShiftRecord | undefined;
     cashInDrawer: number;
     cashSummaryAvailable: boolean;
     personalSales: number;
@@ -33,11 +58,11 @@ interface POSCommandContextType {
     shiftTxCount: number;
     returnCount: number;
     totalRevenue: number;
-    getShiftSummary: () => any;
-    myPoints: any;
-    siteWorkerPoints: any[];
-    hourlyData: any[];
-    paymentChartData: any[];
+    getShiftSummary: () => ShiftSummarySnapshot;
+    myPoints: WorkerPoints | undefined;
+    siteWorkerPoints: WorkerPoints[];
+    hourlyData: HourlySalesPoint[];
+    paymentChartData: PaymentChartPoint[];
 
     // Screen/Security State
     isLocked: boolean;
@@ -125,7 +150,7 @@ export const POSCommandProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         const siteId = activeSite?.id || user?.siteId;
         return sales.filter(s => {
             const matchesDate = isWithinRange(s.date);
-            const matchesSite = isCentralHQ || !siteId || s.siteId === siteId || (s as any).site_id === siteId;
+            const matchesSite = isCentralHQ || !siteId || s.siteId === siteId || s.site_id === siteId;
             return matchesDate && matchesSite;
         });
     }, [sales, isWithinRange, activeSite?.id, user?.siteId, isCentralHQ]);
@@ -193,8 +218,8 @@ export const POSCommandProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         const saleTime = new Date(s.date).getTime();
         const matchesTime = saleTime >= shiftStartTime;
         const siteId = activeShift?.siteId || activeSite?.id;
-        const matchesSite = !siteId || s.siteId === siteId || (s as any).site_id === siteId;
-        const matchesCashier = isCentralHQ || !user?.name || s.cashierName === user?.name || (s as any).cashierId === user?.id;
+        const matchesSite = !siteId || s.siteId === siteId || s.site_id === siteId;
+        const matchesCashier = isCentralHQ || !user?.name || s.cashierName === user?.name || s.cashierId === user?.id;
         return matchesTime && matchesSite && matchesCashier && (s.status as string) !== 'Cancelled';
     }).length;
 
@@ -264,7 +289,7 @@ export const POSCommandProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     const handleReprint = () => {
         const siteId = activeShift?.siteId || activeSite?.id || user?.siteId;
         const siteSales = sales
-            .filter(s => !siteId || s.siteId === siteId || (s as any).site_id === siteId)
+            .filter(s => !siteId || s.siteId === siteId || s.site_id === siteId)
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
         const lastSale = siteSales[0];
         if (!lastSale) {
@@ -314,7 +339,7 @@ export const POSCommandProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                 0
             );
 
-            const record: any = {
+            const record: ShiftRecord = {
                 ...activeShift,
                 endTime: new Date().toISOString(),
                 cashSales: summary.cash,

@@ -16,7 +16,7 @@ import { useApprovalInbox } from '../hooks/useApprovalInbox';
 import { getCountryProfile } from '../utils/localization';
 import { hasPermission } from '../utils/permissions';
 import { approvalSummaryLabel } from '../utils/unifiedApprovalInbox';
-import { summarizeOperatingRows } from '../utils/dashboardAnalytics';
+import { OVERRIDE_BREACH_THRESHOLD_PCT, summarizeOperatingRows } from '../utils/dashboardAnalytics';
 import {
     DashboardLayout,
     DashboardHeader,
@@ -125,7 +125,7 @@ export default function Dashboard() {
                     : `${summary.overrides24h.toLocaleString()} overrides / 24h`,
             icon: ShieldAlert,
             status:
-                summary.varianceShiftCount > 0 || (summary.sales24h > 0 && summary.overrideRatePct >= 5)
+                summary.varianceShiftCount > 0 || (summary.sales24h > 0 && summary.overrideRatePct >= OVERRIDE_BREACH_THRESHOLD_PCT)
                     ? 'danger'
                     : 'success',
             trend: summary.varianceShiftCount > 0 ? 'Audit required' : 'Clear',
@@ -193,9 +193,11 @@ export default function Dashboard() {
                             facilityCount={facilityCount}
                             scopeLabel={data.scopeLabel}
                         />
-                        <p className="text-xs text-[var(--theme-text-secondary)]">
-                            Operating figures cover facilities assigned to regions. Unassigned headquarters figures are excluded.
-                        </p>
+                        {data.territorial && (
+                            <p className="text-xs text-[var(--theme-text-secondary)]">
+                                Operating figures cover facilities assigned to regions. Unassigned headquarters figures are excluded.
+                            </p>
+                        )}
                         <DashboardCharts data={data} currency={profile.currencyCode} />
                         <DashboardMetrics items={operationalMetrics} />
                     </>
@@ -203,9 +205,11 @@ export default function Dashboard() {
                     <p role="status">
                         {data.territorial && data.territory.empty
                             ? 'No regional operating figures are configured for this scope.'
+                            : !data.territorial && data.workplace.assigned && !data.workplace.allowed
+                            ? 'Operating figures are available to facility and regional leadership. Use Your work below to open your assigned modules.'
                             : data.workplace.assigned && !data.workplace.region && !data.territorial
                             ? 'Operating figures require an assigned facility with a configured region.'
-                            : data.territorial || data.workplace.assigned
+                            : data.territorial || (data.workplace.allowed && Boolean(data.workplace.region))
                             ? 'Loading authorised operating figures…'
                             : 'A workplace assignment is required for operating figures.'}
                     </p>

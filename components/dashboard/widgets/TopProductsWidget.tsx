@@ -3,8 +3,14 @@ import React from 'react';
 import { Zap } from 'lucide-react';
 import { formatCurrency } from '../../../utils/metrics';
 
+interface TopProductEntry {
+    name: string;
+    sales: number;
+    count?: number;
+}
+
 interface TopProductsWidgetProps {
-    products: any[];
+    products: TopProductEntry[];
 }
 
 export const TopProductsWidget = ({ products }: TopProductsWidgetProps) => {

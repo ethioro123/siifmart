@@ -7,11 +7,12 @@ import WidgetErrorBoundary from '../../WidgetErrorBoundary';
 import { formatCompactNumber } from '../../../utils/formatting';
 import { DashboardMetrics } from '../../../utils/metrics';
 import { SitePerformance } from '../types';
+import type { SaleRecord } from '../../../types';
 
 interface NetworkSectionProps {
     metrics: DashboardMetrics;
     sitePerformance: SitePerformance[];
-    allSales: any[];
+    allSales: SaleRecord[];
     currencySymbol: string;
 }
 
@@ -21,6 +22,14 @@ export const NetworkSection = ({
     allSales,
     currencySymbol
 }: NetworkSectionProps) => {
+    const completedSales = (allSales || []).filter(sale => {
+        const status = (sale.status || 'Completed').toLowerCase();
+        return status !== 'void' && status !== 'voided' && status !== 'cancelled' && status !== 'refunded';
+    });
+    const avgBasketSize = completedSales.length > 0
+        ? (completedSales.reduce((acc, sale) => acc + (sale.items?.reduce((iAcc, item) => iAcc + item.quantity, 0) || 0), 0) / completedSales.length).toFixed(1)
+        : '0.0';
+
     return (
         <DashboardSection title="Network & Resource Management" icon={MapIcon} className="col-span-1 md:col-span-4">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -77,7 +86,7 @@ export const NetworkSection = ({
                     <WidgetErrorBoundary title="Basket Size">
                         <GlassKPICard
                             title="Avg Basket Size"
-                            value={(allSales?.reduce((acc, sale) => acc + (sale.items?.reduce((iAcc: number, i: any) => iAcc + i.quantity, 0) || 0), 0) / (allSales?.length || 1)).toFixed(1) || "0"}
+                            value={avgBasketSize}
                             sub="Items Per Order"
                             icon={ShoppingBag}
                             swatch="graphite"

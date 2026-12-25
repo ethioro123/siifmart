@@ -1,13 +1,13 @@
 import { dashboardPanelClass } from '../shared/DashboardLayout';
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
     Users, BarChart3, ShieldCheck, Headphones, ClipboardCheck,
     Store, Plus, CheckCircle2, AlertTriangle
 } from 'lucide-react';
 import type { Employee, Site } from '../../../types';
 import type { Country } from '../../../utils/localization';
-import type { StoreOperationsAudit } from '../types';
-import { storeAuditsService } from '../../../services/store-audits.service';
+import { useStore } from '../../../contexts/CentralStore';
+import { useStoreAudits } from '../../../hooks/useStoreAudits';
 import { StoreAuditModal } from '../modals/StoreAuditModal';
 
 interface CentralOpsTeamSectionProps {
@@ -23,15 +23,35 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
     activeCountry,
     currencySymbol
 }) => {
+    const { user } = useStore();
     const [isAuditModalOpen, setIsAuditModalOpen] = useState<boolean>(false);
-    const [audits, setAudits] = useState<StoreOperationsAudit[]>([]);
-    const [loadingAudits, setLoadingAudits] = useState<boolean>(true);
+    const {
+        data: audits = [],
+        isLoading: loadingAudits,
+        isError: auditsError,
+        refetch: refetchAudits,
+    } = useStoreAudits(activeCountry);
 
-    // Filter team members based on active country
-    const countryEmployees = employees.filter(e => {
-        const empCountry = (((e as any).country_code || (e as any).countryCode || 'ET') as string).toUpperCase();
-        return empCountry === activeCountry;
-    });
+    // Derive each employee's country from assigned site (never silently default KE staff to ET)
+    const siteCountryById = useMemo(() => {
+        const map = new Map<string, string>();
+        for (const s of sites) {
+            if (s.id && s.country) {
+                map.set(s.id, s.country.toUpperCase());
+            }
+        }
+        return map;
+    }, [sites]);
+
+    const countryEmployees = useMemo(() => {
+        const target = activeCountry.toUpperCase();
+        return employees.filter(e => {
+            const empSiteId = e.siteId || e.site_id || '';
+            const derivedCountry = (empSiteId ? siteCountryById.get(empSiteId) : '')
+                || (e.country_code || '').toUpperCase();
+            return derivedCountry === target;
+        });
+    }, [employees, siteCountryById, activeCountry]);
 
     const opsManager = countryEmployees.find(e => e.role === 'country_operations_director');
     const dataAnalysts = countryEmployees.filter(e => e.role === 'data_analyst');
@@ -40,26 +60,6 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
     const auditors = countryEmployees.filter(e => e.role === 'store_operations_auditor');
     const storeManagers = countryEmployees.filter(e => e.role === 'store_manager');
     const whManagers = countryEmployees.filter(e => e.role === 'warehouse_manager');
-
-    const loadAudits = async () => {
-        setLoadingAudits(true);
-        try {
-            const data = await storeAuditsService.fetchAudits(activeCountry);
-            setAudits(data);
-        } catch {
-            // Handled in service
-        } finally {
-            setLoadingAudits(false);
-        }
-    };
-
-    useEffect(() => {
-        loadAudits();
-    }, [activeCountry]);
-
-    const handleAuditSubmitted = (newAudit: StoreOperationsAudit) => {
-        setAudits(prev => [newAudit, ...prev]);
-    };
 
     return (
         <div className="space-y-8 animate-fadeIn">
@@ -87,7 +87,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => setIsAuditModalOpen(true)}
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:opacity-90 text-xs font-semibold transition-all shadow-sm active:scale-[0.98] shrink-0 cursor-pointer"
+                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 text-xs font-semibold transition-all shadow-sm active:scale-[0.98] shrink-0 cursor-pointer"
                         >
                             <Plus size={16} />
                             <span>New Walkthrough / Spot Audit</span>
@@ -134,10 +134,10 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                 <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)] flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)] flex items-center justify-center">
                                 <BarChart3 size={20} />
                             </div>
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)]">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)]">
                                 telemetry
                             </span>
                         </div>
@@ -161,10 +161,10 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                 <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] flex items-center justify-center">
                                 <ShieldCheck size={20} />
                             </div>
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                                 security
                             </span>
                         </div>
@@ -188,10 +188,10 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                 <div className={`${dashboardPanelClass} flex flex-col justify-between`}>
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] flex items-center justify-center">
                                 <Headphones size={20} />
                             </div>
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]">
                                 cs_desk
                             </span>
                         </div>
@@ -216,10 +216,10 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                     <div className="absolute top-0 right-0 w-1.5 h-full bg-[var(--theme-status-warning-bg)]" />
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] flex items-center justify-center">
                                 <ClipboardCheck size={20} />
                             </div>
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                 audit force
                             </span>
                         </div>
@@ -259,7 +259,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                     <span className="text-[11px] font-bold text-[var(--theme-text-secondary)]">
                         Zero-Trust Compliance:
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--theme-status-success-text)]">
                         <CheckCircle2 size={13} className="text-[var(--theme-status-success-text)]" /> Active
                     </span>
                 </div>
@@ -279,14 +279,27 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                     </div>
                     <button
                         onClick={() => setIsAuditModalOpen(true)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:opacity-90 text-xs font-bold transition-all cursor-pointer shadow-xs"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 text-xs font-bold transition-all cursor-pointer shadow-xs"
                     >
                         <Plus size={14} />
                         <span>Perform Walkthrough</span>
                     </button>
                 </div>
 
-                {loadingAudits ? (
+                {auditsError ? (
+                    <div role="alert" className="p-8 text-center space-y-2">
+                        <p className="text-xs font-semibold text-[var(--theme-status-danger-text)]">
+                            Could not load store walkthrough audits from the server.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => void refetchAudits()}
+                            className="px-3 py-1.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-xs font-semibold text-[var(--theme-text-primary)] cursor-pointer"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                ) : loadingAudits ? (
                     <div className="p-8 text-center text-xs text-[var(--theme-text-muted)]">
                         Loading audit logs...
                     </div>
@@ -299,7 +312,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                         </p>
                         <button
                             onClick={() => setIsAuditModalOpen(true)}
-                            className="mt-4 px-4 py-2 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-text-primary)] text-xs font-bold cursor-pointer"
+                            className="mt-4 px-4 py-2 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] text-xs font-bold cursor-pointer"
                         >
                             Launch First Walkthrough
                         </button>
@@ -338,10 +351,10 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                                         <td className="py-3 px-4 font-mono">
                                             <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                                                 audit.planogram_score >= 90
-                                                    ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
+                                                    ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
                                                     : audit.planogram_score >= 75
-                                                    ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]'
-                                                    : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
+                                                    ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]'
+                                                    : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
                                             }`}>
                                                 {audit.planogram_score}%
                                             </span>
@@ -363,11 +376,11 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                                         </td>
                                         <td className="py-3 px-4">
                                             {audit.halal_catalog_compliant ? (
-                                                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-medium">
+                                                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--theme-status-success-text)] font-medium">
                                                     <CheckCircle2 size={12} className="text-[var(--theme-status-success-text)]" /> Compliant
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] font-medium">
+                                                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--theme-status-danger-text)] font-medium">
                                                     <AlertTriangle size={12} className="text-[var(--theme-status-danger-text)]" /> Violation
                                                 </span>
                                             )}
@@ -375,10 +388,10 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                                         <td className="py-3 px-4">
                                             <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider ${
                                                 audit.status === 'passed'
-                                                    ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
+                                                    ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
                                                     : audit.status === 'action_required'
-                                                    ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]'
-                                                    : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
+                                                    ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]'
+                                                    : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
                                             }`}>
                                                 {audit.status.replace(/_/g, ' ')}
                                             </span>
@@ -395,12 +408,12 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
             <StoreAuditModal
                 isOpen={isAuditModalOpen}
                 onClose={() => setIsAuditModalOpen(false)}
-                onAuditSubmitted={handleAuditSubmitted}
+                onAuditSubmitted={() => void refetchAudits()}
                 sites={sites}
                 employees={employees}
                 activeCountry={activeCountry}
-                currentUserId={opsManager?.id}
-                currentUserName={opsManager?.name}
+                currentUserId={user?.id}
+                currentUserName={user?.name}
             />
         </div>
     );

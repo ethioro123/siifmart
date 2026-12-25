@@ -32,3 +32,9 @@ it('does not sum currencies and does not offer cross-level dashboard links',()=>
  open('group_ceo');expect(screen.getByRole('region',{name:'Country operating figures'})).toBeTruthy();
  for(const link of screen.getAllByRole('link'))expect(link.getAttribute('href')).not.toMatch(/group-command|country-command|regional-ops|site-command|view=/);
 });
+it('shows leadership-only notice instead of infinite loading for floor staff',()=>{
+ state.data={user:{id:'cashier-1',role:'cashier'},country:'ET',countryWide:false,territorial:false,complete:false,error:false,scopeLabel:'Bole Store',rows:[],refresh:vi.fn(),group:{enabled:false,countries:[]},territory:{regions:[],regionalSummaries:[],sites:[]},workplace:{allowed:false,assigned:'own',region:'ADD',site:{id:'own',name:'Bole Store',type:'Store'}}} as unknown as ReturnType<typeof useDashboardData>;
+ render(<MemoryRouter initialEntries={['/dashboard']}><Dashboard/></MemoryRouter>);
+ expect(screen.queryByText(/Loading authorised operating figures/)).toBeNull();
+ expect(screen.getByText(/available to facility and regional leadership/i)).toBeTruthy();
+});

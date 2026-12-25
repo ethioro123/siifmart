@@ -2,9 +2,9 @@ import { dashboardPanelClass } from '../shared/DashboardLayout';
 import React, { useState, useMemo } from 'react';
 import { X, ClipboardCheck, DollarSign, ShieldAlert, CheckCircle2, AlertTriangle, Building2, UserCheck } from 'lucide-react';
 import type { Site, Employee } from '../../../types';
-import type { Country } from '../../../utils/localization';
+import { getCountryProfile, type Country } from '../../../utils/localization';
 import type { StoreOperationsAudit, StoreAuditType, StoreAuditStatus } from '../types';
-import { storeAuditsService } from '../../../services/store-audits.service';
+import { useCreateStoreAudit } from '../../../hooks/useStoreAudits';
 import { logger } from '../../../utils/logger';
 
 interface StoreAuditModalProps {
@@ -25,9 +25,11 @@ export const StoreAuditModal: React.FC<StoreAuditModalProps> = ({
     sites,
     employees,
     activeCountry,
-    currentUserId = 'EMP-OPS-001',
-    currentUserName = 'Operations Specialist'
+    currentUserId = '',
+    currentUserName = ''
 }) => {
+    const currencySymbol = getCountryProfile(activeCountry).currencySymbol;
+    const createAuditMutation = useCreateStoreAudit(activeCountry);
     // Only retail stores
     const retailStores = useMemo(() => {
         return sites.filter(s => s.type === 'Store');
@@ -43,15 +45,16 @@ export const StoreAuditModal: React.FC<StoreAuditModalProps> = ({
 
     // Cash Spot Audit
     const [registerId, setRegisterId] = useState<string>('POS-REG-01');
-    const [cashCounted, setCashCounted] = useState<string>('2450');
-    const [cashExpected, setCashExpected] = useState<string>('2450');
+    const [cashCounted, setCashCounted] = useState<string>('');
+    const [cashExpected, setCashExpected] = useState<string>('');
 
     // Findings & Actions
     const [findings, setFindings] = useState<string>('');
     const [correctiveActions, setCorrectiveActions] = useState<string>('');
     const [status, setStatus] = useState<StoreAuditStatus>('passed');
     const [managerCoSigned, setManagerCoSigned] = useState<boolean>(false);
-    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+    const [submitError, setSubmitError] = useState<string>('');
+    const isSubmitting = createAuditMutation.isPending;
 
     // Filter staff for selected site
     const siteManagers = useMemo(() => {
@@ -78,10 +81,14 @@ export const StoreAuditModal: React.FC<StoreAuditModalProps> = ({
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!selectedSiteId) return;
+        if (!currentUserId || !currentUserName) {
+            setSubmitError('An authenticated employee session is required to record an audit.');
+            return;
+        }
 
-        setIsSubmitting(true);
+        setSubmitError('');
         try {
-            const audit = await storeAuditsService.createAudit({
+            const audit = await createAuditMutation.mutateAsync({
                 country_code: activeCountry,
                 site_id: selectedSiteId,
                 site_name: selectedSite?.name || selectedSiteId,
@@ -94,9 +101,9 @@ export const StoreAuditModal: React.FC<StoreAuditModalProps> = ({
                 planogram_notes: planogramNotes,
                 shelf_hygiene_score: shelfHygieneScore,
                 halal_catalog_compliant: halalCompliant,
-                cash_counted: countedNum,
-                cash_expected: expectedNum,
-                cash_variance: cashVariance,
+                cash_counted: cashCounted === '' ? undefined : countedNum,
+                cash_expected: cashExpected === '' ? undefined : expectedNum,
+                cash_variance: cashCounted === '' || cashExpected === '' ? undefined : cashVariance,
                 register_id: registerId,
                 findings: findings || 'Routine spot inspection completed without critical deviations.',
                 corrective_actions: correctiveActions || undefined,
@@ -106,9 +113,9 @@ export const StoreAuditModal: React.FC<StoreAuditModalProps> = ({
             onAuditSubmitted(audit);
             onClose();
         } catch (err) {
+            const message = err instanceof Error ? err.message : 'Failed to save audit. Please try again.';
             logger.error('StoreAuditModal', 'Failed to save audit', err);
-        } finally {
-            setIsSubmitting(false);
+            setSubmitError(message);
         }
     };
 
@@ -280,12 +287,12 @@ export const StoreAuditModal: React.FC<StoreAuditModalProps> = ({
                             </span>
                             <span className={`text-xs font-mono tabular-nums font-semibold px-2 py-0.5 rounded-full ${
                                 cashVariance === 0
-                                    ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
+                                    ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
                                     : cashVariance > 0
-                                    ? 'bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)]'
-                                    : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
+                                    ? 'bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border border-[var(--theme-status-info-border)]'
+                                    : 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
                             }`}>
-                                Variance: {cashVariance >= 0 ? `+${cashVariance.toFixed(2)}` : cashVariance.toFixed(2)} {activeCountry === 'KE' ? 'KSh' : 'ETB'}
+                                Variance: {cashVariance >= 0 ? `+${cashVariance.toFixed(2)}` : cashVariance.toFixed(2)} {currencySymbol}
                             </span>
                         </div>
 
@@ -398,6 +405,12 @@ export const StoreAuditModal: React.FC<StoreAuditModalProps> = ({
                             </span>
                         </label>
                     </div>
+
+                    {submitError && (
+                        <p role="alert" className="rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--theme-status-danger-text)]">
+                            {submitError}
+                        </p>
+                    )}
 
                     {/* Actions */}
                     <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--theme-border)]">
