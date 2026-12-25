@@ -267,7 +267,7 @@ export default function Employees() {
             viewMode={viewMode}
             setViewMode={setViewMode}
             canViewAll={canViewAll}
-            canOnboard={wizard.getCreatableRoles().length > 0}
+            canOnboard={wizard.canStartOnboarding}
             onOpenWizard={wizard.handleOpenWizard}
             userRole={user?.role}
             pendingSignOffsCount={

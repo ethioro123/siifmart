@@ -2,10 +2,11 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { getEmployeeDrafts, saveEmployeeDraft, deleteEmployeeDraft } from '../utils/employeeDrafts';
 import type { EmployeeDraft } from '../utils/employeeDrafts';
 import type { NewEmployeeFormData } from './useEmployeeWizard';
+import type { Site } from '../types';
 
 interface UseEmployeeDraftsProps {
     countryCode?: string;
-    sites?: any[];
+    sites?: Site[];
     newEmpData: NewEmployeeFormData;
     setNewEmpData: (data: any) => void;
     addStep: number;
@@ -155,16 +156,18 @@ export function useEmployeeDrafts({
             addNotification('alert', 'Draft not found or has been removed.');
             return;
         }
-        setNewEmpData({ ...found.data, password: '' });
+        const authorizedSite = sites.some(site => site.id === found.data.siteId);
+        const step = authorizedSite ? found.step || 1 : 1;
+        setNewEmpData({ ...found.data, siteId: authorizedSite ? found.data.siteId : undefined, password: '' });
         if (setAddStep) {
-            setAddStep(found.step || 1);
+            setAddStep(step);
         }
         setActiveDraftId(found.id);
         setLastSavedAt(found.savedAt);
         setIsDrawerOpen(false);
         onResumeDraft?.();
-        addNotification('info', `Resumed draft for "${found.title}" at Step ${found.step}`);
-    }, [drafts, setNewEmpData, setAddStep, addNotification, onResumeDraft]);
+        addNotification('info', `Resumed draft for "${found.title}" at Step ${step}`);
+    }, [drafts, sites, setNewEmpData, setAddStep, addNotification, onResumeDraft]);
 
     const handleDeleteDraft = useCallback((draftId: string) => {
         const found = drafts.find(d => d.id === draftId);

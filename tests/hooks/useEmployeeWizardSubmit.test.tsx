@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import { act, render, renderHook, screen, within } from '@testing-library/react';
 import { useEmployeeWizard } from '../../hooks/useEmployeeWizard';
+import StepIdentity from '../../components/employees/wizard/StepIdentity';
 import { SYSTEM_ROLES, canEmployRole, getRoleHierarchy } from '../../utils/roles';
 import { ROLE_SEGREGATION_RULES, getRecommendedDepartment } from '../../utils/roleSegregation';
 import type { Site } from '../../types';
@@ -82,6 +83,11 @@ describe('useEmployeeWizard Step 5 submission resilience', () => {
         expect(result.current.newEmpData.siteId).toBe(assignedStore.id);
         expect(result.current.getCreatableRoles()).toContain('cashier');
         expect(result.current.getCreatableRoles()).not.toContain('store_manager');
+        render(<StepIdentity newEmpData={result.current.newEmpData} setNewEmpData={vi.fn()}
+            handlePhotoClick={vi.fn()} sites={result.current.hiringSites} />);
+        expect(screen.queryByRole('combobox')).toBeNull();
+        expect(screen.getByText(/ET-STR-01/)).toBeDefined();
+        expect(screen.queryByText(/ET-STR-02/)).toBeNull();
 
         act(() => result.current.setNewEmpData(prev => ({
             ...prev, firstName: 'Test', lastName: 'Candidate', role: 'cashier', siteId: otherStore.id
@@ -90,6 +96,40 @@ describe('useEmployeeWizard Step 5 submission resilience', () => {
             expect(await result.current.handleFinalSubmit()).toContain('Invalid workplace location');
         });
         expect(addEmployee).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['warehouse_manager', ['warehouse'], false],
+        ['regional_operations_manager', ['office', 'warehouse', 'store'], true],
+        ['area_operations_manager', [], false],
+    ] as const)('limits workplace options for %s', (role, allowed, hasPicker) => {
+        const office: Site = { ...hqSite, id: 'office', code: 'ADA', regionCode: 'ADA' };
+        const warehouse: Site = { ...office, id: 'warehouse', code: 'ADA-WH-01', type: 'Warehouse' };
+        const store: Site = { ...office, id: 'store', code: 'ADA-STR-01', type: 'Store' };
+        const elsewhere: Site = { ...store, id: 'elsewhere', code: 'HAR-STR-01', regionCode: 'HAR' };
+        const foreign: Site = { ...store, id: 'foreign', code: 'KE-STR-01', country: 'KE' };
+        const { result } = renderHook(() => useEmployeeWizard({
+            user: { role, siteId: role === 'warehouse_manager' ? warehouse.id : office.id },
+            employees: [],
+            sites: [office, warehouse, store, elsewhere, foreign],
+            activeSite: elsewhere,
+            addEmployee: vi.fn(),
+            addNotification: vi.fn(),
+        }));
+        act(() => result.current.handleOpenWizard());
+
+        expect(result.current.hiringSites.map(site => site.id)).toEqual(allowed);
+        expect(result.current.isAddModalOpen).toBe(allowed.length > 0);
+        if (allowed.length === 0) return;
+
+        render(<StepIdentity newEmpData={result.current.newEmpData} setNewEmpData={vi.fn()}
+            handlePhotoClick={vi.fn()} sites={result.current.hiringSites} />);
+        const picker = screen.queryByRole('combobox', { name: 'Assign Workplace Facility ID' });
+        expect(Boolean(picker)).toBe(hasPicker);
+        if (picker) {
+            expect(within(picker).getAllByRole<HTMLOptionElement>('option').map(option => option.value))
+                .toEqual(['', ...allowed]);
+        }
     });
 
     it('finishes and closes immediately after DB save even if audit log / GPS hangs', async () => {

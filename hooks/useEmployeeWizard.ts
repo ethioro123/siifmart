@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { Employee, Site, UserRole } from '../types';
-import { autoSelectSiteForRole, getRecommendedDepartment, validateRoleSiteAssignment, getRoleLocationDescription, canRoleBeAtSiteType, validateRegionalBoundary, isCorporateHqDirectorateRole, isRegionalAdminFacilitySite, resolveEmployeeScopeLevel } from '../utils/roleSegregation';
+import { autoSelectSiteForRole, getRecommendedDepartment, validateRoleSiteAssignment, getRoleLocationDescription, canRoleBeAtSiteType, isCorporateHqDirectorateRole, isRegionalAdminFacilitySite, resolveEmployeeScopeLevel } from '../utils/roleSegregation';
 import { SYSTEM_ROLES, getJobTitleForRole, getRoleHierarchy } from '../utils/roles';
 import { canEmployRole } from '../utils/roleHiring';
+import { getEmployeeHiringSites, type EmployeeHiringActor } from '../utils/employeeHiringSites';
 import { logger } from '../utils/logger';
 import { employeesService } from '../services/employees.service';
 import { normalizeCountryCode, generateEmployeeEmail } from '../utils/employeeIdGenerator';
@@ -39,7 +40,7 @@ export interface NewEmployeeFormData {
 }
 
 interface UseEmployeeWizardProps {
-   user?: { id?: string; role?: UserRole; name?: string; email?: string; siteId?: string } | null;
+   user?: EmployeeHiringActor | null;
    employees: Employee[];
    sites: Site[];
    activeSite: Site | null | undefined;
@@ -57,11 +58,8 @@ export function useEmployeeWizard({
    addEmployee,
    addNotification
 }: UseEmployeeWizardProps) {
-   const isStoreHiringManager = user?.role === 'store_manager' || user?.role === 'assistant_store_manager';
-   const sites = isStoreHiringManager
-      ? countrySites.filter(site => site.id === user?.siteId && site.type === 'Store' && site.status === 'Active')
-      : countrySites;
-   const defaultSite = isStoreHiringManager ? sites[0] : activeSite;
+   const sites = getEmployeeHiringSites(user, countrySites);
+   const defaultSite = sites.find(site => site.id === activeSite?.id) || sites[0];
    const [addStep, setAddStep] = useState(1);
    const [isSubmitting, setIsSubmitting] = useState(false);
    const isSubmittingRef = useRef(false);
@@ -85,21 +83,22 @@ export function useEmployeeWizard({
       certificates: []
    });
 
+   const quotaSiteId = sites.find(site => site.id === newEmpData.siteId)?.id;
+
    // Automatically evaluate facility headcount quota when role, site or salary changes
    useEffect(() => {
-      const siteId = newEmpData.siteId || activeSite?.id;
-      if (siteId && newEmpData.role && (!isStoreHiringManager || siteId === defaultSite?.id)) {
+      if (quotaSiteId && newEmpData.role) {
          const proposedSalary = parseFloat(newEmpData.salary) || undefined;
-         headcountQuotaService.evaluateFrontlineOnboarding(siteId, newEmpData.role, proposedSalary)
+         headcountQuotaService.evaluateFrontlineOnboarding(quotaSiteId, newEmpData.role, proposedSalary)
             .then(res => setQuotaResult(res))
             .catch(() => setQuotaResult(null));
       } else {
          setQuotaResult(null);
       }
-   }, [newEmpData.siteId, newEmpData.role, newEmpData.salary, activeSite?.id, defaultSite?.id, isStoreHiringManager]);
+   }, [quotaSiteId, newEmpData.role, newEmpData.salary]);
 
    const getCreatableRoles = (): UserRole[] => {
-      if (!user?.role) return [];
+      if (!user?.role || user.role === 'area_operations_manager') return [];
       return SYSTEM_ROLES.map(r => r.id).filter(roleId => canEmployRole(user.role, roleId));
    };
 
@@ -128,6 +127,7 @@ export function useEmployeeWizard({
 
    const availableRoles = SYSTEM_ROLES.filter(r => getCreatableRoles().includes(r.id));
    const availableDepartments = getAvailableDepartments();
+   const canStartOnboarding = sites.length > 0 && availableRoles.length > 0;
    const resetWizard = () => { setIsAddModalOpen(false); setAddStep(1); };
 
    const openBlankWizard = () => {
@@ -138,12 +138,10 @@ export function useEmployeeWizard({
       const activeIsValid = activeSite?.id && sites.some(s => s.id === activeSite.id) &&
          canRoleBeAtSiteType(initialRole, activeSite.type) &&
          (!isCorporateHqDirectorateRole(initialRole) || String(activeSite.code || '').toUpperCase().endsWith('-HQ'));
-      if (isStoreHiringManager) {
-         initialSiteId = defaultSite?.id || '';
-      } else if (activeIsValid && activeSite?.id) {
+      if (activeIsValid && activeSite) {
          initialSiteId = activeSite.id;
       } else {
-         initialSiteId = autoSelectSiteForRole(initialRole, sites) || activeSite?.id || (sites[0]?.id ?? '');
+         initialSiteId = autoSelectSiteForRole(initialRole, sites) || defaultSite?.id || '';
       }
 
       setNewEmpData({
@@ -185,32 +183,27 @@ export function useEmployeeWizard({
    });
 
    const handleOpenWizard = () => {
+      if (!canStartOnboarding) return;
       draftManager.setActiveDraftId(null);
       openBlankWizard();
    };
 
    const handleRoleChange = (newRole: UserRole) => {
-      const isRegional = ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager', 'vendor_relations_manager', 'cs_manager'].includes(user?.role || '');
-      const userRegion = (user as any)?.regionCode || (user as any)?.region_code;
-      const candidateSites = isRegional && userRegion
-         ? sites.filter(s => s.regionCode === userRegion || (s as any).region_code === userRegion)
-         : sites;
-
       const currentSite = sites.find(s => s.id === newEmpData.siteId);
-      let nextSiteId = newEmpData.siteId;
+      let nextSiteId = currentSite?.id;
 
-      if (isCorporateHqDirectorateRole(newRole) && !isRegional) {
+      if (isCorporateHqDirectorateRole(newRole)) {
          const activeCountry = getSiteCountryId(currentSite || activeSite);
-         const hqSite = candidateSites.find(
+         const hqSite = sites.find(
             s => String(s.code || '').toUpperCase() === `${activeCountry}-HQ`
-         ) || candidateSites.find(
+         ) || sites.find(
             s => String(s.code || '').toUpperCase().endsWith('-HQ')
          );
          if (hqSite) {
             nextSiteId = hqSite.id;
          }
       } else if (!currentSite || !canRoleBeAtSiteType(newRole, currentSite.type)) {
-         const autoSiteId = autoSelectSiteForRole(newRole, candidateSites);
+         const autoSiteId = autoSelectSiteForRole(newRole, sites);
          if (autoSiteId) {
             nextSiteId = autoSiteId;
          }
@@ -236,7 +229,6 @@ export function useEmployeeWizard({
    };
 
    const handleWizardNext = () => {
-      const userRegion = (user as any)?.regionCode || (user as any)?.region_code;
       if (addStep === 1) {
          if (!newEmpData.firstName.trim() || !newEmpData.lastName.trim()) {
             addNotification('alert', 'First and Last Name are required.');
@@ -251,11 +243,6 @@ export function useEmployeeWizard({
             addNotification('alert', 'The selected workplace location does not exist. Please select a valid location.');
             return;
          }
-         const regErr = validateRegionalBoundary(user?.role, userRegion, targetSite);
-         if (regErr) {
-            addNotification('alert', regErr);
-            return;
-         }
       }
       if (addStep === 2) {
          if (!newEmpData.siteId || !newEmpData.siteId.trim()) {
@@ -265,11 +252,6 @@ export function useEmployeeWizard({
          const selectedSite = sites.find(s => s.id === newEmpData.siteId);
          if (!selectedSite) {
             addNotification('alert', 'Assigned workplace location does not exist in the system.');
-            return;
-         }
-         const regErr = validateRegionalBoundary(user?.role, userRegion, selectedSite);
-         if (regErr) {
-            addNotification('alert', regErr);
             return;
          }
          const creatableRoles = getCreatableRoles();
@@ -314,12 +296,6 @@ export function useEmployeeWizard({
             return errorMsg;
          }
 
-         const userRegion = (user as any)?.regionCode || (user as any)?.region_code;
-         const regErr = validateRegionalBoundary(user?.role, userRegion, selectedSite);
-         if (regErr) {
-            addNotification('alert', regErr);
-            return regErr;
-         }
 
          const creatableRoles = getCreatableRoles();
          if (!creatableRoles.includes(newEmpData.role)) {
@@ -477,7 +453,7 @@ export function useEmployeeWizard({
 
    return {
       addStep, setAddStep, isSubmitting, setIsSubmitting, isAddModalOpen, setIsAddModalOpen,
-      newEmpData, setNewEmpData, availableRoles, availableDepartments, hiringSites: sites,
+      newEmpData, setNewEmpData, availableRoles, availableDepartments, hiringSites: sites, canStartOnboarding,
       resetWizard, handleOpenWizard, handleRoleChange, handleFinalSubmit,
       getCreatableRoles, handleWizardNext, handleWizardBack, canAdjustPayroll,
       ...draftManager,

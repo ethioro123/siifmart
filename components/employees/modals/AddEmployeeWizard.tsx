@@ -166,9 +166,7 @@ export default function AddEmployeeWizard({
                             newEmpData={newEmpData}
                             setNewEmpData={setNewEmpData}
                             handlePhotoClick={handlePhotoClick}
-                            user={user}
                             sites={sites}
-                            activeSite={activeSite}
                         />
                     )}
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Upload, MapPin, Camera, Mail, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { Site } from '../../../types';
 
@@ -6,44 +5,16 @@ interface StepIdentityProps {
     newEmpData: any;
     setNewEmpData: (data: any) => void;
     handlePhotoClick: () => void;
-    user: any;
     sites: Site[];
-    activeSite: Site | null | undefined;
 }
 
 export default function StepIdentity({
     newEmpData,
     setNewEmpData,
     handlePhotoClick,
-    user,
-    sites,
-    activeSite
+    sites
 }: StepIdentityProps) {
-    const effectiveRegion = user?.regionCode || (user as any)?.region_code || activeSite?.regionCode || (activeSite as any)?.region_code;
-    const isRegional = Boolean(
-        user?.scopeLevel === 'REGIONAL' ||
-        (user as any)?.scope_level === 'REGIONAL' ||
-        ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager'].includes(user?.role || '') ||
-        (['hr_generalist', 'talent_recruiter', 'training_coordinator'].includes(user?.role || '') && Boolean(effectiveRegion))
-    );
-    const isHQ = !isRegional && [
-        'group_ceo', 'group_coo', 'group_cfo', 'group_cco', 'group_cmo', 'group_csco',
-        'group_chro', 'group_cto', 'group_cio', 'group_clco', 'group_cae',
-        'country_managing_director', 'country_operations_director', 'country_finance_director',
-        'country_commercial_director', 'country_supply_chain_director', 'country_hr_director',
-        'country_technology_director', 'country_compliance_manager',
-        'hr_generalist', 'talent_recruiter'
-    ].includes(user?.role || '');
-
-    const selectableSites = React.useMemo(() => {
-        if (isHQ) return sites;
-        if (isRegional && effectiveRegion) {
-            return sites.filter(s => s.regionCode === effectiveRegion || (s as any).region_code === effectiveRegion);
-        }
-        return sites.filter(s => s.id === (newEmpData.siteId || activeSite?.id));
-    }, [isHQ, isRegional, sites, effectiveRegion, newEmpData.siteId, activeSite?.id]);
-
-    const canAssignSites = isHQ || (isRegional && selectableSites.length > 0);
+    const selectedSite = sites.find(site => site.id === newEmpData.siteId);
 
     return (
         <div className="space-y-5 animate-in fade-in slide-in-from-right-4">
@@ -150,18 +121,18 @@ export default function StepIdentity({
                 <label className="text-xs text-[var(--theme-primary)] dark:text-[var(--theme-text-secondary)] uppercase font-bold mb-1.5 flex items-center gap-1.5">
                     <MapPin size={14} /> Assigned Workplace Facility ID <span className="text-[var(--theme-status-danger-text)]">*</span>
                 </label>
-                {canAssignSites ? (
+                {sites.length > 1 || (sites.length === 1 && !selectedSite) ? (
                     <div>
                         <select
                             className={`w-full bg-[var(--theme-bg-card)] bg-[color-mix(in_srgb,var(--theme-overlay)_30%,transparent)] border ${
                                 !newEmpData.siteId ? 'border-[var(--theme-status-warning-border)] ring-2 ring-[var(--theme-status-warning-border)]' : 'border-[var(--theme-border)] border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)]'
                             } text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] rounded-xl px-3 py-2.5 outline-none focus:border-[var(--theme-border)] border-[var(--theme-status-success-border)] text-sm font-medium`}
-                            value={newEmpData.siteId || ''}
+                            value={selectedSite?.id || ''}
                             onChange={e => setNewEmpData({ ...newEmpData, siteId: e.target.value })}
                             aria-label="Assign Workplace Facility ID"
                         >
                             <option value="" disabled className="text-[var(--theme-text-muted)]">-- Select Workplace Facility (Mandatory) --</option>
-                            {selectableSites.map(s => (
+                            {sites.map(s => (
                                 <option key={s.id} value={s.id} className="text-[var(--theme-text-primary)]">
                                     {s.name} [{s.code}] ({s.type})
                                 </option>
@@ -177,13 +148,10 @@ export default function StepIdentity({
                 ) : (
                     <div className="w-full bg-[var(--theme-bg-subtle)] bg-[color-mix(in_srgb,var(--theme-overlay)_30%,transparent)] border border-[var(--theme-border)] border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-xl px-3 py-2.5 text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] flex items-center justify-between">
                         <span className="font-semibold text-sm">
-                            {(() => {
-                                const s = sites.find(st => st.id === newEmpData.siteId) || activeSite;
-                                return s ? `${s.name} [${s.code}]` : 'Unassigned Location';
-                            })()}
+                            {selectedSite ? `${selectedSite.name} [${selectedSite.code}]` : 'Unassigned Location'}
                         </span>
                         <span className="text-xs px-2.5 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-bold border border-[var(--theme-status-success-border)] border-[var(--theme-status-success-border)]">
-                            {sites.find(s => s.id === newEmpData.siteId)?.type || activeSite?.type || 'Site'}
+                            {selectedSite?.type || 'Site'}
                         </span>
                     </div>
                 )}
@@ -196,7 +164,7 @@ export default function StepIdentity({
                     <input
                         className="w-full bg-[var(--theme-bg-card)] bg-[color-mix(in_srgb,var(--theme-overlay)_30%,transparent)] border border-[var(--theme-border)] border-[color-mix(in_srgb,var(--theme-border)_10%,transparent)] rounded-xl px-3 py-2 text-[var(--theme-text-primary)] text-[var(--theme-text-primary)] focus:border-[var(--theme-border)] border-[var(--theme-status-success-border)] outline-none text-sm font-medium"
                         value={newEmpData.phone}
-                        placeholder={activeSite?.country === 'KE' || sites.find(s => s.id === newEmpData.siteId)?.country === 'KE' ? "e.g. +254 712 345 678" : "e.g. +251 911 000 000"}
+                        placeholder={selectedSite?.country === 'KE' ? "e.g. +254 712 345 678" : "e.g. +251 911 000 000"}
                         onChange={e => setNewEmpData({ ...newEmpData, phone: e.target.value })}
                         aria-label="Phone Number"
                     />

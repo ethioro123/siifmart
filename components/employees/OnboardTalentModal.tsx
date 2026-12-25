@@ -44,11 +44,11 @@ export function OnboardTalentModal({ isOpen, onClose, onSuccess }: OnboardTalent
 
     // Sync open state and initialize wizard with manager's permissible roles & facility
     useEffect(() => {
-        if (isOpen && !wasOpenRef.current && isManager) {
+        if (isOpen && !wasOpenRef.current && isManager && wizard.canStartOnboarding) {
             wizard.handleOpenWizard();
         }
-        wasOpenRef.current = isOpen;
-    }, [isOpen, isManager]);
+        wasOpenRef.current = isOpen && wizard.canStartOnboarding;
+    }, [isOpen, isManager, wizard.canStartOnboarding]);
 
     const handlePhotoClick = () => {
         fileInputRef.current?.click();
@@ -85,7 +85,7 @@ export function OnboardTalentModal({ isOpen, onClose, onSuccess }: OnboardTalent
         }
     };
 
-    if (!isOpen || !isManager) return null;
+    if (!isOpen || !isManager || !wizard.canStartOnboarding) return null;
 
     return (
         <>
@@ -122,7 +122,7 @@ export function OnboardTalentModal({ isOpen, onClose, onSuccess }: OnboardTalent
                 fileInputRef={fileInputRef}
                 handleFileChange={handleFileChange}
                 user={user}
-                sites={sites}
+                sites={wizard.hiringSites}
                 availableRoles={wizard.availableRoles}
                 handleRoleChange={wizard.handleRoleChange}
                 availableDepartments={wizard.availableDepartments}
