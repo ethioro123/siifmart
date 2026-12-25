@@ -3,17 +3,21 @@ import type { PettyCashAccount, PettyCashVoucher, PettyCashReplenishment } from 
 import { systemLogsService } from './system-logs.service';
 import { logger } from '../utils/logger';
 
+const PETTY_CASH_ACCOUNT_COLUMNS = 'id, site_id, site_name, country_code, currency, authorized_float, current_balance, custodian_id, custodian_name, last_replenished_at, created_at';
+const PETTY_CASH_VOUCHER_COLUMNS = 'id, voucher_number, site_id, country_code, voucher_date, category, description, amount, receipt_attached, paid_to, created_by_id, created_by_name, status, created_at';
+
 export const pettyCashService = {
     /**
      * Get petty cash account for site
      */
     async getAccount(siteId: string, countryCode: string = 'ET'): Promise<PettyCashAccount | null> {
+        const normalizedCountry = countryCode.toUpperCase();
         try {
             const { data, error } = await supabase
                 .from('petty_cash_accounts')
-                .select('*')
+                .select(PETTY_CASH_ACCOUNT_COLUMNS)
                 .eq('site_id', siteId)
-                .eq('country_code', countryCode)
+                .eq('country_code', normalizedCountry)
                 .single();
 
             if (error || !data) return null;
@@ -23,7 +27,7 @@ export const pettyCashService = {
                 siteId: data.site_id,
                 siteName: data.site_name,
                 countryCode: data.country_code,
-                currency: data.currency || (countryCode === 'KE' ? 'KSh' : 'ETB'),
+                currency: data.currency || (normalizedCountry === 'KE' ? 'KSh' : 'ETB'),
                 authorizedFloat: data.authorized_float != null ? Number(data.authorized_float) : 0,
                 currentBalance: data.current_balance != null ? Number(data.current_balance) : 0,
                 custodianId: data.custodian_id,
@@ -38,14 +42,16 @@ export const pettyCashService = {
     /**
      * Get petty cash vouchers for branch
      */
-    async getVouchers(siteId: string, countryCode: string = 'ET'): Promise<PettyCashVoucher[]> {
+    async getVouchers(siteId: string, countryCode: string = 'ET', limit: number = 50): Promise<PettyCashVoucher[]> {
         try {
+            const safeLimit = Math.min(Math.max(1, limit), 100);
             const { data, error } = await supabase
                 .from('petty_cash_vouchers')
-                .select('*')
+                .select(PETTY_CASH_VOUCHER_COLUMNS)
                 .eq('site_id', siteId)
-                .eq('country_code', countryCode)
-                .order('voucher_date', { ascending: false });
+                .eq('country_code', countryCode.toUpperCase())
+                .order('voucher_date', { ascending: false })
+                .limit(safeLimit);
 
             if (error) throw error;
 

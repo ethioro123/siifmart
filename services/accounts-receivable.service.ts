@@ -3,17 +3,21 @@ import type { ArInvoice, CustomerCreditLimit, ArAgingReport } from '../types';
 import { systemLogsService } from './system-logs.service';
 import { logger } from '../utils/logger';
 
+const AR_INVOICE_COLUMNS = 'id, invoice_number, customer_id, customer_name, site_id, country_code, invoice_date, due_date, subtotal, tax_amount, total_amount, amount_paid, balance_due, currency, payment_terms, status, notes, created_at, updated_at';
+const CREDIT_LIMIT_COLUMNS = 'customer_id, customer_name, credit_limit, current_outstanding, is_hold, hold_reason, country_code, updated_at';
+
 export const accountsReceivableService = {
     /**
      * Get B2B AR invoices with country isolation
      */
     async getInvoices(countryCode: string = 'ET', customerId?: string, status?: string, limit: number = 25, offset: number = 0): Promise<ArInvoice[]> {
         try {
+            const normalizedCountry = countryCode.toUpperCase();
             // RULE 10: 25-record shelf limit
             let query = supabase
                 .from('ar_invoices')
-                .select('*')
-                .eq('country_code', countryCode)
+                .select(AR_INVOICE_COLUMNS)
+                .eq('country_code', normalizedCountry)
                 .order('due_date', { ascending: true })
                 .range(offset, offset + limit - 1);
 
@@ -37,7 +41,7 @@ export const accountsReceivableService = {
                 totalAmount: Number(row.total_amount) || 0,
                 amountPaid: Number(row.amount_paid) || 0,
                 balanceDue: Number(row.balance_due ?? (row.total_amount - (row.amount_paid || 0))) || 0,
-                currency: row.currency || (countryCode === 'KE' ? 'KSh' : 'ETB'),
+                currency: row.currency || (normalizedCountry === 'KE' ? 'KSh' : 'ETB'),
                 paymentTerms: row.payment_terms || 'Net_30',
                 status: row.status,
                 notes: row.notes,
@@ -82,7 +86,7 @@ export const accountsReceivableService = {
                 country_code: countryCode,
                 updated_at: new Date().toISOString()
             })
-            .select()
+            .select(CREDIT_LIMIT_COLUMNS)
             .single();
 
         if (error) {

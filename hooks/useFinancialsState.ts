@@ -1,7 +1,7 @@
 import { payrollRunsService } from '../services/payroll-runs.service';
 import { getPayrollReviewExport } from '../services/payroll-review-export.service';
 import { downloadPayrollReview } from '../utils/payrollReviewExport';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ExpenseRecord, Employee } from '../types';
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
@@ -25,7 +25,7 @@ import {
    generateQuarterlyPdf
 } from './financialsExportHelpers';
 import { useFinancialPayrollState } from './useFinancialPayrollState';
-import { useFinancialsDataFetch } from './useFinancialsDataFetch';
+import { useFinancialsDataFetch, type ServerFinancialsData } from './useFinancialsDataFetch';
 import { useExpenseActions } from './useExpenseActions';
 
 const EXPENSES_PER_PAGE = 20;
@@ -95,22 +95,29 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
    const [totalExpensesCount, setTotalExpensesCount] = useState(0);
    const [currentExpensesPage, setCurrentExpensesPage] = useState(1);
 
-   const [serverFinancials, setServerFinancials] = useState<any>(null);
+   const [serverFinancials, setServerFinancials] = useState<ServerFinancialsData | null>(null);
+
+   // Reset pagination and clear stale server metrics on country/date-range switches
+   useEffect(() => {
+      setCurrentExpensesPage(1);
+      setServerFinancials(null);
+   }, [activeCountry, dateRange]);
+
+   const countrySiteIds = useMemo(() => new Set(
+      (sites || [])
+         .filter(s => String(s.country || '').toUpperCase() === activeCountry)
+         .map(s => s.id)
+   ), [sites, activeCountry]);
 
    // Country & site scoped active employees (exclude Terminated staff)
    const scopedActiveEmployees = useMemo(() => {
-      const countrySiteIds = new Set(
-         (sites || [])
-            .filter(s => (s.country || 'ET').toUpperCase() === activeCountry)
-            .map(s => s.id)
-      );
       return (employees || []).filter(emp => {
          if ((emp.status || 'Active') === 'Terminated') return false;
-         const empSiteId = emp.siteId || (emp as any).site_id;
-         if (isCountryAdmin) return !empSiteId || countrySiteIds.has(empSiteId);
+         const empSiteId = emp.siteId || (emp as Employee & { site_id?: string }).site_id;
+         if (isCountryAdmin) return Boolean(empSiteId) && countrySiteIds.has(empSiteId as string);
          return empSiteId === activeSite?.id;
       });
-   }, [employees, sites, activeCountry, isCountryAdmin, activeSite?.id]);
+   }, [employees, countrySiteIds, isCountryAdmin, activeSite?.id]);
 
    // Payroll Sub-State Hook
    const payroll = useFinancialPayrollState(scopedActiveEmployees);
@@ -141,19 +148,25 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
       return Math.min(100, Math.max(0, (daysPassed / totalDays) * 100));
    };
 
-   // Resolve active datasets
+   // Resolve active datasets with strict multi-country isolation
    const targetSales = useMemo(() => {
       const baseSales = isCountryAdmin ? (allSales || []) : (sales || []);
       return baseSales.filter(s => {
-         return isCountryAdmin ? true : (s.siteId === activeSite?.id || (s as any).site_id === activeSite?.id);
+         const sSiteId = s.siteId || s.site_id;
+         if (!isCountryAdmin) return sSiteId === activeSite?.id;
+         const sCountry = (s.countryCode || s.country_code || '').toUpperCase();
+         return sCountry === activeCountry || Boolean(sSiteId && countrySiteIds.has(sSiteId));
       });
-   }, [isCountryAdmin, allSales, sales, activeSite?.id]);
+   }, [isCountryAdmin, allSales, sales, activeSite?.id, activeCountry, countrySiteIds]);
 
    const targetExpenses = useMemo(() => {
       return (expenses || []).filter(e => {
-         return isCountryAdmin ? true : (e.siteId === activeSite?.id || (e as any).site_id === activeSite?.id);
+         const eSiteId = e.siteId || (e as ExpenseRecord & { site_id?: string }).site_id;
+         if (!isCountryAdmin) return eSiteId === activeSite?.id;
+         const eCountry = String(e.countryCode || (e as ExpenseRecord & { country_code?: string }).country_code || '').toUpperCase();
+         return eCountry === activeCountry || Boolean(eSiteId && countrySiteIds.has(eSiteId));
       });
-   }, [isCountryAdmin, expenses, activeSite?.id]);
+   }, [isCountryAdmin, expenses, activeSite?.id, activeCountry, countrySiteIds]);
 
    const filteredExpenses = useMemo(() => {
       return targetExpenses.filter(e => localIsWithinRange(e.date));
@@ -214,7 +227,10 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
 
    const totalRevenue = useMemo(() => {
       if (serverFinancials?.total_revenue !== undefined) return serverFinancials.total_revenue;
-      return filteredSales.reduce((sum, s) => sum + (s.total || (s as any).total_amount || 0), 0);
+      const excluded = new Set(['Refunded', 'Cancelled', 'Void']);
+      return filteredSales
+         .filter(s => !excluded.has(s.status))
+         .reduce((sum, s) => sum + (s.total || (s as { total_amount?: number }).total_amount || 0), 0);
    }, [filteredSales, serverFinancials]);
 
    const totalSalaries = useMemo(() => {
@@ -235,15 +251,23 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
          return Number(serverFinancials.total_inventory_value);
       }
       return (allProducts || [])
-         .filter((p: any) => (p.status || 'active').toLowerCase() !== 'archived')
+         .filter((p) => (p.status || 'active').toLowerCase() !== 'archived')
          .reduce((sum, p) => {
-            const pAny = p as any;
-            const qty = isCountryAdmin
-               ? (pAny.inventory ? Object.values(pAny.inventory).reduce((a: any, b: any) => a + b, 0) : (p.stock || 0))
-               : (pAny.inventory?.[activeSite?.id || ''] ?? (p.stock || 0));
-            return sum + (Math.max(0, Number(qty) || 0) * (Number(pAny.cost_price ?? p.costPrice) || 0));
+            const pRec = p as typeof p & { inventory?: Record<string, number>; cost_price?: number };
+            const pSiteId = p.siteId || p.site_id;
+            let qty = 0;
+            if (isCountryAdmin) {
+               if (pRec.inventory && Object.keys(pRec.inventory).length > 0) {
+                  qty = Object.entries(pRec.inventory).reduce((a, [k, v]) => countrySiteIds.has(k) ? a + (Number(v) || 0) : a, 0);
+               } else if (pSiteId && countrySiteIds.has(pSiteId)) {
+                  qty = p.stock || 0;
+               }
+            } else {
+               qty = pRec.inventory?.[activeSite?.id || ''] ?? (pSiteId === activeSite?.id ? (p.stock || 0) : 0);
+            }
+            return sum + (Math.max(0, Number(qty) || 0) * (Number(pRec.cost_price ?? p.costPrice) || 0));
          }, 0);
-   }, [allProducts, isCountryAdmin, activeSite?.id, serverFinancials]);
+   }, [allProducts, isCountryAdmin, activeSite?.id, countrySiteIds, serverFinancials]);
 
    const totalExpenses = totalOpEx + totalSalaries + totalBonuses;
    const totalRefunds = Number(serverFinancials?.total_refunds ?? 0);
@@ -300,8 +324,15 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
    const netProfit = grossProfit - totalExpenses - netTaxPayable;
    const profitMargin = netRevenue > 0 ? (netProfit / netRevenue) * 100 : 0;
 
-   // Accounts Payable Aging & Forecasting
-   const apAging = useMemo(() => calculateApAging(allOrders), [allOrders]);
+   // Accounts Payable Aging & Forecasting (strictly scoped to active country)
+   const scopedOrders = useMemo(() => {
+      return (allOrders || []).filter(o => {
+         const oSiteId = o.siteId || o.site_id;
+         const oCountry = String((o as typeof o & { countryCode?: string; country_code?: string }).countryCode || (o as typeof o & { country_code?: string }).country_code || '').toUpperCase();
+         return oCountry === activeCountry || Boolean(oSiteId && countrySiteIds.has(oSiteId));
+      });
+   }, [allOrders, activeCountry, countrySiteIds]);
+   const apAging = useMemo(() => calculateApAging(scopedOrders), [scopedOrders]);
 
    // Convert weekly cashflow points to monthly run-rate (52 / 12 ≈ 4.3333 weeks per month)
    const forecastData = useMemo(() => {
@@ -368,12 +399,17 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
    const handleProcessPayroll = () => setIsPayrollModalOpen(true);
 
    const handleConfirmPayroll = async () => {
+      if (!activeSite?.id) {
+         addNotification('alert', 'Select an active workplace before processing payroll.');
+         return;
+      }
       setIsSubmitting(true);
       try {
-         await processPayroll(activeSite?.id || 'SITE-0001', user?.name || 'Admin');
+         await processPayroll(activeSite.id, user?.name || 'Admin');
          setIsPayrollModalOpen(false);
       } catch (error) {
-         logger.error('useFinancialsState', 'caught error', error as Error);
+         logger.error('useFinancialsState', 'Payroll confirmation failed', error as Error);
+         addNotification('alert', error instanceof Error ? error.message : 'Payroll processing failed.');
       } finally {
          setIsSubmitting(false);
       }
@@ -431,7 +467,8 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
          profitMargin,
          totalSalaries,
          totalOpEx,
-         dateRangeLabel: localGetDateRangeLabels()
+         dateRangeLabel: localGetDateRangeLabels(),
+         currencySymbol
       });
    };
 
@@ -440,7 +477,7 @@ export function useFinancialsState(initialTab: 'overview' | 'payroll' | 'margin'
       activeSite, addNotification, settings, sites, getStorePoints, activeTab, setActiveTab, isAddExpenseOpen,
       setIsAddExpenseOpen, isSubmitting, setIsSubmitting, isDeleteExpenseModalOpen, setIsDeleteExpenseModalOpen,
       expenseToDelete, setExpenseToDelete, deleteInput, setDeleteInput, isPayrollModalOpen, setIsPayrollModalOpen,
-      effectiveCountry: activeCountry, countryProfile, currencySymbol, currentTaxConfig, newExpData, setNewExpData,
+      effectiveCountry: activeCountry, countryProfile, currencySymbol, currentTaxConfig, taxOnSelling, taxOnPurchasing, newExpData, setNewExpData,
       dateRange, setDateRange, localExpenses, setLocalExpenses, expensesLoading, setExpensesLoading, totalExpensesCount,
       setTotalExpensesCount, currentExpensesPage, setCurrentExpensesPage, serverFinancials, setServerFinancials,
       filteredExpenses, filteredSales, expenseBreakdownData, cashflowData, ...payroll, totalRevenue, totalSalaries,

@@ -7,7 +7,6 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { SaleRecord, ExpenseRecord, Employee } from '../types';
-import { CURRENCY_SYMBOL } from '../constants';
 import { formatDateTime } from './formatting';
 
 /**
@@ -23,15 +22,19 @@ export function exportPnLToPDF(
         estimatedLiability: number;
         inputTaxCredit: number;
         netTaxPayable: number;
+        currencySymbol?: string;
     },
-    filename: string = 'profit_loss_statement.pdf'
+    filename: string = 'profit_loss_statement.pdf',
+    currencySymbol?: string
 ) {
     const doc = new jsPDF();
+    const activeCurrency = currencySymbol || taxData.currencySymbol || 'ETB';
 
-    // Calculate metrics
-    const totalRevenue = sales.reduce((sum, s) => sum + s.total, 0);
-    const totalRefunds = sales.filter(s => s.status === 'Refunded').reduce((sum, s) => sum + s.total, 0);
-    const netRevenue = totalRevenue - totalRefunds;
+    // Calculate metrics (exclude Cancelled and Void transactions from gross revenue)
+    const activeSales = sales.filter(s => s.status !== 'Cancelled' && s.status !== 'Void');
+    const totalRevenue = activeSales.reduce((sum, s) => sum + s.total, 0);
+    const totalRefunds = activeSales.filter(s => s.status === 'Refunded').reduce((sum, s) => sum + s.total, 0);
+    const netRevenue = Math.max(0, totalRevenue - totalRefunds);
 
     const recognizedExpenses = expenses.filter(e => e.status === 'Approved' || e.status === 'Paid');
     const totalSalaries = employees.reduce((sum, e) => sum + (e.salary || 0), 0);
@@ -62,9 +65,9 @@ export function exportPnLToPDF(
     doc.setFont('helvetica', 'normal');
 
     const revenueData = [
-        ['Gross Sales', `${CURRENCY_SYMBOL} ${totalRevenue.toLocaleString()}`],
-        ['Less: Refunds & Returns', `(${CURRENCY_SYMBOL} ${totalRefunds.toLocaleString()})`],
-        ['Net Revenue', `${CURRENCY_SYMBOL} ${netRevenue.toLocaleString()}`]
+        ['Gross Sales', `${activeCurrency} ${totalRevenue.toLocaleString()}`],
+        ['Less: Refunds & Returns', `(${activeCurrency} ${totalRefunds.toLocaleString()})`],
+        ['Net Revenue', `${activeCurrency} ${netRevenue.toLocaleString()}`]
     ];
 
     autoTable(doc, {
@@ -97,9 +100,9 @@ export function exportPnLToPDF(
     }, {} as Record<string, number>);
 
     const expenseData = [
-        ['Payroll & Salaries', `${CURRENCY_SYMBOL} ${totalSalaries.toLocaleString()}`],
-        ...Object.entries(expensesByCategory).map(([cat, amt]) => [cat, `${CURRENCY_SYMBOL} ${amt.toLocaleString()}`]),
-        ['Total Operating Expenses', `${CURRENCY_SYMBOL} ${totalExpenses.toLocaleString()}`]
+        ['Payroll & Salaries', `${activeCurrency} ${totalSalaries.toLocaleString()}`],
+        ...Object.entries(expensesByCategory).map(([cat, amt]) => [cat, `${activeCurrency} ${amt.toLocaleString()}`]),
+        ['Total Operating Expenses', `${activeCurrency} ${totalExpenses.toLocaleString()}`]
     ];
 
     autoTable(doc, {
@@ -126,9 +129,9 @@ export function exportPnLToPDF(
     doc.setFont('helvetica', 'normal');
 
     const taxDataTable = [
-        ['Estimated Tax Liability', `${CURRENCY_SYMBOL} ${taxData.estimatedLiability.toLocaleString()}`],
-        ['Less: Input Tax Credit', `(${CURRENCY_SYMBOL} ${taxData.inputTaxCredit.toLocaleString()})`],
-        ['Net Tax Payable', `${CURRENCY_SYMBOL} ${taxData.netTaxPayable.toLocaleString()}`]
+        ['Estimated Tax Liability', `${activeCurrency} ${taxData.estimatedLiability.toLocaleString()}`],
+        ['Less: Input Tax Credit', `(${activeCurrency} ${taxData.inputTaxCredit.toLocaleString()})`],
+        ['Net Tax Payable', `${activeCurrency} ${taxData.netTaxPayable.toLocaleString()}`]
     ];
 
     autoTable(doc, {
@@ -153,7 +156,7 @@ export function exportPnLToPDF(
 
     doc.setTextColor(0, 0, 0);
     doc.text('NET PROFIT', 20, yPos + 5);
-    doc.text(`${CURRENCY_SYMBOL} ${netProfit.toLocaleString()}`, 190, yPos + 5, { align: 'right' });
+    doc.text(`${activeCurrency} ${netProfit.toLocaleString()}`, 190, yPos + 5, { align: 'right' });
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
@@ -215,12 +218,13 @@ export function exportExpensesToExcel(
         return acc;
     }, {} as Record<string, number>);
 
+    const totalAmount = expenses.reduce((sum, e) => sum + e.amount, 0);
     const summary = [
         ['EXPENSE SUMMARY'],
         [''],
-        ['Total Expenses', expenses.reduce((sum, e) => sum + e.amount, 0)],
+        ['Total Expenses', totalAmount],
         ['Number of Transactions', expenses.length],
-        ['Average Expense', expenses.reduce((sum, e) => sum + e.amount, 0) / expenses.length],
+        ['Average Expense', expenses.length > 0 ? totalAmount / expenses.length : 0],
         [''],
         ['BY CATEGORY'],
         ...Object.entries(totalByCategory).map(([cat, amt]) => [cat, amt]),

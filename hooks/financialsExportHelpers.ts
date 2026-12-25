@@ -57,6 +57,7 @@ export function exportPnLReportJson(params: {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function exportTaxDeclarationFile(params: {
@@ -101,6 +102,7 @@ export function generateQuarterlyPdf(params: {
     totalSalaries: number;
     totalOpEx: number;
     dateRangeLabel: string;
+    currencySymbol?: string;
 }) {
     const reportMetrics = {
         totalRevenue: params.totalRevenue,
@@ -114,5 +116,5 @@ export function generateQuarterlyPdf(params: {
         totalSalaries: params.totalSalaries,
         totalOpEx: params.totalOpEx
     };
-    generateQuarterlyReport(reportMetrics, params.dateRangeLabel, 'Financials');
+    generateQuarterlyReport(reportMetrics, params.dateRangeLabel, 'Financials', params.currencySymbol || '');
 }

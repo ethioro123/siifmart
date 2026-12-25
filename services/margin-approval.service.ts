@@ -3,14 +3,18 @@ import type { MarginApprovalRequest } from '../types';
 import { systemLogsService } from './system-logs.service';
 import { logger } from '../utils/logger';
 
+const MARGIN_APPROVAL_COLUMNS = 'id, request_number, product_id, product_name, sku, site_id, country_code, cost_price, proposed_retail_price, proposed_margin_pct, target_margin_pct, margin_variance_pct, status, requested_by_id, requested_by_name, reason, approved_by_id, approved_by_name, approved_at, rejection_reason, created_at';
+
 export const marginApprovalService = {
-    async getRequests(countryCode: string = 'ET', status?: string): Promise<MarginApprovalRequest[]> {
+    async getRequests(countryCode: string = 'ET', status?: string, limit: number = 50): Promise<MarginApprovalRequest[]> {
         try {
+            const safeLimit = Math.min(Math.max(1, limit), 100);
             let query = supabase
                 .from('margin_approval_requests')
-                .select('*')
-                .eq('country_code', countryCode)
-                .order('created_at', { ascending: false });
+                .select(MARGIN_APPROVAL_COLUMNS)
+                .eq('country_code', countryCode.toUpperCase())
+                .order('created_at', { ascending: false })
+                .limit(safeLimit);
 
             if (status && status !== 'All') {
                 query = query.eq('status', status);

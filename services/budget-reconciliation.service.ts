@@ -3,6 +3,9 @@ import type { DepartmentBudgetRecord, TenderReconciliationRecord } from '../type
 import { systemLogsService } from './system-logs.service';
 import { logger } from '../utils/logger';
 
+const BUDGET_COLUMNS = 'id, country_code, site_id, department, category, fiscal_year, fiscal_quarter, budgeted_amount, actual_spent, alert_threshold_pct, approved_by_id, created_at, updated_at';
+const TENDER_REC_COLUMNS = 'id, country_code, site_id, reconciliation_date, tender_type, pos_reported_amount, statement_amount, variance, fee_deductions, status, statement_reference, reconciled_by_id, reconciled_by_name, reconciled_at, notes, created_at';
+
 export const budgetReconciliationService = {
     /**
      * Get departmental budgets with country & site isolation
@@ -16,10 +19,11 @@ export const budgetReconciliationService = {
         try {
             let query = supabase
                 .from('department_budgets')
-                .select('*')
-                .eq('country_code', countryCode)
+                .select(BUDGET_COLUMNS)
+                .eq('country_code', countryCode.toUpperCase())
                 .eq('fiscal_year', fiscalYear)
-                .eq('fiscal_quarter', fiscalQuarter);
+                .eq('fiscal_quarter', fiscalQuarter)
+                .limit(100);
 
             if (siteId && siteId !== 'All') {
                 query = query.eq('site_id', siteId);
@@ -108,14 +112,17 @@ export const budgetReconciliationService = {
     async getTenderReconciliations(
         countryCode: string = 'ET',
         siteId?: string,
-        reconciliationDate?: string
+        reconciliationDate?: string,
+        limit: number = 50
     ): Promise<TenderReconciliationRecord[]> {
         try {
+            const safeLimit = Math.min(Math.max(1, limit), 100);
             let query = supabase
                 .from('tender_reconciliations')
-                .select('*')
-                .eq('country_code', countryCode)
-                .order('reconciliation_date', { ascending: false });
+                .select(TENDER_REC_COLUMNS)
+                .eq('country_code', countryCode.toUpperCase())
+                .order('reconciliation_date', { ascending: false })
+                .limit(safeLimit);
 
             if (siteId && siteId !== 'All') {
                 query = query.eq('site_id', siteId);

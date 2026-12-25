@@ -28,23 +28,28 @@ export const STANDARD_CHART_OF_ACCOUNTS: Omit<AccountRecord, 'countryCode'>[] = 
     { code: '6090', name: 'General & Administrative OpEx', category: 'Expense', normalBalance: 'Debit', isActive: true }
 ];
 
+const COA_COLUMNS = 'code, name, category, sub_category, normal_balance, country_code, is_active, created_at';
+const FISCAL_PERIOD_COLUMNS = 'period_key, country_code, status, opened_at, closed_at, closed_by_id, closed_by_name, lock_reason';
+
 export const generalLedgerService = {
     /**
      * Get chart of accounts for country
      */
     async getChartOfAccounts(countryCode: string = 'ET'): Promise<AccountRecord[]> {
+        const normalizedCountry = countryCode.toUpperCase();
         try {
             const { data, error } = await supabase
                 .from('chart_of_accounts')
-                .select('*')
-                .eq('country_code', countryCode)
-                .order('code', { ascending: true });
+                .select(COA_COLUMNS)
+                .eq('country_code', normalizedCountry)
+                .order('code', { ascending: true })
+                .limit(200);
 
             if (error || !data || data.length === 0) {
                 // Return standard COA formatted with active country
                 return STANDARD_CHART_OF_ACCOUNTS.map(acc => ({
                     ...acc,
-                    countryCode
+                    countryCode: normalizedCountry
                 }));
             }
 
@@ -67,12 +72,13 @@ export const generalLedgerService = {
      * Get status of fiscal period
      */
     async getPeriodStatus(periodKey: string, countryCode: string = 'ET'): Promise<FiscalPeriod> {
+        const normalizedCountry = countryCode.toUpperCase();
         try {
             const { data, error } = await supabase
                 .from('fiscal_periods')
-                .select('*')
+                .select(FISCAL_PERIOD_COLUMNS)
                 .eq('period_key', periodKey)
-                .eq('country_code', countryCode)
+                .eq('country_code', normalizedCountry)
                 .single();
 
             if (error || !data) {

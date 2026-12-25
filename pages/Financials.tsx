@@ -51,13 +51,14 @@ export default function Finance() {
    const { user } = useStore();
    const { isRegionalUser, effectiveCountry, regions, activeRegionCode } = useData();
 
-   const isRegionalStaff = isRegionalUser || user?.scopeLevel === 'REGIONAL' || (user as any)?.scope_level === 'REGIONAL' || ['regional_operations_manager', 'area_operations_manager', 'regional_finance_manager'].includes(user?.role || '');
+   const userCompat = user as (typeof user & { scope_level?: string; region_code?: string }) | null;
+   const isRegionalStaff = isRegionalUser || user?.scopeLevel === 'REGIONAL' || userCompat?.scope_level === 'REGIONAL' || ['regional_operations_manager', 'area_operations_manager', 'regional_finance_manager'].includes(user?.role || '');
 
-   const targetRegionCode = activeRegionCode || user?.regionCode || (user as any)?.region_code;
+   const targetRegionCode = activeRegionCode || user?.regionCode || userCompat?.region_code;
    const activeRegion = (regions || []).find(r => r.code === targetRegionCode);
    const autonomousExpenseLimit = activeRegion?.autonomous_expense_limit ?? (effectiveCountry === 'KE' ? 85000 : 35000);
 
-   const TabButton = ({ id, label, icon: Icon }: { id: string; label: string; icon: any }) => (
+   const TabButton = ({ id, label, icon: Icon }: { id: string; label: string; icon: React.ComponentType<{ size?: number; className?: string }> }) => (
       <button
          id={`financials-tab-${id}`}
          type="button"
@@ -134,14 +135,16 @@ export default function Finance() {
                   <div className="flex items-center bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3 h-9 shadow-xs">
                      <Globe size={14} className="text-[var(--theme-text-secondary)] mr-2 shrink-0" />
                      <span className="text-xs font-medium text-[var(--theme-text-primary)] uppercase tracking-wider">
-                        {state.currentTaxConfig.taxName} ({state.currentTaxConfig.rate}%)
+                        {state.taxOnSelling || state.taxOnPurchasing
+                           ? `${state.currentTaxConfig.taxName} (${state.currentTaxConfig.rate}%)`
+                           : `${state.currentTaxConfig.taxName} (Inactive)`}
                      </span>
                   </div>
 
                   <div className="h-9 px-3 flex items-center gap-2 bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] rounded-xl">
-                     <TrendingUp size={14} className="text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] shrink-0" />
+                     <TrendingUp size={14} className="text-[var(--theme-status-success-text)] shrink-0" />
                      <span className="text-xs text-[var(--theme-text-secondary)]">Margin:</span>
-                     <span className="text-xs font-semibold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-mono tabular-nums">{state.profitMargin.toFixed(1)}%</span>
+                     <span className="text-xs font-semibold text-[var(--theme-status-success-text)] font-mono tabular-nums">{state.profitMargin.toFixed(1)}%</span>
                   </div>
 
                   {/* Maker-Checker Sign-off Hub Badge */}
@@ -156,11 +159,11 @@ export default function Finance() {
                         <button
                            type="button"
                            onClick={() => state.setActiveTab('expenses')}
-                           className="h-9 px-3 flex items-center gap-1.5 bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-xl transition-all cursor-pointer shadow-xs"
+                           className="h-9 px-3 flex items-center gap-1.5 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-xl transition-all cursor-pointer shadow-xs"
                            title={`${pendingExpenses} staff expense voucher(s) awaiting manager sign-off`}
                         >
-                           <ShieldAlert size={14} className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] shrink-0" />
-                           <span className="text-xs font-semibold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-mono tabular-nums">
+                           <ShieldAlert size={14} className="text-[var(--theme-status-warning-text)] shrink-0" />
+                           <span className="text-xs font-semibold text-[var(--theme-status-warning-text)] font-mono tabular-nums">
                               {pendingExpenses} Pending Sign-Off{pendingExpenses > 1 ? 's' : ''}
                            </span>
                         </button>
@@ -203,7 +206,7 @@ export default function Finance() {
                moduleName="Financials"
                guardrailBadge={
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] text-[var(--theme-accent)] dark:text-[var(--theme-accent)] text-xs font-semibold">
-                     <span>Autonomous Expense Limit: {effectiveCountry === 'KE' ? 'KES' : 'ETB'} {Number(autonomousExpenseLimit).toLocaleString()}</span>
+                     <span>Autonomous Expense Limit: {state.currencySymbol} {Number(autonomousExpenseLimit).toLocaleString()}</span>
                   </div>
                }
             />
