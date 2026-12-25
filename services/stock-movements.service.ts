@@ -20,15 +20,16 @@ interface StockMovementRow {
 
 export const stockMovementsService = {
     async getAll(siteId?: string, productId?: string, limit: number = 25, offset: number = 0, filters?: { search?: string; type?: string; siteIds?: string[] }, sort?: { key: string; direction: 'asc' | 'desc' }) {
+        if (filters?.siteIds && Array.isArray(filters.siteIds) && filters.siteIds.length === 0) {
+            return { data: [], count: 0 };
+        }
+
         let query = supabase
             .from('stock_movements')
             .select(movementColumns, { count: 'exact' });
 
         // Apply Filters (siteIds takes precedence for explicit country-scoped HQ views)
         if (filters?.siteIds && Array.isArray(filters.siteIds)) {
-            if (filters.siteIds.length === 0) {
-                return { data: [], count: 0 };
-            }
             query = query.in('site_id', filters.siteIds);
         } else if (siteId && siteId !== 'All') {
             query = query.eq('site_id', siteId);
