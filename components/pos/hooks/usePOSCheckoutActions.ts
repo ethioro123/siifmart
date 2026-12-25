@@ -9,7 +9,7 @@ import { getEffectiveCountry } from '../../../utils/localization';
 import { generateQRCodeSyncSvg } from '../../../utils/qrCodeGenerator';
 
 interface UsePOSCheckoutActionsProps {
-    t?: (key: string) => string;
+    t?: (key: string, params?: Record<string, string | number>) => string;
     cart: CartItem[];
     selectedPaymentMethod: PaymentMethod;
     setSelectedPaymentMethod: React.Dispatch<React.SetStateAction<PaymentMethod>>;

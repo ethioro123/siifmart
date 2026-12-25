@@ -10,7 +10,7 @@ interface DiscountCodeRow {
   id: string;
   code: string;
   name: string;
-  type: 'PERCENTAGE' | 'FIXED';
+  type: string;
   value: number | string;
   country_code?: string | null;
   currency?: string | null;
@@ -34,7 +34,7 @@ export function mapDiscountCodeRow(row: DiscountCodeRow): DiscountCode {
     id: row.id,
     code: row.code,
     name: row.name,
-    type: row.type,
+    type: row.type as 'PERCENTAGE' | 'FIXED',
     value: Number(row.value) || 0,
     country: countryCode,
     country_code: countryCode,

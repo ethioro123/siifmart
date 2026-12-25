@@ -100,7 +100,7 @@ class POSDBService {
                 logger.warn('POSDB', 'Closing orphaned connection from previous session/HMR...');
                 try {
                     globalDB.close();
-                } catch (e) { logger.warn('POSDB', 'Error closing old DB', e); }
+                } catch (e) { logger.warn('POSDB', 'Error closing old DB', { error: String(e) }); }
                 (window as any).__SIFMART_POS_DB__ = undefined;
             }
 
@@ -181,7 +181,7 @@ class POSDBService {
                         logger.info('POSDB', 'Database reset initiated. Retrying open...');
                         return await this._openDB(true); // Retry once
                     } catch (resetErr) {
-                        logger.warn('POSDB', 'Failed to reset database:', resetErr);
+                        logger.warn('POSDB', 'Failed to reset database:', { error: String(resetErr) });
                     }
                 }
                 
@@ -197,7 +197,7 @@ class POSDBService {
             this.failureCount = 0; // Reset on success
             return this.db;
         } catch (error) {
-            logger.warn('POSDB', 'Failed to open database', error);
+            logger.warn('POSDB', 'Failed to open database', { error: String(error) });
             this.connectionPromise = null;
             this.failureCount++;
             
@@ -225,7 +225,7 @@ class POSDBService {
         } catch (err) {
             // If we timed out or failed, ensure we reset state so we can retry next time
             if (this.connectionPromise) this.connectionPromise = null;
-            logger.warn('POSDB', 'DB Connection unavailable:', err instanceof Error ? err.message : String(err));
+            logger.warn('POSDB', 'DB Connection unavailable:', { error: err instanceof Error ? err.message : String(err) });
             throw err;
         }
     }
