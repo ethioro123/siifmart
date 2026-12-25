@@ -21,7 +21,7 @@ interface DiscountCodeRow {
   usage_limit?: number | string | null;
   usage_count?: number | string | null;
   per_customer_limit?: number | string | null;
-  status?: DiscountCode['status'] | null;
+  status?: string | null;
   applicable_sites?: string[] | null;
   description?: string | null;
   created_by?: string | null;
@@ -46,7 +46,7 @@ export function mapDiscountCodeRow(row: DiscountCodeRow): DiscountCode {
     usageLimit: row.usage_limit != null ? Number(row.usage_limit) : undefined,
     usageCount: Number(row.usage_count) || 0,
     perCustomerLimit: row.per_customer_limit != null ? Number(row.per_customer_limit) : undefined,
-    status: row.status || 'Active',
+    status: (row.status || 'Active') as DiscountCode['status'],
     applicableSites: Array.isArray(row.applicable_sites) ? row.applicable_sites : undefined,
     description: row.description || undefined,
     createdBy: row.created_by || 'System',
