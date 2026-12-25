@@ -1,25 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Users, X } from 'lucide-react';
-import { procurementGovernanceService } from '../../services/procurement-governance.service';
+import { useCreateFarmerProgram } from '../../hooks/useProcurementGovernance';
 import { useStore } from '../../contexts/CentralStore';
 
 interface AddFarmerProgramModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
   countryCode: string;
 }
 
 export const AddFarmerProgramModal: React.FC<AddFarmerProgramModalProps> = ({
   isOpen,
   onClose,
-  onSuccess,
   countryCode
 }) => {
   const { user, showToast } = useStore();
+  const createFarmerProgram = useCreateFarmerProgram(countryCode);
   const [programName, setProgramName] = useState('');
   const [cooperativeName, setCooperativeName] = useState('');
   const [region, setRegion] = useState(countryCode === 'ET' ? 'Oromia / Sidama' : 'Rift Valley / Central');
+
+  useEffect(() => {
+    setRegion(countryCode === 'ET' ? 'Oromia / Sidama' : 'Rift Valley / Central');
+  }, [countryCode]);
   const [primaryCrops, setPrimaryCrops] = useState('Coffee, Avocado, Pulses');
   const [memberCount, setMemberCount] = useState<number>(120);
   const [leadContact, setLeadContact] = useState('');
@@ -44,7 +47,7 @@ export const AddFarmerProgramModal: React.FC<AddFarmerProgramModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      await procurementGovernanceService.createFarmerProgram({
+      await createFarmerProgram.mutateAsync({
         countryCode,
         programName: programName.trim() || `${cooperativeName.trim()} Direct Sourcing`,
         cooperativeName: cooperativeName.trim(),
@@ -60,10 +63,9 @@ export const AddFarmerProgramModal: React.FC<AddFarmerProgramModalProps> = ({
       });
 
       showToast(`Farmer cooperative program "${cooperativeName}" registered successfully`, 'success');
-      onSuccess();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to register farmer program', 'error');
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to register farmer program', 'error');
     } finally {
       setIsSubmitting(false);
     }

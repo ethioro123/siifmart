@@ -52,4 +52,26 @@ describe('purchase order issuer', () => {
         } } };
         expect(generatePOHTML(order, [], null, [], noTax)).not.toContain('KE-VAT-010');
     });
+
+    it('matches subtotal across print HTML and preview when shipping, tax, and discount are present', () => {
+        const pricedOrder: PurchaseOrder = {
+            ...order,
+            totalAmount: 1180,
+            shippingCost: 100,
+            taxAmount: 130,
+            discount: 50,
+            lineItems: [],
+        };
+        const html = generatePOHTML(pricedOrder, [], null, [], settings);
+        const printView = renderToStaticMarkup(
+            <POPrintView po={pricedOrder} sites={[]} user={null} allProducts={[]} settings={settings} />,
+        );
+        for (const output of [html, printView]) {
+            expect(output).toContain('1,000');
+            expect(output).toContain('- KES 50');
+            expect(output).toContain('100');
+            expect(output).toContain('130');
+            expect(output).toContain('1,180');
+        }
+    });
 });

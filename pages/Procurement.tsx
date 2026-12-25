@@ -1,20 +1,24 @@
 import { useApprovalDestination } from '../hooks/useApprovalDestination';
 import { getProcurementScope, filterProcurementSites } from '../utils/procurementScope';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Truck, Plus, Filter, Download, RefreshCw, ShieldAlert, Clock } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Truck, Plus, RefreshCw, ShieldAlert, Clock } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { useStore } from '../contexts/CentralStore';
-import { PurchaseOrder, Supplier, Product } from '../types';
-import { purchaseOrdersService, suppliersService } from '../services/supabase.service';
+import { PurchaseOrder, Product } from '../types';
 import { realtimeService } from '../services/realtime.service';
 import { useDateFilter } from '../hooks/useDateFilter';
 import { getDateRangeBounds } from '../hooks/financialsHelpers';
+import {
+    useProcurementMetricsQuery,
+    useProcurementSuppliersQuery,
+    usePurchaseOrdersQuery,
+} from '../hooks/usePurchaseOrderMutations';
 import { ProcurementDashboard } from '../components/procurement/ProcurementDashboard';
 import { PurchaseOrdersList } from '../components/procurement/PurchaseOrdersList';
 import { SupplierManagement } from '../components/procurement/SupplierManagement';
 import { CreatePOModal } from '../components/procurement/CreatePOModal';
 import { Protected } from '../components/Protected';
-import { formatDateTime } from '../utils/formatting';
 import { logger } from '../utils/logger';
 import { getCountryProfile, type Country } from '../utils/localization';
 import { VendorRelationsTab } from '../components/procurement/VendorRelationsTab';
@@ -27,10 +31,33 @@ import type { StoredPODraft } from '../utils/procurementDraftStorage';
 import { WeeklyMarketPulseTab } from '../components/procurement/WeeklyMarketPulseTab';
 import { CompetitiveSourcingTab } from '../components/procurement/CompetitiveSourcingTab';
 
+const ITEMS_PER_PAGE = 20;
+
+interface MetricsCategoryPoint {
+    name: string;
+    value: number;
+}
+
+interface MetricsTrendPoint {
+    name: string;
+    spend: number;
+}
+
+interface RawProcurementMetrics {
+    totalSpend?: number;
+    openPO?: number;
+    pendingValue?: number;
+    pendingSignOffs?: number;
+    potentialRevenue?: number;
+    categoryData?: MetricsCategoryPoint[];
+    trendData?: MetricsTrendPoint[];
+}
+
 export default function Procurement() {
+    const queryClient = useQueryClient();
     const { user } = useStore();
     const { createSupplier, verifySupplier, verifySupplierSettlement } = useSupplierMutations();
-    const { suppliers: allSuppliers, sites, settings, effectiveCountry, regions } = useData(); // Global suppliers validation & sites
+    const { suppliers: allSuppliers, sites, settings, effectiveCountry, regions } = useData();
 
     const procurementScope = getProcurementScope(user, sites);
     const isRegionalStaff = !['global', 'country'].includes(procurementScope.kind);
@@ -43,35 +70,17 @@ export default function Procurement() {
         return (regions || []).find(r => r.code === targetRegionCode);
     }, [regions, targetRegionCode]);
     const regionalAutonomousPoLimit = activeRegion?.autonomous_po_limit ?? (activeCountry === 'KE' ? 500000 : 150000);
-    const countrySiteIds = filterProcurementSites(sites, activeCountry, procurementScope).map(site => site.id);
-    const countrySiteIdsKey = countrySiteIds.join(',');
+    const countrySiteIds = useMemo(
+        () => filterProcurementSites(sites, activeCountry, procurementScope).map(site => site.id),
+        [sites, activeCountry, procurementScope]
+    );
 
-    // UI State
     const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'suppliers' | 'market_pulse' | 'competitive_sourcing' | 'vendor_relations' | 'customs_import' | 'inbound_qc'>('overview');
-    useApprovalDestination(params => { if (params.get('tab')==='orders') setActiveTab('orders'); });
-    const [loading, setLoading] = useState(false);
+    useApprovalDestination(params => { if (params.get('tab') === 'orders') setActiveTab('orders'); });
 
-    // Data State
-    const [orders, setOrders] = useState<PurchaseOrder[]>([]);
-    const [localSuppliers, setLocalSuppliers] = useState<Supplier[]>([]); // For management tab
-    const [totalCount, setTotalCount] = useState(0);
-    const [totalSuppliersCount, setTotalSuppliersCount] = useState(0);
-    const [pendingSignOffsCount, setPendingSignOffsCount] = useState(0);
     const storePulseRole = Boolean(user?.role && ['store_manager', 'area_operations_manager'].includes(user.role));
     const competitiveSourcingRole = Boolean(user?.role && ['group_ceo', 'group_cco', 'country_managing_director', 'country_commercial_director', 'regional_procurement_manager'].includes(user.role));
 
-    // Dashboard Metrics
-    const [procurementMetrics, setProcurementMetrics] = useState({
-        totalSpend: 0,
-        openPO: 0,
-        pendingValue: 0,
-        potentialRevenue: 0,
-        categoryData: [] as any[],
-        trendData: [] as any[]
-    });
-
-    // Pagination & Filters
-    const ITEMS_PER_PAGE = 20;
     const [currentPage, setCurrentPage] = useState(1);
     const [supplierPage, setSupplierPage] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
@@ -79,96 +88,108 @@ export default function Procurement() {
     const [poSort, setPoSort] = useState('dateDesc');
     const [poSupplierFilter, setPoSupplierFilter] = useState('All');
 
-    // Date Filter Hook
-    const {
-        dateRange,
-        setDateRange,
-        isWithinRange
-    } = useDateFilter('This Month');
+    const { dateRange, setDateRange } = useDateFilter('This Month');
+    const { startDate, endDate } = useMemo(() => getDateRangeBounds(dateRange), [dateRange]);
 
-    // Create/Edit PO Modal State
     const [isCreatePOOpen, setIsCreatePOOpen] = useState(false);
     const [editingPO, setEditingPO] = useState<PurchaseOrder | null>(null);
     const [initialSupplierId, setInitialSupplierId] = useState<string | undefined>(undefined);
     const [initialProduct, setInitialProduct] = useState<Product | null>(null);
     const [resumingDraft, setResumingDraft] = useState<StoredPODraft | null>(null);
 
-    // Multi-Draft Paused Sessions
     const { drafts: pausedDrafts, deleteDraft: handleDeletePausedDraft } = usePausedPODrafts({
         countryCode: activeCountry,
         userId: user?.id
     });
 
-    // Fetch Data
-    const fetchData = useCallback(async () => {
-        setLoading(true);
-        try {
-            if (activeTab === 'overview') {
-                const { startDate, endDate } = getDateRangeBounds(dateRange);
-                const metrics = await purchaseOrdersService.getMetrics(undefined, {
-                    startDate,
-                    endDate,
-                    countryCode: activeCountry
-                });
-                setProcurementMetrics({
-                    totalSpend: Number(metrics?.totalSpend ?? 0),
-                    openPO: Number(metrics?.openPO ?? 0),
-                    pendingValue: Number(metrics?.pendingValue ?? 0),
-                    potentialRevenue: Number(metrics?.potentialRevenue ?? 0),
-                    categoryData: Array.isArray(metrics?.categoryData) ? metrics.categoryData : [],
-                    trendData: Array.isArray(metrics?.trendData) ? metrics.trendData : []
-                });
-                setPendingSignOffsCount(Number(metrics?.pendingSignOffs ?? 0));
-
-            } else if (activeTab === 'orders') {
-                const offset = (currentPage - 1) * ITEMS_PER_PAGE;
-                const filters = {
-                    status: statusFilter !== 'All' ? statusFilter : undefined,
-                    supplierId: poSupplierFilter !== 'All' ? poSupplierFilter : undefined,
-                    search: searchTerm,
-                    isRequest: false,
-                    siteIds: countrySiteIds,
-                    countryCode: activeCountry
-                };
-
-                const res = await purchaseOrdersService.getAll(undefined, ITEMS_PER_PAGE, offset, filters);
-                setOrders(res.data);
-                setTotalCount(res.count);
-                setPendingSignOffsCount((res.data || []).filter((po: PurchaseOrder) => po.status === 'Draft' || po.status === 'Pending').length);
-            } else if (activeTab === 'suppliers') {
-                const offset = (supplierPage - 1) * ITEMS_PER_PAGE;
-                const res = await suppliersService.getAll(ITEMS_PER_PAGE, offset, activeCountry);
-                setLocalSuppliers(res.data);
-                setTotalSuppliersCount(res.count);
-            }
-        } catch (err) {
-            logger.error('Procurement', "Error fetching procurement data", err);
-        } finally {
-            setLoading(false);
-        }
-    }, [activeTab, currentPage, supplierPage, statusFilter, searchTerm, dateRange, poSort, poSupplierFilter, isWithinRange, countrySiteIdsKey, activeCountry]);
+    // Reset pagination when filters, sort, or country change
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, statusFilter, poSupplierFilter, poSort, activeCountry]);
 
     useEffect(() => {
-        fetchData();
-    }, [fetchData]);
+        setSupplierPage(1);
+    }, [activeCountry]);
 
-    // Live Real-Time Updates: synchronizes PO status changes (approvals, warehouse receiving, item check-ins)
+    // Queries: metrics stays enabled across tabs for accurate header pendingSignOffsCount
+    const metricsQuery = useProcurementMetricsQuery({
+        startDate,
+        endDate,
+        countryCode: activeCountry,
+        enabled: Boolean(activeCountry),
+    });
+
+    const ordersQuery = usePurchaseOrdersQuery({
+        countryCode: activeCountry,
+        siteIds: countrySiteIds,
+        status: statusFilter,
+        supplierId: poSupplierFilter,
+        search: searchTerm,
+        sort: poSort,
+        page: currentPage,
+        limit: ITEMS_PER_PAGE,
+        enabled: activeTab === 'orders',
+    });
+
+    const suppliersQuery = useProcurementSuppliersQuery({
+        countryCode: activeCountry,
+        page: supplierPage,
+        limit: ITEMS_PER_PAGE,
+        enabled: activeTab === 'suppliers',
+    });
+
+    const rawMetrics = (metricsQuery.data || {}) as RawProcurementMetrics;
+    const procurementMetrics = useMemo(() => ({
+        totalSpend: Number(rawMetrics.totalSpend ?? 0),
+        openPO: Number(rawMetrics.openPO ?? 0),
+        pendingValue: Number(rawMetrics.pendingValue ?? 0),
+        potentialRevenue: Number(rawMetrics.potentialRevenue ?? 0),
+        categoryData: Array.isArray(rawMetrics.categoryData) ? rawMetrics.categoryData : [],
+        trendData: Array.isArray(rawMetrics.trendData) ? rawMetrics.trendData : [],
+    }), [rawMetrics]);
+
+    const pendingSignOffsCount = Number(rawMetrics.pendingSignOffs ?? 0);
+    const orders = (ordersQuery.data?.data ?? []) as PurchaseOrder[];
+    const totalCount = ordersQuery.data?.count ?? 0;
+    const localSuppliers = suppliersQuery.data?.data ?? [];
+    const totalSuppliersCount = suppliersQuery.data?.count ?? 0;
+
+    const loading =
+        (activeTab === 'overview' && metricsQuery.isLoading) ||
+        (activeTab === 'orders' && ordersQuery.isLoading) ||
+        (activeTab === 'suppliers' && suppliersQuery.isLoading);
+
+    const refreshActiveData = () => {
+        queryClient.invalidateQueries({ queryKey: ['procurement_metrics'] });
+        if (activeTab === 'orders') {
+            queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
+        } else if (activeTab === 'suppliers') {
+            queryClient.invalidateQueries({ queryKey: ['procurement_suppliers'] });
+        }
+    };
+
+    // Country-scoped realtime updates: invalidate only PO & metrics caches
     useEffect(() => {
         const sub = realtimeService.subscribeToPurchaseOrders((event, payload) => {
-            logger.debug('Procurement', `Live PO update received (${event}):`, payload?.id);
-            fetchData();
+            const eventCountry = payload && typeof payload === 'object' && 'country_code' in payload
+                ? String((payload as { country_code?: string }).country_code || '').toUpperCase()
+                : '';
+            if (eventCountry && eventCountry !== activeCountry.toUpperCase()) return;
+            logger.debug('Procurement', `Live PO update received (${event})`);
+            queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
+            queryClient.invalidateQueries({ queryKey: ['procurement_metrics'] });
         });
 
         return () => {
             sub.unsubscribe();
         };
-    }, [fetchData]);
+    }, [activeCountry, queryClient]);
 
     const handleCreatePOOpen = (product?: Product, supplierId?: string) => {
         setEditingPO(null);
         setResumingDraft(null);
         setInitialProduct(product || null);
-        setInitialSupplierId(supplierId || product?.preferredSupplierId || (product as any)?.supplier_id || undefined);
+        setInitialSupplierId(supplierId || product?.preferredSupplierId || (product as (Product & { supplier_id?: string }) | undefined)?.supplier_id || undefined);
         setIsCreatePOOpen(true);
     };
 
@@ -205,7 +226,6 @@ export default function Procurement() {
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                    {/* Maker-Checker Sign-off Hub Badge */}
                     {(() => {
                         const isApproverRole = Boolean(user?.role && ['country_commercial_director', 'regional_procurement_manager', 'regional_operations_manager', 'country_managing_director', 'group_ceo'].includes(user.role));
                         if (pendingSignOffsCount === 0) return null;
@@ -247,7 +267,6 @@ export default function Procurement() {
                 </div>
             </div>
 
-            {/* Adaptive Regional Territory Lens */}
             <RegionalScopeBanner
                 moduleName="Procurement"
                 guardrailBadge={
@@ -257,7 +276,6 @@ export default function Procurement() {
                 }
             />
 
-            {/* Navigation Tabs */}
             <div role="group" aria-label="Procurement sections" className="ui-segmented no-scrollbar w-full sm:w-fit touch-manipulation">
                 {([
                     'overview', 'orders', 'suppliers',
@@ -285,7 +303,6 @@ export default function Procurement() {
                 })}
             </div>
 
-            {/* Content Area */}
             <div className="min-h-[600px]">
                 {loading && <div className="flex justify-center p-12"><RefreshCw className="animate-spin text-[var(--theme-accent)]" /></div>}
 
@@ -302,7 +319,7 @@ export default function Procurement() {
                 {!loading && activeTab === 'orders' && (
                     <PurchaseOrdersList
                         orders={orders}
-                        loading={loading}
+                        loading={ordersQuery.isFetching}
                         totalCount={totalCount}
                         currentPage={currentPage}
                         onPageChange={setCurrentPage}
@@ -321,7 +338,7 @@ export default function Procurement() {
                         onResumeDraft={handleResumeDraft}
                         onDeleteDraft={handleDeletePausedDraft}
                         onEdit={handleEditPO}
-                        onRefresh={fetchData}
+                        onRefresh={refreshActiveData}
                     />
                 )}
 
@@ -333,16 +350,16 @@ export default function Procurement() {
                         onPageChange={setSupplierPage}
                         onAddSupplier={async supplier => {
                             await createSupplier.mutateAsync(supplier);
-                            await fetchData();
+                            queryClient.invalidateQueries({ queryKey: ['procurement_suppliers'] });
                         }}
                         onVerifySupplier={async supplier => {
                             if (!user?.id) throw new Error('Employee identity is required');
                             await verifySupplier.mutateAsync({ id: supplier.id });
-                            await fetchData();
+                            queryClient.invalidateQueries({ queryKey: ['procurement_suppliers'] });
                         }}
                         onVerifySupplierSettlement={async (supplier, details) => {
                             await verifySupplierSettlement.mutateAsync({ id: supplier.id, ...details });
-                            await fetchData();
+                            queryClient.invalidateQueries({ queryKey: ['procurement_suppliers'] });
                         }}
                         canVerify={Boolean(user?.role && ['group_ceo', 'country_managing_director', 'country_commercial_director', 'regional_procurement_manager'].includes(user.role))}
                         canVerifySettlement={Boolean(user?.role && ['group_ceo', 'group_cfo', 'cfo', 'country_managing_director', 'country_finance_director', 'country_compliance_manager', 'regional_finance_manager', 'regional_compliance_manager'].includes(user.role))}
@@ -375,7 +392,6 @@ export default function Procurement() {
                 )}
             </div>
 
-            {/* Create/Edit PO Modal */}
             <CreatePOModal
                 isOpen={isCreatePOOpen}
                 onClose={() => {
@@ -388,7 +404,7 @@ export default function Procurement() {
                 initialProduct={initialProduct}
                 resumingDraft={resumingDraft}
                 onSuccess={() => {
-                    fetchData();
+                    refreshActiveData();
                     setIsCreatePOOpen(false);
                     setInitialProduct(null);
                     setResumingDraft(null);

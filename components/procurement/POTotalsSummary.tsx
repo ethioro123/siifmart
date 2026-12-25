@@ -134,12 +134,12 @@ export const POTotalsSummary: React.FC<POTotalsSummaryProps> = ({
                 {taxRate > 0 && (
                     <div className="flex justify-between items-center">
                         <span className="text-xs font-bold text-[var(--theme-text-secondary)] flex items-center gap-1.5">
-                            <Percent size={13} className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]" /> Regulatory Tax
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-semibold">
-                                {currencySymbol === 'KSh' ? 'KRA' : 'ERCA'} {taxRate}%
+                            <Percent size={13} className="text-[var(--theme-status-warning-text)]" /> Regulatory Tax
+                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] font-semibold">
+                                {(currencySymbol === 'KSh' || currencySymbol === 'KES') ? 'KRA' : 'ERCA'} {taxRate}%
                             </span>
                         </span>
-                        <span className="text-xs font-bold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-mono tabular-nums">
+                        <span className="text-xs font-bold text-[var(--theme-status-warning-text)] font-mono tabular-nums">
                             + {formatCompactNumber(poTax, { currency: currencySymbol })}
                         </span>
                     </div>

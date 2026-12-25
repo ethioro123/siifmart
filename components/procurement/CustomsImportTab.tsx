@@ -1,9 +1,14 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Anchor, CheckCircle2, Clock, Plus, Ship, ShieldCheck, Check } from 'lucide-react';
-import { procurementGovernanceService } from '../../services/procurement-governance.service';
+import React, { useState, useEffect } from 'react';
+import { Anchor, Clock, Plus, Ship, ShieldCheck, Check } from 'lucide-react';
+import {
+  useCustomsDeclarations,
+  useCreateCustomsDeclaration,
+  useAuthorizeCustomsRelease,
+} from '../../hooks/useProcurementGovernance';
 import type { CustomsDeclaration } from '../../types/procurement-zero-trust';
 import { useStore } from '../../contexts/CentralStore';
 import { formatDateTime } from '../../utils/formatting';
+import { getCountryProfile } from '../../utils/localization';
 
 interface CustomsImportTabProps {
   countryCode: string;
@@ -13,11 +18,15 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
   const { user, showToast } = useStore();
   const isManager = Boolean(user?.role && ['country_commercial_director', 'country_supply_chain_director', 'regional_operations_manager', 'country_operations_director', 'country_managing_director', 'group_ceo'].includes(user.role));
 
-  const [declarations, setDeclarations] = useState<CustomsDeclaration[]>([]);
-  const [clearedDeclarationIds, setClearedDeclarationIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [showAddModal, setShowAddModal] = useState(false);
+  const declarationsQuery = useCustomsDeclarations(countryCode);
+  const createDeclaration = useCreateCustomsDeclaration(countryCode);
+  const authorizeRelease = useAuthorizeCustomsRelease(countryCode);
 
+  const declarations = declarationsQuery.data ?? [];
+  const loading = declarationsQuery.isLoading;
+  const queryError = declarationsQuery.error instanceof Error ? declarationsQuery.error.message : declarationsQuery.isError ? 'Failed to load customs entries.' : '';
+
+  const [showAddModal, setShowAddModal] = useState(false);
   const [declNum, setDeclNum] = useState('');
   const [port, setPort] = useState(countryCode === 'ET' ? 'Port of Djibouti' : 'Port of Mombasa');
   const [carrier, setCarrier] = useState('');
@@ -26,29 +35,17 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
   const [agent, setAgent] = useState('');
   const [duty, setDuty] = useState(0);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await procurementGovernanceService.getCustomsDeclarations(countryCode);
-      setDeclarations(data);
-    } catch {
-      // Graceful load
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    setPort(countryCode === 'ET' ? 'Port of Djibouti' : 'Port of Mombasa');
   }, [countryCode]);
 
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
   const handleCreate = async () => {
-    if (!declNum || !declNum.trim()) {
+    if (!declNum.trim()) {
       showToast('Declaration number is required', 'error');
       return;
     }
     try {
-      await procurementGovernanceService.createCustomsDeclaration({
+      await createDeclaration.mutateAsync({
         declarationNumber: declNum.trim(),
         countryCode,
         portOfEntry: port,
@@ -59,36 +56,38 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
         clearingAgent: agent,
         customsStatus: 'Submitted',
         dutyAmount: Number(duty) || 0,
-        currency: countryCode === 'ET' ? 'ETB' : 'KSh',
+        currency: getCountryProfile(countryCode).currency,
         specialistId: user?.id || 'CIS-01',
         specialistName: user?.name || 'Customs Import Specialist'
       });
       showToast('Customs declaration registered successfully', 'success');
       setShowAddModal(false);
       setDeclNum('');
-      loadData();
-    } catch (e: any) {
-      showToast(e.message || 'Failed to register declaration', 'error');
+      setCarrier('');
+      setBl('');
+      setLc('');
+      setAgent('');
+      setDuty(0);
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : 'Failed to register declaration', 'error');
     }
   };
 
   const handleAuthorizeRelease = async (declaration: CustomsDeclaration) => {
     try {
-      await procurementGovernanceService.authorizeCustomsRelease({
+      await authorizeRelease.mutateAsync({
         declarationId: declaration.id,
         clearedBy: user?.name || user?.email || 'Authorized Manager',
         clearedByRole: user?.role || 'country_commercial_director'
       });
       showToast(`Customs clearance for declaration ${declaration.declarationNumber} authorized and released.`, 'success');
-      loadData();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to authorize release', 'error');
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to authorize release', 'error');
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Header Container */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-sm">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-primary)] shrink-0">
@@ -100,12 +99,12 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
                 Cross-Border Freight & Customs Clearance ({countryCode})
               </h2>
               {isManager ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold">
                   <ShieldCheck size={12} />
                   <span>Checker • Release Sign-Off</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--theme-status-info-bg)] text-[var(--theme-accent)] dark:text-[var(--theme-accent)] border border-[var(--theme-border-focus)]/20 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--theme-status-info-bg)] text-[var(--theme-accent)] border border-[var(--theme-border-focus)]/20 text-[11px] font-semibold">
                   <Clock size={12} />
                   <span>Maker • Customs Specialist</span>
                 </span>
@@ -117,12 +116,19 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
           </div>
         </div>
         <button
+          type="button"
           onClick={() => setShowAddModal(true)}
           className="w-full sm:w-auto h-11 px-5 rounded-full bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold text-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer shrink-0"
         >
           <Plus size={16} strokeWidth={2} /> New Customs Entry
         </button>
       </div>
+
+      {queryError && (
+        <div role="alert" className="rounded-2xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] p-3 text-xs font-medium text-[var(--theme-status-danger-text)]">
+          {queryError}
+        </div>
+      )}
 
       {loading ? (
         <div className="p-16 text-center text-xs font-medium text-[var(--theme-text-secondary)] rounded-2xl sm:rounded-3xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)]">
@@ -144,8 +150,8 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
                       <span className="font-mono font-bold text-sm text-[var(--theme-text-primary)]">{d.declarationNumber}</span>
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                         isCleared
-                          ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
-                          : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
+                          ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
+                          : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
                       }`}>
                         {isCleared ? 'Cleared & Released' : d.customsStatus}
                       </span>
@@ -185,7 +191,7 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
                       Filed by {d.specialistName || 'Customs Specialist'} on {formatDateTime(d.createdAt)}
                     </p>
                     {d.clearedAt && d.clearedBy && (
-                      <p className="text-[10px] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-mono font-semibold">
+                      <p className="text-[10px] text-[var(--theme-status-success-text)] font-mono font-semibold">
                         Released by {d.clearedBy} on {formatDateTime(d.clearedAt)}
                       </p>
                     )}
@@ -193,8 +199,9 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
                   {isManager && !isCleared && (
                     <button
                       type="button"
-                      onClick={() => handleAuthorizeRelease(d)}
-                      className="w-full sm:w-auto h-9 px-3.5 rounded-full bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] text-[var(--theme-text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1 active:scale-[0.98] cursor-pointer shadow-sm shrink-0 touch-manipulation"
+                      disabled={authorizeRelease.isPending}
+                      onClick={() => void handleAuthorizeRelease(d)}
+                      className="w-full sm:w-auto h-9 px-3.5 rounded-full bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] text-[var(--theme-text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1 active:scale-[0.98] cursor-pointer shadow-sm shrink-0 touch-manipulation disabled:opacity-50"
                     >
                       <Check size={13} /> Authorize Release
                     </button>
@@ -281,16 +288,19 @@ export const CustomsImportTab: React.FC<CustomsImportTabProps> = ({ countryCode 
             </div>
             <div className="flex gap-3 pt-2">
               <button
+                type="button"
                 onClick={() => setShowAddModal(false)}
                 className="flex-1 h-11 rounded-full border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)]/40 text-xs font-semibold text-[var(--theme-text-secondary)] active:scale-[0.98] transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
-                onClick={handleCreate}
-                className="flex-1 h-11 rounded-full bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-xs font-semibold active:scale-[0.98] transition-all shadow-sm cursor-pointer"
+                type="button"
+                disabled={createDeclaration.isPending}
+                onClick={() => void handleCreate()}
+                className="flex-1 h-11 rounded-full bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-xs font-semibold active:scale-[0.98] transition-all shadow-sm cursor-pointer disabled:opacity-50"
               >
-                Submit Declaration
+                {createDeclaration.isPending ? 'Submitting...' : 'Submit Declaration'}
               </button>
             </div>
           </div>

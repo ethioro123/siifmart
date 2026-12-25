@@ -1,7 +1,14 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Award, FileText, Users, Plus, Star, ShieldCheck, Clock, Check } from 'lucide-react';
-import { procurementGovernanceService } from '../../services/procurement-governance.service';
-import type { VendorScorecard, VendorContract, FarmerProgram } from '../../types/procurement-zero-trust';
+import React, { useState } from 'react';
+import { Award, Users, Plus, Star, ShieldCheck, Clock, Check } from 'lucide-react';
+import {
+  useVendorScorecards,
+  useVendorContracts,
+  useFarmerPrograms,
+  useCreateVendorScorecard,
+  useAuthorizeVendorContract,
+} from '../../hooks/useProcurementGovernance';
+import type { Supplier } from '../../types';
+import type { VendorContract } from '../../types/procurement-zero-trust';
 import { useStore } from '../../contexts/CentralStore';
 import { formatDateTime } from '../../utils/formatting';
 import { AddVendorContractModal } from './AddVendorContractModal';
@@ -9,7 +16,7 @@ import { AddFarmerProgramModal } from './AddFarmerProgramModal';
 
 interface VendorRelationsTabProps {
   countryCode: string;
-  suppliers: any[];
+  suppliers: Supplier[];
 }
 
 export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryCode, suppliers }) => {
@@ -17,11 +24,6 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
   const isManager = Boolean(user?.role && ['country_commercial_director', 'regional_operations_manager', 'country_operations_director', 'country_managing_director', 'group_ceo'].includes(user.role));
 
   const [subTab, setSubTab] = useState<'scorecards' | 'contracts' | 'farmers'>('scorecards');
-  const [scorecards, setScorecards] = useState<VendorScorecard[]>([]);
-  const [contracts, setContracts] = useState<VendorContract[]>([]);
-  const [farmers, setFarmers] = useState<FarmerProgram[]>([]);
-  const [loading, setLoading] = useState(false);
-
   const [showAddModal, setShowAddModal] = useState(false);
   const [showContractModal, setShowContractModal] = useState(false);
   const [showFarmerModal, setShowFarmerModal] = useState(false);
@@ -32,29 +34,18 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
   const [pricingScore, setPricingScore] = useState(92);
   const [notes, setNotes] = useState('');
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (subTab === 'scorecards') {
-        const data = await procurementGovernanceService.getScorecards(countryCode);
-        setScorecards(data);
-      } else if (subTab === 'contracts') {
-        const data = await procurementGovernanceService.getContracts(countryCode);
-        setContracts(data);
-      } else if (subTab === 'farmers') {
-        const data = await procurementGovernanceService.getFarmerPrograms(countryCode);
-        setFarmers(data);
-      }
-    } catch {
-      // Graceful load
-    } finally {
-      setLoading(false);
-    }
-  }, [countryCode, subTab]);
+  const scorecardsQuery = useVendorScorecards(countryCode, subTab === 'scorecards');
+  const contractsQuery = useVendorContracts(countryCode, subTab === 'contracts');
+  const farmersQuery = useFarmerPrograms(countryCode, subTab === 'farmers');
+  const createScorecard = useCreateVendorScorecard(countryCode);
+  const authorizeContract = useAuthorizeVendorContract(countryCode);
 
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+  const scorecards = scorecardsQuery.data ?? [];
+  const contracts = contractsQuery.data ?? [];
+  const farmers = farmersQuery.data ?? [];
+  const activeQuery = subTab === 'scorecards' ? scorecardsQuery : subTab === 'contracts' ? contractsQuery : farmersQuery;
+  const loading = activeQuery.isLoading;
+  const queryError = activeQuery.error instanceof Error ? activeQuery.error.message : activeQuery.isError ? 'Failed to load vendor records.' : '';
 
   const handleCreateScorecard = async () => {
     if (!selectedSupplierId) {
@@ -63,7 +54,7 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
     }
     const overall = (Number(qualityScore) + Number(deliveryScore) + Number(pricingScore)) / 3;
     try {
-      await procurementGovernanceService.createScorecard({
+      await createScorecard.mutateAsync({
         supplierId: selectedSupplierId,
         countryCode,
         evaluationPeriod: period,
@@ -79,29 +70,26 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
       });
       showToast('Vendor scorecard recorded successfully', 'success');
       setShowAddModal(false);
-      loadData();
-    } catch (e: any) {
-      showToast(e.message || 'Failed to save scorecard', 'error');
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : 'Failed to save scorecard', 'error');
     }
   };
 
   const handleAuthorizeContract = async (contract: VendorContract) => {
     try {
-      await procurementGovernanceService.authorizeContract({
+      await authorizeContract.mutateAsync({
         contractId: contract.id,
         signedOffBy: user?.name || user?.email || 'Authorized Manager',
         signedOffRole: user?.role || 'country_commercial_director'
       });
       showToast(`Master agreement ${contract.contractNumber} authorized and signed off.`, 'success');
-      loadData();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to authorize contract', 'error');
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to authorize contract', 'error');
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Top Header Card */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] shadow-sm">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-text-primary)] shrink-0">
@@ -113,12 +101,12 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
                 Vendor Relations & Governance ({countryCode})
               </h2>
               {isManager ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)] text-[11px] font-semibold">
                   <ShieldCheck size={12} />
                   <span>Checker • Agreement Sign-Off</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--theme-status-info-bg)] text-[var(--theme-accent)] dark:text-[var(--theme-accent)] border border-[var(--theme-border-focus)]/20 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--theme-status-info-bg)] text-[var(--theme-accent)] border border-[var(--theme-border-focus)]/20 text-[11px] font-semibold">
                   <Clock size={12} />
                   <span>Maker • Vendor Sourcing</span>
                 </span>
@@ -131,11 +119,11 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
-          {/* Segmented Sub-tab pill selector */}
           <div className="flex items-center overflow-x-auto no-scrollbar bg-[var(--theme-bg-subtle)] p-1 rounded-full border border-[var(--theme-border)] w-full sm:w-auto">
             {(['scorecards', 'contracts', 'farmers'] as const).map(tab => (
               <button
                 key={tab}
+                type="button"
                 onClick={() => setSubTab(tab)}
                 className={`flex-1 sm:flex-initial text-center px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap min-h-[36px] transition-all cursor-pointer ${
                   subTab === tab
@@ -150,6 +138,7 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
 
           {subTab === 'scorecards' && (
             <button
+              type="button"
               onClick={() => setShowAddModal(true)}
               className="w-full sm:w-auto h-11 px-4 rounded-full bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold text-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer shrink-0"
             >
@@ -159,6 +148,7 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
 
           {subTab === 'contracts' && (
             <button
+              type="button"
               onClick={() => setShowContractModal(true)}
               className="w-full sm:w-auto h-11 px-4 rounded-full bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold text-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer shrink-0"
             >
@@ -168,6 +158,7 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
 
           {subTab === 'farmers' && (
             <button
+              type="button"
               onClick={() => setShowFarmerModal(true)}
               className="w-full sm:w-auto h-11 px-4 rounded-full bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold text-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer shrink-0"
             >
@@ -176,6 +167,12 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
           )}
         </div>
       </div>
+
+      {queryError && (
+        <div role="alert" className="rounded-2xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] p-3 text-xs font-medium text-[var(--theme-status-danger-text)]">
+          {queryError}
+        </div>
+      )}
 
       {loading ? (
         <div className="p-16 text-center text-xs font-medium text-[var(--theme-text-secondary)] rounded-3xl bg-[var(--theme-bg-panel)] border border-[var(--theme-border)]">
@@ -197,7 +194,7 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
                       <h3 className="font-bold text-[var(--theme-text-primary)] text-base tracking-tight">{sup?.name || 'Verified Vendor'}</h3>
                       <p className="text-[11px] font-mono text-[var(--theme-text-secondary)] mt-0.5">Period: {sc.evaluationPeriod}</p>
                     </div>
-                    <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] text-xs font-bold font-mono tabular-nums shrink-0">
+                    <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] text-xs font-bold font-mono tabular-nums shrink-0">
                       <Star size={11} fill="currentColor" /> {sc.overallScore}%
                     </div>
                   </div>
@@ -253,14 +250,14 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
                       <div className="text-left sm:text-right">
                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                           c.status === 'Active'
-                            ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
-                            : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
+                            ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]'
+                            : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
                         }`}>
                           {c.status}
                         </span>
                         <p className="text-[11px] text-[var(--theme-text-secondary)] font-mono font-medium mt-1">Expires: {c.endDate}</p>
                         {c.signedOffBy && c.signedOffAt && (
-                          <p className="text-[10px] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-mono font-medium">
+                          <p className="text-[10px] text-[var(--theme-status-success-text)] font-mono font-medium">
                             Authorized by {c.signedOffBy}
                           </p>
                         )}
@@ -268,8 +265,9 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
                       {isManager && c.status !== 'Active' && (
                         <button
                           type="button"
-                          onClick={() => handleAuthorizeContract(c)}
-                          className="min-h-[38px] px-3.5 rounded-full bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] text-[var(--theme-text-primary)] font-semibold text-xs transition-all flex items-center gap-1 active:scale-[0.98] cursor-pointer shrink-0 shadow-sm touch-manipulation"
+                          disabled={authorizeContract.isPending}
+                          onClick={() => void handleAuthorizeContract(c)}
+                          className="min-h-[38px] px-3.5 rounded-full bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] text-[var(--theme-text-primary)] font-semibold text-xs transition-all flex items-center gap-1 active:scale-[0.98] cursor-pointer shrink-0 shadow-sm touch-manipulation disabled:opacity-50"
                         >
                           <Check size={13} /> Sign Off
                         </button>
@@ -302,7 +300,7 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
                 <div key={f.id} className="p-5 rounded-2xl bg-[var(--theme-bg-subtle)]/60 border border-[var(--theme-border)] space-y-2">
                   <div className="flex justify-between items-center">
                     <h4 className="font-bold text-sm text-[var(--theme-text-primary)]">{f.cooperativeName}</h4>
-                    <span className="text-[10px] px-2.5 py-0.5 rounded-full font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full font-semibold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                       Fair Trade
                     </span>
                   </div>
@@ -315,7 +313,6 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
         </div>
       )}
 
-      {/* Add Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
           <div className="bg-[var(--theme-bg-panel)] border border-[var(--theme-border)] p-4 sm:p-6 rounded-2xl sm:rounded-3xl max-w-md w-full space-y-4 sm:space-y-5 shadow-2xl max-h-[92dvh] overflow-y-auto">
@@ -385,36 +382,35 @@ export const VendorRelationsTab: React.FC<VendorRelationsTabProps> = ({ countryC
             </div>
             <div className="flex gap-3 pt-2">
               <button
+                type="button"
                 onClick={() => setShowAddModal(false)}
                 className="flex-1 h-11 rounded-full border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)]/40 text-xs font-semibold text-[var(--theme-text-secondary)] active:scale-[0.98] transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
-                onClick={handleCreateScorecard}
-                className="flex-1 h-11 rounded-full bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-xs font-semibold active:scale-[0.98] transition-all shadow-sm cursor-pointer"
+                type="button"
+                disabled={createScorecard.isPending}
+                onClick={() => void handleCreateScorecard()}
+                className="flex-1 h-11 rounded-full bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-xs font-semibold active:scale-[0.98] transition-all shadow-sm cursor-pointer disabled:opacity-50"
               >
-                Save Scorecard
+                {createScorecard.isPending ? 'Saving...' : 'Save Scorecard'}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* New Master Contract Modal */}
       <AddVendorContractModal
         isOpen={showContractModal}
         onClose={() => setShowContractModal(false)}
-        onSuccess={loadData}
         countryCode={countryCode}
         suppliers={suppliers}
       />
 
-      {/* New Farmer Cooperative Program Modal */}
       <AddFarmerProgramModal
         isOpen={showFarmerModal}
         onClose={() => setShowFarmerModal(false)}
-        onSuccess={loadData}
         countryCode={countryCode}
       />
     </div>

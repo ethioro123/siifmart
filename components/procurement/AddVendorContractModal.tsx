@@ -1,24 +1,24 @@
 import React, { useState } from 'react';
 import { FileText, X } from 'lucide-react';
-import { procurementGovernanceService } from '../../services/procurement-governance.service';
+import { useCreateVendorContract } from '../../hooks/useProcurementGovernance';
+import type { Supplier } from '../../types';
 import { useStore } from '../../contexts/CentralStore';
 
 interface AddVendorContractModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
   countryCode: string;
-  suppliers: any[];
+  suppliers: Supplier[];
 }
 
 export const AddVendorContractModal: React.FC<AddVendorContractModalProps> = ({
   isOpen,
   onClose,
-  onSuccess,
   countryCode,
   suppliers
 }) => {
   const { user, showToast } = useStore();
+  const createContract = useCreateVendorContract(countryCode);
   const [supplierId, setSupplierId] = useState('');
   const [contractNumber, setContractNumber] = useState(`CTR-${Date.now().toString().slice(-6)}`);
   const [title, setTitle] = useState('');
@@ -48,7 +48,7 @@ export const AddVendorContractModal: React.FC<AddVendorContractModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      await procurementGovernanceService.createContract({
+      await createContract.mutateAsync({
         supplierId,
         countryCode,
         contractNumber: contractNumber.trim(),
@@ -65,10 +65,9 @@ export const AddVendorContractModal: React.FC<AddVendorContractModalProps> = ({
       });
 
       showToast(`Master agreement ${contractNumber} registered successfully`, 'success');
-      onSuccess();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to create vendor contract', 'error');
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to create vendor contract', 'error');
     } finally {
       setIsSubmitting(false);
     }

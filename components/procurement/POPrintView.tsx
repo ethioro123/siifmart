@@ -33,6 +33,13 @@ function getPrintIdentity(po: PurchaseOrder, sites: Site[], settings?: Partial<S
     return { site, currency, logo, ...identity };
 }
 
+export function calculatePOSubtotal(po: PurchaseOrder): number {
+    if (po.lineItems && po.lineItems.length > 0) {
+        return po.lineItems.reduce((sum, item) => sum + Number(item.totalCost || 0), 0);
+    }
+    return Number(po.totalAmount || 0) - Number(po.taxAmount || 0) - Number(po.shippingCost || 0) + Number(po.discount || 0);
+}
+
 export function generatePOHTML(
     po: PurchaseOrder,
     sites: POPrintViewProps['sites'],
@@ -43,7 +50,7 @@ export function generatePOHTML(
     const { site, currency: currencySymbol, logo, heading, details } = getPrintIdentity(po, sites, settings);
     const siteName = site?.name || po.destination || 'SIIFMART Main HQ';
     const poDate = po.date || (po.created_at ? formatDateTime(po.created_at, { showTime: false }) : 'N/A');
-    const subtotal = po.totalAmount - ((po.taxAmount || 0) + (po.shippingCost || 0));
+    const subtotal = calculatePOSubtotal(po);
 
     const itemsRows = (po.lineItems || []).map((item, i) => {
         const sku = item.sku || allProducts?.find(p => p.id === item.productId)?.sku || allProducts?.find(p => p.name === item.productName)?.sku || '—';
@@ -175,6 +182,11 @@ export function generatePOHTML(
                     <td style="color: #6b7280; font-size: 10px; text-transform: uppercase; font-weight: 700;">Subtotal</td>
                     <td style="text-align: right; font-weight: 600;">${currencySymbol} ${subtotal.toLocaleString()}</td>
                 </tr>
+                ${po.discount && po.discount > 0 ? `
+                <tr>
+                    <td style="color: #6b7280; font-size: 10px; text-transform: uppercase; font-weight: 700;">Discount</td>
+                    <td style="text-align: right; font-weight: 600;">- ${currencySymbol} ${po.discount.toLocaleString()}</td>
+                </tr>` : ''}
                 ${po.shippingCost && po.shippingCost > 0 ? `
                 <tr>
                     <td style="color: #6b7280; font-size: 10px; text-transform: uppercase; font-weight: 700;">Shipping</td>
@@ -315,8 +327,14 @@ export const POPrintView: React.FC<POPrintViewProps> = ({ po, sites, user, allPr
                         <tbody>
                             <tr className="border-b border-gray-100">
                                 <td className="py-1.5 text-gray-500 font-bold uppercase text-[10px] tracking-wider">Subtotal</td>
-                                <td className="py-1.5 text-right font-semibold text-gray-800">{currencySymbol} {(po.totalAmount - (po.taxAmount || 0)).toLocaleString()}</td>
+                                <td className="py-1.5 text-right font-semibold text-gray-800">{currencySymbol} {calculatePOSubtotal(po).toLocaleString()}</td>
                             </tr>
+                            {po.discount && po.discount > 0 ? (
+                                <tr className="border-b border-gray-100">
+                                    <td className="py-1.5 text-gray-500 font-bold uppercase text-[10px] tracking-wider">Discount</td>
+                                    <td className="py-1.5 text-right font-semibold text-gray-800">- {currencySymbol} {po.discount.toLocaleString()}</td>
+                                </tr>
+                            ) : null}
                             {po.shippingCost && po.shippingCost > 0 ? (
                                 <tr className="border-b border-gray-100">
                                     <td className="py-1.5 text-gray-500 font-bold uppercase text-[10px] tracking-wider">Shipping</td>

@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { purchaseOrdersService } from '../services/purchase-orders.service';
+import { suppliersService } from '../services/suppliers.service';
 import { systemLogsService } from '../services/system-logs.service';
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
-import { supabase } from '../lib/supabase';
 import { logger } from '../utils/logger';
 import { isProcurementReceivingSite } from '../utils/procurementDestination';
 import { formatPONumber } from '../utils/jobIdFormatter';
-import type { PurchaseOrder } from '../types';
+import type { POItem, PurchaseOrder } from '../types';
+import type { POApprovalReasonCode, PORejectionReasonCode } from '../types/procurement-zero-trust';
 
 interface PurchaseOrderQueryParams {
   countryCode?: string;
@@ -18,6 +19,41 @@ interface PurchaseOrderQueryParams {
   sort?: string;
   page?: number;
   limit?: number;
+  enabled?: boolean;
+}
+
+export interface ProcurementMetricsQueryParams {
+  startDate?: string;
+  endDate?: string;
+  countryCode: string;
+  enabled?: boolean;
+}
+
+export interface ProcurementSuppliersQueryParams {
+  countryCode: string;
+  page: number;
+  limit?: number;
+  enabled?: boolean;
+}
+
+export function mapPoSortToQuery(sort?: string): { sortBy: string; sortDir: 'asc' | 'desc' } {
+  switch (sort) {
+    case 'dateAsc':
+      return { sortBy: 'created_at', sortDir: 'asc' };
+    case 'amountDesc':
+      return { sortBy: 'total_amount', sortDir: 'desc' };
+    case 'amountAsc':
+      return { sortBy: 'total_amount', sortDir: 'asc' };
+    case 'priority':
+      return { sortBy: 'priority', sortDir: 'asc' };
+    case 'dateDesc':
+    default:
+      return { sortBy: 'created_at', sortDir: 'desc' };
+  }
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 export function usePurchaseOrdersQuery(params: PurchaseOrderQueryParams) {
@@ -27,20 +63,49 @@ export function usePurchaseOrdersQuery(params: PurchaseOrderQueryParams) {
   const limit = params.limit || 20;
   const page = params.page || 1;
   const offset = (page - 1) * limit;
+  const { sortBy, sortDir } = mapPoSortToQuery(params.sort);
 
   return useQuery({
-    queryKey: ['purchase_orders', country, siteIds ? siteIds.join(',') : '', params.status, params.supplierId, params.search, params.sort, page, limit],
+    queryKey: ['purchase_orders', country, siteIds ? siteIds.join(',') : '', params.status, params.supplierId, params.search, sortBy, sortDir, page, limit],
     queryFn: async () => {
       const filters = {
-        status: params.status !== 'All' ? params.status : undefined,
-        supplierId: params.supplierId !== 'All' ? params.supplierId : undefined,
+        status: params.status && params.status !== 'All' ? params.status : undefined,
+        supplierId: params.supplierId && params.supplierId !== 'All' ? params.supplierId : undefined,
         search: params.search,
+        sortBy,
+        sortDir,
         countryCode: country,
         siteIds,
         isRequest: false
       };
       return await purchaseOrdersService.getAll(undefined, limit, offset, filters);
     },
+    enabled: params.enabled ?? true,
+    staleTime: 30 * 1000,
+  });
+}
+
+export function useProcurementMetricsQuery(params: ProcurementMetricsQueryParams) {
+  return useQuery({
+    queryKey: ['procurement_metrics', params.countryCode, params.startDate, params.endDate],
+    queryFn: () => purchaseOrdersService.getMetrics(undefined, {
+      startDate: params.startDate,
+      endDate: params.endDate,
+      countryCode: params.countryCode,
+    }),
+    enabled: (params.enabled ?? true) && Boolean(params.countryCode),
+    staleTime: 30 * 1000,
+  });
+}
+
+export function useProcurementSuppliersQuery(params: ProcurementSuppliersQueryParams) {
+  const limit = params.limit || 20;
+  const offset = (Math.max(1, params.page) - 1) * limit;
+
+  return useQuery({
+    queryKey: ['procurement_suppliers', params.countryCode, params.page, limit],
+    queryFn: () => suppliersService.getAll(limit, offset, params.countryCode),
+    enabled: (params.enabled ?? true) && Boolean(params.countryCode),
     staleTime: 30 * 1000,
   });
 }
@@ -50,10 +115,15 @@ export function usePurchaseOrderMutations() {
   const { user, showToast } = useStore();
   const { logSystemEvent, sites } = useData();
 
+  const invalidatePoQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
+    queryClient.invalidateQueries({ queryKey: ['procurement_metrics'] });
+  };
+
   const approvePOMutation = useMutation({
     mutationFn: async (po: PurchaseOrder) => {
       if (!user?.id || !user.role) throw new Error('Signed-in approver identity is required.');
-      const approvedBy = user?.name || user?.email || 'Authorized Executive';
+      const approvedBy = user.name || user.email || 'Authorized Executive';
 
       const updated = await purchaseOrdersService.approve({
         poId: po.id,
@@ -68,19 +138,95 @@ export function usePurchaseOrderMutations() {
       return updated;
     },
     onSuccess: (po) => {
-      queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
-      showToast(`PO ${formatPONumber(po)} Approved`, 'success');
+      invalidatePoQueries();
+      if (po) showToast(`PO ${formatPONumber(po)} Approved`, 'success');
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       logger.error('usePurchaseOrderMutations', 'Approve failed', error);
-      showToast(error.message || 'Failed to approve PO', 'error');
+      showToast(getErrorMessage(error, 'Failed to approve PO'), 'error');
+    }
+  });
+
+  const approveWithReasonMutation = useMutation({
+    mutationFn: async (params: {
+      po: PurchaseOrder;
+      reasonCode: POApprovalReasonCode;
+      notes?: string;
+      approverCountry?: string;
+    }) => {
+      if (!user?.id || !user.role) throw new Error('Signed-in approver identity is required.');
+      const approverName = user.name || 'Authorized Manager';
+      const updated = await purchaseOrdersService.approve({
+        poId: params.po.id,
+        approverId: user.id,
+        approverName,
+        approverRole: user.role,
+        reasonCode: params.reasonCode,
+        notes: params.notes || 'Approved via PO Inspector modal',
+        approverCountry: params.approverCountry
+      });
+      logSystemEvent('PO_APPROVED', `Approved PO ${formatPONumber(params.po)}`, approverName, 'Procurement');
+      return updated;
+    },
+    onSuccess: () => invalidatePoQueries(),
+    onError: (error: unknown) => {
+      logger.error('usePurchaseOrderMutations', 'Approve with reason failed', error);
+    }
+  });
+
+  const rejectPOMutation = useMutation({
+    mutationFn: async (params: {
+      po: PurchaseOrder;
+      reasonCode: PORejectionReasonCode;
+      notes?: string;
+    }) => {
+      if (!user?.id || !user.role) throw new Error('Signed-in rejector identity is required.');
+      const rejectorName = user.name || 'Authorized Manager';
+      const updated = await purchaseOrdersService.reject({
+        poId: params.po.id,
+        rejectorId: user.id,
+        rejectorName,
+        rejectorRole: user.role,
+        reasonCode: params.reasonCode,
+        notes: params.notes || 'Rejected via PO Inspector modal'
+      });
+      logSystemEvent('PO_REJECTED', `Rejected PO ${formatPONumber(params.po)}`, rejectorName, 'Procurement');
+      return updated;
+    },
+    onSuccess: () => invalidatePoQueries(),
+    onError: (error: unknown) => {
+      logger.error('usePurchaseOrderMutations', 'Reject failed', error);
+    }
+  });
+
+  const recommendCountryMdMutation = useMutation({
+    mutationFn: async (params: { po: PurchaseOrder; notes: string }) => {
+      const updated = await purchaseOrdersService.recommendCountryMd(params.po.id, params.notes);
+      logSystemEvent('PO_MD_RECOMMENDED', `Recommended PO ${formatPONumber(params.po)}`, user?.name || 'Country MD', 'Procurement');
+      return updated;
+    },
+    onSuccess: () => invalidatePoQueries(),
+    onError: (error: unknown) => {
+      logger.error('usePurchaseOrderMutations', 'Country MD recommendation failed', error);
+    }
+  });
+
+  const deletePOMutation = useMutation({
+    mutationFn: async (po: PurchaseOrder) => {
+      await purchaseOrdersService.delete(po.id);
+      logSystemEvent('PO_DELETED', `Deleted PO ${formatPONumber(po)}`, user?.name || 'Manager', 'Procurement');
+      return po;
+    },
+    onSuccess: () => invalidatePoQueries(),
+    onError: (error: unknown) => {
+      logger.error('usePurchaseOrderMutations', 'Delete failed', error);
     }
   });
 
   const bulkApproveMutation = useMutation({
     mutationFn: async (ordersToApprove: PurchaseOrder[]) => {
       if (!user?.id || !user.role) throw new Error('Signed-in approver identity is required.');
-      const approvedBy = user?.name || user?.email || 'HQ Bulk Action';
+      const approvedBy = user.name || user.email || 'HQ Bulk Action';
 
       const results = await Promise.allSettled(ordersToApprove.map(po =>
         purchaseOrdersService.approve({
@@ -96,7 +242,6 @@ export function usePurchaseOrderMutations() {
       const failedCount = ordersToApprove.length - approvedOrders.length;
       if (approvedOrders.length === 0) throw new Error('No purchase orders were approved.');
 
-      // Audit log
       try {
         await systemLogsService.create({
           action: 'PO_BULK_APPROVED',
@@ -112,14 +257,14 @@ export function usePurchaseOrderMutations() {
       return { approvedCount: approvedOrders.length, failedCount };
     },
     onSuccess: ({ approvedCount, failedCount }) => {
-      queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
+      invalidatePoQueries();
       showToast(failedCount > 0
         ? `Approved ${approvedCount} POs; ${failedCount} still need review.`
         : `Approved ${approvedCount} POs`, failedCount > 0 ? 'warning' : 'success');
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       logger.error('usePurchaseOrderMutations', 'Bulk approve failed', error);
-      showToast(error.message || 'Bulk approve failed', 'error');
+      showToast(getErrorMessage(error, 'Bulk approve failed'), 'error');
     }
   });
 
@@ -128,7 +273,6 @@ export function usePurchaseOrderMutations() {
       const cancelledBy = user?.name || 'Manager';
       const result = await purchaseOrdersService.cancel(po.id, reason || `Cancelled by ${cancelledBy}`);
 
-      // Write immutable audit log
       try {
         await systemLogsService.create({
           action: 'PO_CANCELLED',
@@ -144,18 +288,17 @@ export function usePurchaseOrderMutations() {
       return result;
     },
     onSuccess: (po) => {
-      queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
+      invalidatePoQueries();
       showToast(`PO ${formatPONumber(po)} Cancelled`, 'success');
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       logger.error('usePurchaseOrderMutations', 'Failed to cancel PO', error);
-      showToast(error.message || 'Failed to cancel PO', 'error');
+      showToast(getErrorMessage(error, 'Failed to cancel PO'), 'error');
     }
   });
 
   const createPOMutation = useMutation({
-    mutationFn: async ({ po, items }: { po: Omit<PurchaseOrder, 'created_at' | 'updated_at'>; items: any[] }) => {
-      // Zero-trust destination facility validation
+    mutationFn: async ({ po, items }: { po: Omit<PurchaseOrder, 'created_at' | 'updated_at'>; items: POItem[] }) => {
       const targetSite = sites.find(s => s.id === po.siteId);
       if (targetSite && !isProcurementReceivingSite(targetSite)) {
         throw new Error(`Procurement policy violation: Purchase orders can only be sent to an active Store, Warehouse or Distribution Center. Selected site "${targetSite.name}" is not an eligible receiving facility.`);
@@ -163,7 +306,6 @@ export function usePurchaseOrderMutations() {
 
       const created = await purchaseOrdersService.create(po, items);
 
-      // Audit log
       try {
         await systemLogsService.create({
           action: 'PO_CREATED',
@@ -179,12 +321,12 @@ export function usePurchaseOrderMutations() {
       return created;
     },
     onSuccess: (po) => {
-      queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
+      invalidatePoQueries();
       showToast(`PO ${formatPONumber(po)} Created Successfully`, 'success');
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       logger.error('usePurchaseOrderMutations', 'PO creation failed', error);
-      showToast(error.message || 'Failed to create PO', 'error');
+      showToast(getErrorMessage(error, 'Failed to create PO'), 'error');
     }
   });
 
@@ -214,17 +356,21 @@ export function usePurchaseOrderMutations() {
       return updated;
     },
     onSuccess: (po) => {
-      queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
+      invalidatePoQueries();
       showToast(`PO ${formatPONumber(po)} Updated Successfully`, 'success');
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       logger.error('usePurchaseOrderMutations', 'PO update failed', error);
-      showToast(error.message || 'Failed to update PO', 'error');
+      showToast(getErrorMessage(error, 'Failed to update PO'), 'error');
     }
   });
 
   return {
     approvePOMutation,
+    approveWithReasonMutation,
+    rejectPOMutation,
+    recommendCountryMdMutation,
+    deletePOMutation,
     bulkApproveMutation,
     cancelPOMutation,
     createPOMutation,

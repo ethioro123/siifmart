@@ -1,19 +1,20 @@
 import { POReceivingHandoff } from './POReceivingHandoff';
 import { useClearPOFinance } from '../../hooks/usePOFinanceReview';
+import { usePurchaseOrderMutations } from '../../hooks/usePurchaseOrderMutations';
 import React, { useState } from 'react';
 import Modal from '../../components/Modal';
-import { PurchaseOrder, Product } from '../../types';
+import { PurchaseOrder } from '../../types';
+import type { POApprovalReasonCode, PORejectionReasonCode } from '../../types/procurement-zero-trust';
 import { getCountryProfile } from '../../utils/localization';
 import { CheckCircle, Printer, Edit3, Trash2, Package, MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useStore } from '../../contexts/CentralStore';
-import { purchaseOrdersService } from '../../services/supabase.service';
 import { formatCompactNumber, formatDateTime } from '../../utils/formatting';
 import { formatPONumber } from '../../utils/jobIdFormatter';
 import { formatPOItemDescription, getPOItemPackagingSummary } from './utils';
 import { POItemExpandedDetails } from './POItemExpandedDetails';
 import { SmartProductAttributeStrip } from '../SmartProductAttributeStrip';
-import { POPrintView, generatePOHTML } from './POPrintView';
+import { POPrintView, generatePOHTML, calculatePOSubtotal } from './POPrintView';
 import { printHtmlContent } from '../../utils/printHelper';
 import { logger } from '../../utils/logger';
 import { POApprovalModal } from './POApprovalModal';
@@ -30,9 +31,11 @@ interface ViewPOModalProps {
 
 export const ViewPOModal: React.FC<ViewPOModalProps> = ({ isOpen, onClose, po, onEdit, onSuccess, reviewOnly = false }) => {
     const clearFinance = useClearPOFinance();
+    const { approveWithReasonMutation, rejectPOMutation, recommendCountryMdMutation, deletePOMutation } = usePurchaseOrderMutations();
     const { allProducts, sites, settings, regions = [] } = useData();
     const { user, showToast } = useStore();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
     const [expandedItems, setExpandedItems] = useState<Record<number, boolean>>({});
     const [approvalModal, setApprovalModal] = useState<{ isOpen: boolean; mode: 'approve' | 'reject' | 'finance' | 'recommend' }>({
         isOpen: false,
@@ -40,7 +43,7 @@ export const ViewPOModal: React.FC<ViewPOModalProps> = ({ isOpen, onClose, po, o
     });
 
     const site = po?.siteId ? sites.find(s => s.id === po.siteId) : undefined;
-    const currencySymbol = po?.currency || site?.currency || (site?.country === 'KE' ? 'KSh' : getCountryProfile(settings?.country || 'ET').currencySymbol);
+    const currencySymbol = po?.currency || site?.currency || getCountryProfile(po?.countryCode || po?.country_code || site?.country || settings?.country || 'ET').currencySymbol;
 
     const toggleItem = (index: number) => {
         setExpandedItems(prev => ({
@@ -55,7 +58,7 @@ export const ViewPOModal: React.FC<ViewPOModalProps> = ({ isOpen, onClose, po, o
         financeCleared, isCreator, canApprove, canClearFinance, canRecommendCountryMd, statusMessage } = getPoApprovalPolicy({
         po, role: user?.role, actorName: user?.name,
         actorRegionCode: user?.regionCode || user?.region_code,
-        actorCountryCode: user?.country || (user as any)?.country_code, regions, sites
+        actorCountryCode: user?.country || user?.country_code, regions, sites
     });
     const isCEO = user?.role === 'group_ceo';
     const isFinanceRole = user?.role === 'country_finance_director' || user?.role === 'regional_finance_manager';
@@ -78,57 +81,39 @@ export const ViewPOModal: React.FC<ViewPOModalProps> = ({ isOpen, onClose, po, o
         setIsSubmitting(true);
         try {
             if (approvalModal.mode === 'approve') {
-                if (!user?.id || !user.role) throw new Error('Signed-in approver identity is required.');
-                await purchaseOrdersService.approve({
-                    poId: po.id,
-                    approverId: user.id,
-                    approverName: user?.name || 'Authorized Manager',
-                    approverRole: user.role,
-                    reasonCode: reasonCode as any,
-                    notes: notes || 'Approved via PO Inspector modal',
-                    approverCountry: user?.country || (user as any)?.country_code
-                });
+                await approveWithReasonMutation.mutateAsync({ po, reasonCode: reasonCode as POApprovalReasonCode, notes, approverCountry: user?.country || user?.country_code });
                 showToast(`PO ${formatPONumber(po)} approved successfully`, 'success');
             } else if (approvalModal.mode === 'finance') {
                 await clearFinance.mutateAsync({ poId: po.id, reason: notes });
                 showToast(`Finance clearance recorded for PO ${formatPONumber(po)}`, 'success');
             } else if (approvalModal.mode === 'recommend') {
-                await purchaseOrdersService.recommendCountryMd(po.id, notes);
+                await recommendCountryMdMutation.mutateAsync({ po, notes });
                 showToast(`Country MD recommendation recorded for PO ${formatPONumber(po)}`, 'success');
             } else {
-                if (!user?.id || !user.role) throw new Error('Signed-in rejector identity is required.');
-                await purchaseOrdersService.reject({
-                    poId: po.id,
-                    rejectorId: user.id,
-                    rejectorName: user?.name || 'Authorized Manager',
-                    rejectorRole: user.role,
-                    reasonCode: reasonCode as any,
-                    notes: notes || 'Rejected via PO Inspector modal'
-                });
+                await rejectPOMutation.mutateAsync({ po, reasonCode: reasonCode as PORejectionReasonCode, notes });
                 showToast(`PO ${formatPONumber(po)} rejected`, 'info');
             }
             setApprovalModal({ isOpen: false, mode: 'approve' });
             onSuccess();
             onClose();
-        } catch (error: any) {
+        } catch (error: unknown) {
             logger.error('ViewPOModal', `Error during PO ${approvalModal.mode}:`, error);
-            showToast(error.message || `Failed to ${approvalModal.mode} PO`, 'error');
+            showToast(error instanceof Error ? error.message : `Failed to ${approvalModal.mode} PO`, 'error');
         } finally {
             setIsSubmitting(false);
         }
     };
 
     const handleDeletePO = async () => {
-        if (!window.confirm(`Are you sure you want to delete PO ${formatPONumber(po)}? This cannot be undone.`)) return;
-
         try {
-            await purchaseOrdersService.delete(po.id);
+            await deletePOMutation.mutateAsync(po);
             showToast(`PO ${formatPONumber(po)} cancelled successfully`, 'success');
+            setConfirmDeleteOpen(false);
             onSuccess();
             onClose();
-        } catch (error) {
+        } catch (error: unknown) {
             logger.error('ViewPOModal', 'Error deleting PO:', error);
-            showToast('Failed to delete PO', 'error');
+            showToast(error instanceof Error ? error.message : 'Failed to delete PO', 'error');
         }
     };
 
@@ -360,8 +345,14 @@ export const ViewPOModal: React.FC<ViewPOModalProps> = ({ isOpen, onClose, po, o
                     <div className="w-full md:w-80 space-y-4 text-sm">
                         <div className="flex justify-between items-end border-b border-[var(--theme-border-subtle)] pb-2">
                             <span className="uppercase tracking-wider text-[10px] font-semibold text-[var(--theme-text-secondary)]">Base Payload</span>
-                            <span className="font-mono text-[var(--theme-text-primary)] font-bold tabular-nums">{currencySymbol} {(po.totalAmount - ((po.taxAmount || 0) + (po.shippingCost || 0))).toLocaleString()}</span>
+                            <span className="font-mono text-[var(--theme-text-primary)] font-bold tabular-nums">{currencySymbol} {calculatePOSubtotal(po).toLocaleString()}</span>
                         </div>
+                        {po.discount && po.discount > 0 ? (
+                            <div className="flex justify-between items-end border-b border-[var(--theme-border-subtle)] pb-2">
+                                <span className="uppercase tracking-wider text-[10px] font-semibold text-[var(--theme-text-secondary)]">Discount</span>
+                                <span className="font-mono text-[var(--theme-text-secondary)] font-semibold tabular-nums">- {currencySymbol} {po.discount.toLocaleString()}</span>
+                            </div>
+                        ) : null}
                         {po.shippingCost && po.shippingCost > 0 ? (
                             <div className="flex justify-between items-end border-b border-[var(--theme-border-subtle)] pb-2">
                                 <span className="uppercase tracking-wider text-[10px] font-semibold text-[var(--theme-text-secondary)]">Logistics</span>
@@ -458,12 +449,21 @@ export const ViewPOModal: React.FC<ViewPOModalProps> = ({ isOpen, onClose, po, o
                         )}
                         {!reviewOnly && ((canFullDelete && po.status !== 'Received') ||
                           (!isFinanceRole && po.status === 'Draft' && (po.createdBy === user?.name || po.requestedBy === user?.name))) && (
-                            <button
-                                onClick={handleDeletePO}
-                                className="h-10 px-4 bg-[var(--theme-bg-subtle)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] rounded-full border border-[var(--theme-border)] border-[var(--theme-status-danger-border)] transition-all flex items-center justify-center gap-1.5 font-medium text-xs active:scale-[0.98]"
-                            >
-                                <Trash2 size={14} /> Delete
-                            </button>
+                            confirmDeleteOpen ? (
+                                <div className="flex items-center gap-2 rounded-full border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] px-3 py-1">
+                                    <span className="text-xs font-medium text-[var(--theme-status-danger-text)]">Delete {formatPONumber(po)}?</span>
+                                    <button type="button" onClick={() => void handleDeletePO()} disabled={deletePOMutation.isPending} className="h-8 rounded-full bg-[var(--theme-status-danger)] px-3 text-xs font-semibold text-white disabled:opacity-50">Confirm</button>
+                                    <button type="button" onClick={() => setConfirmDeleteOpen(false)} className="h-8 rounded-full border border-[var(--theme-border)] px-3 text-xs font-medium text-[var(--theme-text-primary)]">Cancel</button>
+                                </div>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteOpen(true)}
+                                    className="h-10 px-4 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] rounded-full border border-[var(--theme-status-danger-border)] transition-all flex items-center justify-center gap-1.5 font-medium text-xs active:scale-[0.98]"
+                                >
+                                    <Trash2 size={14} /> Delete
+                                </button>
+                            )
                         )}
 
                         <button
