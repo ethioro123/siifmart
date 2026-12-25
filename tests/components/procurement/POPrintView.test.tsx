@@ -68,7 +68,7 @@ describe('purchase order issuer', () => {
         );
         for (const output of [html, printView]) {
             expect(output).toContain('1,000');
-            expect(output).toContain('- KES 50');
+            expect(output).toContain('- KSh 50');
             expect(output).toContain('100');
             expect(output).toContain('130');
             expect(output).toContain('1,180');

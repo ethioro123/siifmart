@@ -36,6 +36,15 @@ vi.mock('../../../hooks/usePOFinanceReview', () => ({
     useClearPOFinance: () => ({ mutateAsync: vi.fn() })
 }));
 
+vi.mock('../../../hooks/usePurchaseOrderMutations', () => ({
+    usePurchaseOrderMutations: () => ({
+        approveWithReasonMutation: { mutateAsync: vi.fn(), isPending: false },
+        rejectPOMutation: { mutateAsync: vi.fn(), isPending: false },
+        recommendCountryMdMutation: { mutateAsync: vi.fn(), isPending: false },
+        deletePOMutation: { mutateAsync: vi.fn(), isPending: false },
+    })
+}));
+
 const samplePO: PurchaseOrder = {
     id: 'po-1',
     poNumber: 'AAA0001',
