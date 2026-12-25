@@ -1,5 +1,7 @@
 import type { Product } from '../../types';
 
+export const PRODUCT_SELECT_COLUMNS: string = 'id,site_id,name,sku,category,price,cost_price,sale_price,is_on_sale,stock,status,location,expiry_date,batch_number,shelf_position,competitor_price,sales_velocity,image,created_at,updated_at,barcode,barcode_type,brand,size,unit,pack_quantity,approval_status,barcodes,price_updated_at,old_price,product_id,custom_attributes,description,min_stock,max_stock,pos_received_at,pos_received_by';
+
 // Helper to map DB record to Product interface
 export function _mapProduct(data: any): Product {
     return {

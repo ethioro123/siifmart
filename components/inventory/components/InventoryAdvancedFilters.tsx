@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tag, DollarSign, Box, MapPin, Barcode, ShieldAlert, X, RotateCcw } from 'lucide-react';
-import { CURRENCY_SYMBOL } from '../../../constants';
+import { getCountryProfile } from '../../../utils/localization';
 
 export interface AdvancedFilterState {
     category: string;
@@ -43,7 +43,7 @@ export const InventoryAdvancedFilters: React.FC<InventoryAdvancedFiltersProps> =
     setFilters,
     onReset,
     activeCount,
-    currencySymbol = CURRENCY_SYMBOL
+    currencySymbol = getCountryProfile('ET').currencySymbol
 }) => {
     if (!isOpen) return null;
 

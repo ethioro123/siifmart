@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Product } from '../types';
+import type { Product } from '../types';
+import type { InventoryServerMetrics } from './useInventoryPageData';
 
 // Helper for ABC Analysis based on revenue / value contribution
 export const getABCClass = (product: Product, totalValue: number) => {
@@ -17,33 +18,19 @@ export function useInventoryOverviewData({
     totalInventoryValueCost,
     totalInventoryValueRetail
 }: {
-    serverMetrics: any;
+    serverMetrics: InventoryServerMetrics | null;
     filteredProducts: Product[];
     totalInventoryValueCost: number;
     totalInventoryValueRetail: number;
 }) {
-    // Dynamic Stock Turnover Rate (Annualized ratio)
-    const stockTurnoverRate = useMemo(() => {
+    // Factual server-derived stock turnover rate (never fabricate heuristic multipliers)
+    const stockTurnoverRate = useMemo((): number | null => {
         if (serverMetrics?.stock_turnover_rate !== undefined && serverMetrics?.stock_turnover_rate !== null) {
-            return Number(Number(serverMetrics.stock_turnover_rate).toFixed(1));
+            const parsed = Number(serverMetrics.stock_turnover_rate);
+            return Number.isFinite(parsed) ? Number(parsed.toFixed(1)) : null;
         }
-
-        if (!filteredProducts.length) return 0;
-
-        let weightedTurnover = 0;
-        let totalStock = 0;
-
-        filteredProducts.forEach(p => {
-            const stock = p.stock || 0;
-            if (stock <= 0) return;
-            totalStock += stock;
-            const velocityMultiplier = p.salesVelocity === 'High' ? 5.4 : p.salesVelocity === 'Medium' ? 2.8 : 0.9;
-            weightedTurnover += stock * velocityMultiplier;
-        });
-
-        if (totalStock <= 0) return 0;
-        return Number((weightedTurnover / totalStock).toFixed(1));
-    }, [serverMetrics, filteredProducts]);
+        return null;
+    }, [serverMetrics]);
 
     // Dynamic Dead Stock Value (> 90 days slow moving / low velocity stock)
     const deadStockValue = useMemo(() => {
@@ -52,16 +39,21 @@ export function useInventoryOverviewData({
         }
 
         return filteredProducts
-            .filter(p => (p.stock || 0) > 0 && (p.salesVelocity === 'Low' || p.status === 'out_of_stock'))
+            .filter(p => (p.stock || 0) > 0 && p.status !== 'out_of_stock' && p.salesVelocity === 'Low')
             .reduce((sum, p) => sum + ((p.stock || 0) * (p.costPrice || 0)), 0);
     }, [serverMetrics, filteredProducts]);
 
-    // Dynamic Low Stock Count
+    // Dynamic Low Stock Count (excludes out-of-stock SKUs; respects minStock)
     const lowStockCount = useMemo(() => {
         if (serverMetrics?.low_stock_count !== undefined) {
             return serverMetrics.low_stock_count;
         }
-        return filteredProducts.filter(p => (p.stock || 0) > 0 && (p.stock || 0) <= (p.minStock || 10)).length;
+        return filteredProducts.filter(p => {
+            const stock = p.stock || 0;
+            if (stock <= 0 || p.status === 'out_of_stock') return false;
+            const threshold = p.minStock && p.minStock > 0 ? p.minStock : 10;
+            return p.status === 'low_stock' || stock <= threshold;
+        }).length;
     }, [serverMetrics, filteredProducts]);
 
     // Category chart: use server-side aggregation or calculate across filtered products

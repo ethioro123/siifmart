@@ -7,7 +7,7 @@ import {
     PieChart, Pie, Cell
 } from 'recharts';
 import { formatCompactNumber } from '../../utils/formatting';
-import { CURRENCY_SYMBOL } from '../../constants';
+import { getCountryProfile } from '../../utils/localization';
 import { Product, ServerMetrics } from '../../types';
 import { MeasuredChart } from '../dashboard/shared/MeasuredChart';
 
@@ -18,7 +18,7 @@ interface InventoryOverviewProps {
     filteredProducts: Product[];
     categoryData: Array<{ name: string; value: number }>;
     abcData: Array<{ name: string; value: number; color?: string }>;
-    stockTurnoverRate?: number;
+    stockTurnoverRate?: number | null;
     deadStockValue?: number;
     lowStockCount?: number;
     currencySymbol?: string;
@@ -74,16 +74,17 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
     totalInventoryValueRetail,
     categoryData,
     abcData,
-    stockTurnoverRate = 0,
+    stockTurnoverRate = null,
     deadStockValue = 0,
     lowStockCount = 0,
     currencySymbol
 }) => {
     const colors = CHART_COLORS;
 
-    // Calculate real dynamic velocity (Zero fake magic numbers)
-    const displayTurnRate = stockTurnoverRate > 0 ? `${stockTurnoverRate.toFixed(1)}x` : '0.0x';
-    const activeCurrency = currencySymbol || CURRENCY_SYMBOL;
+    // Factual server-derived stock turnover rate (no fabricated multipliers)
+    const displayTurnRate = stockTurnoverRate !== null ? `${stockTurnoverRate.toFixed(1)}x` : '—';
+    const turnRateSub = stockTurnoverRate !== null ? 'Annualized velocity' : 'Requires server movement data';
+    const activeCurrency = currencySymbol || getCountryProfile('ET').currencySymbol;
     const hasInventory = categoryData.length > 0 || abcData.some(d => (d.value || 0) > 0);
 
     return (
@@ -100,7 +101,7 @@ export const InventoryOverview: React.FC<InventoryOverviewProps> = ({
                 <MetricCard
                     title="Stock turn rate"
                     value={displayTurnRate}
-                    sub="Annualized velocity"
+                    sub={turnRateSub}
                     icon={RefreshCw}
                     color="sky"
                 />

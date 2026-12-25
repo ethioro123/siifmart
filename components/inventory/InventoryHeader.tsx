@@ -1,5 +1,6 @@
 import React from 'react';
 import { Plus, Printer, Layout, ClipboardList, Map, TrendingUp, Barcode, Clock, Shield } from 'lucide-react';
+import type { Product } from '../../types';
 import { ProtectedButton } from '../Protected';
 import Button from '../shared/Button';
 
@@ -10,7 +11,7 @@ interface InventoryHeaderProps {
     canCreateProduct?: boolean;
     handleOpenAddProduct: () => void;
     setIsPrintHubOpen: (val: boolean) => void;
-    setLabelsToPrint: (val: any[]) => void;
+    setLabelsToPrint: (val: Array<{ product: Product; quantity: number }>) => void;
     activeTab: InventoryTab;
     setActiveTab: (tab: InventoryTab) => void;
     hasViewedBarcodeAudit: boolean;

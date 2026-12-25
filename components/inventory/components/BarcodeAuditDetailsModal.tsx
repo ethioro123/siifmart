@@ -3,13 +3,31 @@ import { Barcode, User, Clock, Trash2 } from 'lucide-react';
 import Modal from '../../Modal';
 import { formatDateTime } from '../../../utils/formatting';
 
+import type { BarcodeApproval } from '../../../types';
+
+type BarcodeAuditRecord = BarcodeApproval & {
+    productName?: string;
+    product_name?: string;
+    productSku?: string;
+    product_sku?: string;
+    sku?: string;
+    siteName?: string;
+    site_name?: string;
+    image?: string;
+    image_url?: string;
+    user_name?: string;
+    userName?: string;
+    recordedBy?: string;
+    timestamp?: string;
+};
+
 interface BarcodeAuditDetailsModalProps {
     isOpen: boolean;
     onClose: () => void;
-    record: any;
+    record: BarcodeAuditRecord | null;
     employeeName: string;
     userRole?: string;
-    onDelete: (record: any) => void;
+    onDelete: (record: BarcodeAuditRecord) => void;
     onOpenFullscreenImage: (img: { url: string; title: string; subtitle?: string }) => void;
 }
 

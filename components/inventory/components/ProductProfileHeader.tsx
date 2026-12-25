@@ -4,12 +4,12 @@ import {formatLocationIdentity} from '../../../utils/locationIdentity';
 import React from 'react';
 import {Package} from 'lucide-react';
 import type {Product} from '../../../types';
-import {CURRENCY_SYMBOL} from '../../../constants';
+import {getCountryProfile} from '../../../utils/localization';
 import {formatPriceValue} from '../../../utils/formatting';
 import {formatStockDisplay,getSellUnit} from '../../../utils/units';
 import {formatProductDisplayName} from '../../procurement/utils';
 interface Props {product:Product;showCostPrice:boolean;currencySymbol?:string}
-export function ProductProfileHeader({product,currencySymbol=CURRENCY_SYMBOL}:Props){
+export function ProductProfileHeader({product,currencySymbol=getCountryProfile('ET').currencySymbol}:Props){
  const price=effectivePrice(product)||0;
  const stock=product.stock||0;
  const status=stock<=0?'Out of stock':product.minStock&&stock<=product.minStock?'Low stock':'In stock';

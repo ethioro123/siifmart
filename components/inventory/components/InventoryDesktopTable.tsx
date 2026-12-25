@@ -5,7 +5,7 @@ import {
     ArrowUpDown, CheckCircle, Package, RefreshCw, Edit, Trash2, Eye
 } from 'lucide-react';
 import { Product, Site } from '../../../types';
-import { CURRENCY_SYMBOL } from '../../../constants';
+import { getCountryProfile } from '../../../utils/localization';
 import { formatCompactNumber } from '../../../utils/formatting';
 import { getABCClass, getInventoryValue, LocationDropdown } from '../utils/inventoryHelpers';
 import { getSellUnit, formatStockDisplay, formatPackagingDescription } from '../../../utils/units';
@@ -50,7 +50,7 @@ export const InventoryDesktopTable: React.FC<InventoryDesktopTableProps> = ({
     handleOpenEditProduct,
     handleDeleteProduct,
     setSelectedViewProduct,
-    currencySymbol = CURRENCY_SYMBOL
+    currencySymbol = getCountryProfile('ET').currencySymbol
 }) => {
     const { user } = useStore();
     const showCostPrice = canViewCostPrice(user?.role);

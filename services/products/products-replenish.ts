@@ -109,15 +109,16 @@ export async function handleAutoReplenish(product: Product) {
     // 3. Look for existing DRAFT transfer manifest from sourceSiteId to destSiteId
     const { data: existingDrafts, error: draftError } = await supabase
         .from('wms_jobs')
-        .select('*')
+        .select('id,site_id,country_code,type,status,transfer_status,source_site_id,dest_site_id,line_items,items_count,updated_at')
         .eq('type', 'TRANSFER')
         .eq('transfer_status', 'Draft')
         .eq('status', 'Pending')
         .eq('source_site_id', sourceSiteId)
-        .eq('dest_site_id', destSiteId);
+        .eq('dest_site_id', destSiteId)
+        .limit(10);
 
     if (draftError) {
-        console.error('Failed to query existing draft transfers:', draftError);
+        logger.error('products-replenish', 'Failed to query existing draft transfers', draftError);
         return;
     }
 

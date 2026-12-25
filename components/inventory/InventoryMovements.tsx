@@ -1,12 +1,12 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Search, X, ArrowLeftRight, RefreshCw } from 'lucide-react';
 import { formatCompactNumber, formatDateTime, formatMovementReason } from '../../utils/formatting';
-import { stockMovementsService } from '../../services/supabase.service';
+import { useInventoryMovements } from '../../hooks/useInventoryPageData';
 import { useStore } from '../../contexts/CentralStore';
 import { useData } from '../../contexts/DataContext';
 import { getSellUnit } from '../../utils/units';
-import { Site, StockMovement } from '../../types';
+import type { Site } from '../../types';
 import { logger } from '../../utils/logger';
 import { canViewAllSites } from '../../utils/permissions';
 
@@ -14,24 +14,27 @@ interface InventoryMovementsProps {
     sites: Site[];
     activeSite: Site | null;
     isReadOnly: boolean;
-    addNotification: (type: any, message: string) => void;
+    addNotification: (type: 'info' | 'success' | 'alert', message: string) => void;
 }
 
 export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
     sites, activeSite, isReadOnly, addNotification
 }) => {
-    // State
-    const [localMovements, setLocalMovements] = useState<StockMovement[]>([]);
-    const [movementsLoading, setMovementsLoading] = useState(false);
-    const [totalMovementsCount, setTotalMovementsCount] = useState(0);
     const [currentMovementsPage, setCurrentMovementsPage] = useState(1);
     const MOVEMENTS_PER_PAGE = 20;
 
     // Filter State
     const { user } = useStore();
-    const { allProducts, products, orders } = useData();
+    const { allProducts, products, orders, effectiveCountry, settings } = useData();
+    const activeCountry = (effectiveCountry || settings?.country || 'ET').toUpperCase();
     const isSuperAdmin = canViewAllSites(user?.role);
     const isHQView = !activeSite;
+
+    const countrySites = useMemo(
+        () => sites.filter(s => !s.country || s.country.toUpperCase() === activeCountry),
+        [sites, activeCountry]
+    );
+    const countrySiteIds = useMemo(() => countrySites.map(s => s.id), [countrySites]);
 
     const [movementsSearch, setMovementsSearch] = useState('');
     const [movementsTypeFilter, setMovementsTypeFilter] = useState('All');
@@ -46,46 +49,32 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
         }
     }, [activeSite?.id, isHQView]);
 
-    // Fetch Data
+    // Enforce Visibility: HQ uses dropdown scoped to activeCountry; facility view is locked to activeSite.id
+    const siteIdToQuery = isHQView
+        ? (movementsSiteFilter === 'All' ? undefined : movementsSiteFilter)
+        : activeSite?.id;
+
+    const movementsQuery = useInventoryMovements({
+        siteId: siteIdToQuery,
+        siteIds: isHQView && !siteIdToQuery ? countrySiteIds : undefined,
+        country: activeCountry,
+        page: currentMovementsPage,
+        pageSize: MOVEMENTS_PER_PAGE,
+        search: movementsSearch,
+        type: movementsTypeFilter,
+        sort: movementsSort,
+    });
+
+    const localMovements = movementsQuery.data?.data || [];
+    const totalMovementsCount = movementsQuery.data?.count || 0;
+    const movementsLoading = movementsQuery.isFetching;
+
     useEffect(() => {
-        const fetchMovements = async () => {
-            setMovementsLoading(true);
-            try {
-                const offset = (currentMovementsPage - 1) * MOVEMENTS_PER_PAGE;
-
-                // Enforce Visibility:
-                // 1. If HQ View + group_ceo -> Use dropdown filter
-                // 2. If Warehouse View -> ALWAYS use activeSite.id, regardless of dropdown (security)
-                let siteIdToQuery = activeSite?.id;
-
-                if (isHQView) {
-                    siteIdToQuery = movementsSiteFilter === 'All' ? undefined : movementsSiteFilter;
-                }
-
-                const { data, count } = await stockMovementsService.getAll(
-                    siteIdToQuery,
-                    undefined,
-                    MOVEMENTS_PER_PAGE,
-                    offset,
-                    { search: movementsSearch, type: movementsTypeFilter },
-                    movementsSort
-                );
-                setLocalMovements(data);
-                setTotalMovementsCount(count);
-            } catch (error) {
-                logger.error('InventoryMovements', 'Failed to fetch movements', error);
-                addNotification('alert', 'Failed to load movements');
-            } finally {
-                setMovementsLoading(false);
-            }
-        };
-
-        const timer = setTimeout(() => {
-            fetchMovements();
-        }, 300);
-
-        return () => clearTimeout(timer);
-    }, [currentMovementsPage, activeSite?.id, movementsSearch, movementsTypeFilter, movementsSiteFilter, movementsSort, isReadOnly, addNotification, isHQView]);
+        if (movementsQuery.isError) {
+            logger.error('InventoryMovements', 'Failed to fetch movements', movementsQuery.error);
+            addNotification('alert', 'Failed to load movements');
+        }
+    }, [movementsQuery.isError, movementsQuery.error, addNotification]);
 
     // Reset page on filter change
     useEffect(() => {
@@ -129,7 +118,7 @@ export const InventoryMovements: React.FC<InventoryMovementsProps> = ({
                             className="min-h-11 sm:h-10 flex-1 sm:flex-initial bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3 text-[13px] font-medium text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] shadow-xs cursor-pointer transition-all"
                         >
                             <option value="All">All Sites</option>
-                            {sites.filter(s => s.type !== 'Store' && s.type !== 'Administration').map(s => (
+                            {countrySites.filter(s => s.type !== 'Store' && s.type !== 'Administration').map(s => (
                                 <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
                             ))}
                         </select>

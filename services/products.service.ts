@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import type { Product } from '../types';
-import { _mapProduct, _calculateStatus } from './products/products-helpers';
+import { _mapProduct, _calculateStatus, PRODUCT_SELECT_COLUMNS } from './products/products-helpers';
+export { PRODUCT_SELECT_COLUMNS };
 import { handleAutoReplenish } from './products/products-replenish';
 import {
     createProduct,
@@ -12,8 +13,6 @@ import {
     updatePriceBySku
 } from './products/products-mutations';
 import { ensureTransferReceiptProduct } from './products/products-transfer-receipt';
-
-export const PRODUCT_SELECT_COLUMNS: string = 'id,site_id,name,sku,category,price,cost_price,sale_price,is_on_sale,stock,status,location,expiry_date,batch_number,shelf_position,competitor_price,sales_velocity,image,created_at,updated_at,barcode,barcode_type,brand,size,unit,pack_quantity,approval_status,barcodes,price_updated_at,old_price,product_id,custom_attributes,description,min_stock,max_stock,pos_received_at,pos_received_by';
 
 export const productsService = {
     // Re-export helper methods for backward compatibility / context usages

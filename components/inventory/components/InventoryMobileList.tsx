@@ -2,7 +2,7 @@ import { InventoryLocationDropdown } from './InventoryLocationDropdown';
 import { InventoryPriceReadiness } from './InventoryPriceReadiness';
 import React from 'react';
 import { Product, Site } from '../../../types';
-import { CURRENCY_SYMBOL } from '../../../constants';
+import { getCountryProfile } from '../../../utils/localization';
 import { formatCompactNumber } from '../../../utils/formatting';
 import { getInventoryValue } from '../utils/inventoryHelpers';
 import { formatStockDisplay, formatPackagingDescription } from '../../../utils/units';
@@ -40,7 +40,7 @@ export const InventoryMobileList: React.FC<InventoryMobileListProps> = ({
     handleOpenEditProduct,
     handleDeleteProduct,
     setSelectedViewProduct,
-    currencySymbol = CURRENCY_SYMBOL
+    currencySymbol = getCountryProfile('ET').currencySymbol
 }) => {
     const { user } = useStore();
     const showCostPrice = canViewCostPrice(user?.role);

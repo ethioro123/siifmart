@@ -3,7 +3,22 @@ import {
     Barcode, Search, Filter, ArrowUpDown, ChevronDown, X, User, Clock, ChevronRight, Trash2, MapPin, ZoomIn, ChevronLeft
 } from 'lucide-react';
 import { formatDateTime } from '../../utils/formatting';
-import { Site, Employee } from '../../types';
+import type { Site, Employee, BarcodeApproval, User as AppUser } from '../../types';
+
+type BarcodeAuditRecord = BarcodeApproval & {
+    productName?: string;
+    product_name?: string;
+    productSku?: string;
+    product_sku?: string;
+    sku?: string;
+    siteName?: string;
+    site_name?: string;
+    image?: string;
+    user_name?: string;
+    userName?: string;
+    recordedBy?: string;
+    timestamp?: string;
+};
 import { useData } from '../../contexts/DataContext';
 import { isAdminSite } from '../../utils/countryAdmin';
 import { BarcodeAuditDetailsModal } from './components/BarcodeAuditDetailsModal';
@@ -12,12 +27,12 @@ import { BarcodeImageLightbox } from './components/BarcodeImageLightbox';
 const BARCODE_PER_PAGE = 15;
 
 interface InventoryBarcodeAuditProps {
-    barcodeApprovals: any[];
+    barcodeApprovals: BarcodeAuditRecord[];
     sites: Site[];
     employees: Employee[];
     isReadOnly: boolean;
-    user: any;
-    handleDeleteAuditRecord: (record: any) => void;
+    user: AppUser | null;
+    handleDeleteAuditRecord: (record: BarcodeAuditRecord) => void;
 }
 
 export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
@@ -38,12 +53,12 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
     const [currentBarcodePage, setCurrentBarcodePage] = useState(1);
 
     // Modal States
-    const [selectedAuditRecord, setSelectedAuditRecord] = useState<any>(null);
+    const [selectedAuditRecord, setSelectedAuditRecord] = useState<BarcodeAuditRecord | null>(null);
     const [isApprovalDetailsOpen, setIsApprovalDetailsOpen] = useState(false);
     const [fullscreenImage, setFullscreenImage] = useState<{ url: string; title: string; subtitle?: string } | null>(null);
 
     // --- ACCURATE ATTRIBUTION HELPER ---
-    const getEmployeeName = (record: any) => {
+    const getEmployeeName = (record: BarcodeAuditRecord | null) => {
         if (!record) return 'Store Cashier';
         const userVal = record.user_name || record.userName || record.created_by || record.createdBy || record.recordedBy;
         if (!userVal) return user?.name || 'Store Cashier';
@@ -136,7 +151,8 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
 
         // Sort
         result.sort((a, b) => {
-            let valA: any, valB: any;
+            let valA: string | number = 0;
+            let valB: string | number = 0;
 
             if (barcodeSort.key === 'date') {
                 valA = new Date(a.created_at || a.createdAt || 0).getTime();

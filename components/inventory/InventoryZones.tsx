@@ -98,7 +98,20 @@ export const InventoryZones: React.FC = () => {
     };
 
     // Create Zone Submit
-    const handleCreateZoneSubmit = async (data: any) => {
+    const handleCreateZoneSubmit = async (data: {
+        name: string;
+        acceptedCategories: string[];
+        aisleCategories: Record<string, string[]>;
+        specialization: string;
+        aisleSpecializations: Record<string, string>;
+        type: 'Dry' | 'Cold' | 'Secure';
+        zoneType: string;
+        capacity: number;
+        temperature?: string;
+        pickingPriority: number;
+        allowPicking: boolean;
+        allowPutaway: boolean;
+    }) => {
         if (!activeSite?.id) return;
         setIsLoading(true);
         try {
@@ -111,15 +124,30 @@ export const InventoryZones: React.FC = () => {
             showToast('Zone created successfully', 'success');
             setIsCreateOpen(false);
             await fetchZones();
-        } catch (err: any) {
-            showToast(err.message || 'Failed to create zone', 'error');
+        } catch (err: unknown) {
+            showToast(err instanceof Error ? err.message : 'Failed to create zone', 'error');
         } finally {
             setIsLoading(false);
         }
     };
 
     // Edit Zone Submit
-    const handleUpdateZoneSubmit = async (id: string, data: any) => {
+    const handleUpdateZoneSubmit = async (id: string, data: {
+        name: string;
+        acceptedCategories: string[];
+        aisleCategories: Record<string, string[]>;
+        specialization: string;
+        aisleSpecializations: Record<string, string>;
+        type: 'Dry' | 'Cold' | 'Secure';
+        zoneType: string;
+        capacity: number;
+        temperature?: string;
+        pickingPriority: number;
+        allowPicking: boolean;
+        allowPutaway: boolean;
+        isLocked: boolean;
+        lockReason?: string;
+    }) => {
         setIsLoading(true);
         try {
             await updateZone({ id, updates: {
@@ -131,8 +159,8 @@ export const InventoryZones: React.FC = () => {
             setIsEditOpen(false);
             setSelectedZone(null);
             await fetchZones();
-        } catch (err: any) {
-            showToast(err.message || 'Failed to update zone', 'error');
+        } catch (err: unknown) {
+            showToast(err instanceof Error ? err.message : 'Failed to update zone', 'error');
         } finally {
             setIsLoading(false);
         }
@@ -152,8 +180,8 @@ export const InventoryZones: React.FC = () => {
             await warehouseZonesService.delete(zone.id);
             showToast('Zone deleted successfully', 'success');
             await fetchZones();
-        } catch (err: any) {
-            showToast(err.message || 'Failed to delete zone', 'error');
+        } catch (err: unknown) {
+            showToast(err instanceof Error ? err.message : 'Failed to delete zone', 'error');
         } finally {
             setIsLoading(false);
         }

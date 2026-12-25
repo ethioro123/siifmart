@@ -4,14 +4,33 @@ import { logger } from '../utils/logger';
 
 const movementColumns = 'id,site_id,product_id,product_name,type,quantity,movement_date,performed_by,reason,batch_number,created_at';
 
+interface StockMovementRow {
+    id: string;
+    site_id: string;
+    product_id: string | null;
+    product_name: string | null;
+    type: StockMovement['type'];
+    quantity: number;
+    movement_date: string | null;
+    performed_by: string | null;
+    reason: string | null;
+    batch_number: string | null;
+    created_at: string;
+}
+
 export const stockMovementsService = {
-    async getAll(siteId?: string, productId?: string, limit: number = 25, offset: number = 0, filters?: { search?: string; type?: string }, sort?: { key: string; direction: 'asc' | 'desc' }) {
+    async getAll(siteId?: string, productId?: string, limit: number = 25, offset: number = 0, filters?: { search?: string; type?: string; siteIds?: string[] }, sort?: { key: string; direction: 'asc' | 'desc' }) {
         let query = supabase
             .from('stock_movements')
             .select(movementColumns, { count: 'exact' });
 
-        // Apply Filters
-        if (siteId && siteId !== 'All') {
+        // Apply Filters (siteIds takes precedence for explicit country-scoped HQ views)
+        if (filters?.siteIds && Array.isArray(filters.siteIds)) {
+            if (filters.siteIds.length === 0) {
+                return { data: [], count: 0 };
+            }
+            query = query.in('site_id', filters.siteIds);
+        } else if (siteId && siteId !== 'All') {
             query = query.eq('site_id', siteId);
         }
 
@@ -58,7 +77,7 @@ export const stockMovementsService = {
         const { data, error, count } = await query;
         if (error) throw error;
 
-        const mappedData = data.map((m: any) => ({
+        const mappedData = ((data || []) as unknown as StockMovementRow[]).map((m) => ({
             ...m,
             siteId: m.site_id,
             productId: m.product_id,
@@ -75,7 +94,7 @@ export const stockMovementsService = {
 
     // Server-Side Warehouse Analytics with Multi-Country Isolation
     async getAnalytics(siteId?: string, startDate?: string, endDate?: string, countryCode?: string) {
-        const params: any = {};
+        const params: Record<string, string> = {};
         if (siteId && siteId !== 'All') params.p_site_id = siteId;
         if (startDate) params.p_start_date = startDate;
         if (endDate) params.p_end_date = `${endDate}T23:59:59`;

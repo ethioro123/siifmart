@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import type { Product } from '../../types';
-import { _mapProduct, _calculateStatus } from './products-helpers';
+import { _mapProduct, _calculateStatus, PRODUCT_SELECT_COLUMNS } from './products-helpers';
 import { handleAutoReplenish } from './products-replenish';
 import { logger } from '../../utils/logger';
 import { ensureMaster } from './product-master.service';
@@ -28,7 +28,7 @@ export async function checkBarcodeConflicts(sku: string | undefined, barcodes: s
         .or(orConditions);
 
     if (error) {
-        console.error('Error checking barcode conflicts:', error);
+        logger.error('products-mutations', 'Error checking barcode conflicts', error);
         throw error;
     }
 
@@ -171,7 +171,7 @@ export async function createProduct(product: Omit<Product, 'id' | 'created_at' |
     const mappedProduct = _mapProduct(data);
     if (mappedProduct.stock !== undefined) {
         handleAutoReplenish(mappedProduct).catch(err => {
-            console.error('❌ Background Auto-Replenishment Failed:', err);
+            logger.error('products-mutations', 'Background Auto-Replenishment Failed', err);
         });
     }
     return mappedProduct;
@@ -242,7 +242,7 @@ export async function updateProduct(id: string, updates: Partial<Product>) {
                 dbUpdates.status = _calculateStatus(finalStock, finalMinStock, currentStatus);
             }
         } catch (e) {
-            console.error('Failed to automatically calculate status for product update:', e);
+            logger.error('products-mutations', 'Failed to automatically calculate status for product update', e);
         }
     }
 
@@ -343,7 +343,7 @@ export async function updateProduct(id: string, updates: Partial<Product>) {
 
     if (error) {
         if (error.message.includes('column') && error.message.includes('does not exist')) {
-            console.warn('⚠️ Schema mismatch detected. Retrying product update without approval fields...');
+            logger.warn('products-mutations', 'Schema mismatch detected. Retrying product update without approval fields...');
             const coreUpdates: any = { ...dbUpdates };
             const fieldsToDelete = [
                 'approval_status', 'created_by', 'approved_by', 'approved_at',
@@ -363,7 +363,7 @@ export async function updateProduct(id: string, updates: Partial<Product>) {
             const mappedProduct = _mapProduct(retryData);
             if (coreUpdates.stock !== undefined) {
                 handleAutoReplenish(mappedProduct).catch(err => {
-                    console.error('❌ Background Auto-Replenishment Failed:', err);
+                    logger.error('products-mutations', 'Background Auto-Replenishment Failed', err);
                 });
             }
             return mappedProduct;
@@ -373,7 +373,7 @@ export async function updateProduct(id: string, updates: Partial<Product>) {
     const mappedProduct = _mapProduct(data);
     if (dbUpdates.stock !== undefined) {
         handleAutoReplenish(mappedProduct).catch(err => {
-            console.error('❌ Background Auto-Replenishment Failed:', err);
+            logger.error('products-mutations', 'Background Auto-Replenishment Failed', err);
         });
     }
     return mappedProduct;
@@ -419,7 +419,7 @@ export async function updatePriceBySku(sku: string, siteId: string, newPrice: nu
                 .from('products')
                 .update(updatePayload)
                 .eq('id', product.id)
-                .select('*')
+                .select(PRODUCT_SELECT_COLUMNS)
                 .single();
 
             if (error) throw error;

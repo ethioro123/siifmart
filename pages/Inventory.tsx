@@ -1,7 +1,8 @@
 import { useInventoryStockQuery } from '../hooks/useInventoryStockQuery';
+import { useInventoryMetrics, useInventoryRequests } from '../hooks/useInventoryPageData';
 import { useApprovalDestination } from '../hooks/useApprovalDestination';
 import { isStockReview } from '../utils/inventoryReviewRouting';
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Plus, Printer, Layout, ClipboardList, Map, TrendingUp, Barcode, Clock, Shield, Minus, AlertTriangle
@@ -12,8 +13,7 @@ import { useFulfillmentData } from '../components/fulfillment/FulfillmentDataPro
 import { Protected, ProtectedButton } from '../components/Protected';
 import Button from '../components/shared/Button';
 import { native } from '../utils/native';
-import { Product, PendingInventoryChange, BarcodeApproval } from '../types';
-import { productsService, inventoryRequestsService } from '../services/supabase.service';
+import { Product, PendingInventoryChange, BarcodeApproval, ServerMetrics } from '../types';
 import { useSaveProductMutation } from '../hooks/useSaveProductMutation';
 import { useDeleteProductMutation } from '../hooks/useDeleteProductMutation';
 import { useAdjustStockMutation } from '../hooks/useAdjustStockMutation';
@@ -42,10 +42,8 @@ import { inventory } from '../utils/translations/inventory';
 import { registerTranslationNamespace } from '../utils/translations/registry';
 
 registerTranslationNamespace('inventory', inventory as Record<string, unknown>);
-// Constants
-import { CURRENCY_SYMBOL } from '../constants';
 import { logger } from '../utils/logger';
-import { WorkspaceModalDesignProvider } from '../components/Modal';
+import Modal, { WorkspaceModalDesignProvider } from '../components/Modal';
 import '../styles/workspace-modals.css';
 
 type Tab = 'overview' | 'stock' | 'zones' | 'movements' | 'pending' | 'barcode_audit';
@@ -96,7 +94,8 @@ export default function Inventory() {
         const isCountryAdmin = isAdminSite(activeSite);
         const countrySiteIds = new Set(sites.filter(s => (s.country || 'ET') === activeCountry).map(s => s.id));
         return barcodeApprovals.filter(b => {
-            const bCountry = (b as any).country_code || (b as any).country;
+            const bMeta = b as BarcodeApproval & { country_code?: string; country?: string };
+            const bCountry = bMeta.country_code || bMeta.country;
             if (bCountry && bCountry !== activeCountry) return false;
             if (b.siteId) {
                 if (!countrySiteIds.has(b.siteId)) return false;
@@ -106,34 +105,20 @@ export default function Inventory() {
         });
     }, [barcodeApprovals, activeCountry, activeSite, sites]);
 
-    // --- DATA PREPARATION (Overview) ---
-    const [serverMetrics, setServerMetrics] = useState<any>(null);
-
-    // Filter products (client-side for charts, might need server-side for large data in future)
-    const filteredProducts = useMemo(() => {
-        const base = isReadOnly ? allProducts : filterBySite(products, user?.role || 'cashier', activeSite?.id || '');
-        return (Array.isArray(base) ? base : []).filter(p => (p.status || (p as any).status) !== 'archived');
-    }, [products, allProducts, isReadOnly, user?.role, activeSite]);
-
-    // Pending & History Requests (needed for Badge & Audit Log)
-    const [allRequests, setAllRequests] = useState<PendingInventoryChange[]>([]);
+    // --- PENDING & HISTORY REQUESTS (React Query) ---
+    const isHqOrApprover = isAdminSite(activeSite) || canApprove;
+    const requestSiteId = isHqOrApprover ? undefined : activeSite?.id;
+    const requestRegion = activeRegionCode || user?.regionCode;
+    const requestsQuery = useInventoryRequests(requestSiteId, activeCountry, requestRegion, true);
+    const allRequests = requestsQuery.data || [];
     const pendingChanges = useMemo(() => allRequests.filter(r => r.status === 'pending' && (r.changeType === 'edit' || isStockReview(r))), [allRequests]);
     const historyChanges = useMemo(() => allRequests.filter(r => (r.status === 'approved' || r.status === 'rejected') && (r.changeType === 'edit' || isStockReview(r))), [allRequests]);
-    const loadPendingRequests = useCallback(async () => {
-        try {
-            const isHqOrApprover = isAdminSite(activeSite) || canApprove;
-            const targetSiteId = isHqOrApprover ? undefined : activeSite?.id;
-            const targetRegion = activeRegionCode || user?.regionCode;
-            const requests = await inventoryRequestsService.getAll(targetSiteId, activeCountry, 50, targetRegion);
-            setAllRequests(requests);
-        } catch (err) {
-            logger.error('Inventory', 'Failed to load pending requests:', err);
-        }
-    }, [activeSite, canApprove, activeCountry, activeRegionCode, user?.regionCode]);
-
+    const loadPendingRequests = () => { void requestsQuery.refetch(); };
     useEffect(() => {
-        loadPendingRequests();
-    }, [loadPendingRequests, activeTab]); // Reload occasionally
+        if (requestsQuery.isError) {
+            logger.error('Inventory', 'Failed to load pending requests', requestsQuery.error);
+        }
+    }, [requestsQuery.isError, requestsQuery.error]);
 
     const pendingCount = pendingChanges.length;
 
@@ -182,22 +167,15 @@ export default function Inventory() {
         });
     };
 
-    // --- OVERVIEW DATA FETCH ---
+    // --- OVERVIEW DATA FETCH (React Query, no over-fetching on pagination) ---
+    const metricSiteId = activeSite?.id || (filters.siteId !== 'All' ? filters.siteId : undefined);
+    const metricsQuery = useInventoryMetrics(metricSiteId, activeCountry, activeTab === 'overview');
+    const serverMetrics = metricsQuery.data ?? null;
     useEffect(() => {
-        const fetchMetrics = async () => {
-            if (activeTab === 'overview') {
-                try {
-                    let metricSiteId = activeSite?.id;
-                    if (!metricSiteId && filters.siteId !== 'All') metricSiteId = filters.siteId;
-                    const metrics = await productsService.getMetrics(metricSiteId, activeCountry);
-                    setServerMetrics(metrics);
-                } catch (err) {
-                    logger.error('Inventory', 'Failed inventory metrics:', err);
-                }
-            }
-        };
-        fetchMetrics();
-    }, [activeSite?.id, activeCountry, activeTab, filters.siteId, localProducts.length]);
+        if (metricsQuery.isError) {
+            logger.error('Inventory', 'Failed inventory metrics', metricsQuery.error);
+        }
+    }, [metricsQuery.isError, metricsQuery.error]);
 
     const activeSiteProducts = useMemo(() => {
         if (!activeSite?.id) return allProducts;
@@ -230,7 +208,8 @@ export default function Inventory() {
 
     // Print Modal
     const [isPrintHubOpen, setIsPrintHubOpen] = useState(false);
-    const [labelsToPrint, setLabelsToPrint] = useState<any[]>([]);
+    const [labelsToPrint, setLabelsToPrint] = useState<Array<{ product: Product; quantity: number }>>([]);
+    const [barcodeRecordToDelete, setBarcodeRecordToDelete] = useState<BarcodeApproval | null>(null);
 
     // --- HANDLERS ---
     const handleOpenAddProduct = () => { setEditingProduct(null); setIsProductModalOpen(true); };
@@ -250,7 +229,9 @@ export default function Inventory() {
                 canApprove: canApprove
             });
             setIsDeleteModalOpen(false); setProductToDelete(null); fetchProducts(); refreshData(['products', 'movements']);
-        } catch (e) { }
+        } catch (err) {
+            logger.error('Inventory', 'Failed to delete product', err);
+        }
     };
 
     const handleOpenAdjust = (product: Product) => {
@@ -272,7 +253,9 @@ export default function Inventory() {
                 canApprove: canApprove
             });
             setIsAdjustModalOpen(false); setEditingProduct(null); fetchProducts(); refreshData(['products', 'movements']);
-        } catch (e) { }
+        } catch (err) {
+            logger.error('Inventory', 'Failed to adjust stock', err);
+        }
     };
 
     const handleBulkAction = (action: string) => {
@@ -288,21 +271,28 @@ export default function Inventory() {
 
     // Pending Handlers
     const handleApproveChange = async (change: PendingInventoryChange) => {
-        try { await approveRequestMutation.mutateAsync(change); loadPendingRequests(); refreshData(['products', 'movements']); } catch (e) { }
+        try { await approveRequestMutation.mutateAsync(change); loadPendingRequests(); refreshData(['products', 'movements']); } catch (err) {
+            logger.error('Inventory', 'Failed to approve inventory request', err);
+        }
     };
     const handleRejectChange = async (change: PendingInventoryChange, reason: string) => {
-        try { await rejectRequestMutation.mutateAsync({ change, reason }); loadPendingRequests(); refreshData(['products', 'movements']); } catch (e) { }
+        try { await rejectRequestMutation.mutateAsync({ change, reason }); loadPendingRequests(); refreshData(['products', 'movements']); } catch (err) {
+            logger.error('Inventory', 'Failed to reject inventory request', err);
+        }
     };
 
-
     const handleDeleteAuditRecord = (record: BarcodeApproval) => {
-        if (confirm('Remove this barcode mapping?')) {
-            rejectBarcodeMutation.mutate({
-                id: record.id,
-                userId: user?.id || 'system',
-                reason: 'Manual deletion from audit'
-            });
-        }
+        setBarcodeRecordToDelete(record);
+    };
+
+    const confirmDeleteBarcodeRecord = () => {
+        if (!barcodeRecordToDelete) return;
+        rejectBarcodeMutation.mutate({
+            id: barcodeRecordToDelete.id,
+            userId: user?.id || 'system',
+            reason: 'Manual deletion from audit'
+        });
+        setBarcodeRecordToDelete(null);
     };
 
     return (
@@ -326,7 +316,7 @@ export default function Inventory() {
             <div className="flex-1 px-3.5 sm:px-6 md:px-8 pb-24 sm:pb-32 flex flex-col">
                 {activeTab === 'overview' && (
                     <InventoryOverview
-                        serverMetrics={serverMetrics || null}
+                        serverMetrics={serverMetrics as ServerMetrics | null}
                         categoryData={categoryData}
                         abcData={abcData}
                         totalInventoryValueCost={totalInventoryValueCost}
@@ -393,7 +383,7 @@ export default function Inventory() {
                                 siteId: editingProduct?.siteId || editingProduct?.site_id || activeSite?.id || ''
                             },
                             isNew,
-                            activeSite: activeSite as any,
+                            activeSite: activeSite || undefined,
                             user,
                             canApprove: canApprove,
                             stockToAdjust: data.stock || 0
@@ -406,9 +396,10 @@ export default function Inventory() {
                         setIsProductModalOpen(false);
                         fetchProducts();
                         refreshData(['products', 'movements']);
-                    } catch (error: any) {
+                    } catch (error: unknown) {
+                        const message = error instanceof Error ? error.message : 'Failed to save product';
                         logger.error('Inventory', 'Failed to save product:', error);
-                        addNotification('alert', error.message || 'Failed to save product');
+                        addNotification('alert', message);
                     }
                 }}
             />
@@ -438,6 +429,23 @@ export default function Inventory() {
             />
 
             <LabelPrintModal isOpen={isPrintHubOpen} onClose={() => setIsPrintHubOpen(false)} labels={labelsToPrint} onPrint={() => { setIsPrintHubOpen(false); setSelectedIds(new Set()); }} />
+
+            <Modal
+                isOpen={Boolean(barcodeRecordToDelete)}
+                onClose={() => setBarcodeRecordToDelete(null)}
+                title="Remove barcode mapping"
+                size="sm"
+            >
+                <div className="space-y-4">
+                    <p className="text-sm text-[var(--theme-text-secondary)]">
+                        Remove barcode mapping <span className="font-mono font-semibold text-[var(--theme-text-primary)]">{barcodeRecordToDelete?.barcode}</span> from the audit record?
+                    </p>
+                    <div className="flex justify-end gap-2">
+                        <Button variant="secondary" onClick={() => setBarcodeRecordToDelete(null)}>Cancel</Button>
+                        <Button variant="danger" onClick={confirmDeleteBarcodeRecord}>Remove</Button>
+                    </div>
+                </div>
+            </Modal>
         </div>
       </WorkspaceModalDesignProvider>
     );

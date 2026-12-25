@@ -318,20 +318,30 @@ export async function mergeMasterProduct(
     return data;
 }
 
+export interface ProductMergeCandidate {
+    country_code: string;
+    normalized_name: string;
+    master_count: number;
+    skus: string[];
+    master_ids: string[];
+}
+
 /**
  * Fetch candidate duplicates detected across the nation.
  */
-export async function getMergeCandidates(countryCode: string): Promise<any[]> {
+export async function getMergeCandidates(countryCode: string, limit = 50): Promise<ProductMergeCandidate[]> {
     try {
+        const safeLimit = Math.max(1, Math.min(100, Math.floor(limit)));
         const { data, error } = await supabase
             .from('product_merge_candidates')
-            .select('*')
-            .eq('country_code', countryCode.toUpperCase());
+            .select('country_code,normalized_name,master_count,skus,master_ids')
+            .eq('country_code', countryCode.toUpperCase())
+            .limit(safeLimit);
         if (error) {
             if (isMissingObject(error)) return [];
             throw error;
         }
-        return data || [];
+        return (data || []) as ProductMergeCandidate[];
     } catch {
         return [];
     }

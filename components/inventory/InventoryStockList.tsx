@@ -1,7 +1,7 @@
 import { useLanguage } from '../../contexts/LanguageContext';
 import React, { useState, useCallback, useMemo } from 'react';
 import { Box, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Product, Site } from '../../types';
+import { Product, Site, User } from '../../types';
 import { formatCompactNumber } from '../../utils/formatting';
 import { ProductDetailsModal } from './ProductDetailsModal';
 
@@ -10,6 +10,7 @@ import { LocationDetail, getInventoryValue } from './utils/inventoryHelpers';
 import { InventoryToolbar } from './components/InventoryToolbar';
 import { InventoryDesktopTable } from './components/InventoryDesktopTable';
 import { InventoryMobileList } from './components/InventoryMobileList';
+import type { AdvancedFilterState } from './components/InventoryAdvancedFilters';
 
 interface InventoryStockListProps {
     products: Product[];
@@ -17,8 +18,8 @@ interface InventoryStockListProps {
     currentPage: number;
     setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
     isLoading: boolean;
-    filters: any;
-    setFilters: (filters: any) => void;
+    filters: AdvancedFilterState;
+    setFilters: React.Dispatch<React.SetStateAction<AdvancedFilterState>>;
     sortConfig: { key: string, direction: 'asc' | 'desc' } | null;
     handleSort: (key: string, direction?: 'asc' | 'desc') => void;
     searchTerm: string;
@@ -33,7 +34,7 @@ interface InventoryStockListProps {
     activeSite: Site | null;
     isReadOnly: boolean;
     allProducts: Product[];
-    user: any;
+    user: User | null;
     itemsPerPage: number;
     currencySymbol?: string;
 }
@@ -83,7 +84,7 @@ export const InventoryStockList: React.FC<InventoryStockListProps> = ({
             p.location.trim() !== '' &&
             p.location !== 'On Order' &&
             (p.stock !== undefined && p.stock > 0) &&
-            (currentProductSiteId ? (p.siteId === currentProductSiteId || (p as any).site_id === currentProductSiteId) : true)
+            (currentProductSiteId ? (p.siteId === currentProductSiteId || p.site_id === currentProductSiteId) : true)
         );
 
         const locationMap: Record<string, LocationDetail> = {};
@@ -92,7 +93,7 @@ export const InventoryStockList: React.FC<InventoryStockListProps> = ({
                 locationMap[p.location] = {
                     location: p.location,
                     stock: p.stock,
-                    siteId: p.siteId || (p as any).site_id || null,
+                    siteId: p.siteId || p.site_id || null,
                     productId: p.id
                 };
             }
