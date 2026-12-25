@@ -2,11 +2,16 @@ import React from 'react';
 import { Search, Calendar, ChevronDown, X, RotateCcw, Building2, CreditCard } from 'lucide-react';
 import { Site } from '../../../types';
 
+interface DateRange {
+   start: string;
+   end: string;
+}
+
 interface SalesToolbarProps {
    searchTerm: string;
    setSearchTerm: (val: string) => void;
-   dateRange: { start: string; end: string };
-   setDateRange: (val: any) => void;
+   dateRange: DateRange;
+   setDateRange: (val: DateRange) => void;
    methodFilter: string;
    setMethodFilter: (val: string) => void;
    statusFilter: string;
@@ -15,7 +20,7 @@ interface SalesToolbarProps {
    setStoreFilter: (val: string) => void;
    restricted: boolean;
    sites: Site[];
-   handleFilterChange: (setter: any, value: any) => void;
+   handleFilterChange: <T,>(setter: (val: T) => void, value: T) => void;
 }
 
 export const SalesToolbar: React.FC<SalesToolbarProps> = ({

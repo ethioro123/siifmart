@@ -61,4 +61,10 @@ export const posNotifications: TranslationBlock = {
     noTransferSelected: { en: 'No transfer selected', am: 'ምንም ዝውውር አልተመረጠም', or: 'Dabarsi hin filatamne' },
     receivedTransferWithDiscrepancies: { en: 'Received {count} items with discrepancies: {discrepancies} found.', am: '{count} ዕቃዎች ከልዩነት ጋር ደርሰዋል፦ {discrepancies} ተገኝተዋል።', or: 'Meeshaan {count} garaagarummaan fudhatameera: {discrepancies} argameera.' },
     receivedTransferSuccess: { en: 'Successfully received {count} item(s) from transfer.', am: 'ከዝውውሩ {count} ዕቃ(ዎች) በተሳካ ሁኔታ ተረክበዋል።', or: 'Dabarsa irraa meeshaan {count} milkiin fudhatameera.' },
+    salesHistoryLoadItemsFailed: { en: 'Could not load transaction line items.', am: 'የግብይቱን ዕቃዎች መጫን አልተቻለም።', or: 'Tarree meeshaalee gurgurtaa fe\'uun hin danda\'amne.' },
+    salesHistoryNoItems: { en: 'No line items recorded for this transaction.', am: 'ለዚህ ግብይት የተመዘገቡ ዕቃዎች የሉም።', or: 'Gurgurtaa kanaaf meeshaan galmaa\'e hin jiru.' },
+    salesHistoryRetry: { en: 'Retry', am: 'እንደገና ሞክር', or: 'Irra deebi\'ii yaali' },
+    salesHistoryDiscount: { en: 'Discount', am: 'ቅናሽ', or: 'Hir\'isa' },
+    salesHistoryLoadingAudit: { en: 'Loading stock movements...', am: 'የክምችት እንቅስቃሴዎችን በመጫን ላይ...', or: 'Sochiiwwan kuusaa fe\'aa jira...' },
+    salesHistoryReprintFailed: { en: 'Could not load line items for reprint. Please retry.', am: 'እንደገና ለማተም የግብይቱን ዕቃዎች መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።', or: 'Irra deebiin maxxansuuf meeshaalee gurgurtaa fe\'uun hin danda\'amne. Irra deebi\'ii yaali.' },
 };

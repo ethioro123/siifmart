@@ -1,5 +1,4 @@
 import React from 'react';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { useStore } from '../../../contexts/CentralStore';
 import { hasPermission } from '../../../utils/permissions';
 import { Shield, TrendingUp, Receipt, ShoppingBag, Layers } from 'lucide-react';
@@ -11,10 +10,10 @@ interface SalesAnalyticsRibbonProps {
       avgTicket: number;
    };
    totalCount: number;
-   currencySymbol?: string;
+   currencySymbol: string;
 }
 
-export const SalesAnalyticsRibbon: React.FC<SalesAnalyticsRibbonProps> = ({ metrics, totalCount, currencySymbol = CURRENCY_SYMBOL }) => {
+export const SalesAnalyticsRibbon: React.FC<SalesAnalyticsRibbonProps> = ({ metrics, totalCount, currencySymbol }) => {
    const { user } = useStore();
    const canViewRevenue = hasPermission(user?.role, 'VIEW_REVENUE');
 

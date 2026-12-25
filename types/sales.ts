@@ -60,6 +60,10 @@ export interface SaleRecord {
   customerPhone?: string;
   countryCode?: string;
   country_code?: string;
+  currency?: string;
+  discountAmount?: number;
+  discountCodeId?: string;
+  roundingAdjustment?: number;
   terminalId?: string;
   clientVersion?: string;
   syncOrigin?: 'online' | 'offline_queue' | 'retry';

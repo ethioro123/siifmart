@@ -1,12 +1,11 @@
 import React from 'react';
 import {
-    CheckCircle, Shield, User, Printer, RotateCcw, Receipt
+    CheckCircle, Shield, User, Printer, RotateCcw, Receipt, Loader
 } from 'lucide-react';
 import Modal from '../../../components/Modal';
 import { Protected } from '../../../components/Protected';
 import { formatDateTime, formatPriceValue, maskPhoneNumber } from '../../../utils/formatting';
-import { CURRENCY_SYMBOL } from '../../../constants';
-import { SaleRecord, Site } from '../../../types';
+import { SaleRecord, Site, StockMovement, SystemConfig } from '../../../types';
 import { useStore } from '../../../contexts/CentralStore';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { isAdmin } from '../../../utils/permissions';
@@ -16,12 +15,16 @@ interface SalesDetailModalProps {
     onClose: () => void;
     detailTab: 'receipt' | 'audit';
     setDetailTab: (tab: 'receipt' | 'audit') => void;
-    settings: any;
+    settings: Partial<SystemConfig> | null | undefined;
     sites: Site[];
-    auditLogs: any[];
+    auditLogs: StockMovement[];
     handleReprint: () => void;
     onIssueReturn: () => void;
-    currencySymbol?: string;
+    currencySymbol: string;
+    itemsLoading?: boolean;
+    itemsError?: boolean;
+    onRetryLoadItems?: () => void;
+    auditLoading?: boolean;
 }
 
 export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
@@ -34,14 +37,25 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
     auditLogs,
     handleReprint,
     onIssueReturn,
-    currencySymbol = CURRENCY_SYMBOL
+    currencySymbol,
+    itemsLoading = false,
+    itemsError = false,
+    onRetryLoadItems,
+    auditLoading = false
 }) => {
     const { user } = useStore();
     const { t } = useLanguage();
     const canViewFullCustomerPII = isAdmin(user?.role) || user?.role === 'country_finance_director';
 
     const saleSite = sites.find(s => s.id === selectedSale?.siteId);
-    const saleCountry = ((selectedSale as any)?.countryCode || (selectedSale as any)?.country_code || saleSite?.country || settings?.country || 'ET') as 'ET' | 'KE';
+    const saleCountry = String(
+        selectedSale?.countryCode ||
+        selectedSale?.country_code ||
+        saleSite?.country ||
+        settings?.country ||
+        'ET'
+    ).toUpperCase() as 'ET' | 'KE';
+    const taxIdLabel = saleCountry === 'KE' ? 'KRA PIN' : 'TIN';
     const saleCountryCfg = settings?.countryConfigs?.[saleCountry];
     const isSellingTaxEnabled = Boolean(
         saleCountryCfg?.taxOnSelling ??
@@ -52,7 +66,15 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
         (settings?.country === saleCountry ? settings?.taxRate : 0) ??
         0
     );
-    const shouldShowTax = (isSellingTaxEnabled && configuredTaxRate > 0) || Number(selectedSale?.tax ?? 0) > 0;
+    const taxValue = Number(selectedSale?.tax ?? 0);
+    const subtotalValue = Number(selectedSale?.subtotal ?? selectedSale?.total ?? 0);
+    const totalValue = Number(selectedSale?.total ?? 0);
+    const inferredDiscount = subtotalValue + taxValue - totalValue;
+    const discountValue = selectedSale?.discountAmount !== undefined
+        ? Number(selectedSale.discountAmount || 0)
+        : (inferredDiscount > 0.01 ? inferredDiscount : 0);
+    const shouldShowTax = (isSellingTaxEnabled && configuredTaxRate > 0) || taxValue > 0;
+    const taxLabel = (isSellingTaxEnabled && configuredTaxRate > 0) ? `Tax (${configuredTaxRate}%)` : 'Tax';
 
     return (
         <Modal
@@ -82,7 +104,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                 Total Amount
                             </p>
                             <p className="text-xl sm:text-2xl tabular-nums text-[var(--theme-text-primary)] font-semibold tracking-tight">
-                                {currencySymbol} {selectedSale.total.toLocaleString()}
+                                {currencySymbol} {totalValue.toLocaleString()}
                             </p>
                         </div>
                     </div>
@@ -128,7 +150,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                 {/* Receipt Header */}
                                 <div className="text-center border-b border-[color-mix(in_srgb,var(--theme-print-text)_20%,transparent)] pb-4 border-dashed mb-4">
                                     <h2 className="text-lg font-bold uppercase tracking-tight leading-none mb-1 text-[var(--theme-print-text)]">
-                                        {settings?.storeName || sites.find(s => s.id === selectedSale.siteId)?.name || 'SIIFMART'}
+                                        {settings?.storeName || saleSite?.name || 'SIIFMART'}
                                     </h2>
                                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[color-mix(in_srgb,var(--theme-print-text)_75%,transparent)]">
                                         {settings?.posReceiptHeader || 'SIIFMART Retail'}
@@ -146,7 +168,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                         {settings?.posReceiptPhone && <p>Tel: {settings.posReceiptPhone}</p>}
                                         {settings?.posReceiptEmail && <p>Email: {settings.posReceiptEmail}</p>}
                                     </div>
-                                    {settings?.posReceiptTaxId && <p className="font-semibold text-[var(--theme-print-text)]">TIN: {settings.posReceiptTaxId}</p>}
+                                    {settings?.posReceiptTaxId && <p className="font-semibold text-[var(--theme-print-text)]">{taxIdLabel}: {settings.posReceiptTaxId}</p>}
                                 </div>
 
                                 <div className="text-[11px] space-y-1 mb-4">
@@ -180,9 +202,26 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                                 </div>
                                             </div>
                                         ))
-                                    ) : (
+                                    ) : itemsLoading ? (
                                         <div className="text-center py-2 text-xs text-[color-mix(in_srgb,var(--theme-print-text)_65%,transparent)]">
                                             Loading transaction items...
+                                        </div>
+                                    ) : itemsError ? (
+                                        <div className="text-center py-2 space-y-2 text-xs text-[var(--theme-status-danger-text)]">
+                                            <p>{t('pos.salesHistoryLoadItemsFailed')}</p>
+                                            {onRetryLoadItems && (
+                                                <button
+                                                    type="button"
+                                                    onClick={onRetryLoadItems}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-current text-[11px] font-semibold"
+                                                >
+                                                    {t('pos.salesHistoryRetry')}
+                                                </button>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="text-center py-2 text-xs text-[color-mix(in_srgb,var(--theme-print-text)_65%,transparent)]">
+                                            {t('pos.salesHistoryNoItems')}
                                         </div>
                                     )}
                                 </div>
@@ -190,24 +229,39 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                 <div className="space-y-1 text-right mb-4">
                                     <div className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)]">
                                         <span>Subtotal</span>
-                                        <span className="font-mono tabular-nums">{(selectedSale.subtotal ?? selectedSale.total ?? 0).toLocaleString()}</span>
+                                        <span className="font-mono tabular-nums">{subtotalValue.toLocaleString()}</span>
                                     </div>
                                     {shouldShowTax && (
+                                        Array.isArray(selectedSale.taxBreakdown) && selectedSale.taxBreakdown.length > 0 ? (
+                                            selectedSale.taxBreakdown.map((rule, idx) => (
+                                                <div key={idx} className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)]">
+                                                    <span>{rule.name || 'Tax'} ({Number(rule.rate ?? 0)}%)</span>
+                                                    <span className="font-mono tabular-nums">{Number(rule.amount ?? 0).toLocaleString()}</span>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)]">
+                                                <span>{taxLabel}</span>
+                                                <span className="font-mono tabular-nums">{taxValue.toLocaleString()}</span>
+                                            </div>
+                                        )
+                                    )}
+                                    {discountValue > 0.01 && (
                                         <div className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)]">
-                                            <span>Tax ({configuredTaxRate}%)</span>
-                                            <span className="font-mono tabular-nums">{(selectedSale.tax ?? 0).toLocaleString()}</span>
+                                            <span>{t('pos.salesHistoryDiscount')}</span>
+                                            <span className="font-mono tabular-nums">-{discountValue.toLocaleString()}</span>
                                         </div>
                                     )}
                                     <div className="flex justify-between font-bold text-sm border-t border-[color-mix(in_srgb,var(--theme-print-text)_30%,transparent)] pt-2 mt-2 text-[var(--theme-print-text)]">
                                         <span>TOTAL</span>
-                                        <span className="font-mono tabular-nums">{currencySymbol} {(selectedSale.total ?? 0).toLocaleString()}</span>
+                                        <span className="font-mono tabular-nums">{currencySymbol} {totalValue.toLocaleString()}</span>
                                     </div>
                                 </div>
 
                                 <div className="text-[11px] border-t border-[color-mix(in_srgb,var(--theme-print-text)_20%,transparent)] border-dashed pt-3 mb-4 space-y-1">
                                     <div className="flex justify-between font-semibold text-[var(--theme-print-text)]">
                                         <span>PAID ({selectedSale.mobilePaymentChannel ? selectedSale.mobilePaymentChannel.replace(/_/g, ' ') : (selectedSale.method ? selectedSale.method.toUpperCase() : 'CASH')})</span>
-                                        <span className="font-mono tabular-nums">{currencySymbol} {(selectedSale.total ?? 0).toLocaleString()}</span>
+                                        <span className="font-mono tabular-nums">{currencySymbol} {totalValue.toLocaleString()}</span>
                                     </div>
                                     {selectedSale.mobileTransactionRef && (
                                         <div className="flex justify-between text-[11px] text-[color-mix(in_srgb,var(--theme-print-text)_70%,transparent)] font-mono">
@@ -252,7 +306,19 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                 </div>
 
                                 {/* Dynamic Inventory Movements */}
-                                {auditLogs.length > 0 ? (
+                                {auditLoading ? (
+                                    <div className="flex gap-4 relative items-start">
+                                        <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0 z-10">
+                                            <Loader size={15} className="animate-spin" />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-semibold text-[var(--theme-text-primary)]">{t('pos.salesHistoryStockMovements')}</p>
+                                            <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+                                                {t('pos.salesHistoryLoadingAudit')}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ) : auditLogs.length > 0 ? (
                                     auditLogs.map(log => (
                                         <div key={log.id} className="flex gap-4 relative items-start">
                                             <div className="w-8 h-8 rounded-xl bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0 z-10">
@@ -296,7 +362,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                             Cashier: <span className="text-[var(--theme-text-primary)] font-medium">{selectedSale.cashierName || 'Frontline Staff'}</span>
                                         </p>
                                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5 font-mono">
-                                            Site: {sites.find(s => s.id === selectedSale.siteId)?.name || t('pos.salesHistoryUnknownStore')}
+                                            Site: {saleSite?.name || t('pos.salesHistoryUnknownStore')}
                                         </p>
                                         {Array.isArray(selectedSale.items) && selectedSale.items.length > 0 && (() => {
                                             const scannedCount = selectedSale.items.filter(item => item.entryMethod === 'scanned').length;
@@ -328,7 +394,7 @@ export const SalesDetailModal: React.FC<SalesDetailModalProps> = ({
                                 onClick={onIssueReturn}
                                 className="ui-action ui-action--danger flex-1"
                             >
-                            <RotateCcw size={16} /> Continue return in POS
+                                <RotateCcw size={16} /> Continue return in POS
                             </button>
                         </Protected>
                     </div>

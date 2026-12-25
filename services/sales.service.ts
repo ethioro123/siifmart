@@ -1,62 +1,32 @@
 import { fulfillmentReturnsService } from './fulfillment-returns.service';
 import { supabase } from '../lib/supabase';
-import type { SaleRecord, FulfillmentPlan, CartItem, ReturnSubmissionOptions } from '../types';
-import { productsService } from './products.service';
-import { wmsJobsService, generateReadableJobNumber } from './wms-jobs.service';
-import { customersService } from './customers.service';
+import type { SaleRecord, FulfillmentPlan, FulfillmentStrategy, ReturnSubmissionOptions, PaymentMethod } from '../types';
 import { getOrCreateTerminalKey } from '../utils/terminalIdentity';
 import { APP_VERSION } from '../lib/app-version';
-function mapSaleRow(s: any): any {
-    const isCountAggregate = Array.isArray(s.sale_items) && s.sale_items[0]?.count !== undefined;
-    const hasFullItems = Array.isArray(s.sale_items) && !isCountAggregate;
-    return {
-        ...s,
-        siteId: s.site_id,
-        date: s.sale_date,
-        method: s.payment_method,
-        amountTendered: s.amount_tendered,
-        cashierName: s.cashier_name,
-        cashierId: s.cashier_id,
-        shiftId: s.shift_id,
-        customerId: s.customer_id,
-        receiptNumber: s.receipt_number,
-        offlineReceiptNumber: s.offline_receipt_number || undefined,
-        offline_receipt_number: s.offline_receipt_number || undefined,
-        mobilePaymentChannel: s.mobile_payment_channel,
-        mobileTransactionRef: s.mobile_transaction_ref,
-        customerPhone: s.customer_phone,
-        customerName: s.customers?.name,
-        itemCount: Array.isArray(s.sale_items)
-            ? (isCountAggregate ? Number(s.sale_items[0].count) : s.sale_items.length)
-            : (s.itemCount ?? 0),
-        type: s.type || 'In-Store',
-        items: hasFullItems
-            ? s.sale_items.map((i: any) => ({
-                ...i,
-                id: i.product_id || i.id,
-                productId: i.product_id || i.id,
-                name: i.product_name || i.name || 'Item',
-                price: Number(i.price ?? i.sale_price ?? i.unit_price ?? 0),
-                quantity: Number(i.quantity ?? 1),
-                costPrice: i.cost_price ?? i.costPrice,
-                sku: i.products?.sku || i.sku || (!i.product_id ? 'MISC' : undefined),
-                category: i.products?.category || i.category,
-                entryMethod: (i.entry_method || i.entryMethod) === 'scanned' ? 'scanned' : 'manual_lookup',
-                ...(i.product_id ? {} : { isMisc: true })
-            }))
-            : []
-    };
-}
+import {
+    SALE_LIST_COLUMNS,
+    SALE_DETAIL_COLUMNS,
+    SALE_FORECAST_COLUMNS,
+    mapSaleRow,
+    type SalesQueryFilters,
+    type RawSaleRow,
+    type SaleItemInput,
+    type CreateSaleRpcResult,
+    type FulfillmentCartItem,
+    type FulfillmentSiteCandidate,
+} from './sales.mapper';
+
+export { SALE_LIST_COLUMNS, SALE_DETAIL_COLUMNS, type SalesQueryFilters };
 
 export const salesService = {
-    async getAll(siteId?: string, limit: number = 25, offset: number = 0, filters?: any) {
+    async getAll(siteId?: string, limit: number = 25, offset: number = 0, filters?: SalesQueryFilters) {
         // RULE 10: Lazy loading — list views default to receipt header columns only.
         // Nested sale_items and deep product joins are loaded on-demand via getById().
         const selectFields = filters?.forecast
-            ? 'id,site_id,sale_date,status,country_code,sale_items(product_id,product_name,quantity,price,products(sku))'
+            ? SALE_FORECAST_COLUMNS
             : filters?.includeItems
-            ? '*, sale_items(*, products(category)), customers!left(*)'
-            : 'id, site_id, customer_id, sale_date, subtotal, tax, total, payment_method, status, amount_tendered, change, cashier_name, cashier_id, shift_id, receipt_number, offline_receipt_number, fulfillment_status, release_status, country_code, currency, created_at, mobile_payment_channel, mobile_transaction_ref, customer_phone, sale_items(count), customers!left(name)';
+            ? SALE_DETAIL_COLUMNS
+            : SALE_LIST_COLUMNS;
 
         let query = supabase
             .from('sales')
@@ -69,7 +39,6 @@ export const salesService = {
             query = query.eq('site_id', siteId);
         }
 
-        // Apply Filters
         if (filters) {
             if (filters.status && filters.status !== 'All') {
                 query = query.eq('status', filters.status);
@@ -84,48 +53,67 @@ export const salesService = {
                 query = query.gte('sale_date', filters.startDate);
             }
             if (filters.endDate) {
-                query = query.lte('sale_date', `${filters.endDate}T23:59:59`);
+                const endBound = filters.endDate.includes('T')
+                    ? filters.endDate
+                    : `${filters.endDate}T23:59:59.999Z`;
+                query = query.lte('sale_date', endBound);
             }
-            if (filters.search) {
-                const term = String(filters.search).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+            if (filters.search?.trim()) {
+                const trimmed = filters.search.trim();
+                const term = trimmed.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+                // Build OR clauses on sales columns only (PostgREST rejects foreign columns inside parent .or()).
                 const clauses = [
                     `receipt_number.ilike."%${term}%"`,
                     `offline_receipt_number.ilike."%${term}%"`,
-                    `cashier_name.ilike."%${term}%"`,
-                    `customers.name.ilike."%${term}%"`
+                    `cashier_name.ilike."%${term}%"`
                 ];
-                if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(filters.search))) {
-                    clauses.push(`id.eq.${filters.search}`);
+                if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(trimmed)) {
+                    clauses.push(`id.eq.${trimmed}`);
+                }
+                const { data: matchedCustomers, error: customerLookupError } = await supabase
+                    .from('customers')
+                    .select('id')
+                    .ilike('name', `%${trimmed}%`)
+                    .limit(25);
+                if (!customerLookupError && Array.isArray(matchedCustomers) && matchedCustomers.length > 0) {
+                    const ids = matchedCustomers.map((c) => String(c.id)).filter(Boolean);
+                    if (ids.length > 0) {
+                        clauses.push(`customer_id.in.(${ids.join(',')})`);
+                    }
                 }
                 query = query.or(clauses.join(','));
             }
         }
 
-        // Apply Sort and Pagination
         query = query
             .order('sale_date', { ascending: false }).order('id')
             .range(offset, offset + limit - 1);
 
         const { data, error, count } = await query;
         if (error) throw error;
-        return { data: data.map(mapSaleRow), count: count || 0 };
+        const rows = (data || []) as unknown as RawSaleRow[];
+        return { data: rows.map(mapSaleRow), count: count || 0 };
     },
 
     async getById(id: string) {
         const { data, error } = await supabase
             .from('sales')
-            .select('*, sale_items(*, products(category)), customers(*)')
+            .select(SALE_DETAIL_COLUMNS)
             .eq('id', id)
             .single();
 
         if (error) throw error;
-        return mapSaleRow(data);
+        return mapSaleRow(data as unknown as RawSaleRow);
     },
 
-    async create(sale: Omit<SaleRecord, 'created_at' | 'updated_at'> & { pointsRedeemed?: number }, items: any[], discountCodeId?: string | null) {
+    async create(
+        sale: Omit<SaleRecord, 'created_at' | 'updated_at'> & { pointsRedeemed?: number },
+        items: SaleItemInput[],
+        discountCodeId?: string | null
+    ) {
         const { data, error } = await supabase.rpc('create_pos_sale_atomic', {
             p_sale: {
-                manual_payment_verified: (sale as SaleRecord & {manualPaymentVerified?: boolean}).manualPaymentVerified === true,
+                manual_payment_verified: (sale as SaleRecord & { manualPaymentVerified?: boolean }).manualPaymentVerified === true,
                 id: sale.id,
                 site_id: sale.siteId,
                 shift_id: sale.shiftId,
@@ -137,7 +125,9 @@ export const salesService = {
                 type: sale.type,
                 receipt_number: sale.receiptNumber,
                 offline_receipt_number: sale.offlineReceiptNumber || sale.offline_receipt_number,
-                mobile_payment_channel: sale.mobilePaymentChannel, mobile_transaction_ref: sale.mobileTransactionRef, customer_phone: sale.customerPhone,
+                mobile_payment_channel: sale.mobilePaymentChannel,
+                mobile_transaction_ref: sale.mobileTransactionRef,
+                customer_phone: sale.customerPhone,
                 discount_code_id: discountCodeId || null,
                 terminal_id: sale.terminalId || getOrCreateTerminalKey(),
                 client_version: sale.clientVersion || APP_VERSION,
@@ -169,39 +159,37 @@ export const salesService = {
         if (error) throw error;
         if (!data) throw new Error('Sale RPC returned no result');
 
-        const result = data as any;
-        const itemsWithSaleId = (Array.isArray(result.items) ? result.items : []).map((item: any, index: number) => ({
+        const result = data as CreateSaleRpcResult;
+        const itemsWithSaleId = (Array.isArray(result.items) ? result.items : []).map((item, index) => ({
             id: item.product_id || `MISC-${result.id}-${index}`,
             product_id: item.product_id ?? null,
-            product_name: item.product_name,
-            name: item.product_name,
-            quantity: item.quantity,
-            price: item.price,
-            cost_price: item.cost_price ?? 0,
-            costPrice: item.cost_price ?? 0,
+            product_name: item.product_name || item.name || 'Item',
+            name: item.product_name || item.name || 'Item',
+            quantity: Number(item.quantity ?? 1),
+            price: Number(item.price ?? 0),
+            cost_price: Number(item.cost_price ?? 0),
+            costPrice: Number(item.cost_price ?? 0),
             entryMethod: item.entry_method === 'scanned' ? 'scanned' : 'manual_lookup',
             ...(item.is_misc || !item.product_id ? { isMisc: true, sku: 'MISC' } : {})
         }));
-
-        // The sale RPC posts store stock atomically; delivery stock remains owned by WMS picking.
 
         return {
             ...result,
             id: result.id,
             siteId: result.site_id,
-            customerId: result.customer_id,
+            customerId: result.customer_id ?? undefined,
             date: result.sale_date,
-            subtotal: result.subtotal,
-            tax: result.tax,
-            total: result.total,
-            method: result.payment_method,
-            status: result.status,
-            amountTendered: result.amount_tendered,
-            change: result.change,
-            cashierName: result.cashier_name,
-            cashierId: result.cashier_id,
-            shiftId: result.shift_id,
-            receiptNumber: result.receipt_number,
+            subtotal: Number(result.subtotal ?? 0),
+            tax: Number(result.tax ?? 0),
+            total: Number(result.total ?? 0),
+            method: (result.payment_method || 'Cash') as PaymentMethod,
+            status: (result.status || 'Completed') as SaleRecord['status'],
+            amountTendered: result.amount_tendered != null ? Number(result.amount_tendered) : undefined,
+            change: result.change != null ? Number(result.change) : undefined,
+            cashierName: result.cashier_name ?? undefined,
+            cashierId: result.cashier_id ?? undefined,
+            shiftId: result.shift_id ?? undefined,
+            receiptNumber: result.receipt_number ?? undefined,
             offlineReceiptNumber: result.offline_receipt_number || undefined,
             offline_receipt_number: result.offline_receipt_number || undefined,
             items: itemsWithSaleId
@@ -210,12 +198,12 @@ export const salesService = {
 
     async refund(
         id: string,
-        items: Array<{product_id:string;quantity:number;reason?:string;condition?:string;action?:string}>,
+        items: Array<{ product_id: string; quantity: number; reason?: string; condition?: string; action?: string }>,
         _refundAmount: number,
-        requestId?:string,
+        requestId?: string,
         options?: ReturnSubmissionOptions
     ) {
-        return fulfillmentReturnsService.requestByProduct(id,items,requestId,options);
+        return fulfillmentReturnsService.requestByProduct(id, items, requestId, options);
     },
 
     async update(id: string, updates: Partial<SaleRecord>) {
@@ -235,20 +223,15 @@ export const salesService = {
             .order('sale_date', { ascending: false })
             .limit(safeLimit);
 
-        if (siteId) {
-            query = query.eq('site_id', siteId);
-        }
-        if (countryCode) {
-            query = query.eq('country_code', countryCode.toUpperCase());
-        }
+        if (siteId) query = query.eq('site_id', siteId);
+        if (countryCode) query = query.eq('country_code', countryCode.toUpperCase());
 
         const { data, error } = await query;
         if (error) throw error;
         return data;
     },
 
-    async calculateFulfillmentPlan(requestingSiteId: string, cart: any[]): Promise<FulfillmentPlan[]> {
-        // 1. Fetch requesting site strategy & country boundary
+    async calculateFulfillmentPlan(requestingSiteId: string, cart: FulfillmentCartItem[]): Promise<FulfillmentPlan[]> {
         const { data: requestingSite, error: siteError } = await supabase
             .from('sites')
             .select('id, country, fulfillment_strategy, latitude, longitude')
@@ -257,19 +240,19 @@ export const salesService = {
 
         if (siteError) throw siteError;
 
-        const strategy = requestingSite.fulfillment_strategy || 'NEAREST';
+        const strategy = (requestingSite.fulfillment_strategy || 'NEAREST') as FulfillmentStrategy;
         const siteCountry = String(requestingSite.country || '').trim().toUpperCase();
-        const isMiscCartItem = (item: any) => item?.isMisc === true
-            || item?.sku === 'MISC'
-            || String(item?.id || item?.productId || '').toUpperCase().startsWith('MISC-');
+        const isMiscCartItem = (item: FulfillmentCartItem) => item.isMisc === true
+            || item.sku === 'MISC'
+            || String(item.id || item.productId || '').toUpperCase().startsWith('MISC-');
 
         if (strategy === 'LOCAL_ONLY' || !siteCountry) {
             return [{
                 siteId: requestingSiteId,
                 isSplit: false,
-                strategy: (strategy === 'LOCAL_ONLY' ? 'LOCAL_ONLY' : strategy) as any,
-                items: cart.map((i: any) => ({
-                    productId: i.id || i.productId,
+                strategy,
+                items: cart.map((i) => ({
+                    productId: i.id || i.productId || '',
                     sku: i.sku || 'UNK',
                     name: i.name,
                     quantity: i.quantity,
@@ -278,7 +261,6 @@ export const salesService = {
             }];
         }
 
-        // 2. Fetch active candidate nodes strictly within the requesting site's country
         const { data: candidates, error: candError } = await supabase
             .from('sites')
             .select('id, country, latitude, longitude, type, is_fulfillment_node, status')
@@ -288,34 +270,26 @@ export const salesService = {
 
         if (candError) throw candError;
 
-        const getDistance = (lat1?: number, lon1?: number, lat2?: number, lon2?: number): number => {
+        const getDistance = (lat1?: number | null, lon1?: number | null, lat2?: number | null, lon2?: number | null): number => {
             if (!lat1 || !lon1 || !lat2 || !lon2) return 99999;
             const R = 6371;
             const dLat = (lat2 - lat1) * (Math.PI / 180);
             const dLon = (lon2 - lon1) * (Math.PI / 180);
-            const a =
-                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return R * c;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         };
 
-        const sortedCandidates = (candidates || [])
-            .filter((wh: any) => String(wh.country || '').trim().toUpperCase() === siteCountry)
-            .map((wh: any) => ({
-                ...wh,
-                distance: getDistance(requestingSite.latitude, requestingSite.longitude, wh.latitude, wh.longitude)
-            }))
-            .sort((a: any, b: any) => a.distance - b.distance);
+        const sortedCandidates = ((candidates || []) as FulfillmentSiteCandidate[])
+            .filter((wh) => String(wh.country || '').trim().toUpperCase() === siteCountry)
+            .map((wh) => ({ ...wh, distance: getDistance(requestingSite.latitude, requestingSite.longitude, wh.latitude, wh.longitude) }))
+            .sort((a, b) => (a.distance ?? 99999) - (b.distance ?? 99999));
 
-        // 3. Batch-load sibling warehouse stock by SKU (since each facility has distinct product UUIDs)
-        const catalogItems = cart.filter((i: any) => !isMiscCartItem(i));
-        const candidateIds = sortedCandidates.map((c: any) => c.id);
+        const catalogItems = cart.filter((i) => !isMiscCartItem(i));
+        const candidateIds = sortedCandidates.map((c) => c.id);
         const cartSkus = Array.from(new Set(
             catalogItems
-                .map((i: any) => i.sku)
-                .filter((sku: any): sku is string => typeof sku === 'string' && sku.trim().length > 0 && sku !== 'UNK')
+                .map((i) => i.sku)
+                .filter((sku): sku is string => typeof sku === 'string' && sku.trim().length > 0 && sku !== 'UNK')
         ));
 
         const stockBySiteSku = new Map<string, Map<string, { id: string; stock: number }>>();
@@ -339,51 +313,37 @@ export const salesService = {
             }
         }
 
-        const resolveSiteStock = (siteId: string, item: any): { matchedProductId: string; available: boolean } => {
-            if (isMiscCartItem(item)) return { matchedProductId: item.id || item.productId, available: true };
+        const resolveSiteStock = (siteId: string, item: FulfillmentCartItem): { matchedProductId: string; available: boolean } => {
+            const fallbackId = item.id || item.productId || '';
+            if (isMiscCartItem(item)) return { matchedProductId: fallbackId, available: true };
             const bySku = item.sku ? stockBySiteSku.get(siteId)?.get(item.sku) : undefined;
-            const byId = !bySku ? stockBySiteId.get(siteId)?.get(item.id || item.productId) : undefined;
+            const byId = !bySku ? stockBySiteId.get(siteId)?.get(fallbackId) : undefined;
             const match = bySku || byId;
-            if (!match) return { matchedProductId: item.id || item.productId, available: false };
-            return {
-                matchedProductId: match.id,
-                available: match.stock >= Number(item.quantity || 0)
-            };
+            if (!match) return { matchedProductId: fallbackId, available: false };
+            return { matchedProductId: match.id, available: match.stock >= Number(item.quantity || 0) };
         };
 
         const plan: FulfillmentPlan[] = [];
-
         if (strategy === 'NEAREST' || strategy === 'MANUAL') {
             let bestWhId = requestingSiteId;
             for (const cand of sortedCandidates) {
-                const allItemsAvailable = catalogItems.every((item: any) => resolveSiteStock(cand.id, item).available);
-                if (allItemsAvailable && catalogItems.length > 0) {
+                if (catalogItems.length > 0 && catalogItems.every((item) => resolveSiteStock(cand.id, item).available)) {
                     bestWhId = cand.id;
                     break;
                 }
             }
-
             plan.push({
                 siteId: requestingSiteId,
                 isSplit: false,
-                strategy: strategy as any,
-                items: cart.map((i: any) => {
+                strategy,
+                items: cart.map((i) => {
                     const isMisc = isMiscCartItem(i);
-                    const resolved = !isMisc && bestWhId !== requestingSiteId
-                        ? resolveSiteStock(bestWhId, i)
-                        : { matchedProductId: i.id || i.productId };
-                    return {
-                        productId: resolved.matchedProductId,
-                        sku: i.sku || 'UNK',
-                        name: i.name,
-                        quantity: i.quantity,
-                        sourceSiteId: isMisc ? requestingSiteId : bestWhId
-                    };
+                    const resolved = !isMisc && bestWhId !== requestingSiteId ? resolveSiteStock(bestWhId, i) : { matchedProductId: i.id || i.productId || '' };
+                    return { productId: resolved.matchedProductId, sku: i.sku || 'UNK', name: i.name, quantity: i.quantity, sourceSiteId: isMisc ? requestingSiteId : bestWhId };
                 })
             });
         } else if (strategy === 'SPLIT') {
-            const siteMap = new Map<string, any[]>();
-
+            const siteMap = new Map<string, FulfillmentPlan['items']>();
             for (const item of cart) {
                 const isMisc = isMiscCartItem(item);
                 let foundSource = false;
@@ -391,41 +351,18 @@ export const salesService = {
                     for (const cand of sortedCandidates) {
                         const resolved = resolveSiteStock(cand.id, item);
                         if (resolved.available) {
-                            const existing = siteMap.get(cand.id) || [];
-                            siteMap.set(cand.id, [...existing, {
-                                productId: resolved.matchedProductId,
-                                sku: item.sku || 'UNK',
-                                name: item.name,
-                                quantity: item.quantity,
-                                sourceSiteId: cand.id
-                            }]);
+                            siteMap.set(cand.id, [...(siteMap.get(cand.id) || []), { productId: resolved.matchedProductId, sku: item.sku || 'UNK', name: item.name, quantity: item.quantity, sourceSiteId: cand.id }]);
                             foundSource = true;
                             break;
                         }
                     }
                 }
                 if (!foundSource) {
-                    const existing = siteMap.get(requestingSiteId) || [];
-                    siteMap.set(requestingSiteId, [...existing, {
-                        productId: item.id || item.productId,
-                        sku: item.sku || 'UNK',
-                        name: item.name,
-                        quantity: item.quantity,
-                        sourceSiteId: requestingSiteId
-                    }]);
+                    siteMap.set(requestingSiteId, [...(siteMap.get(requestingSiteId) || []), { productId: item.id || item.productId || '', sku: item.sku || 'UNK', name: item.name, quantity: item.quantity, sourceSiteId: requestingSiteId }]);
                 }
             }
-
-            siteMap.forEach((items) => {
-                plan.push({
-                    siteId: requestingSiteId,
-                    isSplit: siteMap.size > 1,
-                    strategy: 'SPLIT',
-                    items
-                });
-            });
+            siteMap.forEach((items) => plan.push({ siteId: requestingSiteId, isSplit: siteMap.size > 1, strategy: 'SPLIT', items }));
         }
-
         return plan;
     },
 

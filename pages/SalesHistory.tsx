@@ -1,19 +1,24 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-   ChevronRight, Receipt, ChevronLeft, CreditCard, Banknote, Smartphone,
+   ChevronRight, Receipt, ChevronLeft,
    Loader, RefreshCw, WifiOff, CloudOff, Download
 } from 'lucide-react';
-import { CURRENCY_SYMBOL } from '../constants';
 import { SaleRecord } from '../types';
 import { useData } from '../contexts/DataContext';
-import { salesService } from '../services/supabase.service';
 import { Protected } from '../components/Protected';
 import { formatDateTime } from '../utils/formatting';
-
 import { useStore } from '../contexts/CentralStore';
-import { canViewAllSites } from '../utils/permissions';
+import { useLanguage } from '../contexts/LanguageContext';
+import { canViewAllSites, isAdmin } from '../utils/permissions';
 import { getCountryProfile, Country } from '../utils/localization';
+import { logger } from '../utils/logger';
+import {
+   useSalesHistoryQuery,
+   useSaleDetailQuery,
+   useSaleAuditMovementsQuery,
+   type SalesHistoryDateRange
+} from '../hooks/useSalesHistory';
 
 import { SalesAnalyticsRibbon } from './sales-history/components/SalesAnalyticsRibbon';
 import { SalesToolbar } from './sales-history/components/SalesToolbar';
@@ -21,37 +26,55 @@ import { SalesDetailModal } from './sales-history/components/SalesDetailModal';
 import { SalesTable } from './sales-history/components/SalesTable';
 import { SalesMobileList } from './sales-history/components/SalesMobileList';
 import { triggerReceiptPrint } from './sales-history/utils/receiptPrinter';
-import { logger } from '../utils/logger';
 import { serializeSalesCsv } from './sales-history/utils/salesCsv';
 
 const ITEMS_PER_PAGE = 25;
+const EXCLUDED_REVENUE_STATUSES = new Set<string>(['Refunded', 'Cancelled', 'Void']);
+
+function formatCsvDateTime(value: string): { datePart: string; timePart: string } {
+   const formatted = formatDateTime(value, { showTime: true });
+   if (!formatted || formatted === 'N/A') return { datePart: formatted || '', timePart: '' };
+   const separatorIdx = formatted.indexOf(', ');
+   if (separatorIdx === -1) return { datePart: formatted, timePart: '' };
+   return {
+      datePart: formatted.slice(0, separatorIdx),
+      timePart: formatted.slice(separatorIdx + 2),
+   };
+}
 
 export default function SalesHistory() {
    const { movements, sites, addNotification, settings, allSales, posSyncStatus, posPendingSyncCount, effectiveCountry } = useData();
+   const { user } = useStore();
+   const { t } = useLanguage();
+   const navigate = useNavigate();
 
    const activeCountry = (effectiveCountry || settings?.country || 'ET') as Country;
    const countryProfile = useMemo(() => getCountryProfile(activeCountry), [activeCountry]);
-   const currencySymbol = countryProfile.currencySymbol || CURRENCY_SYMBOL;
+   const currencySymbol = countryProfile.currencySymbol;
+   const canViewFullCustomerPII = isAdmin(user?.role) || user?.role === 'country_finance_director';
 
-   const countrySites = useMemo(() => {
-      return (sites || []).filter(s => (s.country || 'ET') === activeCountry);
-   }, [sites, activeCountry]);
+   const countrySites = useMemo(
+      () => (sites || []).filter(s => String(s.country || '').toUpperCase() === activeCountry),
+      [sites, activeCountry]
+   );
+
+   const filterableStores = useMemo(() => {
+      const activeStores = countrySites.filter(s => s.type === 'Store' && s.status !== 'Closed');
+      return activeStores.length > 0 ? activeStores : countrySites;
+   }, [countrySites]);
 
    const countrySiteIds = useMemo(() => countrySites.map(s => s.id), [countrySites]);
-
-   const [sales, setSales] = useState<SaleRecord[]>([]);
-   const [loading, setLoading] = useState(true);
-   const [totalCount, setTotalCount] = useState(0);
-
-   const { user } = useStore();
-   const navigate = useNavigate();
-   const fetchRequestId = useRef(0);
-   const restricted = !canViewAllSites(user?.role);
+   const restricted = !canViewAllSites(user?.role) && user?.role !== 'area_operations_manager';
 
    const [searchTerm, setSearchTerm] = useState('');
    const [statusFilter, setStatusFilter] = useState('All');
    const [methodFilter, setMethodFilter] = useState('All');
    const [storeFilter, setStoreFilter] = useState(restricted && user?.siteId ? user.siteId : 'All');
+   const [dateRange, setDateRange] = useState<SalesHistoryDateRange>({
+      start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // RULE 10: Default to recent 30 days
+      end: new Date().toISOString().split('T')[0]
+   });
+   const [currentPage, setCurrentPage] = useState(1);
 
    // Auto reset storeFilter when country changes
    useEffect(() => {
@@ -61,160 +84,104 @@ export default function SalesHistory() {
       }
    }, [countrySiteIds, storeFilter]);
 
-   const [dateRange, setDateRange] = useState({
-      start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // RULE 10: Default to recent 30 days
-      end: new Date().toISOString().split('T')[0]
+   const effectiveSiteId = restricted
+      ? (user?.siteId || 'NONE')
+      : (storeFilter === 'All' ? undefined : storeFilter);
+   const targetSiteIds = useMemo(
+      () => (effectiveSiteId ? [effectiveSiteId] : countrySiteIds),
+      [effectiveSiteId, countrySiteIds]
+   );
+   const hasValidScope = targetSiteIds.length > 0 && !(restricted && (!user?.siteId || !countrySiteIds.includes(user.siteId)));
+
+   const salesQuery = useSalesHistoryQuery({
+      activeCountry,
+      targetSiteIds,
+      effectiveSiteId,
+      hasValidScope,
+      page: currentPage,
+      pageSize: ITEMS_PER_PAGE,
+      searchTerm,
+      statusFilter,
+      methodFilter,
+      dateRange,
+      allSales: allSales || [],
    });
 
-   const [currentPage, setCurrentPage] = useState(1);
+   const sales = salesQuery.data?.data ?? [];
+   const totalCount = salesQuery.data?.count ?? 0;
+   const loading = salesQuery.isFetching;
+   const isOfflineFallback = Boolean(salesQuery.data?.isOfflineFallback);
    const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
 
-   const [selectedSale, setSelectedSale] = useState<SaleRecord | null>(null);
-   const [detailTab, setDetailTab] = useState<'receipt' | 'audit'>('receipt');
-
-   const fetchSales = useCallback(async () => {
-      const requestId = ++fetchRequestId.current;
-      setLoading(true);
-      const effectiveSiteId = restricted ? (user?.siteId || 'NONE') : (storeFilter === 'All' ? undefined : storeFilter);
-      const targetSiteIds = effectiveSiteId ? [effectiveSiteId] : countrySiteIds;
-      if (targetSiteIds.length === 0 || (restricted && (!user?.siteId || !countrySiteIds.includes(user.siteId)))) {
-         setSales([]);
-         setTotalCount(0);
-         setLoading(false);
-         return;
-      }
-      try {
-         if (!navigator.onLine) {
-            throw new Error('Offline');
-         }
-
-         const offset = (currentPage - 1) * ITEMS_PER_PAGE;
-         const filters = {
-            search: searchTerm,
-            status: statusFilter,
-            method: methodFilter,
-            startDate: dateRange.start,
-            endDate: dateRange.end,
-            siteIds: targetSiteIds
-         };
-
-         // Call service with pagination and filters
-         const { data, count } = await salesService.getAll(
-            effectiveSiteId,
-            ITEMS_PER_PAGE,
-            offset,
-            filters
-         );
-
-         if (requestId !== fetchRequestId.current) return;
-         setSales(data);
-         setTotalCount(count);
-      } catch {
-         if (requestId !== fetchRequestId.current) return;
-         logger.warn('SalesHistory', 'Network fetch failed or offline, falling back to local data');
-
-         let filtered = [...(allSales || [])].filter(s => targetSiteIds.includes(s.siteId));
-
-         // Apply Filters Locally
-         if (statusFilter !== 'All') {
-            filtered = filtered.filter(s => s.status === statusFilter);
-         }
-         if (methodFilter !== 'All') {
-            filtered = filtered.filter(s => s.method === methodFilter);
-         }
-         if (searchTerm) {
-            const lower = searchTerm.toLowerCase();
-            filtered = filtered.filter(s =>
-               (s.receiptNumber && s.receiptNumber.toLowerCase().includes(lower)) ||
-               (s.id && s.id.toLowerCase().includes(lower)) ||
-               (s.cashierName && s.cashierName.toLowerCase().includes(lower)) ||
-               (s.customerName && s.customerName.toLowerCase().includes(lower))
-            );
-         }
-         if (dateRange.start) {
-            filtered = filtered.filter(s => s.date >= dateRange.start);
-         }
-         if (dateRange.end) {
-            const nextDay = new Date(dateRange.end);
-            nextDay.setDate(nextDay.getDate() + 1);
-            filtered = filtered.filter(s => s.date < nextDay.toISOString());
-         }
-
-         // Sort by Date Descending
-         filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-         // Apply Pagination
-         const offset = (currentPage - 1) * ITEMS_PER_PAGE;
-         setTotalCount(filtered.length);
-         setSales(filtered.slice(offset, offset + ITEMS_PER_PAGE));
-
-         if (navigator.onLine) {
+   const notifiedOfflineRef = useRef(false);
+   useEffect(() => {
+      if (isOfflineFallback && typeof navigator !== 'undefined' && navigator.onLine) {
+         if (!notifiedOfflineRef.current) {
+            notifiedOfflineRef.current = true;
             addNotification('info', 'Live sales history was unavailable; showing locally available sales.');
          }
-      } finally {
-         if (requestId === fetchRequestId.current) setLoading(false);
+      } else {
+         notifiedOfflineRef.current = false;
       }
-   }, [currentPage, searchTerm, statusFilter, methodFilter, storeFilter, dateRange, addNotification, allSales, restricted, user?.siteId, countrySiteIds]);
+   }, [isOfflineFallback, addNotification]);
 
-   // Debounce Search
-   useEffect(() => {
-      const timer = setTimeout(() => {
-         fetchSales();
-      }, 500);
-      return () => {
-         clearTimeout(timer);
-         fetchRequestId.current += 1;
-      };
-   }, [fetchSales]);
+   const [selectedSaleHeader, setSelectedSaleHeader] = useState<SaleRecord | null>(null);
+   const [detailTab, setDetailTab] = useState<'receipt' | 'audit'>('receipt');
 
-   const handleFilterChange = (setter: (val: any) => void, value: any) => {
+   const needsDetailFetch = Boolean(
+      selectedSaleHeader &&
+      (!selectedSaleHeader.items ||
+         selectedSaleHeader.items.length === 0 ||
+         selectedSaleHeader.items.some(i => !i || typeof i.price !== 'number'))
+   );
+   const saleDetailQuery = useSaleDetailQuery(needsDetailFetch ? selectedSaleHeader?.id ?? null : null);
+   const selectedSale = useMemo(() => {
+      if (!selectedSaleHeader) return null;
+      return saleDetailQuery.data?.id === selectedSaleHeader.id
+         ? saleDetailQuery.data
+         : selectedSaleHeader;
+   }, [selectedSaleHeader, saleDetailQuery.data]);
+
+   const auditMovementsQuery = useSaleAuditMovementsQuery(
+      selectedSale,
+      Boolean(selectedSale) && detailTab === 'audit',
+      movements || []
+   );
+   const auditLogs = auditMovementsQuery.data ?? [];
+
+   const handleFilterChange = <T,>(setter: (val: T) => void, value: T) => {
       setter(value);
-      setCurrentPage(1); // Reset to page 1 on filter change
+      setCurrentPage(1);
    };
 
-   // RULE 10: Lazy loading — load line items on-demand only when a sale is opened
-   const handleOpenSaleDetail = async (sale: SaleRecord) => {
+   const handleOpenSaleDetail = (sale: SaleRecord) => {
       setDetailTab('receipt');
-      setSelectedSale(sale);
-      const needsFullItems = !sale.items || sale.items.length === 0 || sale.items.some(i => !i || typeof i.price !== 'number');
-      if (needsFullItems) {
-         try {
-            const fullSale = await salesService.getById(sale.id);
-            if (fullSale) setSelectedSale(previous => previous?.id === sale.id ? fullSale : previous);
-         } catch (err) {
-            logger.warn('SalesHistory', 'Failed to lazy-fetch sale items', { id: sale.id, err });
-         }
-      }
+      setSelectedSaleHeader(sale);
    };
 
    // --- METRICS (Page Level) ---
    const metrics = useMemo(() => {
-      const nonRefundedSales = sales.filter(s => s.status !== 'Refunded');
-      const nonRefundedRevenue = nonRefundedSales.reduce((sum, sale) => sum + sale.total, 0);
+      const revenueSales = sales.filter(s => !EXCLUDED_REVENUE_STATUSES.has(s.status));
+      const revenueTotal = revenueSales.reduce((sum, sale) => sum + sale.total, 0);
       return {
-         totalRev: nonRefundedRevenue,
+         totalRev: revenueTotal,
          txCount: sales.length,
-         avgTicket: nonRefundedSales.length > 0 ? nonRefundedRevenue / nonRefundedSales.length : 0,
+         avgTicket: revenueSales.length > 0 ? revenueTotal / revenueSales.length : 0,
       };
    }, [sales]);
 
-   // --- AUDIT LOG FILTER ---
-   const auditLogs = useMemo(() => {
-      if (!selectedSale) return [];
-      return (movements || []).filter(m => m.reason?.includes(selectedSale.id)).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-   }, [selectedSale, movements]);
-
    // --- ACTIONS ---
    const handleExportCSV = () => {
+      if (sales.length === 0 || loading) return;
       addNotification('info', 'Exporting visible records...');
       const headers = ['Receipt Number', 'Date', 'Time', 'Cashier', 'Customer', 'Items', 'Method', 'Total', 'Status', 'Site'];
       const rows = sales.map(s => {
-         const saleDate = new Date(s.date);
-         const siteName = sites.find(site => site.id === s.siteId)?.name || 'Unknown';
+         const { datePart, timePart } = formatCsvDateTime(s.date);
+         const siteName = countrySites.find(site => site.id === s.siteId)?.name || 'Unknown';
          return [
             s.receiptNumber || `S${s.id.substring(0, 8).toUpperCase()}`,
-            formatDateTime(saleDate),
-            formatDateTime(saleDate, { showTime: true }).split(', ')[1],
+            datePart,
+            timePart,
             s.cashierName || 'Unknown',
             s.customerName || 'Walk-in',
             s.itemCount ?? s.items?.length ?? 0,
@@ -227,9 +194,9 @@ export default function SalesHistory() {
 
       const csvContent = serializeSalesCsv(headers, rows);
       const encodedUri = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `sales_export_${dateRange.start}_to_${dateRange.end}.csv`);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `sales_export_${dateRange.start}_to_${dateRange.end}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -239,19 +206,24 @@ export default function SalesHistory() {
    const handleReprint = async () => {
       if (!selectedSale) return;
       let saleToPrint = selectedSale;
-      const needsFullItems = !saleToPrint.items || saleToPrint.items.length === 0 || saleToPrint.items.some(i => !i || typeof i.price !== 'number');
-      if (needsFullItems) {
+      const missingItems = !saleToPrint.items || saleToPrint.items.length === 0 || saleToPrint.items.some(i => !i || typeof i.price !== 'number');
+      if (missingItems) {
          try {
-            const fullSale = await salesService.getById(selectedSale.id);
-            if (fullSale) {
-               saleToPrint = fullSale;
-               setSelectedSale(fullSale);
+            const refetched = await saleDetailQuery.refetch();
+            if (refetched.isError || !refetched.data) {
+               throw refetched.error || new Error('Sale detail unavailable');
             }
+            saleToPrint = refetched.data;
          } catch (err) {
-            logger.warn('SalesHistory', 'Failed to lazy-fetch sale items for reprint', { id: selectedSale.id, err });
+            logger.warn('SalesHistory', 'Failed to load sale items for reprint', {
+               id: selectedSale.id,
+               error: err instanceof Error ? err.message : String(err),
+            });
+            addNotification('error', t('pos.salesHistoryReprintFailed'));
+            return;
          }
       }
-      triggerReceiptPrint(saleToPrint, settings, countrySites, currencySymbol);
+      triggerReceiptPrint(saleToPrint, settings, countrySites, currencySymbol, { canViewFullCustomerPII });
    };
 
    return (
@@ -303,7 +275,8 @@ export default function SalesHistory() {
                   <button
                      type="button"
                      onClick={handleExportCSV}
-                     className="ui-action ui-action--secondary"
+                     disabled={sales.length === 0 || loading}
+                     className="ui-action ui-action--secondary disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                      <Download size={14} />
                      <span>Export CSV</span>
@@ -328,7 +301,7 @@ export default function SalesHistory() {
             storeFilter={storeFilter}
             setStoreFilter={setStoreFilter}
             restricted={restricted}
-            sites={countrySites}
+            sites={filterableStores}
             handleFilterChange={handleFilterChange}
          />
 
@@ -400,7 +373,7 @@ export default function SalesHistory() {
          {/* --- DETAIL MODAL --- */}
          <SalesDetailModal
             selectedSale={selectedSale}
-            onClose={() => setSelectedSale(null)}
+            onClose={() => setSelectedSaleHeader(null)}
             detailTab={detailTab}
             setDetailTab={setDetailTab}
             settings={settings}
@@ -410,10 +383,14 @@ export default function SalesHistory() {
             onIssueReturn={() => {
                if (!selectedSale) return;
                const returnReference = selectedSale.receiptNumber || selectedSale.id;
-               setSelectedSale(null);
+               setSelectedSaleHeader(null);
                navigate(`/pos?return=${encodeURIComponent(returnReference)}`);
             }}
             currencySymbol={currencySymbol}
+            itemsLoading={saleDetailQuery.isFetching}
+            itemsError={saleDetailQuery.isError}
+            onRetryLoadItems={() => { void saleDetailQuery.refetch(); }}
+            auditLoading={auditMovementsQuery.isFetching}
          />
       </div>
    );

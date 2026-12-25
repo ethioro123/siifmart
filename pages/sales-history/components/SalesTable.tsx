@@ -14,6 +14,17 @@ interface SalesTableProps {
     onOpenSaleDetail: (sale: SaleRecord) => void;
 }
 
+function splitDateTime(value: string): { datePart: string; timePart: string } {
+    const formatted = formatDateTime(value, { showTime: true });
+    if (!formatted || formatted === 'N/A') return { datePart: formatted || '-', timePart: '' };
+    const separatorIdx = formatted.indexOf(', ');
+    if (separatorIdx === -1) return { datePart: formatted, timePart: '' };
+    return {
+        datePart: formatted.slice(0, separatorIdx),
+        timePart: formatted.slice(separatorIdx + 2),
+    };
+}
+
 export const SalesTable: React.FC<SalesTableProps> = ({
     sales,
     currencySymbol,
@@ -63,12 +74,21 @@ export const SalesTable: React.FC<SalesTableProps> = ({
                             </div>
                         </td>
                         <td className="py-3.5 px-4">
-                            <div className="text-sm text-[var(--theme-text-primary)] font-medium">
-                                {formatDateTime(sale.date, { showTime: true }).split(', ')[0]}
-                            </div>
-                            <div className="text-sm text-[var(--theme-text-secondary)] tabular-nums">
-                                {formatDateTime(sale.date, { showTime: true }).split(', ')[1] || ''}
-                            </div>
+                            {(() => {
+                                const { datePart, timePart } = splitDateTime(sale.date);
+                                return (
+                                    <>
+                                        <div className="text-sm text-[var(--theme-text-primary)] font-medium">
+                                            {datePart}
+                                        </div>
+                                        {timePart && (
+                                            <div className="text-sm text-[var(--theme-text-secondary)] tabular-nums">
+                                                {timePart}
+                                            </div>
+                                        )}
+                                    </>
+                                );
+                            })()}
                         </td>
                         <td className="py-3.5 px-4">
                             <span className="text-sm text-[var(--theme-text-primary)] font-medium">

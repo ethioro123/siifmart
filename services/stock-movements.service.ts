@@ -93,6 +93,45 @@ export const stockMovementsService = {
         return { data: mappedData, count: count || 0 };
     },
 
+    async getBySaleReference(saleId: string, receiptNumber?: string, siteId?: string, limit: number = 50): Promise<StockMovement[]> {
+        const cleanSaleId = saleId.trim();
+        if (!cleanSaleId) return [];
+
+        const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 100);
+        const clauses = [`reason.ilike.${JSON.stringify(`%${cleanSaleId}%`)}`];
+        const cleanReceipt = receiptNumber?.trim();
+        if (cleanReceipt) {
+            clauses.push(`reason.ilike.${JSON.stringify(`%${cleanReceipt}%`)}`);
+        }
+
+        let query = supabase
+            .from('stock_movements')
+            .select(movementColumns)
+            .or(clauses.join(','))
+            .order('created_at', { ascending: false })
+            .order('id')
+            .limit(safeLimit);
+
+        if (siteId && siteId !== 'All') {
+            query = query.eq('site_id', siteId);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+
+        return ((data || []) as unknown as StockMovementRow[]).map((m) => ({
+            ...m,
+            siteId: m.site_id,
+            productId: m.product_id,
+            productName: m.product_name,
+            date: m.created_at || m.movement_date,
+            movementDate: m.movement_date,
+            performedBy: m.performed_by,
+            user: m.performed_by,
+            batchNumber: m.batch_number
+        }));
+    },
+
     // Server-Side Warehouse Analytics with Multi-Country Isolation
     async getAnalytics(siteId?: string, startDate?: string, endDate?: string, countryCode?: string) {
         const params: Record<string, string> = {};
