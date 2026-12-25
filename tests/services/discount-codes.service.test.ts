@@ -62,17 +62,19 @@ describe('discountCodesService', () => {
     it('fetches discount codes filtered strictly by country_code', async () => {
       const mockSelect = vi.fn().mockReturnThis();
       const mockEq = vi.fn().mockReturnThis();
-      const mockOrder = vi.fn().mockResolvedValue({
+      const mockLimit = vi.fn().mockResolvedValue({
         data: [
           { id: 'dc-ke-1', code: 'MASHUJAA', type: 'FIXED', value: 50, country_code: 'KE' }
         ],
         error: null,
       });
+      const mockOrder = vi.fn().mockReturnValue({ limit: mockLimit });
 
       (supabase.from as any).mockReturnValue({
         select: mockSelect,
         eq: mockEq,
         order: mockOrder,
+        limit: mockLimit,
       });
 
       // Chain eq after select

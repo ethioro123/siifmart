@@ -10,7 +10,7 @@ const state = vi.hoisted(() => ({ products: [] as Array<Record<string,unknown>>,
 vi.mock('../../../hooks/usePOSCatalogReads',()=>({usePOSCatalogReads:()=>({reads:[],unreadCount:state.products.length,isLoading:false,error:null,saving:false,retry:vi.fn(),markPageRead:vi.fn()}),unreadCatalogProducts:(updates:unknown[])=>updates.length}));
 vi.mock('../../../contexts/DataContext',()=>({useData:()=>({products:state.products,activeSite:state.site,addNotification:state.notify})}));
 vi.mock('../../../contexts/CentralStore',()=>({useStore:()=>({user:state.user})}));
-vi.mock('../../../contexts/LanguageContext',()=>({useLanguage:()=>({t:(key:string,params:Record<string,unknown>={})=>{
+vi.mock('../../../contexts/LanguageContext',()=>({useLanguage:()=>({currencySymbol:'ETB',t:(key:string,params:Record<string,unknown>={})=>{
  const [namespace,name]=key.split('.'); const dictionary=namespace==='pos'?pos:posCommand;
  const raw = dictionary[name]?.en || key;
  return Object.entries(params).reduce((text: string,[k,value])=>text.replaceAll('{'+k+'}',String(value)), String(raw));
