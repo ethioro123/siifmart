@@ -129,7 +129,7 @@ export const buildPriceChangeRequest = ({
     };
     const belowFloor = isBelowMarginFloor(proposedChanges);
     const margin = computeMarginPct(effectivePrice(proposedChanges), proposedChanges.costPrice);
-    const marginNote = margin === null ? 'margin n/a' : `margin ${margin.toFixed(1)}%`;
+    const marginNote = margin === null ? 'margin n/a' : `margin ${Math.round(margin)}%`;
 
     return {
         productId: product.id,

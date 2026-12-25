@@ -112,7 +112,7 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
         {onCreate && <button
           type="button"
           onClick={onCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--theme-accent)] px-4 py-2.5 min-h-11 text-xs font-semibold text-[var(--theme-text-primary)] shadow-sm hover:opacity-95 transition-opacity w-full sm:w-auto"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--theme-accent)] px-4 py-2.5 min-h-11 text-xs font-semibold text-[var(--theme-accent-contrast)] shadow-sm hover:opacity-95 transition-opacity w-full sm:w-auto"
         >
           <Plus size={15} /> Propose Campaign
         </button>}
@@ -131,7 +131,7 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
               }}
               className={`rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 min-h-11 sm:min-h-0 shrink-0 whitespace-nowrap text-xs font-semibold capitalize transition-all ${
                 statusFilter === tab
-                  ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs'
+                  ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] shadow-xs'
                   : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
               }`}
             >
@@ -208,10 +208,10 @@ export function CampaignReviewPanel({ activeCountry, currencySymbol, onCreate }:
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                       isApproved
-                        ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
+                        ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]'
                         : isRejected
-                        ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
-                        : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]'
+                        ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]'
+                        : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]'
                     }`}
                   >
                     {isApproved && <CheckCircle2 size={11} />}

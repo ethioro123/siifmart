@@ -99,7 +99,7 @@ export const PricingTab: React.FC = () => {
                      <button
                         type="button"
                         onClick={applyBulkSale}
-                        className="min-h-11 sm:h-10 px-4 w-full sm:w-auto justify-center rounded-xl text-xs font-semibold bg-[var(--theme-accent)] text-[var(--theme-text-primary)] hover:opacity-90 flex items-center gap-2 cursor-pointer shadow-xs active:scale-[0.98] transition-all"
+                        className="min-h-11 sm:h-10 px-4 w-full sm:w-auto justify-center rounded-xl text-xs font-semibold bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 flex items-center gap-2 cursor-pointer shadow-xs active:scale-[0.98] transition-all"
                      >
                         <Percent size={13} /> Bulk Promo ({selectedIds.size})
                      </button>

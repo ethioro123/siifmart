@@ -3,7 +3,6 @@ import { usePriceManagerCatalog } from '../../hooks/usePriceManagerCatalog';
 import { usePriceManagerBatch } from '../../hooks/usePriceManagerBatch';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useData } from '../../contexts/DataContext';
-import { CURRENCY_SYMBOL } from '../../constants';
 import type { Product, Promotion } from '../../types';
 import type { MerchandisingContextType, MerchandisingTab } from './MerchandisingContext';
 import { useMerchandisingFilters } from './hooks/useMerchandisingFilters';
@@ -19,7 +18,7 @@ import { buildCatalogSalesMetricsIndex } from '../../utils/merchandisingAnalytic
 
 const getMargin = (price: number, cost: number) => {
    if (!price || !cost) return 0;
-   return ((price - cost) / price) * 100;
+   return Math.round(((price - cost) / price) * 100);
 };
 
 export const useMerchandisingState = (): MerchandisingContextType => {
@@ -40,12 +39,12 @@ export const useMerchandisingState = (): MerchandisingContextType => {
 
    const activeCountry = (effectiveCountry || settings?.country || 'ET') as Country;
    const countryProfile = useMemo(() => getCountryProfile(activeCountry), [activeCountry]);
-   const currencySymbol = countryProfile.currencySymbol || CURRENCY_SYMBOL;
+   const currencySymbol = countryProfile.currencySymbol;
 
    const countryPromotions = useMemo(() => {
       return (promotions || []).filter(p => {
          const pCountry = p.country_code || p.country;
-         return !pCountry || pCountry.toUpperCase() === activeCountry.toUpperCase();
+         return Boolean(pCountry) && pCountry.toUpperCase() === activeCountry.toUpperCase();
       });
    }, [promotions, activeCountry]);
 
@@ -221,7 +220,10 @@ export const useMerchandisingState = (): MerchandisingContextType => {
          if (product) {
             let targets: Product[] = [product];
             if (editForm.applyToAll && product.sku) {
-               const regionalIds = sites.filter(site => !activeRegionCode || (site.regionCode || site.region_code) === activeRegionCode).map(site => site.id);
+               const regionalIds = sites
+                  .filter(site => String(site.country || '').toUpperCase() === activeCountry.toUpperCase())
+                  .filter(site => !activeRegionCode || (site.regionCode || site.region_code) === activeRegionCode)
+                  .map(site => site.id);
                const siteIds = filters.sites.length ? filters.sites.filter(siteId => regionalIds.includes(siteId)) : regionalIds;
                if (!siteIds.length) throw new Error('No locations match the active scope.');
                targets = await priceManagerService.getGroupTargets(activeCountry, [product], { ...filters, sites: siteIds });
@@ -261,7 +263,10 @@ export const useMerchandisingState = (): MerchandisingContextType => {
 
    const expandSelectedPriceGroups = async (selectedOnly: boolean) => {
       const representatives = selectedOnly ? filteredProducts.filter(product => selectedIds.has(product.id)) : filteredProducts;
-      const regionalIds = sites.filter(site => !activeRegionCode || (site.regionCode || site.region_code) === activeRegionCode).map(site => site.id);
+      const regionalIds = sites
+         .filter(site => String(site.country || '').toUpperCase() === activeCountry.toUpperCase())
+         .filter(site => !activeRegionCode || (site.regionCode || site.region_code) === activeRegionCode)
+         .map(site => site.id);
       const siteIds = filters.sites.length ? filters.sites.filter(id => regionalIds.includes(id)) : regionalIds;
       if (!siteIds.length) throw new Error('No locations match the active scope.');
       return priceManagerService.getGroupTargets(activeCountry, representatives, { ...filters, sites: siteIds });

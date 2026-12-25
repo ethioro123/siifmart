@@ -1,19 +1,17 @@
 import { isPriceProposal } from '../../utils/priceApproval';
 import { proposalApprovalBlock } from '../../utils/proposalReviewPolicy';
 import { useSearchParams } from 'react-router-dom';
-import { PRODUCT_APPROVAL_INBOX_KEY } from '../../utils/approvalInbox';
 import { ProposalReviewModal } from './components/ProposalReviewModal';
 import React, { useState, useEffect } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight, XCircle, Clock, Layers } from 'lucide-react';
 import { useStore } from '../../contexts/CentralStore';
 import { canViewCostPrice } from '../../utils/roles';
 import { useData } from '../../contexts/DataContext';
-import { inventoryRequestsService } from '../../services/inventory-requests.service';
 import { PRODUCT_EDIT_APPROVERS } from '../../utils/productEditApproval';
-import { logger } from '../../utils/logger';
 import { useMerchandising } from './MerchandisingContext';
 import { useCreateInventoryRequestMutation } from '../../hooks/useInventoryRequestMutations';
+import { useMerchandisingReviews } from '../../hooks/useMerchandisingReviews';
+import { getCountryProfile, type Country } from '../../utils/localization';
 import { ProductEditApprovalProgress } from '../inventory/ProductEditApprovalProgress';
 import { ProposalDiffView } from './components/ProposalDiffView';
 import { RejectProposalModal } from './components/RejectProposalModal';
@@ -41,73 +39,26 @@ export const MerchandisingReviewsTab: React.FC = () => {
 
   const createRequest = useCreateInventoryRequestMutation();
   const country = (effectiveCountry || user?.country || 'ET').toUpperCase();
-  const currencySymbol = country === 'KE' ? 'KES' : 'ETB';
+  const currencySymbol = getCountryProfile(country as Country).currencySymbol;
   const role = (user?.role || '').toLowerCase();
   useEffect(() => { setSelectedReview(null); }, [country, user?.id]);
-  const queryClient = useQueryClient();
 
-  const queryKey = ['merchandising_reviews', country, user?.regionCode, activeSite?.id, user?.id, statusFilter, page, focusedRequest, focusedRevision];
-  const { data: pagedData, isLoading, error } = useQuery({
-    queryKey,
-    queryFn: () => inventoryRequestsService.getMerchandisingRequests(country, {
-      page,
-      limit: 25,
-      status: focusedRequest || focusedRevision ? 'all' : statusFilter,
-      requestId: focusedRevision ? undefined : focusedRequest,
-      layoutRevisionId: focusedRevision
-    })
+  const { reviewsQuery, decision } = useMerchandisingReviews({
+    country,
+    regionCode: user?.regionCode,
+    activeSiteId: activeSite?.id,
+    userId: user?.id,
+    statusFilter,
+    page,
+    focusedRequest,
+    focusedRevision,
+    addNotification
   });
+  const { data: pagedData, isLoading, error } = reviewsQuery;
 
   const requests = pagedData?.data || [];
   const totalCount = pagedData?.totalCount || 0;
   const totalPages = pagedData?.totalPages || 1;
-
-  const decision = useMutation({
-    mutationFn: async ({
-      id,
-      action,
-      reason
-    }: {
-      id: string;
-      action: 'approve' | 'finance' | 'reject';
-      reason?: string;
-    }) => {
-      if (action === 'approve') {
-        return { action, ...(await inventoryRequestsService.approveProductEdit(id)) };
-      }
-      if (action === 'finance') {
-        await inventoryRequestsService.signoffMerchandisingPrice(id);
-        return { action, applied: false, approvalCount: 0, workflow: undefined };
-      }
-      if (action === 'reject') {
-        if (!reason?.trim()) throw new Error('A rejection reason is required');
-        await inventoryRequestsService.rejectProductEdit(id, reason.trim());
-        return { action, applied: false, approvalCount: 0, workflow: undefined };
-      }
-      throw new Error(`Unsupported action: ${action}`);
-    },
-    onSuccess: result => {
-      queryClient.invalidateQueries({ queryKey: [PRODUCT_APPROVAL_INBOX_KEY] });
-      queryClient.invalidateQueries({ queryKey: ['merchandising_reviews'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory_requests'] });
-      queryClient.invalidateQueries({ queryKey: ['products'] });
-            queryClient.invalidateQueries({ queryKey: ['price_manager_catalog'] });
-
-      if (result.action === 'reject') {
-        addNotification('success', 'Proposal has been rejected.');
-      } else if (result.action === 'finance') {
-        addNotification('success', 'Finance signoff recorded.');
-      } else if (result.applied) {
-        addNotification('success', result.workflow === 'price' ? 'Price change approved and applied.' : 'Three approvals received. Product edit applied.');
-      } else {
-        addNotification('success', `Regional approval recorded (${result.approvalCount}/3).`);
-      }
-    },
-    onError: error => {
-      logger.error('MerchandisingReviewsTab', 'Decision failed', error as Error);
-      addNotification('alert', `Decision failed: ${(error as Error).message}`);
-    }
-  });
 
   const submitProductProposal = async () => {
     const product = products.find(item => item.id === productId);

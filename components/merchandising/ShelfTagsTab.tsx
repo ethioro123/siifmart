@@ -27,11 +27,23 @@ export const ShelfTagsTab: React.FC = () => {
 
    const scopeKey = `${activeCountry}_${activeSite?.id || 'all'}`;
 
-   // Scoped products for active facility
+   // Country-scoped facilities for strict multi-country border isolation
+   const countrySites = useMemo(() => {
+      return (sites || []).filter(s => String(s.country || '').toUpperCase() === activeCountry.toUpperCase());
+   }, [sites, activeCountry]);
+
+   const countrySiteIds = useMemo(() => new Set(countrySites.map(s => s.id)), [countrySites]);
+
+   // Scoped products for active facility (or active country's facilities)
    const scopedProducts = useMemo(() => {
-      if (!activeSite?.id) return globalProducts;
-      return globalProducts.filter(p => !p.siteId || p.siteId === activeSite.id);
-   }, [globalProducts, activeSite?.id]);
+      if (activeSite?.id) {
+         return globalProducts.filter(p => (p.siteId || p.site_id) === activeSite.id);
+      }
+      return globalProducts.filter(p => {
+         const pSiteId = p.siteId || p.site_id;
+         return Boolean(pSiteId) && countrySiteIds.has(pSiteId as string);
+      });
+   }, [globalProducts, activeSite?.id, countrySiteIds]);
 
    // Selection State
    const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
@@ -220,7 +232,7 @@ export const ShelfTagsTab: React.FC = () => {
          {/* Floor Price Parity Scanner Bar */}
          <ShelfTagParityVerifier
             activeSite={activeSite || null}
-            allSites={sites || []}
+            allSites={countrySites}
             onSelectFacility={setActiveSite}
             currencySymbol={currencySymbol}
             scopeKey={scopeKey}

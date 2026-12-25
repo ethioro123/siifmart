@@ -265,6 +265,7 @@ export default function Pricing() {
                sites={sites}
                allOrders={allOrders}
                currencySymbol={currencySymbol}
+               activeCountry={activeCountry}
             />
 
             <PriceBatchPreview batch={state.priceBatch} failures={state.batchFailures} sites={sites} currency={currencySymbol} pending={isSubmitting} onConfirm={state.confirmPriceBatch} onClose={state.cancelPriceBatch} />

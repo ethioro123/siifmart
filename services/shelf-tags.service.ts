@@ -74,7 +74,7 @@ export const shelfTagsService = {
     let query = supabase
       .from('products')
       .select('id,site_id,sku,name,price,cost_price,sale_price,is_on_sale,category,shelf_position,custom_attributes,barcode,barcode_type')
-      .or(`sku.ilike.${cleanTerm},barcode.eq.${cleanTerm}`);
+      .or(`sku.ilike.${JSON.stringify(cleanTerm)},barcode.eq.${JSON.stringify(cleanTerm)}`);
 
     if (siteId) {
       query = query.eq('site_id', siteId);

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
    BrainCircuit,
    ArrowRight,
@@ -16,10 +16,13 @@ import {
    ChevronRight,
    Info
 } from 'lucide-react';
+import Modal from '../Modal';
+import type { PricingRule } from '../../types';
 import { useMerchandising } from './MerchandisingContext';
 import { detectRuleConflicts } from './utils/ruleEvaluator';
 
 export const RulesTab: React.FC = () => {
+   const [ruleToDelete, setRuleToDelete] = useState<PricingRule | null>(null);
    const {
       pricingRules, pricingRulesMutating, pricingRulesLoading, pricingRulesError, retryPricingRules,
       pricingRulesTotalCount,
@@ -115,7 +118,7 @@ export const RulesTab: React.FC = () => {
                         }}
                         className={`min-h-11 sm:min-h-0 py-2 sm:py-1.5 px-3 flex-1 sm:flex-initial text-center justify-center text-xs font-medium rounded-xl capitalize transition-colors cursor-pointer ${
                            pricingRulesStatus === status
-                              ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-sm'
+                              ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] shadow-sm'
                               : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)]'
                         }`}
                      >
@@ -212,7 +215,7 @@ export const RulesTab: React.FC = () => {
                            onClick={() => toggleRuleStatus(rule.id)}
                            className={`min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] p-2.5 rounded-2xl border transition-all cursor-pointer ${
                               rule.isActive
-                                 ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]'
+                                 ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)]'
                                  : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)]'
                            }`}
                            title={rule.isActive ? 'Pause Rule' : 'Enable Rule'}
@@ -223,7 +226,7 @@ export const RulesTab: React.FC = () => {
                            type="button"
                            disabled={isSubmitting || isSimulating || pricingRulesMutating}
                            aria-label={`Delete ${rule.name}`}
-                           onClick={() => { if (window.confirm(`Delete pricing rule "${rule.name}"? Existing price proposals will remain.`)) deleteRule(rule.id); }}
+                           onClick={() => setRuleToDelete(rule)}
                            className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] p-2.5 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] rounded-2xl transition-colors cursor-pointer"
                            title="Delete Rule"
                         >
@@ -315,7 +318,7 @@ export const RulesTab: React.FC = () => {
                      <span className="text-[var(--theme-text-secondary)] font-medium">Est. Revenue Delta</span>
                      <span
                         className={`font-mono font-semibold tabular-nums ${
-                           simResult && simResult.rev > 0 ? 'text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]' : 'text-[var(--theme-text-primary)]'
+                           simResult && simResult.rev > 0 ? 'text-[var(--theme-status-success-text)]' : 'text-[var(--theme-text-primary)]'
                         }`}
                      >
                         {simResult ? `${simResult.rev > 0 ? '+' : ''}${Math.round(simResult.rev)}%` : '--'}
@@ -325,7 +328,7 @@ export const RulesTab: React.FC = () => {
                      <span className="text-[var(--theme-text-secondary)] font-medium">Est. Gross Profit Delta</span>
                      <span
                         className={`font-mono font-semibold tabular-nums ${
-                           !simResult || simResult.margin === null ? 'text-[var(--theme-text-primary)]' : simResult.profitChange < 0 ? 'text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]'
+                           !simResult || simResult.margin === null ? 'text-[var(--theme-text-primary)]' : simResult.profitChange < 0 ? 'text-[var(--theme-status-danger-text)]' : 'text-[var(--theme-status-success-text)]'
                         }`}
                      >
                         {simResult ? simResult.margin === null ? 'Not available' : `${simResult.margin > 0 ? '+' : ''}${simResult.margin}%` : '--'}
@@ -346,6 +349,40 @@ export const RulesTab: React.FC = () => {
                </button>
             </div>
          </div>
+
+         <Modal
+            isOpen={Boolean(ruleToDelete)}
+            onClose={() => setRuleToDelete(null)}
+            title="Delete Pricing Rule"
+         >
+            {ruleToDelete && (
+               <div className="space-y-4">
+                  <p className="text-sm text-[var(--theme-text-secondary)]">
+                     Delete pricing rule <span className="font-semibold text-[var(--theme-text-primary)]">&quot;{ruleToDelete.name}&quot;</span>? Existing price proposals will remain.
+                  </p>
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--theme-border)]">
+                     <button
+                        type="button"
+                        onClick={() => setRuleToDelete(null)}
+                        className="min-h-11 px-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] text-xs font-semibold text-[var(--theme-text-primary)]"
+                     >
+                        Cancel
+                     </button>
+                     <button
+                        type="button"
+                        disabled={pricingRulesMutating}
+                        onClick={() => {
+                           deleteRule(ruleToDelete.id);
+                           setRuleToDelete(null);
+                        }}
+                        className="min-h-11 px-4 rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] text-xs font-semibold text-[var(--theme-status-danger-text)] disabled:opacity-50"
+                     >
+                        Delete Rule
+                     </button>
+                  </div>
+               </div>
+            )}
+         </Modal>
       </div>
    );
 };
