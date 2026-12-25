@@ -24,6 +24,7 @@ import { useApproveInventoryRequestMutation, useRejectInventoryRequestMutation }
 import { InventoryHeader, InventoryTab } from '../components/inventory/InventoryHeader';
 import { InventoryOverview } from '../components/inventory/InventoryOverview';
 import { InventoryStockList } from '../components/inventory/InventoryStockList';
+import type { AdvancedFilterState } from '../components/inventory/components/InventoryAdvancedFilters';
 import { InventoryZones } from '../components/inventory/InventoryZones';
 import { InventoryMovements } from '../components/inventory/InventoryMovements';
 import { InventoryBarcodeAudit } from '../components/inventory/InventoryBarcodeAudit';
@@ -128,7 +129,7 @@ export default function Inventory() {
     const PRODUCTS_PER_PAGE = 20;
 
     const [searchTerm, setSearchTerm] = useState('');
-    const [filters, setFilters] = useState({
+    const [filters, setFilters] = useState<AdvancedFilterState>({
         category: 'All',
         status: 'All',
         abc: 'All',
@@ -383,7 +384,7 @@ export default function Inventory() {
                                 siteId: editingProduct?.siteId || editingProduct?.site_id || activeSite?.id || ''
                             },
                             isNew,
-                            activeSite: activeSite || undefined,
+                            activeSite: activeSite || null,
                             user,
                             canApprove: canApprove,
                             stockToAdjust: data.stock || 0
