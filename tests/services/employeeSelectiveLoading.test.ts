@@ -77,7 +77,9 @@ describe('Selective Employee Loading & Egress Policy (Rule 10)', () => {
             });
 
             const orderMock = vi.fn().mockReturnValue({
-                or: orMock
+                limit: vi.fn().mockReturnValue({
+                    or: orMock
+                })
             });
 
             const selectMock = vi.fn().mockReturnValue({
@@ -107,7 +109,9 @@ describe('Selective Employee Loading & Egress Policy (Rule 10)', () => {
 
             const selectMock = vi.fn().mockReturnValue({
                 order: vi.fn().mockReturnValue({
-                    eq: eqMock
+                    limit: vi.fn().mockReturnValue({
+                        eq: eqMock
+                    })
                 })
             });
 
