@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { productsService, inventoryRequestsService } from '../services/supabase.service';
-import { Product, PendingInventoryChange, User } from '../types';
-import { AppSite as Site } from '../lib/schemas';
+import { Product, PendingInventoryChange, Site, User } from '../types';
 import { systemLogsService } from '../services/system-logs.service';
 import { posDB } from '../services/db/pos.db';
 import { logger } from '../utils/logger';

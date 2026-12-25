@@ -108,7 +108,7 @@ export const InventoryBarcodeAudit: React.FC<InventoryBarcodeAuditProps> = ({
                 return true;
             })
             .map(b => {
-                const bc = b.barcode || b.new_barcode || b.target_barcode;
+                const bc = b.barcode || b.new_barcode || b.target_barcode || '';
                 let product = b.product;
                 if (!product) {
                     const matched = allProducts.find(p => p.id === (b.product_id || b.productId));
