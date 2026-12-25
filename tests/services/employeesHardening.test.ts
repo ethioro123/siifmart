@@ -163,8 +163,8 @@ describe('Employees hardening', () => {
             { id: 'et-site-1', code: 'ADD-STR-01', name: 'Bole', type: 'Store', country: 'ET', currency: 'ETB', address: 'Bole', status: 'Active', regionCode: 'ADD' },
         ];
         const fallbackEmployees: Employee[] = [
-            { id: 'e1', name: 'Ethiopian Mgr', role: 'store_manager', email: 'et@test.com', phone: '1', status: 'Active', joinDate: '2026-01-01', department: 'Ops', siteId: 'et-site-1', country: 'ET', regionCode: 'ADD', avatar: '', performanceScore: 90, attendanceRate: 98, salary: 10000 },
-            { id: 'e2', name: 'Kenyan Staff', role: 'cashier', email: 'ke@test.com', phone: '2', status: 'Active', joinDate: '2026-01-01', department: 'Ops', siteId: 'ke-site-1', country: 'KE', regionCode: 'ADD', avatar: '', performanceScore: 90, attendanceRate: 98, salary: 10000 },
+            { id: 'e1', code: 'ET-0001', name: 'Ethiopian Mgr', role: 'store_manager', email: 'et@test.com', phone: '1', status: 'Active', joinDate: '2026-01-01', department: 'Ops', siteId: 'et-site-1', country: 'ET', regionCode: 'ADD', avatar: '', performanceScore: 90, attendanceRate: 98, salary: 10000 },
+            { id: 'e2', code: 'KE-0001', name: 'Kenyan Staff', role: 'cashier', email: 'ke@test.com', phone: '2', status: 'Active', joinDate: '2026-01-01', department: 'Ops', siteId: 'ke-site-1', country: 'KE', regionCode: 'ADD', avatar: '', performanceScore: 90, attendanceRate: 98, salary: 10000 },
         ];
 
         const { result } = renderHook(() =>
