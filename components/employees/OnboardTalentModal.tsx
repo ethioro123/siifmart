@@ -22,7 +22,7 @@ interface OnboardTalentModalProps {
  */
 export function OnboardTalentModal({ isOpen, onClose, onSuccess }: OnboardTalentModalProps) {
     const { user } = useStore();
-    const { employees, sites, activeSite, addEmployee, addNotification } = useData();
+    const { employees, sites, countrySites, activeSite, addEmployee, addNotification } = useData();
 
     // Zero-Trust gate: Level 4 staff (cashiers, pickers, drivers) are forbidden
     const isManager = isManagerialRole(user?.role);
@@ -30,7 +30,7 @@ export function OnboardTalentModal({ isOpen, onClose, onSuccess }: OnboardTalent
     const wizard = useEmployeeWizard({
         user,
         employees,
-        sites,
+        sites: countrySites || sites,
         activeSite,
         addEmployee,
         addNotification

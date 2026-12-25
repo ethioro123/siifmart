@@ -101,6 +101,7 @@ describe('useEmployeeWizard Step 5 submission resilience', () => {
     it.each([
         ['warehouse_manager', ['warehouse'], false],
         ['regional_operations_manager', ['office', 'warehouse', 'store'], true],
+        ['country_operations_director', ['office', 'warehouse', 'store', 'elsewhere'], true],
         ['area_operations_manager', [], false],
     ] as const)('limits workplace options for %s', (role, allowed, hasPicker) => {
         const office: Site = { ...hqSite, id: 'office', code: 'ADA', regionCode: 'ADA' };
