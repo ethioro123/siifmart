@@ -1,3 +1,4 @@
+import { hasExplicitRegionalScope } from '../../utils/roleSegregation';
 import React from 'react';
 import { MapPin, Globe } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
@@ -20,7 +21,7 @@ export function RegionalScopeBanner({ moduleName: _moduleName, subtitle, guardra
     effectiveCountry
   } = useData();
 
-  const isRegionalStaff = isRegionalUser || user?.scopeLevel === 'REGIONAL' || (user as any)?.scope_level === 'REGIONAL';
+  const isRegionalStaff = isRegionalUser || hasExplicitRegionalScope(user);
   const activeRegion = regions.find(r => r.code === activeRegionCode);
   const territoryTitle = activeRegion ? activeRegion.name : 'All Territories';
 

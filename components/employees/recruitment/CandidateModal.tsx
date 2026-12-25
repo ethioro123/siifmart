@@ -5,6 +5,7 @@ import { recruitmentService } from '../../../services/recruitment.service';
 import type { JobRequisition } from '../../../types/hr-advanced';
 import { useStore } from '../../../contexts/CentralStore';
 import { useData } from '../../../contexts/DataContext';
+import { getAssignedActiveHiringStore, isRegionalRecruitmentManager, isStoreHiringManager } from '../../../utils/employeeHiringSites';
 
 interface CandidateModalProps {
     isOpen: boolean;
@@ -29,13 +30,13 @@ export const CandidateModal: React.FC<CandidateModalProps> = ({
 
     const allowedRoles = recruitmentService.getAllowedRolesForManager(user?.role || '');
     const userRoleLevel = recruitmentService.getUserRoleLevel(user?.role || '');
-    const isStoreHiringManager = user?.role === 'store_manager' || user?.role === 'assistant_store_manager';
-    const isSiteManager = isStoreHiringManager || userRoleLevel === 3;
-    const isRegional = ['regional_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_logistics_manager', 'regional_security_manager'].includes(user?.role || '')
-        || (user?.role === 'talent_recruiter' && Boolean(user?.regionCode || (user as any)?.region_code));
-    const userRegion = user?.regionCode || (user as any)?.region_code || activeSite?.regionCode || (activeSite as any)?.region_code;
+    const storeHiring = isStoreHiringManager(user?.role);
+    const isSiteManager = storeHiring || userRoleLevel === 3;
+    const isRegional = isRegionalRecruitmentManager(user?.role)
+        || (user?.role === 'talent_recruiter' && Boolean(user?.regionCode || user?.region_code));
+    const userRegion = user?.regionCode || user?.region_code || activeSite?.regionCode || activeSite?.region_code;
     const regionalSites = isRegional && userRegion
-        ? sites.filter(s => s.regionCode === userRegion || (s as any).region_code === userRegion)
+        ? sites.filter(s => s.regionCode === userRegion || s.region_code === userRegion)
         : sites;
 
     const defaultSiteId = isSiteManager
@@ -55,7 +56,7 @@ export const CandidateModal: React.FC<CandidateModalProps> = ({
 
     if (!isOpen) return null;
 
-    const eligibleRequisitions = isStoreHiringManager
+    const eligibleRequisitions = storeHiring
         ? requisitions.filter(req => req.site_id === user?.siteId && allowedRoles.some(role => role.id === req.role))
         : requisitions;
     const selectedReq = eligibleRequisitions.find(r => r.id === reqId);
@@ -64,12 +65,12 @@ export const CandidateModal: React.FC<CandidateModalProps> = ({
         e.preventDefault();
         setIsSubmitting(true);
         try {
-            const finalSiteId = isStoreHiringManager ? user?.siteId : selectedReq?.site_id || siteId || user?.siteId || 'HQ';
-            if (!finalSiteId || (isStoreHiringManager && !sites.some(site => site.id === finalSiteId && site.type === 'Store' && site.status === 'Active'))) {
+            const finalSiteId = storeHiring ? user?.siteId : selectedReq?.site_id || siteId || user?.siteId || 'HQ';
+            if (!finalSiteId || (storeHiring && !getAssignedActiveHiringStore(sites, finalSiteId))) {
                 throw new Error('Store hiring is limited to your assigned active store');
             }
             const finalRole = selectedReq?.role || role;
-            if (isStoreHiringManager && !allowedRoles.some(allowedRole => allowedRole.id === finalRole)) {
+            if (storeHiring && !allowedRoles.some(allowedRole => allowedRole.id === finalRole)) {
                 throw new Error('You may hire only subordinate retail roles within your authority');
             }
 

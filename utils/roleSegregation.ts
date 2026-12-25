@@ -16,6 +16,16 @@ export function isRegionalWorkforceRole(role?: string | null): boolean {
     );
 }
 
+type RegionalScope = { scopeLevel?: string; scope_level?: string };
+
+export function hasExplicitRegionalScope(actor?: RegionalScope | null): boolean {
+    return actor?.scopeLevel === 'REGIONAL' || actor?.scope_level === 'REGIONAL';
+}
+
+export function hasRegionalWorkforceScope(actor?: (RegionalScope & { role?: string }) | null): boolean {
+    return hasExplicitRegionalScope(actor) || isRegionalWorkforceRole(actor?.role);
+}
+
 export function isCorporateHqDirectorateRole(role?: string | null): boolean {
     return CORPORATE_HQ_DIRECTORATE_ROLES.includes(
         (role || '').trim().toLowerCase() as typeof CORPORATE_HQ_DIRECTORATE_ROLES[number]

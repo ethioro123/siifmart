@@ -1,3 +1,4 @@
+import { hasExplicitRegionalScope } from '../utils/roleSegregation';
 import { useApprovalDestination } from '../hooks/useApprovalDestination';
 import POFinanceApprovalsTab from '../components/financials/POFinanceApprovalsTab';
 import React from 'react';
@@ -51,10 +52,9 @@ export default function Finance() {
    const { user } = useStore();
    const { isRegionalUser, effectiveCountry, regions, activeRegionCode } = useData();
 
-   const userCompat = user as (typeof user & { scope_level?: string; region_code?: string }) | null;
-   const isRegionalStaff = isRegionalUser || user?.scopeLevel === 'REGIONAL' || userCompat?.scope_level === 'REGIONAL' || ['regional_operations_manager', 'area_operations_manager', 'regional_finance_manager'].includes(user?.role || '');
+   const isRegionalStaff = isRegionalUser || hasExplicitRegionalScope(user) || ['regional_operations_manager', 'area_operations_manager', 'regional_finance_manager'].includes(user?.role || '');
 
-   const targetRegionCode = activeRegionCode || user?.regionCode || userCompat?.region_code;
+   const targetRegionCode = activeRegionCode || user?.regionCode || user?.region_code;
    const activeRegion = (regions || []).find(r => r.code === targetRegionCode);
    const autonomousExpenseLimit = activeRegion?.autonomous_expense_limit ?? (effectiveCountry === 'KE' ? 85000 : 35000);
 

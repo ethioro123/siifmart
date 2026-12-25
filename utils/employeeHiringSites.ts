@@ -8,6 +8,22 @@ export type EmployeeHiringActor = Partial<Pick<User,
     'regionCode' | 'region_code' | 'scopeLevel' | 'scope_level'
 >>;
 
+export function isStoreHiringManager(role?: string | null): boolean {
+    return role === 'store_manager' || role === 'assistant_store_manager';
+}
+
+export function getAssignedActiveHiringStore(sites: Site[], siteId?: string): Site | undefined {
+    return sites.find(site => site.id === siteId && site.type === 'Store' && site.status === 'Active');
+}
+
+export function isRegionalRecruitmentManager(role?: string | null): boolean {
+    return role != null && [
+        'regional_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager',
+        'regional_procurement_manager', 'regional_finance_manager', 'regional_logistics_manager',
+        'regional_security_manager',
+    ].includes(role);
+}
+
 export function getEmployeeHiringSites(user: EmployeeHiringActor | null | undefined, sites: Site[]): Site[] {
     const role = user?.role;
     if (!role || role === 'area_operations_manager') return [];
@@ -20,8 +36,9 @@ export function getEmployeeHiringSites(user: EmployeeHiringActor | null | undefi
     const countrySites = activeSites.filter(site => country && site.country === country);
     const region = user.regionCode || user.region_code || home?.regionCode || home?.region_code;
 
-    if (role === 'store_manager' || role === 'assistant_store_manager') {
-        return activeSites.filter(site => site.id === home?.id && site.type === 'Store');
+    if (isStoreHiringManager(role)) {
+        const store = getAssignedActiveHiringStore(sites, user.siteId);
+        return store ? [store] : [];
     }
     if (isRegionalWorkforceRole(role) || (['vendor_relations_manager', 'cs_manager'].includes(role) && region)) {
         return countrySites.filter(site =>

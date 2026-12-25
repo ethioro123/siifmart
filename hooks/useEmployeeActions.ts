@@ -1,5 +1,6 @@
+import { hasRegionalWorkforceScope } from '../utils/roleSegregation';
 import { useState, useEffect } from 'react';
-import { Employee, UserRole } from '../types';
+import { Employee, User } from '../types';
 import { systemLogsService, LogEntry } from '../services/local-logs.service';
 import { imageStorageService } from '../services/imageStorage.service';
 import { logger } from '../utils/logger';
@@ -16,7 +17,7 @@ export interface PhotoRequest {
 }
 
 interface UseEmployeeActionsProps {
-   user?: { id?: string; role?: UserRole; name?: string; email?: string } | null;
+   user?: Partial<Pick<User, 'id' | 'role' | 'name' | 'email' | 'regionCode' | 'region_code' | 'scopeLevel' | 'scope_level'>> | null;
    employees: Employee[];
    updateEmployee: (emp: Employee, userName: string) => void | Promise<void>;
    deleteEmployee: (id: string, userName: string) => void | Promise<void>;
@@ -150,9 +151,9 @@ export function useEmployeeActions({
       }
 
       // Enforce regional boundary for regional approvers
-      const isRegionalUser = ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_hr_manager', 'regional_procurement_manager', 'regional_merchandising_manager', 'regional_finance_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager', 'vendor_relations_manager', 'cs_manager'].includes(user?.role || '') || (user as any)?.scopeLevel === 'REGIONAL' || (user as any)?.scope_level === 'REGIONAL';
-      const userRegion = (user as any)?.regionCode || (user as any)?.region_code;
-      const empRegion = employeeToApprove.regionCode || (employeeToApprove as any).region_code;
+      const isRegionalUser = hasRegionalWorkforceScope(user) || user?.role === 'vendor_relations_manager' || user?.role === 'cs_manager';
+      const userRegion = user?.regionCode || user?.region_code;
+      const empRegion = employeeToApprove.regionCode || employeeToApprove.region_code;
       if (isRegionalUser && userRegion && empRegion && empRegion !== userRegion) {
          addNotification('alert', `Unauthorized: You can only approve employees within your regional boundary (${userRegion}).`);
          setIsApproveModalOpen(false);

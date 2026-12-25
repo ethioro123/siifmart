@@ -1,3 +1,4 @@
+import { hasRegionalWorkforceScope } from '../utils/roleSegregation';
 import { isSiteManagementRole } from '../utils/siteManagement';
 import { isTerritoryOverviewRole, isCountryOverviewRole } from '../utils/territoryOverview';
 import { useSidebarDismiss } from '../hooks/useSidebarDismiss';
@@ -65,7 +66,7 @@ export default function Sidebar() {
   if (!user) return null;
 
   // Regional Scope & Dynamic Persona Navigation
-  const isRegionalStaff = isRegionalUser || user.scopeLevel === 'REGIONAL' || user.scope_level === 'REGIONAL' || ['regional_operations_manager', 'area_operations_manager', 'regional_supply_chain_manager', 'regional_procurement_manager', 'regional_finance_manager', 'regional_merchandising_manager', 'regional_hr_manager', 'regional_logistics_manager', 'regional_security_manager', 'regional_it_manager', 'regional_compliance_manager'].includes(user.role);
+  const isRegionalStaff = isRegionalUser || hasRegionalWorkforceScope(user);
 
   const targetRegionCode = activeRegionCode || user.regionCode || user.region_code;
   const activeRegion = (regions || []).find(r => r.code === targetRegionCode);
