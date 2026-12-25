@@ -213,9 +213,9 @@ export default function PurchaseRequests() {
     setPoDraft(initialDraft);
   };
 
-  const requestRows = Array.isArray(requests.data) ? requests.data : (requests.data?.data ?? []);
+  const requestRows: PurchaseRequisition[] = Array.isArray(requests.data) ? requests.data : (requests.data?.data ?? []);
   const requestTotal = Array.isArray(requests.data) ? requests.data.length : (requests.data?.count ?? 0);
-  const suggestionRows = Array.isArray(productSuggestions.suggestions.data)
+  const suggestionRows: ProductSuggestion[] = Array.isArray(productSuggestions.suggestions.data)
     ? productSuggestions.suggestions.data
     : (productSuggestions.suggestions.data?.data ?? []);
   const suggestionTotal = Array.isArray(productSuggestions.suggestions.data)
