@@ -20,6 +20,10 @@ export interface QuotaEvaluationResult {
   standardGrade?: string;
 }
 
+const QUOTA_COLUMNS = 'id, site_id, role, approved_quota, standard_grade, max_monthly_salary, country_code, created_at, updated_at';
+const DELEGATION_RULE_COLUMNS = 'id, region_code, country_code, max_autonomous_po_amount, min_margin_threshold_pct, max_petty_cash_voucher, auto_activate_l4_within_quota, created_at, updated_at';
+const QUOTA_REQUEST_COLUMNS = 'id, site_id, site_name, region_code, country_code, role, current_quota, requested_quota, increase_amount, request_type, reason, justification_metrics, status, requested_by, requested_by_role, requested_at, reviewed_by, reviewed_at, review_notes, created_at, updated_at, hr_cleared_by, hr_cleared_at, hr_clearance_notes, finance_cleared_by, finance_cleared_at, finance_clearance_notes, cmd_approved_by, cmd_approved_at, cmd_notes, escalated_to_group, group_approved_by, group_approved_at, group_notes';
+
 export const headcountQuotaService = {
   /**
    * Fetch all headcount quotas configured for a specific facility
@@ -28,8 +32,9 @@ export const headcountQuotaService = {
     try {
       const { data, error } = await supabase
         .from('facility_headcount_quotas')
-        .select('*')
-        .eq('site_id', siteId);
+        .select(QUOTA_COLUMNS)
+        .eq('site_id', siteId)
+        .limit(100);
 
       if (error) throw error;
       return (data || []).map(q => ({
@@ -56,7 +61,7 @@ export const headcountQuotaService = {
     try {
       const { data, error } = await supabase
         .from('regional_delegation_rules')
-        .select('*')
+        .select(DELEGATION_RULE_COLUMNS)
         .eq('region_code', regionCode)
         .eq('country_code', countryCode)
         .maybeSingle();
@@ -103,7 +108,7 @@ export const headcountQuotaService = {
       // 2. Query configured quota for this site & role
       const { data: quotaRecord, error: quotaErr } = await supabase
         .from('facility_headcount_quotas')
-        .select('*')
+        .select(QUOTA_COLUMNS)
         .eq('site_id', siteId)
         .eq('role', role)
         .maybeSingle();
@@ -241,8 +246,8 @@ export const headcountQuotaService = {
     try {
       let query = supabase
         .from('headcount_quota_requests')
-        .select('*')
-        .eq('country_code', countryCode);
+        .select(QUOTA_REQUEST_COLUMNS)
+        .eq('country_code', countryCode.toUpperCase());
 
       if (regionCode) {
         query = query.eq('region_code', regionCode);
@@ -251,7 +256,7 @@ export const headcountQuotaService = {
         query = query.eq('status', status);
       }
 
-      query = query.order('requested_at', { ascending: false });
+      query = query.order('requested_at', { ascending: false }).limit(100);
 
       const { data, error } = await query;
       if (error) throw error;
@@ -358,7 +363,7 @@ export const headcountQuotaService = {
       const now = new Date().toISOString();
       const { data: request, error: fetchErr } = await supabase
         .from('headcount_quota_requests')
-        .select('*')
+        .select(QUOTA_REQUEST_COLUMNS)
         .eq('id', requestId)
         .single();
 

@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle, FileText, Loader2, Save } from 'lucide-react';
 import Modal from '../../Modal';
 import { UserRole } from '../../../types';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { useData } from '../../../contexts/DataContext';
+import { getCountryProfile, type Country } from '../../../utils/localization';
 
 import WizardStepper from '../wizard/WizardStepper';
 import StepIdentity from '../wizard/StepIdentity';
@@ -78,9 +78,9 @@ export default function AddEmployeeWizard({
     lastSavedAt,
     quotaResult
 }: AddEmployeeWizardProps) {
-    const { settings, activeSite, addNotification, employees } = useData();
+    const { settings, activeSite, effectiveCountry, addNotification, employees } = useData();
     const [isDraftsOpen, setIsDraftsOpen] = useState(false);
-    const currencySymbol = (activeSite as any)?.currency || settings?.currency || CURRENCY_SYMBOL;
+    const currencySymbol = activeSite?.currency || getCountryProfile((effectiveCountry || settings?.country || 'ET') as Country).currencySymbol;
     const isDirect = isDirectOnboardingAuthorized(user?.role, newEmpData.role, Boolean(quotaResult?.canAutoActivate));
 
     return (

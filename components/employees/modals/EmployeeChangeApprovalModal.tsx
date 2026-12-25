@@ -7,6 +7,7 @@ import { employeeChangesService } from '../../../services/employee-changes.servi
 import { canApproveChangeRequest, isSovereignCEO } from '../../../utils/employeeGovernance';
 import { useStore } from '../../../contexts/CentralStore';
 import { useData } from '../../../contexts/DataContext';
+import { logger } from '../../../utils/logger';
 
 interface EmployeeChangeApprovalModalProps {
     isOpen: boolean;
@@ -38,7 +39,7 @@ export const EmployeeChangeApprovalModal: React.FC<EmployeeChangeApprovalModalPr
             const data = await employeeChangesService.getAll(undefined, effectiveCountry);
             setRequests(data);
         } catch (err) {
-            console.error('Failed to load employee change requests:', err);
+            logger.error('EmployeeChangeApprovalModal', 'Failed to load employee change requests:', err);
         } finally {
             setIsLoading(false);
         }

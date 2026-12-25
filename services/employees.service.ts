@@ -103,11 +103,13 @@ function mapDbEmployeeToEmployee(e: RawDbEmployee): Employee {
 }
 
 export const employeesService = {
-    async getAll(siteId?: string | string[], onlyManagers: boolean = false) {
+    async getAll(siteId?: string | string[], onlyManagers: boolean = false, limit: number = 250) {
+        const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 500);
         let query = supabase
             .from('employee_directory')
             .select(EMPLOYEE_COLUMNS)
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false })
+            .limit(safeLimit);
 
         if (Array.isArray(siteId)) {
             if (siteId.length === 0) return [];
@@ -130,27 +132,18 @@ export const employeesService = {
             .from('employee_directory')
             .select(EMPLOYEE_COLUMNS)
             .eq('status', 'Pending Approval')
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false })
+            .limit(100);
 
         if (country) {
-            if (country === 'ET') {
-                if (countrySiteIds && countrySiteIds.length > 0) {
-                    if (allowUnassigned) {
-                        query = query.or(`site_id.in.(${countrySiteIds.join(',')}),site_id.is.null`);
-                    } else {
-                        query = query.in('site_id', countrySiteIds);
-                    }
-                } else if (allowUnassigned) {
-                    query = query.is('site_id', null);
-                } else {
-                    return [];
-                }
+            if (countrySiteIds && countrySiteIds.length > 0) {
+                query = allowUnassigned
+                    ? query.or(`site_id.in.(${countrySiteIds.join(',')}),site_id.is.null`)
+                    : query.in('site_id', countrySiteIds);
+            } else if (allowUnassigned) {
+                query = query.is('site_id', null);
             } else {
-                if (countrySiteIds && countrySiteIds.length > 0) {
-                    query = query.in('site_id', countrySiteIds);
-                } else {
-                    return [];
-                }
+                return [];
             }
         }
 
@@ -199,9 +192,10 @@ export const employeesService = {
             query = query.or(`role.in.(${MANAGERIAL_ROLES.join(',')}),status.eq."Pending Approval"`);
         }
 
-        // Search
-        if (searchTerm) {
-            query = query.or(`name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%,phone.ilike.%${searchTerm}%,code.ilike.%${searchTerm}%`);
+        // Search (quoted safely for PostgREST OR grammar)
+        if (searchTerm && searchTerm.trim()) {
+            const pattern = JSON.stringify(`%${searchTerm.trim()}%`);
+            query = query.or(`name.ilike.${pattern},email.ilike.${pattern},phone.ilike.${pattern},code.ilike.${pattern}`);
         }
 
         const { data: allIds, error: idError, count } = await query;

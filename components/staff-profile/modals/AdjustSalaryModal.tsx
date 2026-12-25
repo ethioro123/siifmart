@@ -2,9 +2,9 @@ import { useSalaryDecision, useSalaryProposal } from '../../../hooks/useEmployee
 import React, { useState, useMemo, useEffect } from 'react';
 import { DollarSign, TrendingUp, TrendingDown, ShieldAlert, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import Modal from '../../Modal';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { useData } from '../../../contexts/DataContext';
 import { useStore } from '../../../contexts/CentralStore';
+import { getCountryProfile, type Country } from '../../../utils/localization';
 import type { Employee } from '../../../types';
 import { getEmployeeJobTitle, getRoleHierarchy } from '../../../utils/roles';
 
@@ -72,8 +72,8 @@ export default function AdjustSalaryModal({
     }, [isOpen, employee, salaryInput, isExecutive]);
 
     const employeeSite = sites.find(s => s.id === employee.siteId);
-    const currency = employeeSite?.currency || (activeSite as any)?.currency || settings?.currency || CURRENCY_SYMBOL;
-    const country = (employeeSite?.country || effectiveCountry || 'ET').toUpperCase();
+    const country = (employeeSite?.country || effectiveCountry || settings?.country || 'ET').toUpperCase();
+    const currency = employeeSite?.currency || activeSite?.currency || getCountryProfile(country as Country).currencySymbol;
     const currentSalary = Number(employee.salary) || 0;
 
     const parsedProposed = parseFloat(proposedSalaryStr);

@@ -5,6 +5,7 @@ import { logger } from '../utils/logger';
 import { isSovereignCEO } from '../utils/employeeGovernance';
 import { getRoleHierarchy } from '../utils/roles';
 
+const SALARY_REQUEST_COLUMNS = 'id, employee_id, employee_name, current_salary, proposed_salary, currency, site_id, country_code, reason, status, requested_by, requested_by_role, requested_at, approved_by, approved_by_role, approved_at, rejection_reason, rejected_by, rejected_at, created_at, updated_at, hr_cleared_by, hr_cleared_at, hr_notes, finance_cleared_by, finance_cleared_at, finance_notes, cmd_approved_by, cmd_approved_at, escalated_to_group, group_approved_by, group_approved_at';
 const LOCAL_STORAGE_KEY = 'siifmart_salary_requests_backup';
 
 // Security Cleanup: Purge any legacy unencrypted sensitive compensation records from browser storage
@@ -72,7 +73,7 @@ export const salaryRequestsService = {
             }
 
             // RULE 10: 25-record shelf limit with bounded pagination
-            let query = supabase.from('salary_requests').select('*');
+            let query = supabase.from('salary_requests').select(SALARY_REQUEST_COLUMNS);
             if (shouldFilterSite && siteId) query = query.eq('site_id', siteId);
             if (countryCode) query = query.eq('country_code', countryCode.toUpperCase());
             if (status) query = query.eq('status', status);

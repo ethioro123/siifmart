@@ -97,7 +97,7 @@ export function useEmployeeActions({
                }
             }
          } catch {
-            logger.warn('useEmployeeActions', '📷 Storage service unavailable, using direct URL');
+            logger.warn('useEmployeeActions', 'Storage service unavailable, using direct URL');
          }
 
          if (employeeToUpdate && newAvatarUrl) {
@@ -223,7 +223,7 @@ export function useEmployeeActions({
       try {
          // 1. Propose termination via Zero-Trust terminationsService (Rule 18 Audit & 4-Eyes Governance)
          const proposed = await terminationsService.proposeTermination({
-            country_code: employee.country || (employee as any).country_code || 'ET',
+            country_code: employee.country || (employee as Employee & { country_code?: string }).country_code || 'ET',
             site_id: employee.siteId || employee.site_id,
             employee_id: employee.id,
             employee_name: employee.name,
@@ -245,9 +245,9 @@ export function useEmployeeActions({
          addNotification('info', `Termination proposal for ${employee.name} submitted for independent review.`);
 
          return true;
-      } catch (error: any) {
+      } catch (error: unknown) {
          logger.error('useEmployeeActions', 'Error terminating employee:', error);
-         addNotification('alert', error.message || 'Failed to terminate employee');
+         addNotification('alert', error instanceof Error ? error.message : 'Failed to terminate employee');
          return false;
       }
    };

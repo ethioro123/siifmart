@@ -3,7 +3,7 @@ import { CountryPayrollReviewQueue } from '../components/employees/CountryPayrol
 import { useApprovalDestination } from '../hooks/useApprovalDestination';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Briefcase, User, Network, Calendar, UserPlus, Lock, Shield, AlertTriangle } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { Employee, PayrollRun } from '../types';
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
@@ -71,6 +71,8 @@ export default function Employees() {
    const [isQuotaApprovalModalOpen, setIsQuotaApprovalModalOpen] = useState(false);
    const [pendingQuotaCount, setPendingQuotaCount] = useState(0);
    const [pendingPayrollRun, setPendingPayrollRun] = useState<PayrollRun | null>(null);
+
+   useEffect(() => { setCurrentPage(1); setFilterSite('All'); setFilterRegion('All'); setSelectedEmployee(null); }, [effectiveCountry, activeRegionCode]);
 
    useApprovalDestination(params => { const queue=params.get('approval'); if (queue==='salary') setIsSalaryQueueOpen(true); if (queue==='changes') setIsChangeApprovalModalOpen(true); if (queue==='headcount') setIsQuotaApprovalModalOpen(true); if (queue==='recruitment') setViewMode('recruitment'); if (queue==='onboarding') { setViewMode('directory'); setFilterStatus('Pending Approval'); setCurrentPage(1); } });
 
@@ -164,8 +166,8 @@ export default function Employees() {
          await payrollRunsService.signAsHR(pendingPayrollRun.id, user?.name || 'HR Officer', user?.role || 'hr', 'HR verified active staff roster, leaves, and attendance telemetry.');
          addNotification('success', `Roster certified for ${pendingPayrollRun.period}. Handed off to Finance.`);
          refreshPayrollRun();
-      } catch (err: any) {
-         addNotification('alert', err.message || 'Certification failed');
+      } catch (err: unknown) {
+         addNotification('alert', err instanceof Error ? err.message : 'Certification failed');
       }
    };
 
@@ -175,8 +177,8 @@ export default function Employees() {
          await payrollRunsService.attestAsRegionalHR(pendingPayrollRun.id, 'Regional HR audited regional headcount, active roster, and leave telemetry.');
          addNotification('success', `Regional audit attested for ${pendingPayrollRun.period}. Recorded on payroll run.`);
          refreshPayrollRun();
-      } catch (err: any) {
-         addNotification('alert', err.message || 'Regional attestation failed');
+      } catch (err: unknown) {
+         addNotification('alert', err instanceof Error ? err.message : 'Regional attestation failed');
       }
    };
 
@@ -222,7 +224,7 @@ export default function Employees() {
       addNotification('success', 'Profile photo adjusted for new recruit');
    };
 
-   const handleTerminate = async (details?: any) => {
+   const handleTerminate = async (details?: Parameters<typeof actions.handleTerminateEmployee>[2]) => {
       if (!selectedEmployee) return;
       const success = await actions.handleTerminateEmployee(selectedEmployee, terminateInput, details);
       if (success) {

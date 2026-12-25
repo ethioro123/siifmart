@@ -3,6 +3,7 @@ import type { LeaveRequestRecord, LeaveType, StatutoryLeaveConfig } from '../typ
 import { systemLogsService } from './system-logs.service';
 import { logger } from '../utils/logger';
 
+const LEAVE_REQUEST_COLUMNS = 'id,country_code,site_id,employee_id,employee_name,leave_type,start_date,end_date,days,reason,status,requested_by,requested_at,reviewed_by,reviewed_by_name,reviewed_by_role,reviewed_at,rejection_reason,created_at,updated_at';
 const LOCAL_STORAGE_KEY = 'siifmart_leave_requests_backup';
 
 // Security Cleanup: Purge any legacy unencrypted sensitive medical/leave records from browser storage
@@ -68,14 +69,14 @@ const mapDBToLeave = (row: any): LeaveRequestRecord => ({
 
 export const leaveRequestsService = {
     async fetchLeaves(countryCode: string, employeeId?: string): Promise<LeaveRequestRecord[]> {
-        let query = supabase.from('leave_requests').select('id,country_code,site_id,employee_id,employee_name,leave_type,start_date,end_date,days,reason,status,requested_by,requested_at,reviewed_by,reviewed_by_name,reviewed_by_role,reviewed_at,rejection_reason,created_at,updated_at').eq('country_code', countryCode).order('created_at', { ascending: false }).limit(25);
+        let query = supabase.from('leave_requests').select(LEAVE_REQUEST_COLUMNS).eq('country_code', countryCode).order('created_at', { ascending: false }).limit(25);
         if (employeeId) query = query.eq('employee_id', employeeId);
         const { data, error } = await query;
         if (error) throw error;
         return (data || []).map(mapDBToLeave);
     },
     async pendingPage(country: string, site: string, page: number): Promise<LeaveRequestRecord[]> {
-        const { data, error } = await supabase.from('leave_requests').select('id,country_code,site_id,employee_id,employee_name,leave_type,start_date,end_date,days,reason,status,requested_by,requested_at,reviewed_by,reviewed_by_name,reviewed_by_role,reviewed_at,rejection_reason,created_at,updated_at')
+        const { data, error } = await supabase.from('leave_requests').select(LEAVE_REQUEST_COLUMNS)
             .eq('country_code', country).eq('site_id', site).eq('status', 'Pending').order('requested_at').order('id').range((page - 1) * 25, page * 25 - 1);
         if (error) throw error;
         return (data || []).map(mapDBToLeave);
@@ -170,7 +171,7 @@ export const leaveRequestsService = {
         // Fetch current record from server to verify maker-checker
         const { data: currentData, error: fetchErr } = await supabase
             .from('leave_requests')
-            .select('*')
+            .select(LEAVE_REQUEST_COLUMNS)
             .eq('id', leaveId)
             .single();
 

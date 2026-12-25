@@ -2,6 +2,8 @@ import { supabase } from '../lib/supabase';
 import type { EmployeeDocumentRecord, DocumentType } from '../types/hr-zero-trust';
 import { logger } from '../utils/logger';
 
+const EMPLOYEE_DOC_COLUMNS = 'id, country_code, employee_id, name, doc_type, file_url, file_size, mime_type, expiry_date, verified, verified_by, verified_at, uploaded_by, created_at';
+
 const mapDBToDoc = (row: any): EmployeeDocumentRecord => ({
     id: row.id,
     country_code: (row.country_code || 'ET').toUpperCase(),
@@ -25,9 +27,10 @@ export const employeeDocumentsService = {
         try {
             const { data, error } = await supabase
                 .from('employee_documents')
-                .select('*')
+                .select(EMPLOYEE_DOC_COLUMNS)
                 .eq('employee_id', employeeId)
-                .order('created_at', { ascending: false });
+                .order('created_at', { ascending: false })
+                .limit(50);
 
             if (error) {
                 logger.warn('employeeDocumentsService', 'Supabase fetch error', { message: error.message });

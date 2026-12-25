@@ -67,7 +67,7 @@ export function useEmployeeData({
 
             // Derive site IDs belonging to the active country and optional regional/tier lens
             let scopedSites = regionCode 
-               ? countrySites.filter(s => s.regionCode === regionCode || (s as any).region_code === regionCode)
+               ? countrySites.filter(s => s.regionCode === regionCode || (s as Site & { region_code?: string }).region_code === regionCode)
                : countrySites;
 
             if (isTierOrType) {
@@ -110,10 +110,17 @@ export function useEmployeeData({
             logger.error('useEmployeeData', 'Failed to fetch employees, using scoped fallback:', error);
             if (!isMounted) return;
 
-            // Resilient in-memory fallback using country-scoped employees
-            let filtered = [...fallbackEmployees];
+            // Resilient in-memory fallback using strictly country-scoped employees
+            const allowedCountrySiteIds = new Set(countrySites.map(s => s.id));
+            let filtered = fallbackEmployees.filter(e => {
+               const empSiteId = e.siteId || (e as Employee & { site_id?: string }).site_id;
+               const empCountry = String(e.country || (e as Employee & { country_code?: string }).country_code || '').toUpperCase();
+               if (country && empCountry && empCountry !== country.toUpperCase()) return false;
+               if (allowedCountrySiteIds.size > 0) return Boolean(empSiteId && allowedCountrySiteIds.has(empSiteId));
+               return !country || empCountry === country.toUpperCase();
+            });
             if (regionCode) {
-               filtered = filtered.filter(e => e.regionCode === regionCode || (e as any).region_code === regionCode);
+               filtered = filtered.filter(e => e.regionCode === regionCode || (e as Employee & { region_code?: string }).region_code === regionCode);
             }
             if (restricted && user?.siteId) {
                filtered = filtered.filter(e => e.siteId === user.siteId);
@@ -183,12 +190,12 @@ export function useEmployeeData({
    }, [paginatedEmployees]);
 
    const isOnlyManagers = useMemo(() => {
-      const isLocationFiltered = Boolean((filterSite && filterSite !== 'All') || (restricted && user?.siteId));
+      const isLocationFiltered = Boolean((filterSite && filterSite !== 'All') || (restricted && user?.siteId) || regionCode);
       const isSearchActive = Boolean(searchTerm && searchTerm.trim() !== '');
       const isSpecificRole = Boolean(filterRole && filterRole !== 'All');
       const isStatusFiltered = Boolean(filterStatus && filterStatus !== 'All');
       return !isLocationFiltered && !isSearchActive && !isSpecificRole && !isStatusFiltered;
-   }, [filterSite, restricted, user?.siteId, searchTerm, filterRole, filterStatus]);
+   }, [filterSite, restricted, user?.siteId, regionCode, searchTerm, filterRole, filterStatus]);
 
    return {
       displayedEmployees,
