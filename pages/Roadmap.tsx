@@ -1,15 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Plus, Star, Loader2, Database, Search,
-  Calendar, Clock, BookOpen, Shield,
-  ChevronRight, CheckCircle
+  Calendar, BookOpen, Shield, ChevronRight
 } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { formatDateTime, formatRole } from '../utils/formatting';
 import { useStore } from '../contexts/CentralStore';
-import { brainstormService } from '../services/supabase.service';
-import { KnowledgeEntry, DEPARTMENTS, ENTRY_TYPES, STATUSES, mapDBToLocal } from '../components/roadmap/RoadmapTypes';
-import { DEFAULT_ROADMAP_POLICIES } from '../components/roadmap/defaultRoadmapPolicies';
+import { useRoadmapEntries } from '../hooks/useRoadmapEntries';
+import {
+  DEPARTMENTS,
+  ENTRY_TYPES,
+  getDepartmentMeta,
+  getEntryTypeMeta,
+  isPersistedRoadmapId,
+  type KnowledgeEntry,
+} from '../components/roadmap/RoadmapTypes';
 import { RoadmapDetailView } from '../components/roadmap/RoadmapDetailView';
 import { RoadmapCreateModal } from '../components/roadmap/RoadmapCreateModal';
 import { logger } from '../utils/logger';
@@ -18,10 +23,19 @@ export default function Roadmap() {
   const { addNotification } = useData();
   const { user } = useStore();
 
-  const [entries, setEntries] = useState<KnowledgeEntry[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isUsingFallback, setIsUsingFallback] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const isSuperAdmin = user?.role?.toLowerCase() === 'group_ceo' ||
+    user?.role?.toLowerCase().replace('_', ' ') === 'super admin';
+
+  const {
+    entries,
+    isLoading,
+    isUsingFallback,
+    createMutation,
+    saveEntryMutation,
+    toggleStarMutation,
+    deleteMutation,
+  } = useRoadmapEntries(isSuperAdmin);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [filterDepartment, setFilterDepartment] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
@@ -37,171 +51,69 @@ export default function Roadmap() {
     type: 'note',
     priority: 'medium',
     status: 'active',
-    tags: []
+    tags: [],
   });
 
-  const isSuperAdmin = user?.role?.toLowerCase() === 'group_ceo' ||
-    user?.role?.toLowerCase().replace('_', ' ') === 'super admin';
+  const isSaving =
+    createMutation.isPending ||
+    saveEntryMutation.isPending ||
+    toggleStarMutation.isPending ||
+    deleteMutation.isPending;
 
-  // Load data from Supabase with timeout
-  useEffect(() => {
-    let isMounted = true;
-    const loadData = async () => {
-      setIsLoading(true);
-      try {
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Timeout')), 5000)
-        );
-        const dataPromise = brainstormService.getAll();
-        const data = await Promise.race([dataPromise, timeoutPromise]) as any[];
-        if (isMounted) {
-          const dbEntries = (data || []).map(mapDBToLocal);
-          const normalize = (t: string) => (t || '').toLowerCase().replace(/\s*\(sop-[a-z0-9-]+\)\s*/i, '').replace(/[^a-z0-9]/g, '');
-          const combined = [...dbEntries];
-
-          DEFAULT_ROADMAP_POLICIES.forEach(dp => {
-            const existingIdx = combined.findIndex(e =>
-              e.id === dp.id ||
-              normalize(e.title) === normalize(dp.title) ||
-              (e.title && dp.title && (e.title.toLowerCase().includes(dp.title.toLowerCase()) || dp.title.toLowerCase().includes(e.title.toLowerCase())))
-            );
-
-            if (existingIdx !== -1) {
-              const existing = combined[existingIdx];
-              const needsEnrichment = !existing.description ||
-                existing.description.trim() === 'No description' ||
-                !existing.content ||
-                existing.content.length < 50;
-
-              if (needsEnrichment) {
-                const enriched: KnowledgeEntry = {
-                  ...existing,
-                  description: existing.description && existing.description !== 'No description' ? existing.description : dp.description,
-                  content: existing.content && existing.content.length >= 50 ? existing.content : dp.content,
-                  department: dp.department || existing.department,
-                  type: dp.type || existing.type,
-                  priority: dp.priority || existing.priority,
-                  tags: Array.from(new Set([...(existing.tags || []), ...(dp.tags || [])]))
-                };
-                combined[existingIdx] = enriched;
-
-                brainstormService.update(existing.id, {
-                  description: enriched.description,
-                  notes: enriched.content,
-                  department: enriched.department,
-                  priority: enriched.priority,
-                  tags: enriched.tags
-                }).catch(() => {});
-              }
-            } else {
-              combined.push(dp);
-            }
-          });
-          setEntries(combined);
-        }
-      } catch (error) {
-        logger.warn('Roadmap', 'Failed to load knowledge base from Supabase, loading default policies:');
-        if (isMounted) {
-          setIsUsingFallback(true);
-          setEntries(DEFAULT_ROADMAP_POLICIES);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    };
-    loadData();
-    return () => { isMounted = false; };
-  }, []);
-
-  const createEntry = async () => {
+  const handleCreateEntry = async () => {
     if (!newEntry.title?.trim()) {
       addNotification('alert', 'Please enter a title');
       return;
     }
-    setIsSaving(true);
     try {
-      const entryData = {
-        title: newEntry.title,
-        description: newEntry.description || '',
-        department: newEntry.department || 'general',
-        priority: newEntry.priority || 'medium',
-        status: newEntry.type === 'idea' ? 'idea' : 'in-progress',
-        notes: newEntry.content || '',
-        tags: newEntry.tags || [],
-        x: 0,
-        y: 0,
-        connections: [],
-        created_by: user?.name || 'System'
-      };
-      const created = await brainstormService.create(entryData);
-      setEntries(prev => [mapDBToLocal(created), ...prev]);
+      await createMutation.mutateAsync({ entry: newEntry, createdBy: user?.name || 'System' });
       setNewEntry({ title: '', description: '', content: '', department: 'general', type: 'note', priority: 'medium', status: 'active', tags: [] });
       setIsCreating(false);
       addNotification('success', 'Entry saved!');
     } catch (error) {
       logger.error('Roadmap', 'Failed to create entry:', error);
       addNotification('alert', 'Failed to save entry');
-    } finally {
-      setIsSaving(false);
     }
   };
 
-  const updateEntry = async () => {
-    if (!selectedEntry) return;
-    setIsSaving(true);
+  const handleSaveEntry = async (draft: KnowledgeEntry) => {
     try {
-      await brainstormService.update(selectedEntry.id, {
-        title: selectedEntry.title,
-        description: selectedEntry.description,
-        department: selectedEntry.department,
-        priority: selectedEntry.priority,
-        notes: selectedEntry.content,
-        tags: selectedEntry.tags,
-        is_starred: selectedEntry.isStarred
-      });
-      setEntries(prev => prev.map(e => e.id === selectedEntry.id ? selectedEntry : e));
+      const saved = await saveEntryMutation.mutateAsync({ entry: draft, createdBy: user?.name || 'System' });
+      const wasBuiltIn = !isPersistedRoadmapId(draft.id);
+      setSelectedEntry(saved);
       setIsEditing(false);
-      addNotification('success', 'Entry updated!');
+      addNotification('success', wasBuiltIn ? 'Custom policy copy saved!' : 'Entry updated!');
     } catch (error) {
-      logger.error('Roadmap', 'Failed to update entry:', error);
+      logger.error('Roadmap', 'Failed to save entry:', error);
       addNotification('alert', 'Failed to update entry');
-    } finally {
-      setIsSaving(false);
     }
   };
 
-  const deleteEntry = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this entry?')) return;
-    setIsSaving(true);
+  const handleDeleteEntry = async (id: string) => {
     try {
-      await brainstormService.delete(id);
-      setEntries(prev => prev.filter(e => e.id !== id));
+      await deleteMutation.mutateAsync(id);
       setSelectedEntry(null);
+      setIsEditing(false);
       addNotification('info', 'Entry deleted');
     } catch (error) {
       logger.error('Roadmap', 'Failed to delete entry:', error);
-      addNotification('alert', 'Failed to delete entry');
-    } finally {
-      setIsSaving(false);
+      addNotification('alert', error instanceof Error ? error.message : 'Failed to delete entry');
     }
   };
 
-  const toggleStar = async (entry: KnowledgeEntry) => {
-    const newStarred = !entry.isStarred;
-    setEntries(prev => prev.map(e => e.id === entry.id ? { ...e, isStarred: newStarred } : e));
-    if (selectedEntry?.id === entry.id) {
-      setSelectedEntry({ ...selectedEntry, isStarred: newStarred });
-    }
+  const handleToggleStar = async (entry: KnowledgeEntry) => {
     try {
-      await brainstormService.update(entry.id, { is_starred: newStarred });
-    } catch {
-      setEntries(prev => prev.map(e => e.id === entry.id ? entry : e));
+      const saved = await toggleStarMutation.mutateAsync({ entry, createdBy: user?.name || 'System' });
+      if (selectedEntry?.id === entry.id) {
+        setSelectedEntry(saved);
+      }
+    } catch (error) {
+      logger.error('Roadmap', 'Failed to update star status:', error);
+      addNotification('alert', 'Failed to update star status');
     }
   };
 
-  const filteredEntries = entries.filter(e => {
+  const filteredEntries = useMemo(() => entries.filter((e) => {
     if (filterDepartment !== 'all' && e.department !== filterDepartment) return false;
     if (filterType !== 'all' && e.type !== filterType) return false;
     if (searchQuery) {
@@ -215,12 +127,8 @@ export default function Roadmap() {
     if (a.isStarred && !b.isStarred) return -1;
     if (!a.isStarred && b.isStarred) return 1;
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  });
+  }), [entries, filterDepartment, filterType, searchQuery]);
 
-  const formatDate = (date: string) => formatDateTime(date);
-  const formatTime = (date: string) => formatDateTime(date, { showTime: true });
-
-  // Access denied
   if (!isSuperAdmin) {
     return (
       <div className="h-[calc(100vh-120px)] flex items-center justify-center">
@@ -240,7 +148,6 @@ export default function Roadmap() {
     );
   }
 
-  // Loading state
   if (isLoading) {
     return (
       <div className="h-[calc(100vh-120px)] flex items-center justify-center">
@@ -252,27 +159,23 @@ export default function Roadmap() {
     );
   }
 
-  // Detail View
   if (selectedEntry) {
     return (
       <RoadmapDetailView
         selectedEntry={selectedEntry}
         isEditing={isEditing}
         isSaving={isSaving}
-        setSelectedEntry={setSelectedEntry}
+        onBack={() => { setSelectedEntry(null); setIsEditing(false); }}
         setIsEditing={setIsEditing}
-        updateEntry={updateEntry}
-        deleteEntry={deleteEntry}
-        toggleStar={toggleStar}
-        onUpdate={setSelectedEntry}
+        onSave={(draft) => void handleSaveEntry(draft)}
+        onDelete={(id) => void handleDeleteEntry(id)}
+        onToggleStar={(entry) => void handleToggleStar(entry)}
       />
     );
   }
 
-  // List View
   return (
     <div className="min-h-[calc(100vh-120px)] flex flex-col">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <h2 className="text-2xl font-bold text-[var(--theme-text-primary)] flex items-center gap-3">
@@ -297,7 +200,6 @@ export default function Roadmap() {
         </button>
       </div>
 
-      {/* Search & Filters */}
       <div className="flex flex-col md:flex-row gap-3 mb-3">
         <div className="relative flex-1">
           <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)]" />
@@ -334,7 +236,6 @@ export default function Roadmap() {
         </select>
       </div>
 
-      {/* Entries List */}
       {(searchQuery || filterDepartment !== 'all' || filterType !== 'all') && (
         <div className="flex items-center justify-between gap-3 mb-3 text-sm">
           <p className="text-[var(--theme-text-secondary)]" role="status">Showing {filteredEntries.length} of {entries.length} entries</p>
@@ -349,9 +250,9 @@ export default function Roadmap() {
             <p className="text-[var(--theme-text-secondary)] text-sm mt-1">{entries.length === 0 ? 'Create an entry to capture a policy, idea, workflow, or note.' : 'Try another search or clear your filters.'}</p>
           </div>
         ) : (
-          filteredEntries.map(entry => {
-            const dept = DEPARTMENTS[entry.department];
-            const entryType = ENTRY_TYPES[entry.type];
+          filteredEntries.map((entry) => {
+            const dept = getDepartmentMeta(entry.department);
+            const entryType = getEntryTypeMeta(entry.type);
 
             return (
               <button
@@ -377,11 +278,7 @@ export default function Roadmap() {
                       <span className="text-[var(--theme-text-secondary)] text-xs">•</span>
                       <span className="text-[var(--theme-text-secondary)] text-xs flex items-center gap-1">
                         <Calendar size={10} />
-                        {formatDate(entry.createdAt)}
-                      </span>
-                      <span className="text-[var(--theme-text-secondary)] text-xs flex items-center gap-1">
-                        <Clock size={10} />
-                        {formatTime(entry.createdAt)}
+                        {formatDateTime(entry.createdAt, { showTime: true })}
                       </span>
                     </div>
                   </div>
@@ -393,13 +290,12 @@ export default function Roadmap() {
         )}
       </div>
 
-      {/* Create Modal */}
       {isCreating && (
         <RoadmapCreateModal
           newEntry={newEntry}
           setNewEntry={setNewEntry}
           isSaving={isSaving}
-          onSave={createEntry}
+          onSave={() => void handleCreateEntry()}
           onClose={() => setIsCreating(false)}
         />
       )}

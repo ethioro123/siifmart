@@ -3,11 +3,7 @@ import {
   Users, BarChart3, Lightbulb, Target, Star,
   FileText, BookOpen
 } from 'lucide-react';
-import type { BrainstormNodeDB } from '../../services/supabase.service';
-
-// ============================================================================
-// TYPES
-// ============================================================================
+import type { BrainstormNodeDB } from '../../services/brainstorm.service';
 
 export interface KnowledgeEntry {
   id: string;
@@ -23,10 +19,6 @@ export interface KnowledgeEntry {
   tags: string[];
   isStarred: boolean;
 }
-
-// ============================================================================
-// CONSTANTS
-// ============================================================================
 
 export const DEPARTMENTS = {
   stores: { label: 'Stores', icon: Store, color: 'bg-[var(--theme-status-success-bg)]', text: 'text-[var(--theme-status-success-text)]', bgLight: 'bg-[var(--theme-status-success-bg)]' },
@@ -56,20 +48,58 @@ export const STATUSES = {
   implemented: { label: 'Implemented', color: 'text-[var(--theme-status-info-text)]', bg: 'bg-[var(--theme-status-info-bg)]' }
 };
 
-// ============================================================================
-// HELPER: Map DB to local state
-// ============================================================================
-export const mapDBToLocal = (db: BrainstormNodeDB): KnowledgeEntry => ({
-  id: db.id,
-  title: db.title,
-  description: db.description,
-  department: db.department as KnowledgeEntry['department'],
-  type: (db.status === 'idea' ? 'idea' : db.status === 'planning' ? 'workflow' : db.status === 'completed' ? 'improvement' : 'note') as KnowledgeEntry['type'],
-  priority: db.priority as KnowledgeEntry['priority'],
-  status: db.status === 'completed' ? 'implemented' : 'active' as KnowledgeEntry['status'],
-  createdAt: db.created_at,
-  updatedAt: db.updated_at,
-  content: db.notes || db.description,
-  tags: db.tags || [],
-  isStarred: db.is_starred || false
-});
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VALID_PRIORITIES = new Set<KnowledgeEntry['priority']>(['low', 'medium', 'high', 'critical']);
+const VALID_ENTRY_TYPES = new Set<KnowledgeEntry['type']>(['idea', 'policy', 'workflow', 'note', 'improvement']);
+
+export function isPersistedRoadmapId(id: string): boolean {
+  return UUID_REGEX.test(id);
+}
+
+export function getDepartmentMeta(department: string) {
+  return DEPARTMENTS[department as keyof typeof DEPARTMENTS] ?? DEPARTMENTS.general;
+}
+
+export function getEntryTypeMeta(type: string) {
+  return ENTRY_TYPES[type as keyof typeof ENTRY_TYPES] ?? ENTRY_TYPES.note;
+}
+
+export function getStatusMeta(status: string) {
+  return STATUSES[status as keyof typeof STATUSES] ?? STATUSES.active;
+}
+
+export function entryTypeToDbStatus(type: KnowledgeEntry['type']): string {
+  return VALID_ENTRY_TYPES.has(type) ? type : 'note';
+}
+
+function mapDbStatusToEntryType(dbStatus: string): KnowledgeEntry['type'] {
+  if (VALID_ENTRY_TYPES.has(dbStatus as KnowledgeEntry['type'])) {
+    return dbStatus as KnowledgeEntry['type'];
+  }
+  if (dbStatus === 'planning') return 'workflow';
+  if (dbStatus === 'completed') return 'improvement';
+  return 'note';
+}
+
+export const mapDBToLocal = (db: BrainstormNodeDB): KnowledgeEntry => {
+  const department = db.department in DEPARTMENTS
+    ? (db.department as KnowledgeEntry['department'])
+    : 'general';
+  const priority = VALID_PRIORITIES.has(db.priority as KnowledgeEntry['priority'])
+    ? (db.priority as KnowledgeEntry['priority'])
+    : 'medium';
+  return {
+    id: db.id,
+    title: db.title,
+    description: db.description || '',
+    department,
+    type: mapDbStatusToEntryType(db.status),
+    priority,
+    status: db.status === 'completed' ? 'implemented' : 'active',
+    createdAt: db.created_at,
+    updatedAt: db.updated_at,
+    content: db.notes || db.description || '',
+    tags: Array.isArray(db.tags) ? db.tags : [],
+    isStarred: Boolean(db.is_starred),
+  };
+};

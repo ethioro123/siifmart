@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-
+import { logger } from '../utils/logger';
 
 export interface BrainstormNodeDB {
     id: string;
@@ -14,7 +14,6 @@ export interface BrainstormNodeDB {
     created_at: string;
     updated_at: string;
     created_by: string;
-    // Advanced fields
     due_date?: string | null;
     progress?: number;
     tags?: string[];
@@ -24,19 +23,50 @@ export interface BrainstormNodeDB {
     color?: string;
 }
 
+const BRAINSTORM_COLUMNS = 'id, title, description, department, priority, status, x, y, connections, created_at, updated_at, created_by, due_date, progress, tags, is_starred, completed_at, notes, color';
+
+const UPDATABLE_KEYS = [
+    'title',
+    'description',
+    'notes',
+    'department',
+    'priority',
+    'status',
+    'tags',
+    'is_starred',
+    'x',
+    'y',
+    'connections',
+    'due_date',
+    'progress',
+    'completed_at',
+    'color',
+] as const;
+
+function buildUpdatePayload(updates: Partial<BrainstormNodeDB>): Record<string, unknown> {
+    const payload: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    for (const key of UPDATABLE_KEYS) {
+        if (updates[key] !== undefined) {
+            payload[key] = updates[key];
+        }
+    }
+    return payload;
+}
+
 export const brainstormService = {
-    async getAll(): Promise<BrainstormNodeDB[]> {
+    async getAll(limit: number = 100): Promise<BrainstormNodeDB[]> {
+        const safeLimit = Math.min(Math.max(1, Math.floor(Number.isFinite(limit) ? limit : 100)), 200);
         const { data, error } = await supabase
             .from('brainstorm_nodes')
-            .select('*')
-            .order('created_at', { ascending: false });
+            .select(BRAINSTORM_COLUMNS)
+            .order('created_at', { ascending: false })
+            .limit(safeLimit);
 
         if (error) {
-            // Table might not exist yet - return empty array
-            console.warn('brainstorm_nodes table may not exist:', error);
-            return [];
+            logger.error('BrainstormService', 'Failed to load brainstorm_nodes', { error: error.message });
+            throw error;
         }
-        return data || [];
+        return (data || []) as BrainstormNodeDB[];
     },
 
     async create(node: Omit<BrainstormNodeDB, 'id' | 'created_at' | 'updated_at'>): Promise<BrainstormNodeDB> {
@@ -58,59 +88,51 @@ export const brainstormService = {
                 due_date: node.due_date,
                 progress: node.progress,
                 completed_at: node.completed_at,
-                color: node.color
+                color: node.color,
             })
-            .select()
+            .select(BRAINSTORM_COLUMNS)
             .single();
 
-        if (error) throw error;
-        return data;
+        if (error) {
+            logger.error('BrainstormService', 'Failed to create brainstorm node', { error: error.message });
+            throw error;
+        }
+        return data as BrainstormNodeDB;
     },
 
     async update(id: string, updates: Partial<BrainstormNodeDB>): Promise<BrainstormNodeDB> {
         const { data, error } = await supabase
             .from('brainstorm_nodes')
-            .update({
-                title: updates.title,
-                description: updates.description,
-                notes: updates.notes,
-                department: updates.department,
-                priority: updates.priority,
-                status: updates.status,
-                tags: updates.tags,
-                is_starred: updates.is_starred,
-                x: updates.x,
-                y: updates.y,
-                connections: updates.connections,
-                due_date: updates.due_date,
-                progress: updates.progress,
-                completed_at: updates.completed_at,
-                color: updates.color,
-                updated_at: new Date().toISOString()
-            })
+            .update(buildUpdatePayload(updates))
             .eq('id', id)
-            .select()
+            .select(BRAINSTORM_COLUMNS)
             .single();
 
-        if (error) throw error;
-        return data;
+        if (error) {
+            logger.error('BrainstormService', 'Failed to update brainstorm node', { id, error: error.message });
+            throw error;
+        }
+        return data as BrainstormNodeDB;
     },
 
     async delete(id: string): Promise<void> {
-        // First, remove this node from all connections
-        const { data: allNodes } = await supabase
+        const { data: referencingNodes, error: refError } = await supabase
             .from('brainstorm_nodes')
-            .select('id, connections');
+            .select('id, connections')
+            .contains('connections', [id])
+            .limit(100);
 
-        if (allNodes) {
-            for (const node of allNodes) {
-                if (node.connections?.includes(id)) {
-                    await supabase
+        if (refError) {
+            logger.warn('BrainstormService', 'Could not inspect referencing connections before delete', { id, error: refError.message });
+        } else if (referencingNodes && referencingNodes.length > 0) {
+            await Promise.all(
+                referencingNodes.map((node) =>
+                    supabase
                         .from('brainstorm_nodes')
-                        .update({ connections: node.connections.filter((c: string) => c !== id) })
-                        .eq('id', node.id);
-                }
-            }
+                        .update({ connections: (node.connections || []).filter((c: string) => c !== id) })
+                        .eq('id', node.id)
+                )
+            );
         }
 
         const { error } = await supabase
@@ -118,20 +140,9 @@ export const brainstormService = {
             .delete()
             .eq('id', id);
 
-        if (error) throw error;
-    },
-
-    async saveViewState(state: { offset: { x: number; y: number }; scale: number }): Promise<void> {
-        // Save view state to localStorage as fallback (per-user preference)
-        localStorage.setItem('siifmart_brainstorm_view', JSON.stringify(state));
-    },
-
-    getViewState(): { offset: { x: number; y: number }; scale: number } | null {
-        try {
-            const saved = localStorage.getItem('siifmart_brainstorm_view');
-            return saved ? JSON.parse(saved) : null;
-        } catch {
-            return null;
+        if (error) {
+            logger.error('BrainstormService', 'Failed to delete brainstorm node', { id, error: error.message });
+            throw error;
         }
-    }
+    },
 };
