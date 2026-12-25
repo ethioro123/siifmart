@@ -156,7 +156,9 @@ const orders: PurchaseOrder[] = [
         siteId: 'et-store-1',
         date: '2026-12-20',
         status: 'Approved',
-        totalCost: 1200,
+        totalAmount: 1200,
+        itemsCount: 1,
+        expectedDelivery: '2026-12-28',
         lineItems: [{ productId: 'prod-et', productName: 'Roasted Coffee 500g', quantity: 10, unitCost: 120.75, totalCost: 1208 }],
     },
 ];
