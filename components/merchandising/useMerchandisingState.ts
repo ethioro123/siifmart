@@ -44,7 +44,7 @@ export const useMerchandisingState = (): MerchandisingContextType => {
    const countryPromotions = useMemo(() => {
       return (promotions || []).filter(p => {
          const pCountry = p.country_code || p.country;
-         return Boolean(pCountry) && pCountry.toUpperCase() === activeCountry.toUpperCase();
+         return pCountry ? pCountry.toUpperCase() === activeCountry.toUpperCase() : false;
       });
    }, [promotions, activeCountry]);
 

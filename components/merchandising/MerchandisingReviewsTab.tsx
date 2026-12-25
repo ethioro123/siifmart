@@ -3,11 +3,13 @@ import { proposalApprovalBlock } from '../../utils/proposalReviewPolicy';
 import { useSearchParams } from 'react-router-dom';
 import { ProposalReviewModal } from './components/ProposalReviewModal';
 import React, { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight, XCircle, Clock, Layers } from 'lucide-react';
 import { useStore } from '../../contexts/CentralStore';
 import { canViewCostPrice } from '../../utils/roles';
 import { useData } from '../../contexts/DataContext';
 import { PRODUCT_EDIT_APPROVERS } from '../../utils/productEditApproval';
+import { logger } from '../../utils/logger';
 import { useMerchandising } from './MerchandisingContext';
 import { useCreateInventoryRequestMutation } from '../../hooks/useInventoryRequestMutations';
 import { useMerchandisingReviews } from '../../hooks/useMerchandisingReviews';
@@ -41,6 +43,7 @@ export const MerchandisingReviewsTab: React.FC = () => {
   const country = (effectiveCountry || user?.country || 'ET').toUpperCase();
   const currencySymbol = getCountryProfile(country as Country).currencySymbol;
   const role = (user?.role || '').toLowerCase();
+  const queryClient = useQueryClient();
   useEffect(() => { setSelectedReview(null); }, [country, user?.id]);
 
   const { reviewsQuery, decision } = useMerchandisingReviews({
