@@ -4,7 +4,6 @@ import { usePOS } from './POSContext';
 import { useData } from '../../contexts/DataContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { Protected } from '../Protected';
-import { CURRENCY_SYMBOL } from '../../constants';
 import { formatPriceValue } from '../../utils/formatting';
 import { getSellUnit, formatQuantityWithUnit } from '../../utils/units';
 import { native } from '../../utils/native';
@@ -20,7 +19,7 @@ import { VoidAuthorizationModal } from './modals/VoidAuthorizationModal';
 import { POSCartActionsMenu } from './components/POSCartActionsMenu';
 
 export const POSCartPanel: React.FC = () => {
-    const { t } = useLanguage();
+    const { t, currencySymbol } = useLanguage();
     const {
         showCart,
         setShowCart,
@@ -134,7 +133,7 @@ export const POSCartPanel: React.FC = () => {
                                         </h4>
                                         <div className="flex flex-wrap items-center gap-1.5 mt-1">
                                             <p className="text-[var(--theme-text-secondary)] font-medium text-sm leading-snug whitespace-normal break-words tabular-nums">
-                                                {CURRENCY_SYMBOL} {formatPriceValue(item.price)}{unit.code !== 'UNIT' ? `/${unit.shortLabel}` : ''}
+                                                {currencySymbol} {formatPriceValue(item.price)}{unit.code !== 'UNIT' ? `/${unit.shortLabel}` : ''}
                                             </p>
                                             <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium border ${item.entryMethod === 'scanned' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]' : 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'}`}>
                                                 {item.entryMethod === 'scanned' ? <ScanBarcode size={11} aria-hidden="true" /> : <Search size={11} aria-hidden="true" />}
@@ -144,7 +143,7 @@ export const POSCartPanel: React.FC = () => {
                                         {stalePrice && (
                                             <div role="status" className="mt-2 text-[var(--theme-status-warning-text)] flex flex-wrap items-center justify-between gap-1.5">
                                                 <span className="text-sm font-semibold leading-snug whitespace-normal break-words">
-                                                    {t('pos.catalogPriceChangedTo', { price: `${CURRENCY_SYMBOL} ${formatPriceValue(stalePrice.currentPrice)}` })}
+                                                    {t('pos.catalogPriceChangedTo', { price: `${currencySymbol} ${formatPriceValue(stalePrice.currentPrice)}` })}
                                                 </span>
                                                 <button
                                                     type="button"
@@ -206,7 +205,7 @@ export const POSCartPanel: React.FC = () => {
                                         )}
 
                                         <div className="min-w-[3.25rem] sm:min-w-[3.75rem] text-right font-semibold text-sm text-[var(--theme-text-primary)] tabular-nums whitespace-nowrap">
-                                            {CURRENCY_SYMBOL} {formatPriceValue(item.price * item.quantity)}
+                                            {currencySymbol} {formatPriceValue(item.price * item.quantity)}
                                         </div>
 
                                         <button
@@ -237,7 +236,7 @@ export const POSCartPanel: React.FC = () => {
                                     {t('pos.subtotal')} ({totalItemCount} {totalItemCount === 1 ? t('pos.item') : t('pos.items')}):
                                 </span>
                                 <span className="font-semibold text-sm text-[var(--theme-text-primary)] tabular-nums">
-                                    {CURRENCY_SYMBOL} {subtotal.toLocaleString()}
+                                    {currencySymbol} {subtotal.toLocaleString()}
                                 </span>
                             </div>
 
@@ -270,14 +269,14 @@ export const POSCartPanel: React.FC = () => {
                                         </Protected>
                                     </div>
                                     <span className={cartDiscount > 0 ? "text-[var(--theme-text-primary)] font-bold tabular-nums" : "tabular-nums"}>
-                                        {cartDiscount > 0 ? `- ${CURRENCY_SYMBOL} ${cartDiscount.toLocaleString()}` : `${CURRENCY_SYMBOL} 0`}
+                                        {cartDiscount > 0 ? `- ${currencySymbol} ${cartDiscount.toLocaleString()}` : `${currencySymbol} 0`}
                                     </span>
                                 </div>
 
                                 {taxBreakdown.length > 0 && (
                                     <div className="flex justify-between items-center text-[var(--theme-text-secondary)]">
                                         <span>{t('pos.tax')} ({taxBreakdown.map(t => t.name).join(', ')})</span>
-                                        <span className="tabular-nums font-semibold text-[var(--theme-text-primary)]">{CURRENCY_SYMBOL} {tax.toFixed(2)}</span>
+                                        <span className="tabular-nums font-semibold text-[var(--theme-text-primary)]">{currencySymbol} {tax.toFixed(2)}</span>
                                     </div>
                                 )}
 
@@ -305,7 +304,7 @@ export const POSCartPanel: React.FC = () => {
                                             />
                                         </button>
                                     </div>
-                                    <span className="tabular-nums font-semibold text-[var(--theme-text-primary)]">+{CURRENCY_SYMBOL} {roundingAdjustment.toFixed(2)}</span>
+                                    <span className="tabular-nums font-semibold text-[var(--theme-text-primary)]">+{currencySymbol} {roundingAdjustment.toFixed(2)}</span>
                                 </div>
                             </div>
                         )}
@@ -316,7 +315,7 @@ export const POSCartPanel: React.FC = () => {
                                 {t('pos.totalAmount')}
                             </span>
                             <span className="text-2xl sm:text-3xl font-semibold  text-[var(--theme-text-primary)] tracking-tight tabular-nums">
-                                {CURRENCY_SYMBOL} {total.toLocaleString()}
+                                {currencySymbol} {total.toLocaleString()}
                             </span>
                         </div>
                     </div>
@@ -331,7 +330,7 @@ export const POSCartPanel: React.FC = () => {
                         className="pos-terminal-control w-full min-h-[52px] sm:min-h-[56px] py-3 bg-[var(--theme-primary)] enabled:hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl flex items-center justify-center gap-2.5 transition-colors font-semibold text-base select-none border border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]"
                     >
                         <CreditCard size={20} />
-                        <span className="min-w-0 break-words">{t('pos.charge')} {CURRENCY_SYMBOL} {total.toLocaleString()}</span>
+                        <span className="min-w-0 break-words">{t('pos.charge')} {currencySymbol} {total.toLocaleString()}</span>
                     </button>
 
                     {/* Quick Functions Bar: Hold, Clear, More */}
@@ -415,7 +414,7 @@ export const POSCartPanel: React.FC = () => {
                             <span className="block text-xs">{totalItemCount} {totalItemCount === 1 ? t('pos.item') : t('pos.items')}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm font-bold tabular-nums">
-                            <span>{CURRENCY_SYMBOL} {total.toLocaleString()}</span>
+                            <span>{currencySymbol} {total.toLocaleString()}</span>
                             <ArrowRight size={16} />
                         </div>
                     </button>

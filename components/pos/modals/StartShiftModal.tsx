@@ -5,7 +5,6 @@ import { useStore } from '../../../contexts/CentralStore';
 import { useData } from '../../../contexts/DataContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import Modal from '../../Modal';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { native } from '../../../utils/native';
 import { audioFeedback } from '../../../utils/audioFeedback';
 import { logger } from '../../../utils/logger';
@@ -14,7 +13,7 @@ import { Store, User, Clock, ShieldCheck, DollarSign, ArrowLeft, Monitor, CheckC
 const PRESET_FLOATS = [1000, 2000, 3000, 5000];
 
 export const StartShiftModal: React.FC = () => {
-    const { t } = useLanguage();
+    const { t, currencySymbol } = useLanguage();
     const navigate = useNavigate();
     const { user } = useStore();
     const { activeSite, shifts } = useData();
@@ -214,12 +213,12 @@ export const StartShiftModal: React.FC = () => {
                 {/* Opening Cash Float Input */}
                 <div className="space-y-3">
                     <label htmlFor="pos-opening-float" className="block text-sm font-semibold text-[var(--theme-text-secondary)]">
-                        {t('pos.openingDrawerCashFloat')} ({CURRENCY_SYMBOL})
+                        {t('pos.openingDrawerCashFloat')} ({currencySymbol})
                     </label>
 
                     <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[var(--theme-text-muted)] font-bold text-lg">
-                            {CURRENCY_SYMBOL}
+                            {currencySymbol}
                         </div>
                         <input
                             id="pos-opening-float"
@@ -282,7 +281,7 @@ export const StartShiftModal: React.FC = () => {
                         className="pos-terminal-control w-full sm:w-auto sm:flex-2 min-h-11 py-3 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-primary-text)] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer touch-manipulation border border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-border-focus)]"
                     >
                         <DollarSign size={15} />
-                        <span>{isSubmitting ? t('pos.starting') : `${t('pos.startCounter', { counter: selectedCounter })} (${CURRENCY_SYMBOL} ${floatNum.toLocaleString()})`}</span>
+                        <span>{isSubmitting ? t('pos.starting') : `${t('pos.startCounter', { counter: selectedCounter })} (${currencySymbol} ${floatNum.toLocaleString()})`}</span>
                     </button>
                 </div>
             </form>

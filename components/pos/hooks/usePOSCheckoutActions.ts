@@ -4,7 +4,6 @@ import { mobileChannels, tenderMethods } from '../../../utils/posSettings';
 import React from 'react';
 import { CartItem, PaymentMethod, SaleRecord, Customer, Site, SystemConfig, User, DiscountCode } from '../../../types';
 import { formatDateTime } from '../../../utils/formatting';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { printHtmlContent } from '../../../utils/printHelper';
 import { getEffectiveCountry } from '../../../utils/localization';
 import { generateQRCodeSyncSvg } from '../../../utils/qrCodeGenerator';
@@ -150,8 +149,8 @@ export const usePOSCheckoutActions = ({
         setIsDiscountModalOpen(false);
         setDiscountCodeInput('');
         setDiscountCodeError('');
-        addNotification('success', `Discount code "${discountCode.code}" applied!`);
-    }, [subtotal, setCartDiscount, setAppliedDiscountCode, setAppliedDiscountCodeDetails, setIsDiscountModalOpen, setDiscountCodeInput, setDiscountCodeError, addNotification]);
+        addNotification('success', t('pos.discountCodeApplied', { code: discountCode.code }));
+    }, [subtotal, setCartDiscount, setAppliedDiscountCode, setAppliedDiscountCodeDetails, setIsDiscountModalOpen, setDiscountCodeInput, setDiscountCodeError, addNotification, t]);
 
     const handleValidateDiscountCode = React.useCallback(() => {
         if (!discountCodeInput.trim()) { setDiscountCodeError('Please enter a discount code'); return; }
@@ -183,16 +182,16 @@ export const usePOSCheckoutActions = ({
         setDiscountCodeInput('');
         setDiscountCodeError('');
         setIsDiscountModalOpen(false);
-        addNotification('info', 'Discount removed');
-    }, [setCartDiscount, setAppliedDiscountCode, setAppliedDiscountCodeDetails, setDiscountCodeInput, setDiscountCodeError, setIsDiscountModalOpen, addNotification]);
+        addNotification('info', t('pos.discountRemoved'));
+    }, [setCartDiscount, setAppliedDiscountCode, setAppliedDiscountCodeDetails, setDiscountCodeInput, setDiscountCodeError, setIsDiscountModalOpen, addNotification, t]);
 
     const handleInitiatePayment = React.useCallback(() => {
         if (cart.length === 0) {
-            addNotification('info', "Cart is empty. Add items to proceed to payment.");
+            addNotification('info', t('pos.cartEmptyProceed'));
             return;
         }
         if (hasStaleCartPriceChanges) {
-            addNotification('alert', 'A product price changed while in the cart. Update the cart line before charging.');
+            addNotification('alert', t('pos.cartPriceChangedNotice'));
             return;
         }
         const preferred = tenderMethods(settings)[0];
@@ -208,12 +207,12 @@ export const usePOSCheckoutActions = ({
     const pendingPrint = React.useRef<SaleRecord | null>(null);
     const handleProcessPayment = React.useCallback(async (mobileDetails?: { channel?: string; ref?: string; phone?: string; verified?: boolean }) => {
         if (hasStaleCartPriceChanges) {
-            addNotification('alert', 'A product price changed while in the cart. Update the cart line before charging.');
+            addNotification('alert', t('pos.cartPriceChangedNotice'));
             setIsPaymentModalOpen(false);
             return;
         }
         if (!activeShift) {
-            addNotification('alert', 'Zero-Trust Security: Cannot process sales without an active, verified shift. Please start your shift first.');
+            addNotification('alert', t('pos.shiftRequiredForSale'));
             setIsPaymentModalOpen(false);
             return;
         }
@@ -278,7 +277,7 @@ export const usePOSCheckoutActions = ({
             setSelectedCustomer(null);
             setShowCart?.(false);
         } catch (e) {
-            addNotification('alert', e instanceof Error && e.message ? e.message : "Error processing sale");
+            addNotification('alert', e instanceof Error && e.message ? e.message : t('pos.saleProcessError'));
             setIsProcessing(false);
         }
     }, [
@@ -396,8 +395,8 @@ export const usePOSCheckoutActions = ({
     const handleConfirmPrint = React.useCallback(() => {
         void printHtmlContent(receiptPreviewHTML, settings.defaultPrinter || undefined);
         setIsReceiptPreviewOpen(false);
-        addNotification('info', 'Receipt print dialog opened. Confirm output on thermal printer.');
-    }, [receiptPreviewHTML, settings.defaultPrinter, setIsReceiptPreviewOpen, addNotification]);
+        addNotification('info', t('pos.receiptPrintDialogOpened'));
+    }, [receiptPreviewHTML, settings.defaultPrinter, setIsReceiptPreviewOpen, addNotification, t]);
 
     const handleEmailReceipt = React.useCallback(() => {
         if (settings.posDigitalReceipts === false) return;
@@ -442,12 +441,12 @@ export const usePOSCheckoutActions = ({
                 setLastSale(sorted[0]);
                 setIsReceiptModalOpen(true);
             } else {
-                addNotification('info', "No transactions found in your active shift to reprint.");
+                addNotification('info', t('pos.noShiftTransactionsToReprint'));
             }
         } else {
-            addNotification('info', "No transactions found in your active shift to reprint.");
+            addNotification('info', t('pos.noShiftTransactionsToReprint'));
         }
-    }, [lastSale, sales, activeSite, user, activeShift, setLastSale, setIsReceiptModalOpen, addNotification]);
+    }, [lastSale, sales, activeSite, user, activeShift, setLastSale, setIsReceiptModalOpen, addNotification, t]);
 
     return {
         handleInitiatePayment,

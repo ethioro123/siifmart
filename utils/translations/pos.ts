@@ -1,4 +1,5 @@
 import { posSupervisor } from './posSupervisor';
+import { posNotifications } from './posNotifications';
 import { barcodeResolution } from './barcodeResolution';
 import { counterControl } from './counterControl';
 import { approvalInbox } from './approvalInbox';
@@ -467,33 +468,5 @@ export const pos: TranslationBlock = {
     brandLabel: { en: 'Brand:', am: 'ብራንድ:', or: 'Gosa:' },
     velocityLabel: { en: 'Velocity:', am: 'ፍጥነት:', or: 'Saffisa:' },
     stockLabel: { en: 'Stock:', am: 'ክምችት:', or: 'Suuqii:' },
-    sortLabel: { en: 'Sort:', am: 'ደርድር:', or: 'Tartiiba:' },
-    sortDefault: { en: 'Default', am: 'መደበኛ', or: 'Durtii' },
-    sortNameAsc: { en: 'Name: A–Z', am: 'ስም፡ A–Z', or: 'Maqaa: A–Z' },
-    sortPriceAsc: { en: 'Price: Low to High', am: 'ዋጋ፡ ዝቅተኛ ወደ ከፍተኛ', or: 'Gatii: Xiqqaa gara Guddaatti' },
-    sortPriceDesc: { en: 'Price: High to Low', am: 'ዋጋ፡ ከፍተኛ ወደ ዝቅተኛ', or: 'Gatii: Guddaa gara Xiqqaatti' },
-    deptAll: { en: 'All Departments', am: 'ሁሉም ክፍሎች', or: 'Kutaa Hunda' },
-    deptFreshFood: { en: 'Fresh Food & Deli', am: 'ትኩስ ምግቦች', or: 'Nyaata Haaraa' },
-    deptPantry: { en: 'Pantry & Groceries', am: 'የጓዳ ሸቀጣ ሸቀጥ', or: 'Nyaata Gaanfaa & Shana' },
-    deptFrozen: { en: 'Frozen Food', am: 'የቀዘቀዙ ምግቦች', or: 'Nyaata Qabbanaa\'aa' },
-    deptHousehold: { en: 'Household & Personal', am: 'የቤት እና የግል መጠቀሚያ', or: 'Meeshaa Manaa & Dhuunfaa' },
-    deptGeneral: { en: 'General Merchandise', am: 'ጠቅላላ ሸቀጦች', or: 'Meeshaalee Waliigalaa' },
-    deptOther: { en: 'Other', am: 'ሌሎች', or: 'Kan Biraa' },
-    allStock: { en: 'All', am: 'ሁሉም', or: 'Hunda' },
-    inStock: { en: 'In Stock', am: 'በክምችት ውስጥ', or: 'Suuqii Keessa' },
-    lowStock: { en: 'Low Stock', am: 'ዝቅተኛ ክምችት', or: 'Dhumuuf Jira' },
-    promotionsOnly: { en: 'Promotions & Discounts Only', am: 'ማስተዋወቂያ እና ቅናሽ ብቻ', or: 'Beeksisa & Hifsa Qofa' },
-    categories: { en: 'Categories', am: 'ምድቦች', or: 'Ramaddiiwwan' },
-    lookup: { en: 'Lookup', am: 'ፈልግ', or: 'Barbaadi' },
-    transactionId: { en: 'Transaction ID', am: 'የልውውጥ መታወቂያ', or: 'Eenyummaa Gurgurtaa' },
-    changeTransaction: { en: 'Change Transaction', am: 'ልውውጥ ቀይር', or: 'Gurgurtaa Jijjiiri' },
-    soldQty: { en: 'Sold: {qty} @ {price}', am: 'የተሸጠው፡ {qty} በ {price}', or: 'Gurgurame: {qty} gatiin {price}' },
-    refundAuthNotice: { en: 'All refund transactions require supervisor authorization and are logged.', am: 'ሁሉም የተመላሽ ልውውጦች የተቆጣጣሪ ማረጋገጫ ያስፈልጋቸዋል እንዲሁም ይመዘገባሉ።', or: 'Gurgurtaan deebifamu hundi heeyyama hogganaa barbaada, akkasumas ni galmaa\'a.' },
-    drawerCashStatus: { en: 'Drawer Cash Status', am: 'የመሳቢያው ገንዘብ ሁኔታ', or: 'Haala Qarshii Kaazaa' },
-    limitLabel: { en: 'Limit: {amount}', am: 'ገደብ፡ {amount}', or: 'Daangaa: {amount}' },
-    currentTillCash: { en: 'Current Till Cash: {amount}', am: 'የአሁኑ መሳቢያ ገንዘብ፡ {amount}', or: 'Qarshii Kaazaa Ammaa: {amount}' },
-    safetyLimitExceeded: { en: 'Safety Limit Exceeded! Company policy requires excess cash to be skimmed to the drop safe immediately.', am: 'የደህንነት ገደብ አልፏል! የኩባንያው ፖሊሲ ትርፍ ገንዘብ ወዲያውኑ ወደ ሴፍ እንዲገባ ያስገድዳል።', or: 'Daangaan Nageenyaa Darbeera! Seerri dhaabbatichaa qarshiin dabalataa hatattamaan gara saanduqaatti akka darbu gaafata.' },
-    unknownBarcodeMapping: { en: 'Unknown Barcode Mapping', am: 'ያልታወቀ ባርኮድ ማገናኘት', or: 'Baarkoodii Hin Beekamne Qindeessuu' },
-    unrecognizedBarcode: { en: 'Unrecognized Barcode', am: 'ያልታወቀ ባርኮድ', or: 'Baarkoodii Hin Beekamne' },
-    scannedBarcode: { en: 'Scanned Barcode', am: 'የተቃኘ ባርኮድ', or: 'Baarkoodii Iskaan Ta\'e' },
+    ...posNotifications,
 };

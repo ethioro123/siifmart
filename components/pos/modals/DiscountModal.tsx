@@ -2,12 +2,11 @@ import React from 'react';
 import { usePOS } from '../POSContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import Modal from '../../Modal';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { formatCompactNumber } from '../../../utils/formatting';
 import { Tag, AlertTriangle, Loader2, CheckCircle } from 'lucide-react';
 
 export const DiscountModal: React.FC = () => {
-    const { t } = useLanguage();
+    const { t, currencySymbol } = useLanguage();
     const {
         isDiscountModalOpen,
         setIsDiscountModalOpen,
@@ -43,11 +42,11 @@ export const DiscountModal: React.FC = () => {
                                 <p className="text-base font-bold text-[var(--theme-status-success-text)] font-mono tabular-nums">
                                     {appliedDiscountCodeDetails.type === 'PERCENTAGE'
                                         ? `-${appliedDiscountCodeDetails.value}%`
-                                        : `-${CURRENCY_SYMBOL} ${appliedDiscountCodeDetails.value}`
+                                        : `-${currencySymbol} ${appliedDiscountCodeDetails.value}`
                                     }
                                 </p>
                                 <p className="text-xs text-[var(--theme-text-secondary)] font-mono tabular-nums">
-                                    {t('pos.saving')}: {formatCompactNumber(cartDiscount, { currency: CURRENCY_SYMBOL })}
+                                    {t('pos.saving')}: {formatCompactNumber(cartDiscount, { currency: currencySymbol })}
                                 </p>
                             </div>
                         </div>
@@ -136,7 +135,7 @@ export const DiscountModal: React.FC = () => {
                         {/* Cart Summary */}
                         <div className="flex justify-between items-baseline text-xs text-[var(--theme-text-secondary)] pt-2 border-t border-[var(--theme-border-subtle)]">
                             <span className="font-semibold">{t('pos.cartSubtotal')}:</span>
-                            <span className="text-[var(--theme-text-primary)] font-bold font-mono tabular-nums text-sm">{formatCompactNumber(subtotal, { currency: CURRENCY_SYMBOL })}</span>
+                            <span className="text-[var(--theme-text-primary)] font-bold font-mono tabular-nums text-sm">{formatCompactNumber(subtotal, { currency: currencySymbol })}</span>
                         </div>
                     </>
                 )}

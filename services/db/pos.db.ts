@@ -1,3 +1,4 @@
+import { logger } from '../../utils/logger';
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 import { SaleRecord } from '../../types';
 import type { HeldOrder } from '../../types';
@@ -96,10 +97,10 @@ class POSDBService {
         this.connectionPromise = (async () => {
             // 1. CLEANUP PREVIOUS CONNECTIONS (Critical for HMR)
             if (globalDB) {
-                console.warn('POSDB: Closing orphaned connection from previous session/HMR...');
+                logger.warn('POSDB', 'Closing orphaned connection from previous session/HMR...');
                 try {
                     globalDB.close();
-                } catch (e) { console.warn('Error closing old DB', e); }
+                } catch (e) { logger.warn('POSDB', 'Error closing old DB', e); }
                 (window as any).__SIFMART_POS_DB__ = undefined;
             }
 
@@ -140,10 +141,10 @@ class POSDBService {
                         }
                     },
                     blocked: () => {
-                        console.warn('POSDB: Connection is blocked. Attempting to force close...');
+                        logger.warn('POSDB', 'Connection is blocked. Attempting to force close...');
                     },
                     blocking: () => {
-                        console.warn('POSDB: This connection is blocking a newer version. Closing...');
+                        logger.warn('POSDB', 'This connection is blocking a newer version. Closing...');
                         // Close automatically to allow upgrade
                         if (this.db) {
                             this.db.close();
@@ -152,7 +153,7 @@ class POSDBService {
                         }
                     },
                     terminated: () => {
-                        console.warn('POSDB: Connection terminated by browser.');
+                        logger.warn('POSDB', 'Connection terminated by browser.');
                         this.db = null;
                         (window as any).__SIFMART_POS_DB__ = undefined;
                     }
@@ -165,7 +166,7 @@ class POSDBService {
                     err?.message?.includes('backing store');
 
                 if (isInternalError && !isRetry) {
-                    console.warn('POSDB: Detected internal storage error. Attempting database reset...', err);
+                    logger.warn('POSDB', 'Detected internal storage error. Attempting database reset...', err);
                     try {
                         // Use native API to delete the database
                         await new Promise<void>((resolve, reject) => {
@@ -173,14 +174,14 @@ class POSDBService {
                             req.onsuccess = () => resolve();
                             req.onerror = () => reject(new Error('Failed to delete corrupted database'));
                             req.onblocked = () => {
-                                console.warn('POSDB: Delete blocked by other tabs. Closing them might help.');
+                                logger.warn('POSDB', 'Delete blocked by other tabs. Closing them might help.');
                                 resolve(); // Proceed anyway, openDB might still fail but we tried
                             };
                         });
-                        console.log('POSDB: Database reset initiated. Retrying open...');
+                        logger.info('POSDB', 'Database reset initiated. Retrying open...');
                         return await this._openDB(true); // Retry once
                     } catch (resetErr) {
-                        console.warn('POSDB: Failed to reset database:', resetErr);
+                        logger.warn('POSDB', 'Failed to reset database:', resetErr);
                     }
                 }
                 
@@ -196,12 +197,12 @@ class POSDBService {
             this.failureCount = 0; // Reset on success
             return this.db;
         } catch (error) {
-            console.warn('POSDB: Failed to open database', error);
+            logger.warn('POSDB', 'Failed to open database', error);
             this.connectionPromise = null;
             this.failureCount++;
             
             if (this.failureCount >= this.MAX_FAILURES) {
-                console.warn('POSDB: Persistent failures detected. Disabling IndexedDB for this session.');
+                logger.warn('POSDB', 'Persistent failures detected. Disabling IndexedDB for this session.');
                 this.disabled = true;
             }
             throw error;
@@ -224,7 +225,7 @@ class POSDBService {
         } catch (err) {
             // If we timed out or failed, ensure we reset state so we can retry next time
             if (this.connectionPromise) this.connectionPromise = null;
-            console.warn('POSDB: DB Connection unavailable:', (err as any)?.message);
+            logger.warn('POSDB', 'DB Connection unavailable:', err instanceof Error ? err.message : String(err));
             throw err;
         }
     }
@@ -239,7 +240,7 @@ class POSDBService {
             const db = await this.getDB();
             await db.put('sales', sale);
         } catch (err) {
-            console.warn('POSDB: Gracefully skipping saveSale due to DB error');
+            logger.warn('POSDB', 'Gracefully skipping saveSale due to DB error');
         }
     }
 
@@ -249,7 +250,7 @@ class POSDBService {
             const db = await this.getDB();
             await db.put('sales', sale);
         } catch {
-            console.warn('POSDB: Gracefully skipping updateSale due to DB error');
+            logger.warn('POSDB', 'Gracefully skipping updateSale due to DB error');
         }
     }
 
@@ -260,7 +261,7 @@ class POSDBService {
             const sales = await db.getAll('sales');
             return sales.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, limit);
         } catch (err) {
-            console.warn('POSDB: Gracefully returning empty array for getRecentSales');
+            logger.warn('POSDB', 'Gracefully returning empty array for getRecentSales');
             return [];
         }
     }
@@ -291,7 +292,7 @@ class POSDBService {
             });
             return true;
         } catch (err) {
-            console.warn('POSDB: Gracefully skipping enqueueOperation due to DB error');
+            logger.warn('POSDB', 'Gracefully skipping enqueueOperation due to DB error');
             return false;
         }
     }
@@ -312,7 +313,7 @@ class POSDBService {
             const db = await this.getDB();
             await db.delete('sync_queue', id);
         } catch (err) {
-            console.warn('POSDB: Gracefully skipping removeOperation due to DB error');
+            logger.warn('POSDB', 'Gracefully skipping removeOperation due to DB error');
         }
     }
 
@@ -328,7 +329,7 @@ class POSDBService {
                 lastError: errorMessage.slice(0, 500)
             });
         } catch {
-            console.warn('POSDB: Gracefully skipping markOperationError due to DB error');
+            logger.warn('POSDB', 'Gracefully skipping markOperationError due to DB error');
         }
     }
 
@@ -342,7 +343,7 @@ class POSDBService {
             const db = await this.getDB();
             return await db.get('query_cache', key);
         } catch (err) {
-            console.warn(`POSDB: Gracefully skipping getQueryCache for ${key}`);
+            logger.warn('POSDB', `Gracefully skipping getQueryCache for ${key}`);
             return undefined;
         }
     }
@@ -353,7 +354,7 @@ class POSDBService {
             const db = await this.getDB();
             await db.put('query_cache', value, key);
         } catch (err) {
-            console.warn(`POSDB: Gracefully skipping saveQueryCache for ${key}`);
+            logger.warn('POSDB', `Gracefully skipping saveQueryCache for ${key}`);
         }
     }
 
@@ -363,7 +364,7 @@ class POSDBService {
             const db = await this.getDB();
             await db.delete('query_cache', key);
         } catch (err) {
-            console.warn(`POSDB: Gracefully skipping removeQueryCache for ${key}`);
+            logger.warn('POSDB', `Gracefully skipping removeQueryCache for ${key}`);
         }
     }
 
@@ -384,7 +385,7 @@ class POSDBService {
             }
             await tx.done;
         } catch (err) {
-            console.warn('POSDB: Gracefully skipping saveHeldOrders due to DB error');
+            logger.warn('POSDB', 'Gracefully skipping saveHeldOrders due to DB error');
         }
     }
 
@@ -396,7 +397,7 @@ class POSDBService {
             const all = await db.getAll('held_orders');
             return all.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
         } catch (err) {
-            console.warn('POSDB: Gracefully returning [] for getHeldOrders');
+            logger.warn('POSDB', 'Gracefully returning [] for getHeldOrders');
             return [];
         }
     }
@@ -408,7 +409,7 @@ class POSDBService {
             const db = await this.getDB();
             await db.delete('held_orders', id);
         } catch (err) {
-            console.warn(`POSDB: Gracefully skipping removeHeldOrder(${id})`);
+            logger.warn('POSDB', `Gracefully skipping removeHeldOrder(${id})`);
         }
     }
 
@@ -426,7 +427,7 @@ class POSDBService {
                 updatedAt: new Date().toISOString()
             });
         } catch {
-            console.warn('POSDB: Gracefully skipping cacheProducts');
+            logger.warn('POSDB', 'Gracefully skipping cacheProducts');
         }
     }
 
@@ -450,7 +451,7 @@ class POSDBService {
                 updatedAt: new Date().toISOString()
             }, 'all');
         } catch {
-            console.warn('POSDB: Gracefully skipping cacheCustomers');
+            logger.warn('POSDB', 'Gracefully skipping cacheCustomers');
         }
     }
 
@@ -474,7 +475,7 @@ class POSDBService {
                 updatedAt: new Date().toISOString()
             }, 'all');
         } catch {
-            console.warn('POSDB: Gracefully skipping cacheSettings');
+            logger.warn('POSDB', 'Gracefully skipping cacheSettings');
         }
     }
 

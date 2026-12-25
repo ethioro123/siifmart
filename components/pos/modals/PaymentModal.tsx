@@ -4,14 +4,13 @@ import { usePOS } from '../POSContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useData } from '../../../contexts/DataContext';
 import Modal from '../../Modal';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { PaymentMethod } from '../../../types';
 import { Banknote, CreditCard, Smartphone, Check } from 'lucide-react';
 import { usePOSMobilePayment } from '../hooks/usePOSMobilePayment';
 import { MobilePaymentSection } from './MobilePaymentSection';
 
 export const PaymentModal: React.FC = () => {
-    const { t, countryProfile } = useLanguage();
+    const { t, countryProfile, currencySymbol } = useLanguage();
     const { settings: config, activeSite, effectiveCountry } = useData();
     const settings = countrySettings(config, activeSite?.country || effectiveCountry || config.country || 'ET');
     const methods = tenderMethods(settings);
@@ -86,7 +85,7 @@ export const PaymentModal: React.FC = () => {
                 {/* Total Amount Card */}
                 <div className="text-center p-5 bg-[var(--theme-bg-subtle)] rounded-2xl relative overflow-hidden">
                     <p className="text-[var(--theme-text-secondary)] text-sm font-medium mb-1">{t('pos.totalAmountDue')}</p>
-                    <p className="text-4xl sm:text-5xl font-semibold text-[var(--theme-text-primary)] tabular-nums tracking-tight">{CURRENCY_SYMBOL} {total.toLocaleString()}</p>
+                    <p className="text-4xl sm:text-5xl font-semibold text-[var(--theme-text-primary)] tabular-nums tracking-tight">{currencySymbol} {total.toLocaleString()}</p>
                 </div>
 
                 {!methods.length && <p role="alert">{t('pos.tendersUnavailable')}</p>}
@@ -137,7 +136,7 @@ export const PaymentModal: React.FC = () => {
                                 </label>
                                 {shortage > 0 && (
                                     <span id="amount-tendered-shortage" role="status" className="text-sm font-semibold text-[var(--theme-status-danger-text)]">
-                                        {t('pos.needMore', { amount: `${CURRENCY_SYMBOL} ${shortage.toLocaleString()}` })}
+                                        {t('pos.needMore', { amount: `${currencySymbol} ${shortage.toLocaleString()}` })}
                                     </span>
                                 )}
                             </div>
@@ -177,7 +176,7 @@ export const PaymentModal: React.FC = () => {
                                                 : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card-hover)] border-[var(--theme-border)]'
                                         }`}
                                     >
-                                        {isExact ? t('pos.exact') : `${CURRENCY_SYMBOL} ${amt.toLocaleString(undefined, { maximumFractionDigits: 2 })}`}
+                                        {isExact ? t('pos.exact') : `${currencySymbol} ${amt.toLocaleString(undefined, { maximumFractionDigits: 2 })}`}
                                     </button>
                                 );
                             })}
@@ -188,8 +187,8 @@ export const PaymentModal: React.FC = () => {
                             <span className="text-sm font-bold text-[var(--theme-text-secondary)]">{t('pos.changeDue')}:</span>
                             <span className={`text-2xl font-semibold tabular-nums ${shortage > 0 ? 'text-[var(--theme-status-danger-text)] text-lg' : 'text-[var(--theme-text-primary)]'}`}>
                                 {shortage > 0
-                                    ? `-${CURRENCY_SYMBOL} ${shortage.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                                    : `${CURRENCY_SYMBOL} ${changeDue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                                    ? `-${currencySymbol} ${shortage.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                                    : `${currencySymbol} ${changeDue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                             </span>
                         </div>
                     </div>

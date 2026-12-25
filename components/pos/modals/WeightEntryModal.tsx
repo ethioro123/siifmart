@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Modal from '../../Modal';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { formatPriceValue } from '../../../utils/formatting';
 import { getSellUnit } from '../../../utils/units';
 
@@ -13,7 +12,7 @@ interface WeightEntryModalProps {
 
 /** Inline weight/quantity entry modal for decimal-unit products */
 export const WeightEntryModal: React.FC<WeightEntryModalProps> = ({ product, onConfirm, onCancel }) => {
-    const { t } = useLanguage();
+    const { t, currencySymbol } = useLanguage();
     const [value, setValue] = useState('');
     const unit = getSellUnit(product.unit);
     const effectivePrice = product.isOnSale && product.salePrice ? product.salePrice : product.price;
@@ -24,7 +23,7 @@ export const WeightEntryModal: React.FC<WeightEntryModalProps> = ({ product, onC
         <Modal isOpen onClose={onCancel} title={product.name} size="sm">
             <div className="space-y-4">
                 <p className="text-sm text-[var(--theme-text-secondary)] font-medium">
-                    {CURRENCY_SYMBOL} {formatPriceValue(effectivePrice)} {t('pos.perUnit', { unit: unit.shortLabel })}
+                    {currencySymbol} {formatPriceValue(effectivePrice)} {t('pos.perUnit', { unit: unit.shortLabel })}
                 </p>
                 <div>
                     <label className="text-xs text-[var(--theme-text-secondary)] font-bold block mb-2">
@@ -82,7 +81,7 @@ export const WeightEntryModal: React.FC<WeightEntryModalProps> = ({ product, onC
                         <div className="mt-4 p-3 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl flex justify-between items-center">
                             <span className="text-xs text-[var(--theme-text-secondary)] font-bold">{t('pos.lineTotal')}</span>
                             <span className="text-lg text-[var(--theme-primary)] font-bold tabular-nums font-mono">
-                                {CURRENCY_SYMBOL} {lineTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                {currencySymbol} {lineTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </span>
                         </div>
                     )}

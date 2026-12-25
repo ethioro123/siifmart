@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useData } from '../../../contexts/DataContext';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import type { OverrideReasonCode } from '../../../types/pos-zero-trust';
 import Modal from '../../Modal';
 import { SupervisorApprovalForm } from './SupervisorApprovalForm';
@@ -34,7 +33,7 @@ export const VoidAuthorizationModal: React.FC<VoidAuthorizationModalProps> = ({
     voidTotal,
     itemsSummary
 }) => {
-    const { t } = useLanguage();
+    const { t, currencySymbol } = useLanguage();
     const { activeSite } = useData();
     const [reasonCode, setReasonCode] = useState<OverrideReasonCode>('customer_walkout');
 
@@ -55,7 +54,7 @@ export const VoidAuthorizationModal: React.FC<VoidAuthorizationModalProps> = ({
                             {t('pos.supervisoryApprovalRequired')}
                         </h4>
                         <p className="text-xs font-medium text-[var(--theme-status-danger-text)] leading-relaxed">
-                            {t('pos.voidWarning', { count: itemsCount, amount: `${CURRENCY_SYMBOL} ${voidTotal.toLocaleString()}` })}
+                            {t('pos.voidWarning', { count: itemsCount, amount: `${currencySymbol} ${voidTotal.toLocaleString()}` })}
                         </p>
                     </div>
                 </div>

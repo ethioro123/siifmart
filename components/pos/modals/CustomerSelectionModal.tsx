@@ -3,12 +3,11 @@ import { usePOS } from '../POSContext';
 import { useData } from '../../../contexts/DataContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import Modal from '../../Modal';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { formatCompactNumber, formatDateTime, maskPhoneNumber } from '../../../utils/formatting';
 import { Search, User, CheckCircle } from 'lucide-react';
 
 export const CustomerSelectionModal: React.FC = () => {
-    const { t } = useLanguage();
+    const { t, currencySymbol } = useLanguage();
     const {
         isCustomerModalOpen,
         setIsCustomerModalOpen,
@@ -47,7 +46,7 @@ export const CustomerSelectionModal: React.FC = () => {
                             onClick={() => {
                                 setSelectedCustomer(null);
                                 setIsCustomerModalOpen(false);
-                                addNotification('info', 'Customer set to Walk-in');
+                                addNotification('info', t('pos.customerSetWalkIn'));
                             }}
                             className={`w-full min-h-11 text-left p-3 rounded-xl border transition-all flex items-center justify-between cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${!selectedCustomer
                                 ? 'bg-[var(--theme-bg-card)] border-[var(--theme-border-strong)] text-[var(--theme-text-primary)] ring-1 ring-[var(--theme-border-strong)]'
@@ -80,7 +79,7 @@ export const CustomerSelectionModal: React.FC = () => {
                                             <p className="text-xs text-[var(--theme-text-secondary)] font-mono truncate">{maskPhoneNumber(customer.phone)} • {customer.email}</p>
                                             <div className="flex gap-3 mt-1 text-xs font-medium">
                                                 <span className="text-[var(--theme-status-success-text)] font-semibold">{stats.totalVisits} {t('pos.visits')}</span>
-                                                <span className="text-[var(--theme-text-secondary)]">{formatCompactNumber(stats.totalSpent, { currency: CURRENCY_SYMBOL })} {t('pos.spent')}</span>
+                                                <span className="text-[var(--theme-text-secondary)]">{formatCompactNumber(stats.totalSpent, { currency: currencySymbol })} {t('pos.spent')}</span>
                                             </div>
                                         </div>
                                         {isSelected && <CheckCircle size={16} className="text-[var(--theme-status-success-text)] shrink-0 mt-0.5" />}
@@ -113,7 +112,7 @@ export const CustomerSelectionModal: React.FC = () => {
                                     </div>
                                     <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] p-3 rounded-lg">
                                         <p className="text-xs text-[var(--theme-text-secondary)] font-medium">{t('pos.storeSpent')}</p>
-                                        <p className="text-xl font-bold text-[var(--theme-status-success-text)] font-mono">{formatCompactNumber(getCustomerStats(selectedCustomer.id).totalSpent, { currency: CURRENCY_SYMBOL })}</p>
+                                        <p className="text-xl font-bold text-[var(--theme-status-success-text)] font-mono">{formatCompactNumber(getCustomerStats(selectedCustomer.id).totalSpent, { currency: currencySymbol })}</p>
                                     </div>
                                 </div>
 
@@ -124,7 +123,7 @@ export const CustomerSelectionModal: React.FC = () => {
                                             <div key={idx} className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] p-2.5 rounded-lg text-xs">
                                                 <div className="flex justify-between items-center">
                                                     <span className="text-[var(--theme-text-secondary)] font-medium">{formatDateTime(sale.date, { useRelative: true })}</span>
-                                                    <span className="text-[var(--theme-text-primary)] font-bold">{formatCompactNumber(sale.total, { currency: CURRENCY_SYMBOL })}</span>
+                                                    <span className="text-[var(--theme-text-primary)] font-bold">{formatCompactNumber(sale.total, { currency: currencySymbol })}</span>
                                                 </div>
                                                 <p className="text-[var(--theme-text-secondary)] text-xs mt-1 font-medium">{sale.items.length} {sale.items.length === 1 ? t('pos.item') : t('pos.items')}</p>
                                             </div>

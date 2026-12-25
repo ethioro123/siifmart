@@ -3,7 +3,6 @@ import { Box, Plus, Package, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRi
 import { useNavigate } from 'react-router-dom';
 import { usePOS } from '../POSContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { formatPriceValue } from '../../../utils/formatting';
 import { getSellUnit, formatStockDisplay } from '../../../utils/units';
 import { formatPackBadge } from '../../procurement/utils';
@@ -26,7 +25,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
     totalPages,
     paginatedProducts
 }) => {
-    const { t } = useLanguage();
+    const { t, currencySymbol } = useLanguage();
     const navigate = useNavigate();
     const { filteredProducts, addToCart, cart } = usePOS();
 
@@ -64,7 +63,7 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                     native.haptic();
                                 }}
                                 disabled={product.stock <= 0}
-                                aria-label={`${product.name}, ${product.stock <= 0 ? t('common.outOfStock') : `${CURRENCY_SYMBOL} ${formatPriceValue(product.isOnSale && product.salePrice ? product.salePrice : product.price)}`}. Add to cart`}
+                                aria-label={`${product.name}, ${product.stock <= 0 ? t('common.outOfStock') : `${currencySymbol} ${formatPriceValue(product.isOnSale && product.salePrice ? product.salePrice : product.price)}`}. Add to cart`}
                                 className={`pos-terminal-product text-left rounded-[20px] p-3 sm:p-4 transition-colors duration-200 group relative overflow-hidden flex flex-col h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)] select-none ${
                                     product.stock <= 0
                                         ? 'bg-[var(--theme-bg-disabled)] cursor-not-allowed'
@@ -160,11 +159,11 @@ export const POSCatalog: React.FC<POSCatalogProps> = ({
                                             <div className="flex items-baseline gap-1 flex-wrap">
                                                 {product.isOnSale && product.salePrice ? (
                                                     <>
-                                                        <p className="text-[var(--theme-status-danger-text)] font-semibold text-sm sm:text-base tabular-nums tracking-tight whitespace-nowrap">{CURRENCY_SYMBOL} {formatPriceValue(product.salePrice)}{product.unit && getSellUnit(product.unit).code !== 'UNIT' ? <span className="text-xs text-[var(--theme-status-danger-text)] font-bold ml-0.5">/{getSellUnit(product.unit).shortLabel}</span> : null}</p>
-                                                        <p className="text-[var(--theme-text-secondary)] text-xs line-through tabular-nums font-semibold">{CURRENCY_SYMBOL} {formatPriceValue(product.price)}</p>
+                                                        <p className="text-[var(--theme-status-danger-text)] font-semibold text-sm sm:text-base tabular-nums tracking-tight whitespace-nowrap">{currencySymbol} {formatPriceValue(product.salePrice)}{product.unit && getSellUnit(product.unit).code !== 'UNIT' ? <span className="text-xs text-[var(--theme-status-danger-text)] font-bold ml-0.5">/{getSellUnit(product.unit).shortLabel}</span> : null}</p>
+                                                        <p className="text-[var(--theme-text-secondary)] text-xs line-through tabular-nums font-semibold">{currencySymbol} {formatPriceValue(product.price)}</p>
                                                     </>
                                                 ) : (
-                                                    <p className="text-[var(--theme-text-primary)] font-semibold text-sm sm:text-base tabular-nums tracking-tight whitespace-nowrap">{CURRENCY_SYMBOL} {formatPriceValue(product.price)}{product.unit && getSellUnit(product.unit).code !== 'UNIT' ? <span className="text-xs text-[var(--theme-text-secondary)] font-bold ml-0.5">/{getSellUnit(product.unit).shortLabel}</span> : null}</p>
+                                                    <p className="text-[var(--theme-text-primary)] font-semibold text-sm sm:text-base tabular-nums tracking-tight whitespace-nowrap">{currencySymbol} {formatPriceValue(product.price)}{product.unit && getSellUnit(product.unit).code !== 'UNIT' ? <span className="text-xs text-[var(--theme-text-secondary)] font-bold ml-0.5">/{getSellUnit(product.unit).shortLabel}</span> : null}</p>
                                                 )}
                                             </div>
                                         </div>

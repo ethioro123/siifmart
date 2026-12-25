@@ -45,7 +45,7 @@ const POSTerminalContent: React.FC = () => {
             {t('pos.selectStorePrompt')}
           </p>
           <div className="flex flex-wrap justify-center gap-2.5">
-            {sites.filter(s => s.type === 'Store').map(site => (
+            {sites.filter(s => s.type === 'Store' && s.status === 'Active').map(site => (
               <button
                 key={site.id}
                 type="button"
@@ -63,14 +63,14 @@ const POSTerminalContent: React.FC = () => {
   }
 
   return (
-    <main data-pos-terminal className="relative w-full h-full min-h-[calc(100dvh-128px)] bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)]">
+    <section data-pos-terminal aria-label="POS Terminal" className="relative w-full h-full min-h-[calc(100dvh-128px)] bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)]">
       <div className="relative z-10 h-[calc(100dvh-128px)] min-h-0 lg:min-h-[560px] flex flex-col lg:flex-row gap-4 lg:gap-5 p-3 sm:p-4 lg:p-5 animate-in fade-in duration-300 motion-reduce:animate-none">
         <POSProductGrid />
         <POSCartPanel />
       </div>
 
       <POSModals />
-    </main>
+    </section>
   );
 };
 

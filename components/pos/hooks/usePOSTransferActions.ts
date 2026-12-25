@@ -1,5 +1,6 @@
 import React from 'react';
 import { Product, TransferRecord, User } from '../../../types';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface UsePOSTransferActionsProps {
     receivedItems: Array<{ product: Product; qty: number; timestamp: string }>;
@@ -41,9 +42,10 @@ export const usePOSTransferActions = ({
     refreshData
 }: UsePOSTransferActionsProps) => {
 
+    const { t } = useLanguage();
     const handleConfirmReceiving = React.useCallback(async () => {
         if (receivedItems.length === 0) {
-            addNotification('alert', 'No items to confirm');
+            addNotification('alert', t('pos.noItemsToConfirm'));
             return;
         }
         try {
@@ -56,11 +58,11 @@ export const usePOSTransferActions = ({
                     pos_received_by: user?.name || 'POS User'
                 }, user?.name || 'POS User');
             }
-            addNotification('success', `Confirmed ${receivedItems.length} item(s) as received.`);
+            addNotification('success', t('pos.confirmedReceivedItems', { count: receivedItems.length }));
         } catch (e) {
-            addNotification('alert', 'Failed to confirm receiving.');
+            addNotification('alert', t('pos.failedConfirmReceiving'));
         }
-    }, [receivedItems, user, updateProduct, addNotification]);
+    }, [receivedItems, user, updateProduct, addNotification, t]);
 
     const handleSelectTransferForReceiving = React.useCallback((transferId: string) => {
         const transfer = transfers.find((t: TransferRecord) => t.id === transferId);
@@ -87,7 +89,7 @@ export const usePOSTransferActions = ({
 
     const handleConfirmTransferReceiving = React.useCallback(async () => {
         if (!selectedTransferForReceiving || transferReceivingItems.length === 0) {
-            addNotification('alert', 'No transfer selected');
+            addNotification('alert', t('pos.noTransferSelected'));
             return;
         }
         setIsConfirmingReceive(true);
@@ -116,20 +118,20 @@ export const usePOSTransferActions = ({
             }
             await receiveTransfer(transfer.id, user?.name || 'POS User', receivedQuantities);
             if (discrepancies.length > 0) {
-                addNotification('alert', `Received ${transferReceivingItems.length} items with discrepancies: ${discrepancies.length} found.`);
+                addNotification('alert', t('pos.receivedTransferWithDiscrepancies', { count: transferReceivingItems.length, discrepancies: discrepancies.length }));
             } else {
-                addNotification('success', `Successfully received ${transferReceivingItems.length} item(s) from transfer.`);
+                addNotification('success', t('pos.receivedTransferSuccess', { count: transferReceivingItems.length }));
             }
             setSelectedTransferForReceiving(null);
             setTransferReceivingItems([]);
             setIsReceivingModalOpen(false);
             await refreshData(['products', 'movements']);
         } catch (e) {
-            addNotification('alert', 'Failed to confirm receiving.');
+            addNotification('alert', t('pos.failedConfirmReceiving'));
         } finally {
             setIsConfirmingReceive(false);
         }
-    }, [selectedTransferForReceiving, transferReceivingItems, transfers, products, receiveTransfer, user, updateProduct, addNotification, refreshData, setSelectedTransferForReceiving, setTransferReceivingItems, setIsReceivingModalOpen, setIsConfirmingReceive]);
+    }, [selectedTransferForReceiving, transferReceivingItems, transfers, products, receiveTransfer, user, updateProduct, addNotification, refreshData, setSelectedTransferForReceiving, setTransferReceivingItems, setIsReceivingModalOpen, setIsConfirmingReceive, t]);
 
     return {
         handleConfirmReceiving,

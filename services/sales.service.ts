@@ -223,16 +223,23 @@ export const salesService = {
         return this.getById(id);
     },
 
-    async getTodaySales(siteId?: string) {
+    async getTodaySales(siteId?: string, countryCode?: string, limit: number = 200) {
         const today = new Date().toISOString().split('T')[0];
+        const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 500);
+        const todaySaleColumns = 'id, site_id, customer_id, sale_date, subtotal, tax, total, payment_method, status, amount_tendered, change, cashier_name, cashier_id, shift_id, receipt_number, offline_receipt_number, fulfillment_status, release_status, country_code, currency, discount_code_id, discount_amount, rounding_adjustment, mobile_payment_channel, mobile_transaction_ref, customer_phone, created_at';
 
         let query = supabase
             .from('sales')
-            .select('*')
-            .gte('sale_date', today);
+            .select(todaySaleColumns)
+            .gte('sale_date', today)
+            .order('sale_date', { ascending: false })
+            .limit(safeLimit);
 
         if (siteId) {
             query = query.eq('site_id', siteId);
+        }
+        if (countryCode) {
+            query = query.eq('country_code', countryCode.toUpperCase());
         }
 
         const { data, error } = await query;

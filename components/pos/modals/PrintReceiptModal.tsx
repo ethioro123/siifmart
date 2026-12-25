@@ -4,11 +4,10 @@ import React from 'react';
 import { usePOS } from '../POSContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import Modal from '../../Modal';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { Printer, Mail, CheckCircle } from 'lucide-react';
 
 export const PrintReceiptModal: React.FC = () => {
-    const { t, country } = useLanguage();
+    const { t, country, currencySymbol } = useLanguage();
     const { settings, activeSite } = useData();
     const digital = countrySettings(settings, activeSite?.country || country).posDigitalReceipts !== false;
     const {
@@ -44,12 +43,12 @@ export const PrintReceiptModal: React.FC = () => {
                 <div className="w-full space-y-3 mb-6 px-3 sm:px-6">
                     <div className="flex justify-between items-center py-3 border-b border-[var(--theme-border)]">
                         <span className="text-xs font-bold text-[var(--theme-text-secondary)]">{t('pos.totalPaid')}</span>
-                        <span className="text-xl font-bold text-[var(--theme-primary)] tabular-nums font-mono">{CURRENCY_SYMBOL} {(lastSale?.total || 0).toLocaleString()}</span>
+                        <span className="text-xl font-bold text-[var(--theme-primary)] tabular-nums font-mono">{currencySymbol} {(lastSale?.total || 0).toLocaleString()}</span>
                     </div>
                     {lastSale && lastSale.method === 'Cash' && (
                         <div className="flex justify-between items-center py-3 border-b border-[var(--theme-border)]">
                             <span className="text-xs font-bold text-[var(--theme-text-secondary)]">{t('pos.changeDue')}</span>
-                            <span className="text-xl font-bold text-[var(--theme-text-primary)] tabular-nums font-mono">{CURRENCY_SYMBOL} {lastSale.change?.toLocaleString()}</span>
+                            <span className="text-xl font-bold text-[var(--theme-text-primary)] tabular-nums font-mono">{currencySymbol} {lastSale.change?.toLocaleString()}</span>
                         </div>
                     )}
                 </div>

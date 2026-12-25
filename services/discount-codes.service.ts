@@ -1,18 +1,44 @@
 import { supabase } from '../lib/supabase';
 import type { DiscountCode } from '../types';
 import { logger } from '../utils/logger';
+import { getCountryProfile } from '../utils/localization';
 import { DiscountCodeSchema, DiscountCodeUpdateSchema } from '../schemas/discount-code.schema';
 
-export function mapDiscountCodeRow(row: any): DiscountCode {
+const DISCOUNT_CODE_COLUMNS = 'id, code, name, type, value, min_purchase_amount, max_discount_amount, valid_from, valid_until, usage_limit, usage_count, per_customer_limit, status, applicable_sites, description, created_by, created_at, updated_at, country_code, currency';
+
+interface DiscountCodeRow {
+  id: string;
+  code: string;
+  name: string;
+  type: 'PERCENTAGE' | 'FIXED';
+  value: number | string;
+  country_code?: string | null;
+  currency?: string | null;
+  min_purchase_amount?: number | string | null;
+  max_discount_amount?: number | string | null;
+  valid_from: string;
+  valid_until: string;
+  usage_limit?: number | string | null;
+  usage_count?: number | string | null;
+  per_customer_limit?: number | string | null;
+  status?: DiscountCode['status'] | null;
+  applicable_sites?: string[] | null;
+  description?: string | null;
+  created_by?: string | null;
+  created_at?: string | null;
+}
+
+export function mapDiscountCodeRow(row: DiscountCodeRow): DiscountCode {
+  const countryCode = (row.country_code || 'ET').toUpperCase();
   return {
     id: row.id,
     code: row.code,
     name: row.name,
-    type: row.type as 'PERCENTAGE' | 'FIXED',
+    type: row.type,
     value: Number(row.value) || 0,
-    country: row.country_code || 'ET',
-    country_code: row.country_code || 'ET',
-    currency: row.currency || (row.country_code === 'KE' ? 'KSh' : 'ETB'),
+    country: countryCode,
+    country_code: countryCode,
+    currency: row.currency || getCountryProfile(countryCode).currencySymbol,
     minPurchaseAmount: row.min_purchase_amount != null ? Number(row.min_purchase_amount) : undefined,
     maxDiscountAmount: row.max_discount_amount != null ? Number(row.max_discount_amount) : undefined,
     validFrom: row.valid_from,
@@ -32,29 +58,22 @@ export const discountCodesService = {
   /**
    * Fetch discount codes scoped strictly to target country.
    */
-  async getAll(targetCountry: string = 'ET'): Promise<DiscountCode[]> {
+  async getAll(targetCountry: string = 'ET', limit: number = 100): Promise<DiscountCode[]> {
+    const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 200);
     try {
       const { data, error } = await supabase
         .from('discount_codes')
-        .select('*')
-        .eq('country_code', targetCountry)
-        .order('created_at', { ascending: false });
+        .select(DISCOUNT_CODE_COLUMNS)
+        .eq('country_code', targetCountry.toUpperCase())
+        .order('created_at', { ascending: false })
+        .limit(safeLimit);
 
       if (error) {
-        if (error.message?.includes('country_code does not exist')) {
-          logger.warn('discountCodesService.getAll', 'discount_codes.country_code column pending migration — querying all and filtering in-memory');
-          const fallbackRes = await supabase.from('discount_codes').select('*').order('created_at', { ascending: false });
-          if (!fallbackRes.error && fallbackRes.data) {
-            return fallbackRes.data
-              .map(mapDiscountCodeRow)
-              .filter(dc => (dc.country_code || dc.country || 'ET') === targetCountry);
-          }
-        }
         logger.error('discountCodesService.getAll', 'Failed to fetch discount codes', error);
         throw error;
       }
 
-      return (data || []).map(mapDiscountCodeRow);
+      return ((data || []) as DiscountCodeRow[]).map(mapDiscountCodeRow);
     } catch (err) {
       logger.error('discountCodesService.getAll', 'Unexpected error fetching discount codes', err);
       throw err;
@@ -80,9 +99,9 @@ export const discountCodesService = {
     try {
       const { data, error } = await supabase
         .from('discount_codes')
-        .select('*')
+        .select(DISCOUNT_CODE_COLUMNS)
         .eq('code', cleanCode)
-        .eq('country_code', targetCountry)
+        .eq('country_code', targetCountry.toUpperCase())
         .maybeSingle();
 
       if (error) {

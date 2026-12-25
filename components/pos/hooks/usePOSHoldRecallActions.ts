@@ -1,6 +1,7 @@
 import React from 'react';
 import { CartItem, HeldOrder, Site } from '../../../types';
 import { formatDateTime } from '../../../utils/formatting';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface UsePOSHoldRecallActionsProps {
     cart: CartItem[];
@@ -50,6 +51,7 @@ export const usePOSHoldRecallActions = ({
         setIsHoldOrderModalOpen(true);
     }, [cart, setHoldOrderNote, setIsHoldOrderModalOpen]);
 
+    const { t } = useLanguage();
     const handleConfirmHoldOrder = React.useCallback(() => {
         const order: HeldOrder = {
             id: `HOLD-${Date.now()}`,
@@ -60,9 +62,9 @@ export const usePOSHoldRecallActions = ({
         };
         holdOrder(order);
         clearCart();
-        addNotification('success', "Order Placed on Hold.");
+        addNotification('success', t('pos.orderPlacedOnHold'));
         setIsHoldOrderModalOpen(false);
-    }, [cart, activeSite, holdOrderNote, holdOrder, clearCart, addNotification, setIsHoldOrderModalOpen]);
+    }, [cart, activeSite, holdOrderNote, holdOrder, clearCart, addNotification, setIsHoldOrderModalOpen, t]);
 
     const handleRecallOrder = React.useCallback((orderId: string) => {
         const order = heldOrders.find(o => o.id === orderId);

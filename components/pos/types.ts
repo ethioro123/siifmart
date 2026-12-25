@@ -184,6 +184,7 @@ export interface POSContextType {
     taxBreakdown: any[];
     rawTotal: number;
     total: number;
+    currencySymbol: string;
     changeDue: number;
     isPaymentValid: boolean;
     filteredCustomers: Customer[];

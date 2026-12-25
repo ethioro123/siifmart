@@ -1,7 +1,7 @@
 import { countrySettings } from '../../utils/posSettings';
 import React, { createContext, useContext, useState, useMemo, useEffect, useCallback, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CURRENCY_SYMBOL } from '../../constants';
+import { getCountryProfile } from '../../utils/localization';
 import { formatCompactNumber, formatDateTime } from '../../utils/formatting';
 import { Product, CartItem, PaymentMethod, SaleRecord, ReturnCondition, ReturnReason, ReturnItem, ShiftRecord, HeldOrder, Customer, TransferRecord } from '../../types';
 import { useStore } from '../../contexts/CentralStore';
@@ -170,6 +170,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
     // Math
     const activeCountry = (activeSite?.country || settings.country || 'ET') as string;
+    const currencySymbol = getCountryProfile(activeCountry).currencySymbol;
     const isSalesTaxEnabled = Boolean(
         countrySettings(settings, activeCountry).taxOnSelling
     );
@@ -326,7 +327,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         'Shift reconciliation in progress'
     );
 
-    const handleSelectCustomer = (customer: Customer) => { setSelectedCustomer(customer); setIsCustomerModalOpen(false); addNotification('success', `Customer set to: ${customer.name}`); };
+    const handleSelectCustomer = (customer: Customer) => { setSelectedCustomer(customer); setIsCustomerModalOpen(false); addNotification('success', t('pos.customerSetTo', { name: customer.name })); };
     const getCustomerHistory = (customerId: string) => sales.filter((sale: SaleRecord) => 
         sale.customerId === customerId && (!activeSite?.id || sale.siteId === activeSite.id || (sale as any).site_id === activeSite.id)
     );
@@ -370,7 +371,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         receiptPreviewHTML, setReceiptPreviewHTML, isUnknownBarcodeModalOpen, setIsUnknownBarcodeModalOpen,
         unknownBarcode, setUnknownBarcode, capturedBarcodeForModal, setCapturedBarcodeForModal, searchInputRef,
         filteredProducts, categories, subtotal, tax, taxBreakdown,
-        rawTotal, total, changeDue, isPaymentValid, filteredCustomers, needsStoreSelection,
+        rawTotal, total, currencySymbol, changeDue, isPaymentValid, filteredCustomers, needsStoreSelection,
         addToCart, handleScanProduct, addMiscItem, updateQuantity, setCartItemQuantity, updateCartItemPrice, removeFromCart, clearCart,
         weightPromptProduct, setWeightPromptProduct, confirmWeightEntry,
         handleHoldOrder, handleConfirmHoldOrder, handleRecallOrder, handleConfirmOverwriteCart,
@@ -402,7 +403,7 @@ export const POSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         isUnknownBarcodeModalOpen, unknownBarcode, capturedBarcodeForModal,
         // Computed values
         filteredProducts, categories,
-        subtotal, tax, taxBreakdown, rawTotal, total, changeDue, isPaymentValid,
+        subtotal, tax, taxBreakdown, rawTotal, total, currencySymbol, changeDue, isPaymentValid,
         filteredCustomers, needsStoreSelection, weightPromptProduct, isNativeApp, updateCartItemPrice,
         retryPriceHistory, loadMorePriceHistory, markPriceHistoryReviewed,
         // Callbacks (stable via useCallback)

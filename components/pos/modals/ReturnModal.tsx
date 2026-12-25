@@ -3,12 +3,11 @@ import { usePOS } from '../POSContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import Modal from '../../Modal';
 import Button from '../../shared/Button';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { formatCompactNumber } from '../../../utils/formatting';
 import { RotateCcw, Minus, Plus, AlertTriangle, Loader2, Lock } from 'lucide-react';
 
 export const ReturnModal: React.FC = () => {
-    const { t, isKenya } = useLanguage();
+    const { t, isKenya, currencySymbol } = useLanguage();
     const {
         isReturnModalOpen,
         setIsReturnModalOpen,
@@ -102,7 +101,7 @@ export const ReturnModal: React.FC = () => {
                                             <div className="flex justify-between items-start">
                                                 <div>
                                                     <p className="text-sm text-[var(--theme-text-primary)] font-medium">{item.name}</p>
-                                                    <p className="text-xs text-[var(--theme-text-secondary)]">{t('pos.soldQty', { qty: item.quantity, price: formatCompactNumber(item.price, { currency: CURRENCY_SYMBOL }) })}</p>
+                                                    <p className="text-xs text-[var(--theme-text-secondary)]">{t('pos.soldQty', { qty: item.quantity, price: formatCompactNumber(item.price, { currency: currencySymbol }) })}</p>
                                                 </div>
                                                 <div className="flex items-center bg-[var(--theme-bg-card)] rounded-lg p-1 border border-[var(--theme-border)]">
                                                     <button
@@ -255,7 +254,7 @@ export const ReturnModal: React.FC = () => {
                             <div className="flex justify-between items-center pt-2 border-t border-[var(--theme-border)]">
                                 <span className="text-[var(--theme-text-secondary)] font-medium">{t('pos.totalRefund')}</span>
                                 <span className="text-2xl font-mono font-bold text-[var(--theme-primary)] tabular-nums">
-                                    {CURRENCY_SYMBOL} {totalRefundAmount.toLocaleString()}
+                                    {currencySymbol} {totalRefundAmount.toLocaleString()}
                                 </span>
                             </div>
 

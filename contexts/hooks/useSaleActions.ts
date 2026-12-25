@@ -8,7 +8,6 @@ import type {
 import { productsService, salesService } from '../../services/supabase.service';
 import { posDB } from '../../services/db/pos.db';
 import { localJournal } from '../../services/db/localJournal';
-import { CURRENCY_SYMBOL } from '../../constants';
 import { logger } from '../../utils/logger';
 import { audioFeedback } from '../../utils/audioFeedback';
 import { generateCountryScopedReceiptNumber } from '../../utils/receiptNumberGenerator';

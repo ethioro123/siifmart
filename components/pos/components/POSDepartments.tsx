@@ -5,10 +5,9 @@ import {
 } from 'lucide-react';
 import { usePOS } from '../POSContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import { CURRENCY_SYMBOL } from '../../../constants';
 
 export const POSDepartments: React.FC = () => {
-    const { t } = useLanguage();
+    const { t, currencySymbol } = useLanguage();
     const {
         selectedCategory,
         setSelectedCategory,
@@ -82,7 +81,7 @@ export const POSDepartments: React.FC = () => {
                     <span className="w-4 h-4 rounded-full bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                         <Coins size={10} />
                     </span>
-                    <span>{t('pos.minPrice')}: <strong className="font-semibold font-mono">{CURRENCY_SYMBOL} {minPriceFilter}</strong></span>
+                    <span>{t('pos.minPrice')}: <strong className="font-semibold font-mono">{currencySymbol} {minPriceFilter}</strong></span>
                     <button type="button" onClick={() => setMinPriceFilter('')} title={`${t('common.remove')} ${t('pos.minPrice')}`} aria-label={`${t('common.remove')} ${t('pos.minPrice')}`} className="min-w-11 min-h-11 rounded-full flex items-center justify-center bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)]"><X size={12} /></button>
                 </span>
             )}
@@ -92,7 +91,7 @@ export const POSDepartments: React.FC = () => {
                     <span className="w-4 h-4 rounded-full bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] flex items-center justify-center shrink-0">
                         <Coins size={10} />
                     </span>
-                    <span>{t('pos.maxPrice')}: <strong className="font-semibold font-mono">{CURRENCY_SYMBOL} {maxPriceFilter}</strong></span>
+                    <span>{t('pos.maxPrice')}: <strong className="font-semibold font-mono">{currencySymbol} {maxPriceFilter}</strong></span>
                     <button type="button" onClick={() => setMaxPriceFilter('')} title={`${t('common.remove')} ${t('pos.maxPrice')}`} aria-label={`${t('common.remove')} ${t('pos.maxPrice')}`} className="min-w-11 min-h-11 rounded-full flex items-center justify-center bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)]"><X size={12} /></button>
                 </span>
             )}

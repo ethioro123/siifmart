@@ -5,7 +5,6 @@ import { useData } from '../../../contexts/DataContext';
 import { useStore } from '../../../contexts/CentralStore';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import Modal from '../../Modal';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { formatPriceValue } from '../../../utils/formatting';
 import { getEffectiveRetailPrice } from '../utils/priceUpdates';
 import { getPOSCatalogUpdates, type CatalogUpdateKind } from '../../../utils/posCatalogUpdates';
@@ -15,7 +14,7 @@ const icons = { new: PackagePlus, price: Tag, updated: Package };
 export function CatalogUpdatesNotice({ namespace, history, isOpen, onOpenChange }: { namespace: 'pos' | 'posCommand'; history: POSPriceHistoryState; isOpen?: boolean; onOpenChange?: (open: boolean) => void }) {
   const { products, activeSite } = useData();
   const { user } = useStore();
-  const { t } = useLanguage();
+  const { t, currencySymbol } = useLanguage();
   const identity = `${user?.id || ''}:${activeSite?.country || ''}:${activeSite?.id || ''}`;
   const [opened, setOpened] = useState<string | null>(null);
   const [page, setPage] = useState(0);
@@ -95,16 +94,16 @@ export function CatalogUpdatesNotice({ namespace, history, isOpen, onOpenChange 
 
               {hasPriceDiff ? (
                 <div className="flex flex-wrap items-center gap-2.5 px-3 py-2 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] text-sm tabular-nums">
-                  <span className="text-[var(--theme-text-secondary)]">{tr('previousPosPrice')}: <span className="line-through">{CURRENCY_SYMBOL} {formatPriceValue(rawOldPrice)}</span></span>
+                  <span className="text-[var(--theme-text-secondary)]">{tr('previousPosPrice')}: <span className="line-through">{currencySymbol} {formatPriceValue(rawOldPrice)}</span></span>
                   <ArrowRight size={15} aria-hidden="true" className="text-[var(--theme-text-muted)]" />
-                  <span className="text-[var(--theme-text-primary)]">{tr('newPosPrice')}: <span className="font-semibold">{CURRENCY_SYMBOL} {formatPriceValue(effectivePrice)}</span></span>
+                  <span className="text-[var(--theme-text-primary)]">{tr('newPosPrice')}: <span className="font-semibold">{currencySymbol} {formatPriceValue(effectivePrice)}</span></span>
                 </div>
               ) : typeof p.price === 'number' && Number.isFinite(p.price) ? (
                 <div className="flex flex-wrap items-center gap-3 px-3 py-2 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border-subtle)] text-sm tabular-nums">
-                  <p className="text-sm text-[var(--theme-text-primary)]">{tr('catalogCurrentPrice')}: <span className="font-semibold tabular-nums">{CURRENCY_SYMBOL} {formatPriceValue(effectivePrice)}</span></p>
+                  <p className="text-sm text-[var(--theme-text-primary)]">{tr('catalogCurrentPrice')}: <span className="font-semibold tabular-nums">{currencySymbol} {formatPriceValue(effectivePrice)}</span></p>
                   {isOnSaleVal && (
                     <span className="text-xs text-[var(--theme-text-secondary)]">
-                      ({tr('catalogRegularPrice')}: <span className="line-through">{CURRENCY_SYMBOL} {formatPriceValue(p.price)}</span> · <span className="font-semibold text-[var(--theme-status-success-text)]">{tr('catalogSalePrice')}</span>)
+                      ({tr('catalogRegularPrice')}: <span className="line-through">{currencySymbol} {formatPriceValue(p.price)}</span> · <span className="font-semibold text-[var(--theme-status-success-text)]">{tr('catalogSalePrice')}</span>)
                     </span>
                   )}
                 </div>

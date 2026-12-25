@@ -5,6 +5,7 @@ import { audioFeedback } from '../../../utils/audioFeedback';
 import { logger } from '../../../utils/logger';
 import { validateCrossBorderSku } from '../../../utils/skuValidation';
 import { Country } from '../../../utils/localization';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface UsePOSScanActionsProps {
     products: Product[];
@@ -32,6 +33,7 @@ export const usePOSScanActions = ({
     searchInputRef
 }: UsePOSScanActionsProps) => {
 
+    const { t } = useLanguage();
     const activeCountry = (activeSite?.country || (activeSite?.currency === 'KES' || activeSite?.currency === 'KSh' ? 'KE' : 'ET')) as Country;
 
     // Global scan listener setup
@@ -42,7 +44,7 @@ export const usePOSScanActions = ({
         const crossBorderCheck = validateCrossBorderSku(barcode, activeCountry);
         if (!crossBorderCheck.isValid && crossBorderCheck.isForeign) {
             audioFeedback.playScanError();
-            addNotification('alert', crossBorderCheck.errorMessage || 'Foreign SKU Detected');
+            addNotification('alert', crossBorderCheck.errorMessage || t('pos.foreignSkuDetected'));
             return false;
         }
 
@@ -58,19 +60,19 @@ export const usePOSScanActions = ({
             const productSkuCheck = validateCrossBorderSku(product.sku, activeCountry);
             if (!productSkuCheck.isValid && productSkuCheck.isForeign) {
                 audioFeedback.playScanError();
-                addNotification('alert', productSkuCheck.errorMessage || 'Foreign SKU Detected');
+                addNotification('alert', productSkuCheck.errorMessage || t('pos.foreignSkuDetected'));
                 return false;
             }
             const explicitCountry = (product as any).country || (product as any).country_code;
             if (explicitCountry && explicitCountry !== activeCountry) {
                 audioFeedback.playScanError();
-                addNotification('alert', `Foreign SKU Detected: Item belongs to ${explicitCountry} market.`);
+                addNotification('alert', t('pos.foreignSkuMarket', { country: explicitCountry }));
                 return false;
             }
             if (unknownBarcode) setUnknownBarcode('');
             addToCart(product, 'scanned');
             audioFeedback.playScanSuccess();
-            addNotification('success', `Added ${product.name}`);
+            addNotification('success', t('pos.addedItem', { name: product.name }));
             return true;
         }
 
@@ -82,12 +84,12 @@ export const usePOSScanActions = ({
                 const spCheck = validateCrossBorderSku(sp.sku, activeCountry);
                 if (!spCheck.isValid && spCheck.isForeign) {
                     audioFeedback.playScanError();
-                    addNotification('alert', spCheck.errorMessage || 'Foreign SKU Detected');
+                    addNotification('alert', spCheck.errorMessage || t('pos.foreignSkuDetected'));
                     return false;
                 }
                 addToCart(sp, 'scanned');
                 audioFeedback.playScanSuccess();
-                addNotification('success', `Added ${sp.name} (Found via server)`);
+                addNotification('success', t('pos.addedItemFromServer', { name: sp.name }));
                 return true;
             }
         } catch (err) {
@@ -98,10 +100,10 @@ export const usePOSScanActions = ({
             setUnknownBarcode(barcode);
             setSearchTerm('');
             audioFeedback.playScanError();
-            addNotification('alert', `Unknown Barcode: ${barcode}. Click 'Link Item' to map it.`);
+            addNotification('alert', t('pos.unknownBarcodePrompt', { barcode }));
         }
         return false;
-    }, [products, activeSite, activeCountry, addNotification, unknownBarcode, setUnknownBarcode, setSearchTerm, addToCart]);
+    }, [products, activeSite, activeCountry, addNotification, unknownBarcode, setUnknownBarcode, setSearchTerm, addToCart, t]);
 
     // Keyboard shortcuts and barcode scanner listener
     useEffect(() => {
@@ -165,7 +167,7 @@ export const usePOSScanActions = ({
             const inputValue = searchInputRef.current?.value?.trim();
             if (!inputValue) return;
             if (inputValue.length < 3) {
-                addNotification('alert', 'Input too short.');
+                addNotification('alert', t('pos.inputTooShort'));
                 setSearchTerm('');
                 if (searchInputRef.current) searchInputRef.current.value = '';
                 return;

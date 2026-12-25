@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { CheckCheck, RefreshCw, ArrowRight } from 'lucide-react';
 import { useData } from '../../../contexts/DataContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import { CURRENCY_SYMBOL } from '../../../constants';
 import { formatPriceValue } from '../../../utils/formatting';
 import type { usePOSPriceHistory } from '../hooks/usePOSPriceHistory';
 export type POSPriceHistoryState = ReturnType<typeof usePOSPriceHistory>;
 
 export function ProductPriceHistoryPanel({ history }: { history: POSPriceHistoryState }) {
-  const { t } = useLanguage();
+  const { t, currencySymbol } = useLanguage();
   const { addNotification } = useData();
   const [page, setPage] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -43,8 +42,8 @@ export function ProductPriceHistoryPanel({ history }: { history: POSPriceHistory
         <span className="text-sm text-[var(--theme-status-info-text)]">{t(entry.reviewed_by_me ? 'pos.reviewed' : 'pos.new')}</span>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm tabular-nums">
-        <span>{t('pos.previousPosPrice')}: {CURRENCY_SYMBOL} {formatPriceValue(entry.old_effective_price)}</span><ArrowRight size={16} aria-hidden="true" />
-        <span className="font-semibold">{t('pos.newPosPrice')}: {CURRENCY_SYMBOL} {formatPriceValue(entry.new_effective_price)}</span>
+        <span>{t('pos.previousPosPrice')}: {currencySymbol} {formatPriceValue(entry.old_effective_price)}</span><ArrowRight size={16} aria-hidden="true" />
+        <span className="font-semibold">{t('pos.newPosPrice')}: {currencySymbol} {formatPriceValue(entry.new_effective_price)}</span>
       </div>
       <p className="text-sm text-[var(--theme-text-secondary)]"><time dateTime={entry.changed_at}>{new Date(entry.changed_at).toLocaleString()}</time> · {entry.actor_name || t('pos.priceActorUnknown')}</p>
     </li>)}</ul>

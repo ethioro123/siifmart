@@ -1,6 +1,7 @@
 import React from 'react';
 import { Product, CartItem, SaleEntryMethod, Site, User } from '../../../types';
 import { needsQuantityPrompt, getSellUnit, normalizeQuantity } from '../../../utils/units';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface UsePOSCartActionsProps {
     cart: CartItem[];
@@ -40,11 +41,12 @@ export const usePOSCartActions = ({
     user
 }: UsePOSCartActionsProps) => {
 
+    const { t } = useLanguage();
     const pendingEntryMethodRef = React.useRef<SaleEntryMethod>('manual_lookup');
 
     const addToCart = React.useCallback((product: Product, entryMethod: SaleEntryMethod = 'manual_lookup') => {
         if ((product.stock ?? 0) <= 0) {
-            addNotification('alert', `${product.name} is out of stock.`);
+            addNotification('alert', t('pos.itemOutOfStock', { name: product.name }));
             return;
         }
         if (needsQuantityPrompt(product.unit)) {
@@ -57,7 +59,7 @@ export const usePOSCartActions = ({
             const existing = prev.find(item => item.id === product.id);
             if (existing) {
                 if (existing.quantity >= product.stock) {
-                    addNotification('alert', `Cannot add more. Only ${product.stock} units in stock.`);
+                    addNotification('alert', t('pos.cannotAddMoreUnits', { count: product.stock }));
                     return prev;
                 }
                 const nextEntryMethod: SaleEntryMethod = existing.entryMethod === 'manual_lookup' || entryMethod === 'manual_lookup'
@@ -67,7 +69,7 @@ export const usePOSCartActions = ({
             }
             return [...prev, { ...product, price: effectivePrice, quantity: 1, entryMethod }];
         });
-    }, [addNotification, setWeightPromptProduct, setCart]);
+    }, [addNotification, setWeightPromptProduct, setCart, t]);
 
     const confirmWeightEntry = React.useCallback((qty: number) => {
         if (!weightPromptProduct || qty <= 0) {
@@ -84,7 +86,7 @@ export const usePOSCartActions = ({
             if (existing) {
                 const newQty = existing.quantity + normalizedQty;
                 if (newQty > product.stock) {
-                    addNotification('alert', `Cannot add more. Only ${product.stock} ${unit.shortLabel} in stock.`);
+                    addNotification('alert', t('pos.cannotAddMoreMeasured', { count: product.stock, unit: unit.shortLabel }));
                     return prev;
                 }
                 const nextEntryMethod: SaleEntryMethod = existing.entryMethod === 'manual_lookup' || entryMethod === 'manual_lookup'
@@ -96,7 +98,7 @@ export const usePOSCartActions = ({
         });
         pendingEntryMethodRef.current = 'manual_lookup';
         setWeightPromptProduct(null);
-    }, [weightPromptProduct, addNotification, setWeightPromptProduct, setCart]);
+    }, [weightPromptProduct, addNotification, setWeightPromptProduct, setCart, t]);
 
     const addMiscItem = React.useCallback(() => {
         const price = parseFloat(miscItem.price);
@@ -128,14 +130,14 @@ export const usePOSCartActions = ({
                 const actualDelta = delta > 0 ? step : -step;
                 const newQty = normalizeQuantity(item.quantity + actualDelta, item.unit);
                 if (actualDelta > 0 && newQty > item.stock) {
-                    addNotification('alert', `Stock limit reached! Only ${item.stock} ${unit.shortLabel || 'units'} available.`);
+                    addNotification('alert', t('pos.stockLimitReached', { count: item.stock, unit: unit.shortLabel || 'units' }));
                     return item;
                 }
                 return newQty > 0 ? { ...item, quantity: newQty } : item;
             }
             return item;
         }));
-    }, [addNotification, setCart]);
+    }, [addNotification, setCart, t]);
 
     const setCartItemQuantity = React.useCallback((id: string, qty: number) => {
         setCart(prev => prev.map(item => {
@@ -143,14 +145,14 @@ export const usePOSCartActions = ({
                 const unit = getSellUnit(item.unit);
                 const normalized = normalizeQuantity(qty, item.unit);
                 if (normalized > item.stock) {
-                    addNotification('alert', `Stock limit reached! Only ${item.stock} ${unit.shortLabel || 'units'} available.`);
+                    addNotification('alert', t('pos.stockLimitReached', { count: item.stock, unit: unit.shortLabel || 'units' }));
                     return item;
                 }
                 return normalized > 0 ? { ...item, quantity: normalized } : item;
             }
             return item;
         }));
-    }, [addNotification, setCart]);
+    }, [addNotification, setCart, t]);
 
     const updateCartItemPrice = React.useCallback((id: string, price: number) => {
         setCart(prev => prev.map(item => item.id === id ? { ...item, price } : item));
