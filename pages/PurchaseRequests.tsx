@@ -1,22 +1,28 @@
-import { PURCHASE_REQUEST_REVIEWERS } from '../utils/procurementScope';
 import { useApprovalDestination } from '../hooks/useApprovalDestination';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ClipboardList, Lightbulb, Plus, X, Search, Package, MapPin } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { useStore } from '../contexts/CentralStore';
 import { CreatePOModal } from '../components/procurement/CreatePOModal';
-import { usePurchaseRequisitions } from '../hooks/usePurchaseRequisitionMutations';
+import { useDestinationCatalog, usePurchaseRequisitions } from '../hooks/usePurchaseRequisitionMutations';
 import { useProductSuggestions } from '../hooks/useProductSuggestions';
 import type { PurchaseRequisition } from '../types/purchaseRequisition';
 import type { ProductSuggestion, ProductSuggestionStatus } from '../types/productSuggestion';
 import type { PurchaseOrder } from '../types';
 import { getProcurementScope } from '../utils/procurementScope';
+import { getProcurementSiteTypeLabel, isProcurementReceivingSite } from '../utils/procurementDestination';
+import { formatDateTime } from '../utils/formatting';
 import { hasPermission } from '../utils/permissions';
 
 type DraftItem = { product_id: string; product_name: string; sku: string; quantity: string };
+const PAGE_SIZE = 25;
 const blankItem = (): DraftItem => ({ product_id: '', product_name: '', sku: '', quantity: '1' });
-const requestReviewers = PURCHASE_REQUEST_REVIEWERS;
-const suggestionReviewers = [
+const requestReviewers: readonly string[] = [
+  'group_ceo', 'country_managing_director', 'country_commercial_director',
+  'regional_procurement_manager', 'country_supply_chain_director',
+  'country_operations_director', 'regional_operations_manager', 'buyer'
+];
+const suggestionReviewers: readonly string[] = [
   'group_ceo', 'country_commercial_director', 'country_supply_chain_director',
   'regional_procurement_manager', 'regional_merchandising_manager', 'buyer',
   'demand_planner', 'vendor_relations_manager', 'merchandising_specialist'
@@ -28,34 +34,19 @@ const suggestionDecisions: ProductSuggestionStatus[] = [
 export default function PurchaseRequests() {
   const { user, showToast } = useStore();
   const { sites, products, effectiveCountry } = useData();
-  const country = effectiveCountry || user?.country_code || 'ET';
+  const country = effectiveCountry || user?.country_code || '';
   const cacheScope = [user?.id || 'anonymous', country, user?.regionCode || user?.region_code || '', user?.siteId || ''].join(':');
-  const { requests, submit, review, refresh } = usePurchaseRequisitions(country, cacheScope);
-  const productSuggestions = useProductSuggestions(country, cacheScope);
-  const warehouses = useMemo(() => {
-    const scope = getProcurementScope(user, sites);
-    const home = sites.find(site => site.id === user?.siteId);
-    const region = scope.regionCode || home?.regionCode || home?.region_code;
-    return sites.filter(site => site.country === country && site.status === 'Active' &&
-      ['Warehouse', 'Distribution Center'].includes(site.type) &&
-      (scope.kind === 'global' || scope.kind === 'country' ||
-        (scope.kind !== 'none' && Boolean(region) && (site.regionCode || site.region_code) === region)));
-  }, [sites, country, user]);
-  const requestableProducts = products.filter(product => {
-    const approval = product.approvalStatus || product.approval_status;
-    return product.status !== 'archived' && (!approval || approval === 'approved');
-  });
-  const assignedSite = sites.find(site => site.id === user?.siteId);
-  const canSubmitSuggestion = Boolean(user?.id && user.siteId &&
-    assignedSite && ['Store', 'Warehouse', 'Distribution Center'].includes(assignedSite.type));
+
+  const [view, setView] = useState<'stock' | 'suggestions'>('stock');
+  useApprovalDestination(params => { const next = params.get('view'); if (next === 'stock' || next === 'suggestions') setView(next); });
+  const [stockPage, setStockPage] = useState(1);
+  const [suggestionsPage, setSuggestionsPage] = useState(1);
   const [destinationId, setDestinationId] = useState('');
   const [title, setTitle] = useState('');
   const [reason, setReason] = useState('');
   const [items, setItems] = useState<DraftItem[]>([blankItem()]);
   const [poDraft, setPoDraft] = useState<Partial<PurchaseOrder> | null>(null);
   const [decisionReasons, setDecisionReasons] = useState<Record<string, string>>({});
-  const [view, setView] = useState<'stock' | 'suggestions'>('stock');
-  useApprovalDestination(params => { const view=params.get('view'); if (view==='stock' || view==='suggestions') setView(view); });
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [suggestedName, setSuggestedName] = useState('');
@@ -65,6 +56,55 @@ export default function PurchaseRequests() {
   const [demandSignal, setDemandSignal] = useState('');
   const [requestCount, setRequestCount] = useState('');
   const [suggestionNotes, setSuggestionNotes] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setDestinationId('');
+    setItems([blankItem()]);
+    setStockPage(1);
+    setSuggestionsPage(1);
+  }, [country]);
+
+  useEffect(() => {
+    setItems([blankItem()]);
+  }, [destinationId]);
+
+  const { requests, submit, review, refresh } = usePurchaseRequisitions(country, cacheScope, {
+    page: stockPage,
+    pageSize: PAGE_SIZE,
+    enabled: view === 'stock',
+  });
+  const productSuggestions = useProductSuggestions(country, cacheScope, {
+    page: suggestionsPage,
+    pageSize: PAGE_SIZE,
+    enabled: view === 'suggestions',
+  });
+  const destinationCatalog = useDestinationCatalog(destinationId || undefined);
+
+  const receivingSites = useMemo(() => {
+    const scope = getProcurementScope(user, sites);
+    const home = sites.find(site => site.id === user?.siteId);
+    const region = scope.regionCode || home?.regionCode || home?.region_code;
+    return sites.filter(site => site.country === country && isProcurementReceivingSite(site) &&
+      (scope.kind === 'global' || scope.kind === 'country' ||
+        (scope.kind !== 'none' && Boolean(region) && (site.regionCode || site.region_code) === region)));
+  }, [sites, country, user]);
+
+  const requestableProducts = useMemo(() => {
+    if (destinationCatalog.data) return destinationCatalog.data;
+    if (destinationId && destinationId === user?.siteId) {
+      return products
+        .filter(product => {
+          const approval = product.approvalStatus || product.approval_status;
+          return product.status !== 'archived' && (!approval || approval === 'approved');
+        })
+        .map(product => ({ id: product.id, name: product.name, sku: product.sku }));
+    }
+    return [];
+  }, [destinationCatalog.data, destinationId, products, user?.siteId]);
+
+  const assignedSite = sites.find(site => site.id === user?.siteId);
+  const canSubmitSuggestion = Boolean(user?.id && user.siteId &&
+    assignedSite && ['Store', 'Warehouse', 'Distribution Center'].includes(assignedSite.type));
   const canReviewRequests = requestReviewers.includes(user?.role || '');
   const canReviewSuggestions = suggestionReviewers.includes(user?.role || '');
   const canCreatePO = hasPermission(user?.role, 'CREATE_PO');
@@ -72,13 +112,22 @@ export default function PurchaseRequests() {
   const submitRequest = async (event: React.FormEvent) => {
     event.preventDefault();
     const validItems = items.map(item => ({
+      product_id: item.product_id,
       product_name: item.product_name.trim(),
       sku: item.sku.trim(),
       quantity: Number(item.quantity)
     }));
-    if (!user?.id || !user.siteId || !warehouses.some(site => site.id === destinationId) || title.trim().length < 3 || reason.trim().length < 3 ||
-      validItems.some((item, index) => !items[index].product_id || !item.product_name || item.quantity <= 0 || !Number.isFinite(item.quantity))) {
-      showToast('Complete the request details and enter valid item quantities.', 'warning');
+    const uniqueProductIds = new Set(validItems.map(item => item.product_id).filter(Boolean));
+    const hasDuplicates = uniqueProductIds.size !== validItems.length;
+    if (!user?.id || !user.siteId || !country || !receivingSites.some(site => site.id === destinationId) ||
+      title.trim().length < 3 || reason.trim().length < 3 || hasDuplicates ||
+      validItems.some(item => !item.product_id || !item.product_name || !Number.isInteger(item.quantity) || item.quantity < 1)) {
+      showToast(
+        hasDuplicates
+          ? 'Remove duplicate catalog items and combine their quantities.'
+          : 'Complete the request details and enter whole-number item quantities.',
+        'warning'
+      );
       return;
     }
     try {
@@ -153,7 +202,7 @@ export default function PurchaseRequests() {
 
   const openPO = (request: PurchaseRequisition) => {
     const lineItems = request.items.map((item, index) => ({
-      id: request.id + '-' + index, productId: '', productName: item.product_name, sku: item.sku,
+      id: request.id + '-' + index, productId: item.product_id || '', productName: item.product_name, sku: item.sku,
       quantity: item.quantity, unitCost: item.unit_cost ?? 0, totalCost: item.quantity * (item.unit_cost ?? 0)
     }));
     const initialDraft: Partial<PurchaseOrder> = {
@@ -164,11 +213,23 @@ export default function PurchaseRequests() {
     setPoDraft(initialDraft);
   };
 
+  const requestRows = Array.isArray(requests.data) ? requests.data : (requests.data?.data ?? []);
+  const requestTotal = Array.isArray(requests.data) ? requests.data.length : (requests.data?.count ?? 0);
+  const suggestionRows = Array.isArray(productSuggestions.suggestions.data)
+    ? productSuggestions.suggestions.data
+    : (productSuggestions.suggestions.data?.data ?? []);
+  const suggestionTotal = Array.isArray(productSuggestions.suggestions.data)
+    ? productSuggestions.suggestions.data.length
+    : (productSuggestions.suggestions.data?.count ?? 0);
+
   const query = search.trim().toLowerCase();
-  const visibleRequests = (requests.data || []).filter(request => (statusFilter === 'All' || request.status === statusFilter) &&
+  const visibleRequests = requestRows.filter(request => (statusFilter === 'All' || request.status === statusFilter) &&
     [request.request_number, request.title, request.requester_name, request.business_reason].join(' ').toLowerCase().includes(query));
-  const visibleSuggestions = (productSuggestions.suggestions.data || []).filter(suggestion => (statusFilter === 'All' || suggestion.status === statusFilter) &&
+  const visibleSuggestions = suggestionRows.filter(suggestion => (statusFilter === 'All' || suggestion.status === statusFilter) &&
     [suggestion.product_name, suggestion.category, suggestion.demand_signal].join(' ').toLowerCase().includes(query));
+
+  const stockTotalPages = Math.max(1, Math.ceil(requestTotal / PAGE_SIZE));
+  const suggestionsTotalPages = Math.max(1, Math.ceil(suggestionTotal / PAGE_SIZE));
 
   return <div className="mx-auto max-w-6xl space-y-6 p-4 text-[var(--theme-text-primary)] sm:p-6">
     <header className="flex items-center gap-3">
@@ -194,13 +255,13 @@ export default function PurchaseRequests() {
       {view === 'stock' && <form onSubmit={submitRequest} className="space-y-5 ui-card p-5 sm:p-6">
         <div>
           <h2 className="font-semibold">Request existing stock</h2>
-          <p className="text-sm text-[var(--theme-text-secondary)]">Choose an approved item already in your site catalog and enter quantity. Procurement completes sourcing and price.</p>
+          <p className="text-sm text-[var(--theme-text-secondary)]">Choose an active destination facility and approved catalog items. Procurement completes sourcing and price.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm">Destination warehouse
+          <label className="space-y-1 text-sm">Destination facility
             <select required value={destinationId} onChange={event => setDestinationId(event.target.value)} className="ui-input w-full">
-              <option value="">Choose a warehouse or DC</option>
-              {warehouses.map(site => <option key={site.id} value={site.id}>{site.name}</option>)}
+              <option value="">Choose a Store, Warehouse, or DC</option>
+              {receivingSites.map(site => <option key={site.id} value={site.id}>{site.name} ({getProcurementSiteTypeLabel(site.type)})</option>)}
             </select>
           </label>
           <label className="space-y-1 text-sm">Request title
@@ -212,23 +273,23 @@ export default function PurchaseRequests() {
         </label>
         {items.map((item, index) => <div key={index} className="grid items-end gap-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-3 sm:grid-cols-[minmax(0,1fr)_6rem_auto]">
           <label className="space-y-1 text-sm">Existing catalog item
-            <select aria-label="Existing catalog item" required value={item.product_id} onChange={event => {
+            <select aria-label="Existing catalog item" required disabled={!destinationId || destinationCatalog.isLoading} value={item.product_id} onChange={event => {
               const product = requestableProducts.find(candidate => candidate.id === event.target.value);
               setItems(rows => rows.map((row, i) => i === index ? {
                 ...row, product_id: product?.id || '', product_name: product?.name || '', sku: product?.sku || ''
               } : row));
-            }} className="ui-input w-full">
-              <option value="">Choose an item already in your site catalog</option>
+            }} className="ui-input w-full disabled:opacity-60">
+              <option value="">{!destinationId ? 'Choose a destination facility first' : destinationCatalog.isLoading ? 'Loading destination catalog…' : 'Choose an item in the destination catalog'}</option>
               {requestableProducts.map(product => <option key={product.id} value={product.id}>{product.name} · {product.sku}</option>)}
             </select>
           </label>
-          <label className="space-y-1 text-sm">Quantity<input aria-label="Quantity" type="number" min="1" required value={item.quantity} onChange={e => setItems(rows => rows.map((row, i) => i === index ? { ...row, quantity: e.target.value } : row))} className="ui-input w-full" /></label>
+          <label className="space-y-1 text-sm">Quantity<input aria-label="Quantity" type="number" min="1" step="1" required value={item.quantity} onChange={e => setItems(rows => rows.map((row, i) => i === index ? { ...row, quantity: e.target.value } : row))} className="ui-input w-full" /></label>
           <button type="button" aria-label="Remove item" onClick={() => setItems(rows => rows.filter((_, i) => i !== index))} disabled={items.length === 1} className="ui-action ui-action--secondary min-w-11 px-3 cursor-pointer"><X size={16} /></button>
         </div>)}
-        {!warehouses.length && <p role="status" className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-3 text-sm text-[var(--theme-text-secondary)]">No receiving warehouse or DC is available in your assigned scope.</p>}
+        {!receivingSites.length && <p role="status" className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-3 text-sm text-[var(--theme-text-secondary)]">No receiving Store, Warehouse, or DC is available in your assigned scope.</p>}
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setItems(rows => [...rows, blankItem()])} className="ui-action ui-action--secondary cursor-pointer"><Plus size={16} />Add item</button>
-          <button disabled={submit.isPending || !warehouses.length} className="ui-action ui-action--primary cursor-pointer">{submit.isPending ? 'Submitting…' : 'Submit stock request'}</button>
+          <button disabled={submit.isPending || !receivingSites.length} className="ui-action ui-action--primary cursor-pointer">{submit.isPending ? 'Submitting…' : 'Submit stock request'}</button>
         </div>
       </form>}
 
@@ -308,6 +369,7 @@ export default function PurchaseRequests() {
                 <p className="text-sm text-[var(--theme-text-secondary)]">
                   {[suggestion.category, suggestion.brand_or_example, sites.find(site => site.id === suggestion.site_id)?.name].filter(Boolean).join(' · ')}
                 </p>
+                {suggestion.created_at && <p className="mt-0.5 text-xs text-[var(--theme-text-muted)]">Submitted {formatDateTime(suggestion.created_at)}{suggestion.reviewed_at ? ` · Reviewed ${formatDateTime(suggestion.reviewed_at)}` : ''}</p>}
               </div>
               <span className="rounded-full border px-3 py-1 text-sm">{suggestion.status}</span>
             </div>
@@ -325,6 +387,11 @@ export default function PurchaseRequests() {
             </div>}
           </article>;
         })}
+      {suggestionTotal > PAGE_SIZE && <div className="flex items-center justify-between pt-2 text-sm text-[var(--theme-text-secondary)]">
+        <button type="button" disabled={suggestionsPage <= 1} onClick={() => setSuggestionsPage(p => Math.max(1, p - 1))} className="ui-action ui-action--secondary disabled:opacity-50">Previous</button>
+        <span>Page {suggestionsPage} of {suggestionsTotalPages}</span>
+        <button type="button" disabled={suggestionsPage >= suggestionsTotalPages} onClick={() => setSuggestionsPage(p => Math.min(suggestionsTotalPages, p + 1))} className="ui-action ui-action--secondary disabled:opacity-50">Next</button>
+      </div>}
     </section>}
 
     {view === 'stock' && <section className="space-y-3">
@@ -337,7 +404,8 @@ export default function PurchaseRequests() {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="font-semibold">{request.request_number} · {request.title}</h3>
-              <p className="text-sm text-[var(--theme-text-secondary)]">{request.requester_name} · {sites.find(site => site.id === request.destination_site_id)?.name || 'Warehouse'}</p>
+              <p className="text-sm text-[var(--theme-text-secondary)]">{request.requester_name} · {sites.find(site => site.id === request.destination_site_id)?.name || 'Facility'}</p>
+              {request.created_at && <p className="mt-0.5 text-xs text-[var(--theme-text-muted)]">Submitted {formatDateTime(request.created_at)}{request.reviewed_at ? ` · Reviewed ${formatDateTime(request.reviewed_at)}` : ''}</p>}
             </div>
             <span className="rounded-full border px-3 py-1 text-sm">{request.status}</span>
           </div>
@@ -346,12 +414,17 @@ export default function PurchaseRequests() {
           {request.decision_reason && <p className="text-sm text-[var(--theme-text-secondary)]">Review note: {request.decision_reason}</p>}
           {canReviewRequests && request.status === 'Submitted' && request.requester_employee_id !== user?.id && <div className="flex flex-wrap gap-2">
             <input aria-label="Decision note" placeholder="Note or rejection reason" value={decisionReasons[request.id] || ''} onChange={e => setDecisionReasons(notes => ({ ...notes, [request.id]: e.target.value }))} className="min-w-48 flex-1 rounded-lg border p-2" />
-            <button type="button" onClick={() => decideRequest(request, 'Approved')} disabled={review.isPending} className="ui-action ui-action--secondary cursor-pointer"><Check size={16} />Buyer review</button>
+            <button type="button" onClick={() => decideRequest(request, 'Approved')} disabled={review.isPending} className="ui-action ui-action--secondary cursor-pointer"><Check size={16} />Approve</button>
             <button type="button" onClick={() => decideRequest(request, 'Rejected')} disabled={review.isPending} className="ui-action ui-action--secondary cursor-pointer">Reject</button>
           </div>}
-          {request.status === 'Approved' && canCreatePO && request.requester_employee_id !== user?.id && <button onClick={() => openPO(request)} className="rounded-lg bg-[var(--theme-accent)] px-3 py-2 text-[var(--theme-accent-contrast)]">Create draft PO</button>}
+          {request.status === 'Approved' && canCreatePO && request.requester_employee_id !== user?.id && <button type="button" onClick={() => openPO(request)} className="rounded-lg bg-[var(--theme-accent)] px-3 py-2 text-[var(--theme-accent-contrast)]">Create draft PO</button>}
         </article>
       )}
+      {requestTotal > PAGE_SIZE && <div className="flex items-center justify-between pt-2 text-sm text-[var(--theme-text-secondary)]">
+        <button type="button" disabled={stockPage <= 1} onClick={() => setStockPage(p => Math.max(1, p - 1))} className="ui-action ui-action--secondary disabled:opacity-50">Previous</button>
+        <span>Page {stockPage} of {stockTotalPages}</span>
+        <button type="button" disabled={stockPage >= stockTotalPages} onClick={() => setStockPage(p => Math.min(stockTotalPages, p + 1))} className="ui-action ui-action--secondary disabled:opacity-50">Next</button>
+      </div>}
     </section>}
     {poDraft && <CreatePOModal isOpen onClose={() => setPoDraft(null)} initialDraft={poDraft} onSuccess={() => { setPoDraft(null); refresh(); }} />}
   </div>;

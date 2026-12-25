@@ -1,6 +1,7 @@
 export type PurchaseRequisitionStatus = 'Submitted' | 'Approved' | 'Rejected' | 'Converted';
 
 export interface PurchaseRequisitionItem {
+  product_id?: string;
   product_name: string;
   sku: string;
   quantity: number;
