@@ -1,7 +1,7 @@
 import React from 'react';
 import { Building, Store, Package, DollarSign, TrendingUp } from 'lucide-react';
-import { CURRENCY_SYMBOL } from '../../constants';
 import { formatCompactNumber } from '../../utils/formatting';
+import { getCountryProfile } from '../../utils/localization';
 import { useStore } from '../../contexts/CentralStore';
 import { hasPermission } from '../../utils/permissions';
 
@@ -13,6 +13,7 @@ interface NetworkKPIDeckProps {
     totalPotentialRevenue: number;
     uniqueNetworkSKUs?: number;
     totalNetworkUnits?: number;
+    currencySymbol?: string;
 }
 
 export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
@@ -22,10 +23,12 @@ export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
     totalNetworkAssetValue,
     totalPotentialRevenue,
     uniqueNetworkSKUs,
-    totalNetworkUnits
+    totalNetworkUnits,
+    currencySymbol
 }) => {
     const { user } = useStore();
     const canViewCost = hasPermission(user?.role, 'VIEW_COST_PRICE');
+    const resolvedCurrency = currencySymbol || getCountryProfile('ET').currencySymbol;
 
     return (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5 sm:gap-4">
@@ -57,7 +60,7 @@ export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
                     <span className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">Catalog SKUs</span>
                 </div>
                 <div className="flex items-baseline gap-1.5 flex-wrap">
-                    <p className="text-2xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums">{uniqueNetworkSKUs || totalNetworkProducts}</p>
+                    <p className="text-2xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums">{uniqueNetworkSKUs ?? totalNetworkProducts}</p>
                     {totalNetworkUnits !== undefined && (
                         <span className="text-[10px] text-[var(--theme-text-secondary)] font-mono font-medium">({formatCompactNumber(totalNetworkUnits)} units)</span>
                     )}
@@ -72,7 +75,7 @@ export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
                     <span className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">Asset Value</span>
                 </div>
                 <p className="text-xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums truncate">
-                    {canViewCost ? formatCompactNumber(totalNetworkAssetValue, { currency: CURRENCY_SYMBOL }) : '••••••'}
+                    {canViewCost ? formatCompactNumber(totalNetworkAssetValue, { currency: resolvedCurrency }) : '••••••'}
                 </p>
             </div>
 
@@ -84,7 +87,7 @@ export const NetworkKPIDeck: React.FC<NetworkKPIDeckProps> = ({
                     <span className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider">Potential Rev</span>
                 </div>
                 <p className="text-xl font-bold font-mono text-[var(--theme-accent)] tabular-nums truncate">
-                    {formatCompactNumber(totalPotentialRevenue, { currency: CURRENCY_SYMBOL })}
+                    {formatCompactNumber(totalPotentialRevenue, { currency: resolvedCurrency })}
                 </p>
             </div>
         </div>

@@ -1,15 +1,22 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Building, Store, AlertTriangle, CheckCircle2, XCircle, ArrowRight,
-    MapPin, Package, Shield, Truck, ChevronRight
+    Package, Truck
 } from 'lucide-react';
 import Modal from '../Modal';
-import { Product, Site } from '../../types';
-import { CURRENCY_SYMBOL } from '../../constants';
-import { formatCompactNumber } from '../../utils/formatting';
-import { supabase } from '../../lib/supabase';
-import { productsService } from '../../services/products.service';
+import type { Product, Site } from '../../types';
+import { useNetworkProductDistribution } from '../../hooks/useNetworkInventory';
+
+interface NetworkSiteNode {
+    site: Site;
+    stock: number;
+    minStock: number;
+    location: string;
+    isStocked: boolean;
+    isLow: boolean;
+    isOut: boolean;
+}
 
 interface ProductNetworkStockModalProps {
     isOpen: boolean;
@@ -17,6 +24,7 @@ interface ProductNetworkStockModalProps {
     product: Product | null;
     allProducts: Product[];
     sites: Site[];
+    activeCountry?: string;
     onInitiateTransfer?: (sourceSiteId: string, targetSiteId: string, sku: string) => void;
 }
 
@@ -25,71 +33,83 @@ export const ProductNetworkStockModal: React.FC<ProductNetworkStockModalProps> =
     onClose,
     product,
     allProducts,
-    sites
+    sites,
+    activeCountry = ''
 }) => {
     const navigate = useNavigate();
-    const [fetchedInstances, setFetchedInstances] = useState<Product[]>([]);
 
-    useEffect(() => {
-        if (!isOpen || !product) {
-            setFetchedInstances([]);
-            return;
-        }
-
-        // RULE 10: On-demand SKU distribution lookup
-        const sku = (product.sku || '').trim();
-        let query = supabase.from('products').select('*');
-        if (sku && sku !== 'N/A') {
-            query = query.eq('sku', sku);
-        } else {
-            query = query.eq('name', product.name);
-        }
-
-        query.neq('status', 'archived').then(({ data, error }) => {
-            if (!error && data && data.length > 0) {
-                setFetchedInstances(data.map((p: any) => productsService._mapProduct(p)));
-            }
+    const operationalSites = useMemo(() => {
+        const targetCountry = activeCountry.trim().toUpperCase();
+        return sites.filter(s => {
+            if (targetCountry && s.country && s.country.toUpperCase() !== targetCountry) return false;
+            const isAdmin = s.type === 'Administration' || s.type === 'Administrative' ||
+                s.name?.toLowerCase().includes('admin') || s.name?.toLowerCase().includes('headquarters');
+            return !isAdmin;
         });
-    }, [isOpen, product]);
+    }, [sites, activeCountry]);
 
-    if (!product) return null;
+    const operationalSiteIds = useMemo(
+        () => operationalSites.map(s => s.id),
+        [operationalSites]
+    );
 
-    const targetSku = (product.sku || '').trim().toUpperCase();
-    const targetName = (product.name || '').trim().toLowerCase();
+    const distributionQuery = useNetworkProductDistribution(
+        product,
+        operationalSiteIds,
+        activeCountry,
+        isOpen
+    );
 
-    // Find all instances of this product across every operational site
+    const fetchedInstances = distributionQuery.data;
+    const targetSku = (product?.sku || '').trim().toUpperCase();
+    const targetName = (product?.name || '').trim().toLowerCase();
+
+    // Find and aggregate all instances (including multi-bin lots) across operational sites
     const distribution = useMemo(() => {
-        const pool = fetchedInstances.length > 0 ? fetchedInstances : (allProducts || []);
+        if (!product) {
+            return {
+                warehouseNodes: [] as NetworkSiteNode[],
+                storeNodes: [] as NetworkSiteNode[],
+                totalNetworkUnits: 0,
+                lowStoreCount: 0,
+                lowWarehouseCount: 0,
+                bestSourceWarehouse: null as NetworkSiteNode | null,
+            };
+        }
+
+        const pool = fetchedInstances && fetchedInstances.length > 0 ? fetchedInstances : (allProducts || []);
+        const operationalSiteIdSet = new Set(operationalSiteIds);
         const matchingInstances = pool.filter(p => {
-            if ((p.status || (p as any).status) === 'archived') return false;
+            if (p.status === 'archived') return false;
+            const pSiteId = p.siteId || p.site_id || '';
+            if (operationalSiteIdSet.size > 0 && !operationalSiteIdSet.has(pSiteId)) return false;
             const pSku = (p.sku || '').trim().toUpperCase();
             if (targetSku && targetSku !== 'N/A' && targetSku === pSku) return true;
             return (p.name || '').trim().toLowerCase() === targetName;
         });
 
-        // Map through active non-admin sites
-        const inventorySites = sites.filter(s => {
-            const isAdmin = s.type === 'Administration' || s.type === 'Administrative' ||
-                s.name?.toLowerCase().includes('admin') || s.name?.toLowerCase().includes('headquarters');
-            return !isAdmin;
-        });
+        const warehouseNodes: NetworkSiteNode[] = [];
+        const storeNodes: NetworkSiteNode[] = [];
 
-        const warehouseNodes: any[] = [];
-        const storeNodes: any[] = [];
+        operationalSites.forEach(site => {
+            const siteInstances = matchingInstances.filter(p => (p.siteId || p.site_id) === site.id);
+            const stock = siteInstances.reduce((sum, inst) => sum + Math.max(0, Number(inst.stock) || 0), 0);
+            const positiveMins = siteInstances
+                .map(inst => Number(inst.minStock) || 0)
+                .filter(v => v > 0);
+            const minStock = positiveMins.length > 0 ? Math.max(...positiveMins) : 10;
+            const locations = Array.from(
+                new Set(siteInstances.map(inst => (inst.location || '').trim()).filter(Boolean))
+            );
 
-        inventorySites.forEach(site => {
-            const inst = matchingInstances.find(p => p.siteId === site.id || p.site_id === site.id);
-            const stock = inst ? inst.stock : 0;
-            const minStock = (inst && inst.minStock && inst.minStock > 0) ? inst.minStock : 10;
-
-            const nodeData = {
+            const nodeData: NetworkSiteNode = {
                 site,
                 stock,
                 minStock,
-                location: inst?.location || 'Unassigned',
-                isStocked: Boolean(inst),
+                location: locations.length > 0 ? locations.join(', ') : 'Unassigned',
+                isStocked: siteInstances.length > 0,
                 isLow: stock > 0 && stock <= minStock,
-                isOut: stock <= 0
+                isOut: stock <= 0,
             };
 
             if (site.type === 'Warehouse' || site.type === 'Distribution Center') {
@@ -99,7 +119,7 @@ export const ProductNetworkStockModal: React.FC<ProductNetworkStockModalProps> =
             }
         });
 
-        const totalNetworkUnits = matchingInstances.reduce((sum, p) => sum + (p.stock || 0), 0);
+        const totalNetworkUnits = matchingInstances.reduce((sum, p) => sum + Math.max(0, Number(p.stock) || 0), 0);
         const lowStoreCount = storeNodes.filter(n => n.isLow || n.isOut).length;
         const lowWarehouseCount = warehouseNodes.filter(n => n.isLow || n.isOut).length;
 
@@ -112,9 +132,11 @@ export const ProductNetworkStockModal: React.FC<ProductNetworkStockModalProps> =
             totalNetworkUnits,
             lowStoreCount,
             lowWarehouseCount,
-            bestSourceWarehouse: bestSourceWarehouse?.stock > 20 ? bestSourceWarehouse : null
+            bestSourceWarehouse: bestSourceWarehouse && bestSourceWarehouse.stock > 20 ? bestSourceWarehouse : null,
         };
-    }, [allProducts, sites, targetSku, targetName]);
+    }, [product, fetchedInstances, allProducts, operationalSites, operationalSiteIds, targetSku, targetName]);
+
+    if (!product) return null;
 
     const getStatusBadge = (stock: number, minStock: number) => {
         if (stock <= 0) {
@@ -175,6 +197,17 @@ export const ProductNetworkStockModal: React.FC<ProductNetworkStockModalProps> =
                     </div>
                 </div>
 
+                {distributionQuery.isFetching && (
+                    <p role="status" className="text-xs text-[var(--theme-text-secondary)]">
+                        Refreshing multi-site stock levels…
+                    </p>
+                )}
+                {distributionQuery.isError && (
+                    <p role="alert" className="rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--theme-status-danger-text)]">
+                        Could not refresh live multi-site stock from the server. Showing cached data.
+                    </p>
+                )}
+
                 {/* Smart Transfer Recommendation Alert (if warehouses have surplus and stores are low) */}
                 {distribution.bestSourceWarehouse && distribution.lowStoreCount > 0 && (
                     <div className="bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -193,7 +226,7 @@ export const ProductNetworkStockModal: React.FC<ProductNetworkStockModalProps> =
                             type="button"
                             onClick={() => {
                                 onClose();
-                                navigate(`/wms-ops?tab=transfers&source=${distribution.bestSourceWarehouse?.site.id}&sku=${encodeURIComponent(product.sku || product.name)}`);
+                                navigate(`/wms-ops?tab=TRANSFER&source=${distribution.bestSourceWarehouse?.site.id}&sku=${encodeURIComponent(product.sku || product.name)}`);
                             }}
                             className="shrink-0 min-h-11 px-3.5 py-2 bg-[var(--theme-btn-primary-bg)] text-[var(--theme-btn-primary-text)] hover:opacity-90 rounded-xl text-xs font-semibold transition-opacity flex items-center justify-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                         >

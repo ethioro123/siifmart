@@ -3,11 +3,11 @@ import {
     Building, Store, Package, MapPin, AlertTriangle, Users, ChevronDown, ChevronRight
 } from 'lucide-react';
 import { Site, Product } from '../../types';
-import { CURRENCY_SYMBOL } from '../../constants';
 import { formatCompactNumber } from '../../utils/formatting';
+import { getCountryProfile } from '../../utils/localization';
 import { useStore } from '../../contexts/CentralStore';
 import { hasPermission } from '../../utils/permissions';
-import { productsService } from '../../services/products.service';
+import { useNetworkSiteProducts } from '../../hooks/useNetworkInventory';
 
 const PRODUCTS_PER_PAGE = 9;
 
@@ -30,6 +30,8 @@ interface NetworkSiteCardProps {
     onSelectProduct: (product: Product) => void;
     isLowStockFilterActive: boolean;
     searchTerm?: string;
+    currencySymbol?: string;
+    activeCountry?: string;
 }
 
 export const NetworkSiteCard: React.FC<NetworkSiteCardProps> = ({
@@ -42,27 +44,26 @@ export const NetworkSiteCard: React.FC<NetworkSiteCardProps> = ({
     onPageChange,
     onSelectProduct,
     isLowStockFilterActive,
-    searchTerm
+    searchTerm,
+    currencySymbol,
+    activeCountry = ''
 }) => {
     const { user } = useStore();
     const canViewCost = hasPermission(user?.role, 'VIEW_COST_PRICE');
+    const resolvedCurrency = currencySymbol || getCountryProfile(activeCountry || site.country || 'ET').currencySymbol;
     const isWarehouse = site.type === 'Warehouse' || site.type === 'Distribution Center';
-    const [fetchedSiteProducts, setFetchedSiteProducts] = React.useState<Product[]>([]);
 
     // RULE 10: On-demand lazy load site products only when card is expanded
-    React.useEffect(() => {
-        if (!isExpanded) return;
-        productsService.getAll(site.id, 25, 0, undefined, undefined, false).then(res => {
-            if (res.data && res.data.length > 0) {
-                setFetchedSiteProducts(res.data);
-            }
-        }).catch(() => {});
-    }, [isExpanded, site.id]);
+    const siteProductsQuery = useNetworkSiteProducts(site.id, activeCountry || site.country || '', isExpanded);
+    const fetchedSiteProducts = siteProductsQuery.data;
 
     const displayedProducts = React.useMemo(() => {
-        let prods = fetchedSiteProducts.length > 0 ? fetchedSiteProducts : siteProducts;
+        let prods = fetchedSiteProducts && fetchedSiteProducts.length > 0 ? fetchedSiteProducts : siteProducts;
         if (isLowStockFilterActive) {
-            prods = prods.filter(p => p.stock <= (p.minStock || 10));
+            prods = prods.filter(p => {
+                const threshold = p.minStock && p.minStock > 0 ? p.minStock : 10;
+                return p.stock <= 0 || p.status === 'out_of_stock' || p.status === 'low_stock' || p.stock <= threshold;
+            });
         }
         if (searchTerm && searchTerm.trim().length > 0) {
             const term = searchTerm.trim().toLowerCase();
@@ -138,7 +139,7 @@ export const NetworkSiteCard: React.FC<NetworkSiteCardProps> = ({
                         <div className="text-left sm:text-right">
                             <p className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider">Asset Value</p>
                             <p className="text-base sm:text-lg font-bold text-[var(--theme-status-success-text)] font-mono tabular-nums">
-                                {canViewCost ? formatCompactNumber(metrics.totalValue, { currency: CURRENCY_SYMBOL }) : '••••••'}
+                                {canViewCost ? formatCompactNumber(metrics.totalValue, { currency: resolvedCurrency }) : '••••••'}
                             </p>
                         </div>
                         <button
@@ -155,7 +156,19 @@ export const NetworkSiteCard: React.FC<NetworkSiteCardProps> = ({
 
                 {/* Accordion: Stocked Catalog at this Location */}
                 {isExpanded && (
-                    <div className="mt-5 pt-5 border-t border-[var(--theme-border)] animate-in fade-in">
+                    <div className="mt-5 pt-5 border-t border-[var(--theme-border)] animate-in fade-in space-y-3">
+                        {siteProductsQuery.isError && (
+                            <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] px-3 py-2 text-xs text-[var(--theme-status-danger-text)]">
+                                <span>Could not refresh live stock for {site.name}. Showing cached records.</span>
+                                <button
+                                    type="button"
+                                    onClick={() => void siteProductsQuery.refetch()}
+                                    className="font-semibold underline cursor-pointer"
+                                >
+                                    Retry
+                                </button>
+                            </p>
+                        )}
                         {displayedProducts.length > 0 ? (
                             <>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -180,7 +193,7 @@ export const NetworkSiteCard: React.FC<NetworkSiteCardProps> = ({
                                             <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--theme-border)] text-[11px]">
                                                 <span className="text-[var(--theme-text-secondary)] font-medium">{product.category}</span>
                                                 <span className="font-mono font-bold text-[var(--theme-text-primary)] tabular-nums">
-                                                    {formatCompactNumber(product.price, { currency: CURRENCY_SYMBOL })}
+                                                    {formatCompactNumber(product.price, { currency: resolvedCurrency })}
                                                 </span>
                                             </div>
                                         </button>

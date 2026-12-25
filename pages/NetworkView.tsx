@@ -1,51 +1,49 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
     Building, Store, Package, AlertTriangle, Search
 } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
-import { CURRENCY_SYMBOL } from '../constants';
-import { Product } from '../types';
+import type { Product } from '../types';
 import { formatCompactNumber } from '../utils/formatting';
+import { getCountryProfile } from '../utils/localization';
 import { NetworkKPIDeck } from '../components/network/NetworkKPIDeck';
 import { NetworkSiteCard } from '../components/network/NetworkSiteCard';
 import { ProductNetworkStockModal } from '../components/network/ProductNetworkStockModal';
-import { productsService } from '../services/products.service';
+import { useNetworkSearch } from '../hooks/useNetworkInventory';
 import { RegionalScopeBanner } from '../components/regional-ops/RegionalScopeBanner';
 
+interface NetworkProductLocation {
+    site: string;
+    siteType: string;
+    stock: number;
+    minStock: number;
+    location: string | undefined;
+    status: Product['status'];
+}
+
+interface GroupedNetworkProduct {
+    productRef: Product;
+    name: string;
+    sku: string;
+    category: string;
+    price: number;
+    unit: string;
+    locations: NetworkProductLocation[];
+}
+
 export default function NetworkInventory() {
-    const { sites, allProducts } = useData();
+    const { sites, allProducts, effectiveCountry, settings } = useData();
+    const activeCountry = (effectiveCountry || settings?.country || 'ET').toUpperCase();
+    const currencySymbol = getCountryProfile(activeCountry).currencySymbol;
     const [searchTerm, setSearchTerm] = useState('');
     const [typeFilter, setTypeFilter] = useState<'ALL' | 'WAREHOUSE' | 'STORE' | 'LOW_STOCK'>('ALL');
     const [expandedSiteId, setExpandedSiteId] = useState<string | null>(null);
     const [siteProductPages, setSiteProductPages] = useState<Record<string, number>>({});
     const [selectedProductForModal, setSelectedProductForModal] = useState<Product | null>(null);
-    const [serverSearchResults, setServerSearchResults] = useState<Product[]>([]);
 
-    // RULE 10: On-demand cross-network search capped at 25 records
-    useEffect(() => {
-        if (!searchTerm || searchTerm.trim().length < 2) {
-            setServerSearchResults([]);
-            return;
-        }
-        const timer = setTimeout(async () => {
-            try {
-                const res = await productsService.getAll(undefined, 25, 0, { search: searchTerm.trim() }, undefined, false);
-                setServerSearchResults(res.data || []);
-            } catch {
-                // Fall back to local cache
-            }
-        }, 350);
-        return () => clearTimeout(timer);
-    }, [searchTerm]);
-
-    const getPageForSite = (siteId: string) => siteProductPages[siteId] || 1;
-    const setPageForSite = (siteId: string, page: number) => {
-        setSiteProductPages(prev => ({ ...prev, [siteId]: page }));
-    };
-
-    // Calculate inventory metrics per site (exclude Admin sites)
-    const siteInventory = useMemo(() => {
-        const inventorySites = sites.filter(s => {
+    const operationalSites = useMemo(() => {
+        return sites.filter(s => {
+            if (s.country && s.country.toUpperCase() !== activeCountry) return false;
             const isOperationalType = ['Warehouse', 'Distribution Center', 'Store', 'Retail'].includes(s.type);
             if (isOperationalType) return true;
 
@@ -55,17 +53,44 @@ export default function NetworkInventory() {
                 s.name?.toLowerCase().includes('administrative');
             return !isAdminByType && !isAdminByName;
         });
+    }, [sites, activeCountry]);
 
-        return inventorySites.map(site => {
+    const operationalSiteIds = useMemo(
+        () => operationalSites.map(s => s.id),
+        [operationalSites]
+    );
+
+    // RULE 10: On-demand country-scoped cross-network search capped at 25 records
+    const searchQuery = useNetworkSearch(searchTerm, operationalSiteIds, activeCountry);
+    const serverSearchResults = searchQuery.data || [];
+
+    const getPageForSite = (siteId: string) => siteProductPages[siteId] || 1;
+    const setPageForSite = (siteId: string, page: number) => {
+        setSiteProductPages(prev => ({ ...prev, [siteId]: page }));
+    };
+
+    // Calculate inventory metrics per site (exclude Admin sites; no fabricated 0.7 cost fallback)
+    const siteInventory = useMemo(() => {
+        return operationalSites.map(site => {
             const siteProducts = allProducts.filter(p =>
                 (p.siteId === site.id || p.site_id === site.id) &&
-                (p.status || (p as any).status) !== 'archived'
+                p.status !== 'archived'
             );
-            const totalValueRetail = siteProducts.reduce((sum, p) => sum + (p.price * p.stock), 0);
-            const totalValueCost = siteProducts.reduce((sum, p) => sum + (p.stock * (p.costPrice || p.price * 0.7)), 0);
+            const totalValueRetail = siteProducts.reduce((sum, p) => {
+                const effectivePrice = p.isOnSale && p.salePrice && p.salePrice > 0 ? p.salePrice : p.price;
+                return sum + (Math.max(0, p.stock) * effectivePrice);
+            }, 0);
+            const totalValueCost = siteProducts.reduce(
+                (sum, p) => sum + (Math.max(0, p.stock) * (Number(p.costPrice) || 0)),
+                0
+            );
             const totalItems = siteProducts.reduce((sum, p) => sum + p.stock, 0);
-            const lowStockItems = siteProducts.filter(p => p.stock > 0 && p.stock <= (p.minStock || 10)).length;
-            const outOfStockItems = siteProducts.filter(p => p.stock <= 0).length;
+            const outOfStockItems = siteProducts.filter(p => p.stock <= 0 || p.status === 'out_of_stock').length;
+            const lowStockItems = siteProducts.filter(p => {
+                if (p.stock <= 0 || p.status === 'out_of_stock') return false;
+                const threshold = p.minStock && p.minStock > 0 ? p.minStock : 10;
+                return p.status === 'low_stock' || p.stock <= threshold;
+            }).length;
             const categories = [...new Set(siteProducts.map(p => p.category))];
 
             return {
@@ -82,7 +107,7 @@ export default function NetworkInventory() {
                 }
             };
         });
-    }, [sites, allProducts]);
+    }, [operationalSites, allProducts]);
 
     // Total counts
     const totalWarehouses = siteInventory.filter(inv => inv.site.type === 'Warehouse' || inv.site.type === 'Distribution Center').length;
@@ -161,6 +186,7 @@ export default function NetworkInventory() {
                 totalPotentialRevenue={totalPotentialRevenue}
                 uniqueNetworkSKUs={uniqueNetworkSKUs}
                 totalNetworkUnits={totalNetworkUnits}
+                currencySymbol={currencySymbol}
             />
 
             {/* Search & Location Filter Bar */}
@@ -241,16 +267,21 @@ export default function NetworkInventory() {
                             </h4>
                             <span className="text-[10px] text-[var(--theme-text-secondary)] font-normal">Click any product to inspect full network breakdown</span>
                         </div>
+                        {searchQuery.isError && (
+                            <p role="alert" className="mb-3 rounded-xl border border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] px-3 py-2 text-xs text-[var(--theme-status-danger-text)]">
+                                Live network search failed. Showing cached results instead.
+                            </p>
+                        )}
                         {(() => {
                             const searchPool = serverSearchResults.length > 0 ? serverSearchResults : allProducts;
                             const matchingProducts = searchPool.filter(p =>
-                                (p.status || (p as any).status) !== 'archived' && (
+                                p.status !== 'archived' && (
                                     p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                                     (p.sku && p.sku.toLowerCase().includes(searchTerm.toLowerCase()))
                                 )
                             );
 
-                            const productGroups = matchingProducts.reduce((acc, product) => {
+                            const productGroups = matchingProducts.reduce<Record<string, GroupedNetworkProduct>>((acc, product) => {
                                 const key = product.sku || product.name;
                                 if (!acc[key]) {
                                     acc[key] = {
@@ -263,19 +294,19 @@ export default function NetworkInventory() {
                                         locations: []
                                     };
                                 }
-                                const site = sites.find(s => s.id === product.siteId || s.id === product.site_id);
+                                const site = operationalSites.find(s => s.id === product.siteId || s.id === product.site_id);
                                 if (site) {
                                     acc[key].locations.push({
                                         site: site.name,
                                         siteType: site.type,
                                         stock: product.stock,
-                                        minStock: product.minStock || 10,
+                                        minStock: product.minStock && product.minStock > 0 ? product.minStock : 10,
                                         location: product.location,
                                         status: product.status
                                     });
                                 }
                                 return acc;
-                            }, {} as Record<string, any>);
+                            }, {});
 
                             const productList = Object.values(productGroups);
 
@@ -285,7 +316,7 @@ export default function NetworkInventory() {
 
                             return (
                                 <div className="space-y-3 max-h-80 overflow-y-auto custom-scrollbar">
-                                    {productList.map((product: any, idx) => (
+                                    {productList.map((product, idx) => (
                                         <button
                                             key={idx}
                                             type="button"
@@ -303,11 +334,11 @@ export default function NetworkInventory() {
                                                     <p className="text-[10px] text-[var(--theme-text-secondary)] font-mono mt-0.5">{product.sku} • {product.category} • {product.unit}</p>
                                                 </div>
                                                 <span className="text-xs font-bold font-mono tabular-nums text-[var(--theme-text-primary)]">
-                                                    {formatCompactNumber(product.price, { currency: CURRENCY_SYMBOL })}
+                                                    {formatCompactNumber(product.price, { currency: currencySymbol })}
                                                 </span>
                                             </div>
                                             <div className="space-y-1.5">
-                                                {product.locations.map((loc: any, locIdx: number) => (
+                                                {product.locations.map((loc, locIdx) => (
                                                     <div key={locIdx} className="flex items-center justify-between bg-[var(--theme-bg-subtle)] rounded-xl px-3 py-1.5 border border-[var(--theme-border)]">
                                                         <div className="flex items-center gap-2">
                                                             {loc.siteType === 'Warehouse' || loc.siteType === 'Distribution Center' ? (
@@ -325,7 +356,7 @@ export default function NetworkInventory() {
                                                 <div className="pt-2 border-t border-[var(--theme-border)] flex justify-between items-center text-xs">
                                                     <span className="text-[var(--theme-text-secondary)] font-semibold text-[10px] uppercase">Network Aggregate:</span>
                                                     <span className="font-bold font-mono text-[var(--theme-accent)] tabular-nums">
-                                                        {product.locations.reduce((sum: number, loc: any) => sum + loc.stock, 0)} total units
+                                                        {product.locations.reduce((sum, loc) => sum + loc.stock, 0)} total units
                                                     </span>
                                                 </div>
                                             </div>
@@ -353,6 +384,8 @@ export default function NetworkInventory() {
                         onSelectProduct={(prod) => setSelectedProductForModal(prod)}
                         isLowStockFilterActive={typeFilter === 'LOW_STOCK'}
                         searchTerm={searchTerm}
+                        currencySymbol={currencySymbol}
+                        activeCountry={activeCountry}
                     />
                 ))}
             </div>
@@ -371,7 +404,8 @@ export default function NetworkInventory() {
                 onClose={() => setSelectedProductForModal(null)}
                 product={selectedProductForModal}
                 allProducts={allProducts}
-                sites={sites}
+                sites={operationalSites}
+                activeCountry={activeCountry}
             />
         </div>
     );

@@ -311,6 +311,30 @@ export const productsService = {
         return data.map((p: any) => this._mapProduct(p));
     },
 
+    async getNetworkDistribution(params: { sku?: string; name?: string }, siteIds: string[], limit = 100): Promise<Product[]> {
+        if (!Array.isArray(siteIds) || siteIds.length === 0) return [];
+        const sku = (params.sku || '').trim();
+        const name = (params.name || '').trim();
+        if (!sku && !name) return [];
+
+        const safeLimit = Math.max(1, Math.min(200, Math.floor(limit)));
+        let query = supabase
+            .from('products')
+            .select(PRODUCT_SELECT_COLUMNS)
+            .in('site_id', siteIds)
+            .neq('status', 'archived');
+
+        if (sku && sku !== 'N/A') {
+            query = query.eq('sku', sku);
+        } else {
+            query = query.eq('name', name);
+        }
+
+        const { data, error } = await query.limit(safeLimit);
+        if (error) throw error;
+        return ((data || []) as unknown as Record<string, unknown>[]).map((p) => this._mapProduct(p));
+    },
+
     // Mutations - delegating implementation
     create: createProduct,
     createReceivingPlaceholder: (product: Parameters<typeof createProduct>[0]) => createProduct(product, 'lookup-only'),
