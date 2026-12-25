@@ -127,8 +127,8 @@ export const stockMovementsService = {
             type: m.type,
             quantity: Number(m.quantity),
             date: m.created_at || m.movement_date || '',
-            performedBy: m.performed_by ?? undefined,
-            user: m.performed_by ?? undefined,
+            performedBy: m.performed_by ?? '',
+            user: m.performed_by ?? '',
             reason: m.reason ?? '',
             batchNumber: m.batch_number ?? undefined,
         }));
