@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { WMSJob, Product, Site, User } from '../../../../types';
-import { getTransferQuantityConfig, normalizeTransferEntry, toTransferMeasureQuantity } from '../transferQuantity';
+import { getTransferQuantityConfig, normalizeTransferEntry, resolveDraftTransferProduct, toTransferMeasureQuantity } from '../transferQuantity';
 import { logisticsZonesService } from '../../../../services/supabase.service';
 import { logger } from '../../../../utils/logger';
 import { isTransferManager } from '../../../../utils/transferGovernance';
@@ -359,10 +359,8 @@ export const useSmartReplenishState = ({
             const lineItems = [...(job.lineItems || [])];
             const item = lineItems[itemIndex];
             if (item) {
-                const product = allProducts.find(p => p.id === item.productId || p.sku === item.sku);
-                const resolvedSize = product?.size || allProducts.find(p => p.sku === item.sku && p.size && parseFloat(p.size) > 0)?.size;
                 item.expectedQty = newQty;
-                const quantityProduct = { ...product, ...item, size: resolvedSize };
+                const quantityProduct = resolveDraftTransferProduct(item, allProducts);
                 const unitConfig = getTransferQuantityConfig(quantityProduct);
                 if (unitConfig.unit.category === 'weight' || unitConfig.unit.category === 'volume') {
                     item.requestedMeasureQty = toTransferMeasureQuantity(newQty, quantityProduct);

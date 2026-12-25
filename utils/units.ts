@@ -238,14 +238,20 @@ const EXTRA_UNIT_SUFFIX_ALIASES: Record<string, string> = {
  * Normalizes and extracts the effective package size multiplier in terms of `unit`.
  * E.g., ('KG', '500g') -> 0.5, ('L', '250ml') -> 0.25, ('KG', '1000') -> 1.
  */
-export const getEffectivePackageSize = (unit?: string | null, rawSize?: string | number | null): number => {
+export const getEffectivePackageSize = (
+    unit?: string | null,
+    rawSize?: string | number | null,
+    declaredSizeUnit?: string | null
+): number => {
     if (!rawSize) return 1;
-    const rawStr = typeof rawSize === 'string' ? rawSize.trim() : String(rawSize);
+    const input = String(rawSize).trim();
+    const sizeUnit = typeof declaredSizeUnit === 'string' ? declaredSizeUnit.trim() : '';
+    const rawStr = sizeUnit && !/[a-zA-Z]$/.test(input) ? `${input}${sizeUnit}` : input;
     const parsed = typeof rawSize === 'number' ? rawSize : parseFloat(rawStr);
     if (isNaN(parsed) || parsed <= 0) return 1;
 
     const sellUnit = getSellUnit(unit);
-    if (typeof rawSize === 'string') {
+    if (typeof rawSize === 'string' || sizeUnit) {
         const suffixMatch = rawStr.match(/^[\d.]+\s*([a-zA-Z]+)$/);
         if (suffixMatch) {
             const rawSuffix = suffixMatch[1].toUpperCase();

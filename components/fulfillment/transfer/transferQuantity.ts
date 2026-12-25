@@ -7,6 +7,17 @@ type TransferProduct = Partial<Pick<Product,
     'pack_quantity' | 'package_type' | 'custom_attributes'
 >>;
 
+export const resolveDraftTransferProduct = (
+    item: TransferProduct & { productId?: string },
+    products: Product[],
+): TransferProduct => {
+    const product = products.find(candidate => candidate.id === item.productId || candidate.sku === item.sku);
+    const size = product?.size || products.find(candidate =>
+        candidate.sku === item.sku && candidate.size && parseFloat(candidate.size) > 0
+    )?.size;
+    return { ...product, ...item, size };
+};
+
 export const getTransferQuantityConfig = (product?: TransferProduct | null) => {
     const unit = getSellUnit(product?.unit);
     const custom = product?.customAttributes || product?.custom_attributes || {};
@@ -16,7 +27,7 @@ export const getTransferQuantityConfig = (product?: TransferProduct | null) => {
     const hasSize = Number.isFinite(parsedSize) && parsedSize > 0;
     const isMeasureUnit = unit.category === 'weight' || unit.category === 'volume';
     const isLooseMeasure = isMeasureUnit && (sellBy === 'Weight' || sellBy === 'Volume' || isWeighted || !hasSize);
-    const packageSize = hasSize ? getEffectivePackageSize(unit.code, product?.size) : 1;
+    const packageSize = hasSize ? getEffectivePackageSize(unit.code, product?.size, custom.physical?.sizeType) : 1;
     const packQuantity = product?.packQuantity || product?.pack_quantity;
     const quantityLabel = isLooseMeasure
         ? unit.shortLabel
@@ -47,7 +58,8 @@ export const getTransferPackageSizeLabel = (product?: TransferProduct | null): s
     if (/[a-zA-Z]+$/.test(size)) return size;
     const unit = getSellUnit(product.unit);
     if (unit.category !== 'weight' && unit.category !== 'volume') return size;
-    const normalized = getEffectivePackageSize(unit.code, size);
+    const custom = product.customAttributes || product.custom_attributes;
+    const normalized = getEffectivePackageSize(unit.code, size, custom?.physical?.sizeType);
     return `${normalized}${unit.shortLabel}`;
 };
 

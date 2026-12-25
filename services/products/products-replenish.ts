@@ -89,12 +89,8 @@ export async function handleAutoReplenish(product: Product) {
     const isLooseMeasure = isWeightOrVolume && !hasConfiguredSize;
 
     const sizeType = resolvedAttrs?.physical?.sizeType ? String(resolvedAttrs.physical.sizeType).trim() : '';
-    const hasEmbeddedUnit = /[a-zA-Z]$/.test(rawSizeStr);
-    const normalizedSizeInput = rawSizeStr && !hasEmbeddedUnit && sizeType
-        ? `${rawSizeStr}${sizeType}`
-        : rawSizeStr;
     const effectivePackageSize = hasConfiguredSize
-        ? getEffectivePackageSize(unitDef.code, normalizedSizeInput)
+        ? getEffectivePackageSize(unitDef.code, rawSizeStr, sizeType)
         : 1;
 
     const finalExpectedQty = isLooseMeasure

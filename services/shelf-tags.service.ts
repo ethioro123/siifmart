@@ -16,6 +16,7 @@ export interface ShelfTagAuditRecord {
 }
 
 const AUDIT_STORAGE_PREFIX = 'siifmart_shelf_audit_records_';
+const SHELF_TAG_PRODUCT_COLUMNS = 'id,site_id,sku,name,price,cost_price,sale_price,is_on_sale,category,shelf_position,custom_attributes,barcode,barcode_type';
 
 interface ShelfTagProductRow {
   id: string;
@@ -73,7 +74,7 @@ export const shelfTagsService = {
 
     let query = supabase
       .from('products')
-      .select('id,site_id,sku,name,price,cost_price,sale_price,is_on_sale,category,shelf_position,custom_attributes,barcode,barcode_type')
+      .select(SHELF_TAG_PRODUCT_COLUMNS)
       .or(`sku.ilike.${JSON.stringify(cleanTerm)},barcode.eq.${JSON.stringify(cleanTerm)}`);
 
     if (siteId) {
@@ -96,7 +97,7 @@ export const shelfTagsService = {
 
     let query = supabase
       .from('products')
-      .select('id,site_id,sku,name,price,cost_price,sale_price,is_on_sale,category,shelf_position,custom_attributes,barcode,barcode_type')
+      .select(SHELF_TAG_PRODUCT_COLUMNS)
       .in('id', productIds);
 
     if (siteId) {

@@ -2,7 +2,7 @@ import React from 'react';
 import {
     Warehouse, ShoppingBag, AlertTriangle, Trash2, ArrowRight, Plus, Minus, RefreshCw, Send, Package, Sparkles, X
 } from 'lucide-react';
-import { formatTransferStock, getTransferQuantityConfig, toTransferMeasureQuantity } from '../transferQuantity';
+import { formatTransferStock, getTransferQuantityConfig, resolveDraftTransferProduct, toTransferMeasureQuantity } from '../transferQuantity';
 import { Site, Product, User } from '../../../../types';
 import { logger } from '../../../../utils/logger';
 import { isTransferManager } from '../../../../utils/transferGovernance';
@@ -275,9 +275,7 @@ export const AllocationSidebar: React.FC<AllocationSidebarProps> = ({
                                     {/* Line Items List */}
                                     <div className="space-y-1.5">
                                         {(draft.lineItems || []).map((item: any, idx: number) => {
-                                            const product = allProducts.find(p => p.id === item.productId || p.sku === item.sku);
-                                            const resolvedSize = product?.size || allProducts.find(p => p.sku === item.sku && p.size && parseFloat(p.size) > 0)?.size;
-                                            const transferProduct = { ...product, ...item, size: resolvedSize };
+                                            const transferProduct = resolveDraftTransferProduct(item, allProducts);
                                             const itemConfig = getTransferQuantityConfig(transferProduct);
                                             const isWeightVol = itemConfig.unit.category === 'weight' || itemConfig.unit.category === 'volume';
                                             const physicalMeasure = isWeightVol

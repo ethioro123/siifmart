@@ -6,7 +6,8 @@ import {
     getTransferRemainingStock,
     formatTransferStock,
     normalizeTransferEntry,
-    toTransferStockQuantity
+    toTransferStockQuantity,
+    toTransferMeasureQuantity
 } from '../../components/fulfillment/transfer/transferQuantity';
 import { mapWmsJobRow } from '../../services/wms-jobs.mapper';
 
@@ -46,6 +47,16 @@ describe('Fulfilment transfer quantity units', () => {
         expect(config.quantityLabel).toBe('kg');
         expect(config.step).toBe(0.01);
         expect(normalizeTransferEntry('1.237', product)).toBe(1.24);
+    });
+
+    it('uses the configured size unit for transfer quantities and preserves embedded units', () => {
+        const product = makeProduct({
+            unit: 'L', size: '20', customAttributes: { physical: { sizeType: 'ml' } },
+        });
+        expect(getTransferQuantityConfig(product).packageSize).toBe(0.02);
+        expect(toTransferMeasureQuantity(5, product)).toBe(0.1);
+        expect(formatTransferStock(5, product)).toContain('0.02L');
+        expect(getTransferQuantityConfig({ ...product, size: '2L' }).packageSize).toBe(2);
     });
 
     it('keeps unit and package attributes on transfer line items', () => {

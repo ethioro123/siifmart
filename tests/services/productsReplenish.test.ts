@@ -33,6 +33,7 @@ vi.mock('../../lib/supabase', () => {
       not: vi.fn(() => builder),
       gt: vi.fn(() => builder),
       order: vi.fn(() => builder),
+      limit: vi.fn(() => builder),
       maybeSingle: vi.fn(async () => ({ data: null, error: null })),
       insert: vi.fn((row: any) => {
         isInsert = true;

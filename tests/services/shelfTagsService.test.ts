@@ -55,7 +55,7 @@ describe('Shelf Tags Service Governance', () => {
       const prod = await shelfTagsService.fetchAuthoritativeProduct('site-bole', 'ET-COF-01');
 
       expect(supabase.from).toHaveBeenCalledWith('products');
-      expect(orMock).toHaveBeenCalledWith('sku.ilike.ET-COF-01,barcode.eq.ET-COF-01');
+      expect(orMock).toHaveBeenCalledWith('sku.ilike."ET-COF-01",barcode.eq."ET-COF-01"');
       expect(eqMock).toHaveBeenCalledWith('site_id', 'site-bole');
       expect(prod).not.toBeNull();
       expect(prod?.price).toBe(251); // Math.round(250.75)
