@@ -192,6 +192,7 @@ export const salesService = {
             receiptNumber: result.receipt_number ?? undefined,
             offlineReceiptNumber: result.offline_receipt_number || undefined,
             offline_receipt_number: result.offline_receipt_number || undefined,
+            created_at: result.created_at ?? undefined,
             items: itemsWithSaleId
         };
     },

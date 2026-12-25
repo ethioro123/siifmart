@@ -62,7 +62,7 @@ export interface SaleRecord {
   country_code?: string;
   currency?: string;
   discountAmount?: number;
-  discountCodeId?: string;
+  discountCodeId?: string | null;
   roundingAdjustment?: number;
   terminalId?: string;
   clientVersion?: string;

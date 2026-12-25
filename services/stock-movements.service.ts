@@ -120,15 +120,17 @@ export const stockMovementsService = {
         if (error) throw error;
 
         return ((data || []) as unknown as StockMovementRow[]).map((m) => ({
-            ...m,
+            id: m.id,
             siteId: m.site_id,
-            productId: m.product_id,
-            productName: m.product_name,
-            date: m.created_at || m.movement_date,
-            movementDate: m.movement_date,
-            performedBy: m.performed_by,
-            user: m.performed_by,
-            batchNumber: m.batch_number
+            productId: m.product_id ?? '',
+            productName: m.product_name ?? '',
+            type: m.type,
+            quantity: Number(m.quantity),
+            date: m.created_at || m.movement_date || '',
+            performedBy: m.performed_by ?? undefined,
+            user: m.performed_by ?? undefined,
+            reason: m.reason ?? '',
+            batchNumber: m.batch_number ?? undefined,
         }));
     },
 

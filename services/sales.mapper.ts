@@ -75,6 +75,7 @@ export interface SaleItemInput {
     productId?: string;
     name?: string;
     price?: number;
+    costPrice?: number;
     quantity: number;
     sku?: string;
     isMisc?: boolean;

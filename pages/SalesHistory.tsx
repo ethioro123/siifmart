@@ -219,7 +219,7 @@ export default function SalesHistory() {
                id: selectedSale.id,
                error: err instanceof Error ? err.message : String(err),
             });
-            addNotification('error', t('pos.salesHistoryReprintFailed'));
+            addNotification('alert', t('pos.salesHistoryReprintFailed'));
             return;
          }
       }
