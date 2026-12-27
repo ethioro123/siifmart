@@ -238,6 +238,8 @@ export function DiscrepancyResolutionModal({
                                 <label className="block text-xs font-semibold text-[var(--theme-text-secondary)] mb-2 uppercase tracking-wider">Quantity to Resolve</label>
                                 <input
                                     type="number"
+                                    min={0}
+                                    step="any"
                                     value={resolveQty}
                                     onChange={e => setResolveQty(e.target.value)}
                                     className="woody-input font-mono tabular-nums text-xs min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] px-3 py-2 w-full"

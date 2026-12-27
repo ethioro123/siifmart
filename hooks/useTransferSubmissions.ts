@@ -29,13 +29,13 @@ async function submissionKey(actorId: string, operation: string, payload: unknow
     const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
     const key = `siifmart:transfer:${actorId}:${operation}:${fingerprint}`;
     let previous: string | null | undefined;
-    try { previous = sessionStorage.getItem(key); } catch { /* In-memory retry remains available. */ }
+    try { previous = localStorage.getItem(key); } catch { /* In-memory retry remains available. */ }
     const id = previous || pendingKeys.get(key) || crypto.randomUUID();
     pendingKeys.set(key, id);
-    try { sessionStorage.setItem(key, id); } catch { /* In-memory retry remains available. */ }
+    try { localStorage.setItem(key, id); } catch { /* In-memory retry remains available. */ }
     return { id, clear: () => {
         pendingKeys.delete(key);
-        try { sessionStorage.removeItem(key); } catch { /* The recorded server response remains replayable. */ }
+        try { localStorage.removeItem(key); } catch { /* The recorded server response remains replayable. */ }
     } };
 }
 
@@ -51,8 +51,8 @@ export function useBulkTransferSubmission(actorId?: string) {
             });
             if (error) throw error;
             const ids = z.array(z.string().uuid()).min(1).parse(data);
-            if (new Set(ids).size !== new Set(allocations.map(allocation => allocation.destination_id)).size
-                || ids.length !== new Set(ids).size) throw new Error('Incomplete distribution confirmation');
+            const expectedJobs = new Set(allocations.map(allocation => allocation.destination_id)).size;
+            if (ids.length !== expectedJobs || new Set(ids).size !== expectedJobs) throw new Error('Incomplete distribution confirmation');
             request.clear();
             return ids;
         },
@@ -78,10 +78,11 @@ export function useRecordedTransferDecisions(jobId?: string, actorId?: string, s
         queryKey: ['transfer-decisions', jobId, actorId, siteId],
         enabled: Boolean(jobId && actorId && siteId),
         queryFn: async () => {
+            if (!jobId || !siteId) throw new Error('Transfer and destination are required');
             const { data, error } = await supabase.from('discrepancy_resolutions')
                 .select('line_item_index,resolution_type,resolution_status')
-                .eq('transfer_id', jobId!)
-                .eq('site_id', siteId!)
+                .eq('transfer_id', jobId)
+                .eq('site_id', siteId)
                 .in('resolution_type', ['accept', 'reject', 'adjust', 'dispose', 'replace'])
                 .neq('resolution_status', 'rejected')
                 .order('line_item_index')
@@ -108,7 +109,7 @@ export function useTransferDiscrepancySubmission(actorId?: string) {
                 resolutionId: z.string().uuid(), claimId: z.string().uuid().nullable(),
                 replacementId: z.string().uuid().nullable(), adjustmentId: z.string().uuid().nullable(),
             }).parse(data);
-            if (input.action === 'claim' && !result.claimId || input.action === 'replace' && !result.replacementId) {
+            if ((input.action === 'claim' && !result.claimId) || (input.action === 'replace' && !result.replacementId)) {
                 throw new Error('Incomplete discrepancy confirmation');
             }
             request.clear();

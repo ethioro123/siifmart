@@ -188,12 +188,13 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
             });
             const jobs = await submission.mutateAsync({ source: source.id, allocations });
             const createdJobs = jobs.length;
-            logSystemEvent(
-                'Bulk Distribution Created',
-                `Created ${createdJobs} distribution transfers. Mode: ${bulkDistributionMode}`,
-                user?.name || 'System',
-                'Inventory'
-            );
+            try {
+                logSystemEvent('Bulk Distribution Created',
+                    `Submitted ${createdJobs} distribution transfers. Mode: ${bulkDistributionMode}`,
+                    user?.name || 'System', 'Inventory');
+            } catch (error) {
+                logger.warn('BulkDistributionModal', 'Saved distribution could not be logged by the client', error);
+            }
 
             addNotification('success', `Submitted ${createdJobs} distribution transfers for warehouse manager approval.`);
             onClose();
