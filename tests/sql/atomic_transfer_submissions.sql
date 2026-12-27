@@ -31,12 +31,12 @@ BEGIN
     line := jsonb_build_object('productId',source_product,'sku',sku,'name','Rollback QA Coffee',
         'receivedQty',2,'condition','Good','status','Discrepancy');
     INSERT INTO public.wms_jobs (id,site_id,source_site_id,dest_site_id,country_code,type,status,transfer_status,priority,items_count,line_items,order_ref)
-    VALUES (good_job,source,source,first_store,'ET','TRANSFER','Completed','Received','Normal',3,
-        jsonb_build_array(line,line,line),'QA-ATOMIC-'||good_job),
+    VALUES (good_job,source,source,first_store,'ET','TRANSFER','Completed','Received','Normal',4,
+        jsonb_build_array(line,line,line,line || '{"receivedQty":1.25}'),'QA-ATOMIC-'||good_job),
         (no_product_job,source,source,first_store,'ET','TRANSFER','Completed','Received','Normal',1,
         jsonb_build_array(line || jsonb_build_object('productId',gen_random_uuid())),'QA-ATOMIC-'||no_product_job);
     INSERT INTO private.transfer_receipt_manifests(job_id,items,site_id,country_code) VALUES
-        (good_job,jsonb_build_array(line || '{"deliveredQty":3}',line || '{"deliveredQty":3}',line || '{"deliveredQty":1}'),first_store,'ET'),
+        (good_job,jsonb_build_array(line || '{"deliveredQty":3}',line || '{"deliveredQty":3}',line || '{"deliveredQty":1}',line || '{"deliveredQty":1.5}'),first_store,'ET'),
         (no_product_job,jsonb_build_array(line || '{"deliveredQty":3}'),first_store,'ET');
 
     PERFORM set_config('qa.source',source::text,true);
@@ -97,6 +97,9 @@ BEGIN
     result := public.submit_transfer_discrepancy(gen_random_uuid(),good_job,2,'overage','reject',1,'Rollback adjustment','COUNT_ERROR',NULL);
     ASSERT EXISTS(SELECT 1 FROM public.inventory_requests WHERE id=(result->>'adjustmentId')::uuid AND status='pending');
     ASSERT (SELECT stock FROM public.products WHERE id=current_setting('qa.dest_product')::uuid) = 20;
+    result := public.submit_transfer_discrepancy(gen_random_uuid(),good_job,3,'shortage','accept',0.25,'Rollback measured shortage',NULL,NULL);
+    ASSERT EXISTS(SELECT 1 FROM public.discrepancy_resolutions WHERE id=(result->>'resolutionId')::uuid
+        AND expected_qty=1.5 AND received_qty=1.25 AND variance=-0.25 AND resolve_qty=0.25);
 
     SELECT count(*) INTO replacements_before FROM public.wms_jobs WHERE source_site_id=source AND notes LIKE 'Replacement for discrepancy %';
     blocked := false;
