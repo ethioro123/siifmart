@@ -4,6 +4,122 @@ import { getEffectiveCountry, getCountryProfile, COUNTRY_LEGAL_DEFAULTS } from '
 import { logger } from '../utils/logger';
 import { LIVE_SYSTEM_CONFIG_COLUMNS, FIELD_TO_DB_MAP } from './config-schema';
 
+interface RawSystemConfigRow extends Record<string, unknown> {
+    country?: string;
+    currency?: string;
+    timezone?: string;
+    store_name?: string;
+    slogan?: string;
+    logo_url?: string;
+    brand_color?: string;
+    legal_business_name?: string;
+    tax_vat_number?: string;
+    registered_address?: string;
+    support_contact?: string;
+    support_phone?: string;
+    date_format?: SystemConfig['dateFormat'];
+    number_format?: SystemConfig['numberFormat'];
+    language?: SystemConfig['language'];
+    tax_rate?: number;
+    tax_authority?: string;
+    compliance_standard?: string;
+    e_tims_enabled?: boolean;
+    country_configs?: Record<string, Partial<SystemConfig> | null>;
+    role_policies?: SystemConfig['rolePolicies'];
+    role_permissions?: SystemConfig['rolePermissions'];
+    low_stock_threshold?: number;
+    fefo_rotation?: boolean;
+    bin_scan?: boolean;
+    enable_loyalty?: boolean;
+    enable_wms?: boolean;
+    multi_currency?: boolean;
+    require_shift_closure?: boolean;
+    pos_terminal_id?: string;
+    pos_register_mode?: SystemConfig['posRegisterMode'];
+    pos_guest_checkout?: boolean;
+    pos_block_negative_stock?: boolean;
+    pos_digital_receipts?: boolean;
+    pos_auto_print?: boolean;
+    payment_cash?: boolean;
+    payment_card?: boolean;
+    payment_mobile_money?: boolean;
+    payment_store_credit?: boolean;
+    fiscal_year_start?: string;
+    accounting_method?: SystemConfig['accountingMethod'];
+    tax_inclusive?: boolean;
+    tax_on_selling?: boolean;
+    tax_on_purchasing?: boolean;
+    default_vat_rate?: number;
+    withholding_tax?: number;
+    max_petty_cash?: number;
+    expense_approval_limit?: number;
+    default_credit_limit?: number;
+    receiving_logic?: string;
+    qc_sampling_rate?: number;
+    qc_block_on_failure?: boolean;
+    putaway_logic?: SystemConfig['putawayLogic'];
+    over_receive_tolerance_pct?: number;
+    po_price_apply_at?: SystemConfig['poPriceApplyAt'];
+    print_price_tag_at?: SystemConfig['printPriceTagAt'];
+    rotation_policy?: SystemConfig['rotationPolicy'];
+    require_expiry?: boolean;
+    cycle_count_strategy?: SystemConfig['cycleCountStrategy'];
+    exchange_rates?: SystemConfig['exchangeRates'];
+    picking_method?: SystemConfig['pickingMethod'];
+    strict_scanning?: boolean;
+    reserve_stock_buffer?: number;
+    webhook_order_created?: string;
+    webhook_inventory_low?: string;
+    webhook_customer_signup?: string;
+    scale_ip_address?: string;
+    scanner_com_port?: string;
+    pos_receipt_logo?: string;
+    pos_receipt_show_logo?: boolean;
+    pos_receipt_header?: string;
+    pos_receipt_footer?: string;
+    pos_receipt_address?: string;
+    pos_receipt_phone?: string;
+    pos_receipt_email?: string;
+    pos_receipt_tax_id?: string;
+    pos_receipt_policy?: string;
+    pos_receipt_social_handle?: string;
+    pos_receipt_enable_qr?: boolean;
+    pos_receipt_qr_link?: string;
+    pos_receipt_width?: SystemConfig['posReceiptWidth'];
+    pos_receipt_font?: SystemConfig['posReceiptFont'];
+    tax_jurisdictions?: SystemConfig['taxJurisdictions'];
+    bonus_enabled?: boolean;
+    bonus_tiers?: SystemConfig['bonusTiers'];
+    bonus_payout_frequency?: SystemConfig['bonusPayoutFrequency'];
+    warehouse_points_eligible_roles?: SystemConfig['warehousePointsEligibleRoles'];
+    warehouse_point_rules?: SystemConfig['warehousePointRules'];
+    pos_bonus_enabled?: boolean;
+    pos_bonus_tiers?: SystemConfig['posBonusTiers'];
+    pos_bonus_payout_frequency?: SystemConfig['posBonusPayoutFrequency'];
+    pos_role_distribution?: SystemConfig['posRoleDistribution'];
+    pos_point_rules?: SystemConfig['posPointRules'];
+    enforce_regional_zoning?: boolean;
+    mpesa_till_enabled?: boolean;
+    mpesa_till_number?: string;
+    mpesa_till_name?: string;
+    mpesa_stk_enabled?: boolean;
+    mpesa_stk_shortcode?: string;
+    mpesa_passkey?: string;
+    mpesa_consumer_key?: string;
+    mpesa_consumer_secret?: string;
+    mpesa_environment?: SystemConfig['mpesaEnvironment'];
+    mpesa_paybill_enabled?: boolean;
+    mpesa_paybill_number?: string;
+    mpesa_paybill_account?: string;
+    airtel_money_enabled?: boolean;
+    airtel_till_number?: string;
+    airtel_merchant_name?: string;
+    telebirr_enabled?: boolean;
+    telebirr_merchant_id?: string;
+    cbe_birr_enabled?: boolean;
+    cbe_birr_merchant_code?: string;
+}
+
 function redactConfigSecrets(config: Partial<SystemConfig>): Partial<SystemConfig> {
     const {
         managerSecurityPin: _pin,
@@ -129,17 +245,16 @@ export const systemConfigService = {
                 }
             }
         } catch (err) {
-            logger.warn('systemConfigService', '[Storage] Error in initializeStorage', err);
+            logger.warn('systemConfigService', '[Storage] Error in initializeStorage', { error: err instanceof Error ? err.message : String(err) });
         }
     },
 
-    _mapSettings(raw: Record<string, unknown>, overrides?: Partial<SystemConfig>): SystemConfig {
-        const data = raw as Record<string, unknown> & Partial<Record<string, unknown>>;
-        const str = (key: string) => (typeof data[key] === 'string' ? (data[key] as string) : undefined);
+    _mapSettings(raw: RawSystemConfigRow, overrides?: Partial<SystemConfig>): SystemConfig {
+        const data = raw;
         const country = getEffectiveCountry({
-            country: overrides?.country || str('country'),
-            currency: overrides?.currency || str('currency'),
-            timezone: overrides?.timezone || str('timezone')
+            country: overrides?.country || data.country,
+            currency: overrides?.currency || data.currency,
+            timezone: overrides?.timezone || data.timezone
         });
         const profile = getCountryProfile(country);
         const isKe = country === 'KE';
