@@ -186,7 +186,7 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
                     measure: buildTransferLineItem(product, allocation.quantity).requestedMeasureQty !== undefined,
                 }));
             });
-            const jobs = await submission.mutateAsync({ source: actualSourceSite, allocations });
+            const jobs = await submission.mutateAsync({ source: source.id, allocations });
             const createdJobs = jobs.length;
             logSystemEvent(
                 'Bulk Distribution Created',

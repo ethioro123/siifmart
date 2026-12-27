@@ -12,6 +12,7 @@ interface TransferLineItemRowProps {
     onResolveDiscrepancy?: (job: WMSJob, item: any, index: number) => void;
     t: (key: string) => string;
     isBlindExpected?: boolean;
+    decisionRecorded?: boolean;
 }
 
 export const TransferLineItemRow: React.FC<TransferLineItemRowProps> = ({
@@ -21,7 +22,8 @@ export const TransferLineItemRow: React.FC<TransferLineItemRowProps> = ({
     selectedJob,
     onResolveDiscrepancy,
     t,
-    isBlindExpected = false
+    isBlindExpected = false,
+    decisionRecorded = false
 }) => {
     const itemQty = item.expectedQty || item.quantity || item.pickedQty || 0;
     const itemSku = item.sku || product?.sku || 'N/A';
@@ -34,7 +36,8 @@ export const TransferLineItemRow: React.FC<TransferLineItemRowProps> = ({
     const showsPhysicalMeasure = item.requestedMeasureQty !== undefined || (isWeightVol && !product?.size && !item.size);
     const showReceived = !isBlindExpected && item.receivedQty !== undefined &&
         ['Received', 'Delivered', 'Completed'].some(s => s === selectedJob.transferStatus || s === selectedJob.status);
-    const hasDiscrepancy = showReceived && (item.receivedQty !== expectedMeasure || item.condition === 'Damaged');
+    const hasExpected = item.requestedMeasureQty != null || item.expectedQty != null;
+    const hasDiscrepancy = showReceived && (item.status === 'Discrepancy' || item.condition === 'Damaged' || (hasExpected && item.receivedQty !== expectedMeasure));
     const isDone = showReceived && !hasDiscrepancy;
 
     return (
@@ -78,6 +81,8 @@ export const TransferLineItemRow: React.FC<TransferLineItemRowProps> = ({
                         <span className="text-xs text-[var(--theme-text-secondary)]">
                             {t('warehouse.transferExpectedHidden')}
                         </span>
+                    ) : !hasExpected ? (
+                        <span aria-hidden="true">—</span>
                     ) : (
                         <TransferQtyDisplay qty={showsPhysicalMeasure ? expectedMeasure : itemQty} size={product?.size || item.size} unit={itemUnit} measureQty={showsPhysicalMeasure} t={t} />
                     )}
@@ -92,7 +97,8 @@ export const TransferLineItemRow: React.FC<TransferLineItemRowProps> = ({
                     </div>
                 )}
 
-                {hasDiscrepancy && onResolveDiscrepancy && (
+                {decisionRecorded && <span className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.transferDecisionRecorded')}</span>}
+                {hasDiscrepancy && !decisionRecorded && item.status !== 'Resolved' && onResolveDiscrepancy && (
                     <button
                         onClick={(e) => { e.stopPropagation(); onResolveDiscrepancy(selectedJob, item, idx); }}
                         className="px-2.5 py-1.5 bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-status-danger-border)] text-[11px] uppercase font-semibold tracking-wider rounded-lg transition-colors flex items-center gap-1 min-h-[36px]"

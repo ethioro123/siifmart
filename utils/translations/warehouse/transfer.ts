@@ -15,6 +15,7 @@ export const transfer: any = {
     transferResolutionAction: { en: 'Action', am: 'እርምጃ', or: 'Tarkaanfii' },
     transferResolutionDetails: { en: 'Details', am: 'ዝርዝሮች', or: 'Bal’ina' },
     transferResolutionReview: { en: 'Review', am: 'ግምገማ', or: 'Gamaaggama' },
+    transferDecisionRecorded: { en: 'Decision recorded', am: 'ውሳኔው ተመዝግቧል', or: 'Murtiin galmaa’eera' },
     transferResolutionSaveFailed: { en: 'The resolution could not be confirmed. Check the transfer before retrying.', am: 'መፍትሔው ሊረጋገጥ አልቻለም። ከመድገምዎ በፊት ዝውውሩን ያረጋግጡ።', or: 'Furmaatni hin mirkanoofne. Irra deebi’uun dura dabarsa ilaali.' },
     filterTransferStatus: { en: 'Filter transfer status', am: 'የዝውውር ሁኔታ ያጣሩ', or: 'Haala dabarsaa calali' },
     // Leaf translation for the key "transfer" itself (e.g. t('warehouse.transfer'))

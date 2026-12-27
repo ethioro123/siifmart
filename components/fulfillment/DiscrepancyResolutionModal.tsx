@@ -5,9 +5,8 @@ import {
     AlertOctagon, X
 } from 'lucide-react';
 import { WMSJob, User, DiscrepancyType, ResolutionType } from '../../types';
-import { formatJobId } from '../../utils/jobIdFormatter';
 import Button from '../../components/shared/Button';
-import { useTransferDiscrepancySubmission } from '../../hooks/useTransferSubmissions';
+import { useReceivedTransferQuantities, useTransferDiscrepancySubmission } from '../../hooks/useTransferSubmissions';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { TransferWorkspace } from './transfer/TransferWorkspace';
 import { logger } from '../../utils/logger';
@@ -32,6 +31,8 @@ export function DiscrepancyResolutionModal({
     const { t, formatCurrency } = useLanguage();
     const submission = useTransferDiscrepancySubmission(currentUser?.id);
     const submitLock = useRef(false);
+    const quantities = useReceivedTransferQuantities(isOpen ? job.id : undefined, item?.index, currentUser?.id);
+    const evidence = quantities.data;
     const [saveFailed, setSaveFailed] = useState(false);
     const [step, setStep] = useState<'TYPE' | 'ACTION' | 'DETAILS' | 'REVIEW'>('TYPE');
     const [discrepancyType, setDiscrepancyType] = useState<DiscrepancyType | null>(null);
@@ -57,8 +58,8 @@ export function DiscrepancyResolutionModal({
     }, [isOpen]);
 
     useEffect(() => {
-        if (item && step === 'TYPE') {
-            const diff = (item.item.receivedQty || 0) - (item.item.requestedMeasureQty ?? item.item.expectedQty ?? 0);
+        if (evidence?.expected != null && evidence.received != null && step === 'TYPE') {
+            const diff = evidence.received - evidence.expected;
             if (diff < 0) {
                 setDiscrepancyType('shortage');
                 setResolveQty(Math.abs(diff).toString());
@@ -68,11 +69,11 @@ export function DiscrepancyResolutionModal({
                 setResolveQty(diff.toString());
             }
         }
-    }, [item, step]);
+    }, [evidence, step]);
 
     if (!isOpen || !job || !item) return null;
 
-    const diff = (item.item.receivedQty || 0) - (item.item.requestedMeasureQty ?? item.item.expectedQty ?? 0);
+    const diff = evidence?.expected != null && evidence.received != null ? evidence.received - evidence.expected : null;
     const productName = item.item.productName || item.item.name || 'Unknown Product';
 
     const DISCREPANCY_TYPES: { id: DiscrepancyType, label: string, icon: any, color: string }[] = [
@@ -102,7 +103,7 @@ export function DiscrepancyResolutionModal({
     };
 
     const handleSubmit = async () => {
-        if (!discrepancyType || !resolutionAction || submitLock.current) return;
+        if (!discrepancyType || !resolutionAction || diff === null || submitLock.current) return;
         submitLock.current = true;
         setIsSubmitting(true);
         setSaveFailed(false);
@@ -127,19 +128,23 @@ export function DiscrepancyResolutionModal({
         <TransferWorkspace title={t('warehouse.resolveDiscrepancy')} closeLabel={t('warehouse.dismiss')}
             onClose={onClose} busy={isSubmitting} size="exception">
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-6">
+                {quantities.isError && <div role="alert" className="flex gap-3 items-center">
+                    {t('warehouse.transferCountUnavailable')}
+                    <button type="button" className="ui-action ui-action--secondary" onClick={() => void quantities.refetch()}>{t('warehouse.retry')}</button>
+                </div>}
                 {saveFailed && <p role="alert" className="rounded-xl bg-[var(--theme-status-warning-bg)] p-3 text-sm text-[var(--theme-status-warning-text)]">{t('warehouse.transferResolutionSaveFailed')}</p>}
                 {/* Header Info */}
                 <div className="bg-[var(--theme-bg-subtle)] p-4 rounded-2xl flex items-center justify-between border border-[var(--theme-border)]">
                     <div>
                         <h4 className="text-base font-bold text-[var(--theme-text-primary)] mb-1">{productName}</h4>
                         <div className="text-xs text-[var(--theme-text-secondary)] font-mono tabular-nums">
-                            {t('warehouse.expected')} <span className="text-[var(--theme-text-primary)] font-semibold">{item.item.requestedMeasureQty ?? item.item.expectedQty}</span> &nbsp;|&nbsp;
-                            {t('warehouse.received')} <span className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-semibold">{item.item.receivedQty || 0}</span>
+                            {t('warehouse.expected')} <span className="text-[var(--theme-text-primary)] font-semibold">{evidence?.expected ?? '—'}</span> &nbsp;|&nbsp;
+                            {t('warehouse.received')} <span className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-semibold">{evidence?.received ?? '—'}</span>
                         </div>
                     </div>
                     <div className="text-right">
                         <div className="text-2xl font-bold text-[var(--theme-status-danger-text)] font-mono tabular-nums">
-                            {diff > 0 ? '+' : ''}{diff}
+                            {diff === null ? '—' : diff > 0 ? `+${diff}` : diff}
                         </div>
                         <div className="text-[11px] uppercase tracking-wider text-[var(--theme-status-danger-text)] font-semibold">{t('warehouse.variance')}</div>
                     </div>
@@ -326,7 +331,7 @@ export function DiscrepancyResolutionModal({
                                 <button
                                     onClick={handleSubmit}
                                     className="flex-[2] min-h-[44px] bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all touch-manipulation text-xs cursor-pointer"
-                                    disabled={isSubmitting}
+                                    disabled={isSubmitting || diff === null}
                                 >
                                     <CheckCircle size={16} /> {t('warehouse.confirm')}
                                 </button>

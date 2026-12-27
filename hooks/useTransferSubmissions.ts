@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '../lib/supabase';
 import type { DiscrepancyType, ResolutionType } from '../types';
@@ -59,6 +59,39 @@ export function useBulkTransferSubmission(actorId?: string) {
     });
 }
 
+export function useReceivedTransferQuantities(jobId?: string, itemIndex?: number, actorId?: string) {
+    return useQuery({
+        queryKey: ['received-transfer-quantities', actorId, jobId, itemIndex],
+        enabled: Boolean(jobId && actorId && itemIndex !== undefined),
+        queryFn: async () => {
+            const { data, error } = await supabase.rpc('get_received_transfer_line_quantities', {
+                p_job_id: jobId, p_item_index: itemIndex,
+            });
+            if (error) throw error;
+            return z.object({ expected: z.number().nullable(), received: z.number().nullable() }).parse(data);
+        },
+    });
+}
+
+export function useRecordedTransferDecisions(jobId?: string, actorId?: string, siteId?: string) {
+    return useQuery({
+        queryKey: ['transfer-decisions', jobId, actorId, siteId],
+        enabled: Boolean(jobId && actorId && siteId),
+        queryFn: async () => {
+            const { data, error } = await supabase.from('discrepancy_resolutions')
+                .select('line_item_index,resolution_type,resolution_status')
+                .eq('transfer_id', jobId!)
+                .eq('site_id', siteId!)
+                .in('resolution_type', ['accept', 'reject', 'adjust', 'dispose', 'replace'])
+                .neq('resolution_status', 'rejected')
+                .order('line_item_index')
+                .limit(500);
+            if (error) throw error;
+            return new Set((data || []).map(row => row.line_item_index));
+        },
+    });
+}
+
 export function useTransferDiscrepancySubmission(actorId?: string) {
     const cache = useQueryClient();
     return useMutation({
@@ -81,7 +114,8 @@ export function useTransferDiscrepancySubmission(actorId?: string) {
             request.clear();
             return result;
         },
-        onSuccess: result => {
+        onSuccess: (result, input) => {
+            void cache.invalidateQueries({ queryKey: ['transfer-decisions', input.jobId] });
             if (result.adjustmentId) {
                 void cache.invalidateQueries({ queryKey: ['inventory_requests'] });
                 void cache.invalidateQueries({ queryKey: [PRODUCT_APPROVAL_INBOX_KEY] });

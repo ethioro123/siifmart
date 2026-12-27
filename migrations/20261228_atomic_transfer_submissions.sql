@@ -98,6 +98,41 @@ BEGIN
 END;
 $$;
 
+-- Private arrival quantities become available to authorized destination reviewers only after receipt.
+CREATE FUNCTION private.received_transfer_line_quantities(p_job_id uuid, p_item_index integer)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+    job public.wms_jobs%ROWTYPE;
+    line jsonb;
+    original jsonb;
+BEGIN
+    SELECT * INTO job FROM public.wms_jobs WHERE id = p_job_id AND type = 'TRANSFER' AND transfer_status = 'Received';
+    IF job.id IS NULL OR public.get_my_employee_id() IS NULL OR p_item_index IS NULL OR p_item_index < 0
+        OR job.country_code IS DISTINCT FROM public.get_my_country_code()
+        OR public.is_site_in_my_authorized_scope(job.dest_site_id::text, job.country_code) IS DISTINCT FROM true THEN
+        RAISE EXCEPTION 'Received transfer at an authorized destination required' USING ERRCODE = '42501';
+    END IF;
+    line := job.line_items -> p_item_index;
+    SELECT items -> p_item_index INTO original FROM private.transfer_receipt_manifests WHERE job_id = p_job_id;
+    original := coalesce(original, line);
+    IF line IS NULL THEN RAISE EXCEPTION 'Received transfer line is unavailable'; END IF;
+    RETURN jsonb_build_object(
+        'expected', coalesce(original->>'deliveredQty', original->>'requestedMeasureQty', original->>'dispatchedQty',
+            original->>'shippedQty', original->>'packedQty', original->>'pickedQty', original->>'expectedQty', original->>'quantity')::numeric,
+        'received', coalesce(line->>'receivedQty', line->>'received_qty')::numeric
+    );
+END;
+$$;
+REVOKE ALL ON FUNCTION private.received_transfer_line_quantities(uuid, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.received_transfer_line_quantities(uuid, integer) TO authenticated;
+
+CREATE FUNCTION public.get_received_transfer_line_quantities(p_job_id uuid, p_item_index integer)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path = '' AS $$
+    SELECT private.received_transfer_line_quantities(p_job_id, p_item_index);
+$$;
+REVOKE ALL ON FUNCTION public.get_received_transfer_line_quantities(uuid, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_received_transfer_line_quantities(uuid, integer) TO authenticated;
+
 CREATE FUNCTION public.submit_transfer_discrepancy(p_request_id uuid, p_job_id uuid, p_item_index integer,
     p_discrepancy text, p_action text, p_quantity integer, p_notes text, p_reason text, p_claim_amount numeric)
 RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
@@ -109,7 +144,8 @@ DECLARE
     expected numeric;
     received numeric;
     qty integer := coalesce(p_quantity, 0);
-    product_id uuid;
+    line_product_id uuid;
+    quantities jsonb;
     product public.products%ROWTYPE;
     replacement_id uuid;
     adjustment_id uuid;
@@ -149,20 +185,21 @@ BEGIN
     PERFORM pg_advisory_xact_lock(hashtextextended('discrepancy:' || p_job_id::text, 0));
     SELECT * INTO job FROM public.wms_jobs WHERE id = p_job_id AND transfer_status = 'Received';
     line := job.line_items -> p_item_index;
-    expected := coalesce(line->>'requestedMeasureQty', line->>'expectedQty')::numeric;
-    received := (line->>'receivedQty')::numeric;
+    quantities := private.received_transfer_line_quantities(p_job_id, p_item_index);
+    expected := (quantities->>'expected')::numeric;
+    received := (quantities->>'received')::numeric;
     IF line IS NULL OR line->>'status' = 'Resolved' OR expected IS NULL OR received IS NULL
         OR (expected = received AND coalesce(line->>'condition','Good') <> 'Damaged')
         OR expected <> trunc(expected) OR received <> trunc(received) THEN
         RAISE EXCEPTION 'An unresolved received line with whole-number counts is required' USING ERRCODE = '22023';
     END IF;
-    product_id := coalesce(line->>'productId', line->>'product_id', line->>'id')::uuid;
+    line_product_id := coalesce(line->>'productId', line->>'product_id', line->>'id')::uuid;
 
     IF qty > 0 AND coalesce(line->>'condition','Good') <> 'Damaged'
         AND ((p_action = 'reject' AND p_discrepancy <> 'shortage') OR p_action = 'dispose') THEN
         SELECT * INTO product FROM public.products p
-        WHERE p.site_id = job.dest_site_id AND (p.id = product_id OR p.sku = line->>'sku')
-        ORDER BY (p.id = product_id) DESC, p.id LIMIT 1;
+        WHERE p.site_id = job.dest_site_id AND (p.id = line_product_id OR p.sku = line->>'sku')
+        ORDER BY (p.id = line_product_id) DESC, p.id LIMIT 1;
         IF product.id IS NULL THEN RAISE EXCEPTION 'Destination product not available for adjustment'; END IF;
         adjustment_id := gen_random_uuid();
         INSERT INTO public.inventory_requests (id, product_id, product_name, product_sku, site_id, country_code,
@@ -173,8 +210,8 @@ BEGIN
 
     IF p_action = 'replace' THEN
         SELECT * INTO product FROM public.products p
-        WHERE p.site_id = job.source_site_id AND (p.id = product_id OR p.sku = line->>'sku')
-        ORDER BY (p.id = product_id) DESC, p.id LIMIT 1;
+        WHERE p.site_id = job.source_site_id AND (p.id = line_product_id OR p.sku = line->>'sku')
+        ORDER BY (p.id = line_product_id) DESC, p.id LIMIT 1;
         IF product.id IS NULL THEN RAISE EXCEPTION 'Source product not available for replacement'; END IF;
         replacement_id := gen_random_uuid();
         INSERT INTO public.wms_jobs (id, site_id, source_site_id, dest_site_id, type, status, transfer_status,
@@ -189,7 +226,7 @@ BEGIN
     INSERT INTO public.discrepancy_resolutions (id, transfer_id, line_item_index, product_id, expected_qty, received_qty,
         discrepancy_type, resolution_type, resolution_status, resolution_notes, reason_code, claim_amount,
         reported_by, site_id, resolve_qty, replacement_job_id)
-    VALUES (resolution_id, job.id::text, p_item_index, product_id, expected, received, p_discrepancy, p_action,
+    VALUES (resolution_id, job.id::text, p_item_index, line_product_id, expected, received, p_discrepancy, p_action,
         CASE WHEN p_action = 'accept' THEN 'closed' ELSE 'pending' END, p_notes, p_reason,
         CASE WHEN p_action = 'claim' THEN p_claim_amount END, actor::text, job.dest_site_id, qty, replacement_id::text);
 

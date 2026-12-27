@@ -9,6 +9,7 @@ import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { canDeleteTransferManifest, isTransferManager } from '../../../utils/transferGovernance';
 import { TransferLineItemRow } from './TransferLineItemRow';
+import { useRecordedTransferDecisions } from '../../../hooks/useTransferSubmissions';
 import { TransferWorkspace } from './TransferWorkspace';
 
 interface TransferJobDetailsProps {
@@ -50,6 +51,10 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
     const approval = useApproveTransferPicking();
     const [loading, setLoading] = useState<'approve' | 'reject' | 'delete' | null>(null);
     const isVisible = Boolean(selectedJob && isDetailsOpen && !['PICK', 'PACK', 'DISPATCH'].includes(selectedJob.type));
+
+    const showDecisions = isVisible && selectedJob?.transferStatus === 'Received'
+        && selectedJob.destSiteId === activeSite?.id;
+    const decisions = useRecordedTransferDecisions(showDecisions ? selectedJob?.id : undefined, user?.id, activeSite?.id);
 
     if (!selectedJob || !isVisible) return null;
 
@@ -209,7 +214,8 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
                                     idx={idx}
                                     product={product}
                                     selectedJob={selectedJob}
-                                    onResolveDiscrepancy={onResolveDiscrepancy}
+                                    onResolveDiscrepancy={showDecisions && decisions.isSuccess ? onResolveDiscrepancy : undefined}
+                                    decisionRecorded={decisions.data?.has(idx)}
                                     t={t}
                                     isBlindExpected={isBlindInbound}
                                 />
