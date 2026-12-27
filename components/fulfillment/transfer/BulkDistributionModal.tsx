@@ -282,7 +282,7 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
                         {/* Mode Selection */}
                         <div className="flex flex-wrap gap-2 mb-2">
                             <button
-                                aria-pressed={bulkDistributionMode === 'single'} disabled={isSubmitting} aria-pressed={bulkDistributionMode === 'single'}
+                                aria-pressed={bulkDistributionMode === 'single'}
                                 onClick={() => setBulkDistributionMode('single')}
                                 className={`min-h-[44px] px-3 py-2 rounded-xl border transition-all text-left touch-manipulation ${bulkDistributionMode === 'single'
                                     ? 'bg-[var(--theme-bg-card)] border-[var(--theme-accent)] text-[var(--theme-text-primary)] ring-1 ring-[var(--theme-accent)]'
@@ -293,7 +293,7 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
 
                             </button>
                             <button
-                                aria-pressed={bulkDistributionMode === 'wave'} disabled={isSubmitting} aria-pressed={bulkDistributionMode === 'wave'}
+                                aria-pressed={bulkDistributionMode === 'wave'}
                                 onClick={() => setBulkDistributionMode('wave')}
                                 className={`min-h-[44px] px-3 py-2 rounded-xl border transition-all text-left touch-manipulation ${bulkDistributionMode === 'wave'
                                     ? 'bg-[var(--theme-bg-card)] border-[var(--theme-accent)] text-[var(--theme-text-primary)] ring-1 ring-[var(--theme-accent)]'
