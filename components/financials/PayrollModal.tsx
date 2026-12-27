@@ -195,7 +195,7 @@ export const PayrollModal: React.FC = () => {
     <Modal
       isOpen={isPayrollModalOpen}
       onClose={() => setIsPayrollModalOpen(false)}
-      title="Zero-Trust Payroll Authorization"
+      title="Payroll approval"
       size="md"
     >
       <div className="p-5 space-y-5 max-h-[85vh] overflow-y-auto">

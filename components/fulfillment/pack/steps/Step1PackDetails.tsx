@@ -115,9 +115,6 @@ export const Step1PackDetails: React.FC<Step1PackDetailsProps> = ({
                             <ShieldCheck size={13} className="text-[var(--theme-accent)]" />
                             {t('warehouse.packing.packagingDirectives') || 'Packaging Directives'}
                         </span>
-                        <span className="text-[10px] uppercase font-bold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]">
-                            Zero-Trust
-                        </span>
                     </div>
                     <div className="pt-3 flex flex-wrap gap-1.5">
                         {hasColdItems && (

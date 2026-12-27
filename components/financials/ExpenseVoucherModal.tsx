@@ -105,7 +105,7 @@ export const ExpenseVoucherModal: React.FC<ExpenseVoucherModalProps> = ({
                     <div className="p-3 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] rounded-xl space-y-1 text-xs">
                         <div className="flex items-center gap-1.5 font-semibold text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)]">
                             <Ban size={14} />
-                            <span>Zero-Trust Soft Void Record</span>
+                            <span>Voided expense record</span>
                         </div>
                         <p className="text-[var(--theme-text-secondary)]">
                             Reason: {expense.voidReason || 'No justification entered.'}

@@ -52,7 +52,7 @@ export const usePOSReturnActions = ({
             const saleSiteId = sale.siteId || (sale as any).site_id;
             if (activeSite?.id && saleSiteId && saleSiteId !== activeSite.id) {
                 setFoundSaleForReturn(null);
-                addNotification('alert', 'Zero-Trust Notice: This receipt belongs to a different store. Cross-store returns require Central HQ Manager transfer.');
+                addNotification('alert', t('pos.crossStoreReturnBlocked'));
                 return;
             }
 

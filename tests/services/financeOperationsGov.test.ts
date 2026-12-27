@@ -187,7 +187,7 @@ describe('SIIFMART Finance - Operations, Float, Margins & Zero-Trust Governance'
     describe('4. Expenses Governance & Zero-Trust Audit Invariants', () => {
         it('strictly prohibits hard deletion of expenses', async () => {
             await expect(expensesService.delete('EXP-001')).rejects.toThrow(
-                'Zero-Trust Policy Violation: Hard deletion of financial records is prohibited'
+                'Void the expense and choose a reason.'
             );
         });
 

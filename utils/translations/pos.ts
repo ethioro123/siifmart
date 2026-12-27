@@ -317,24 +317,24 @@ export const pos: TranslationBlock = {
     endOfShiftReconciliation: { en: 'End of Shift Cash Reconciliation', am: 'የፈረቃ መጨረሻ የገንዘብ ማስታረቅ', or: 'Qarshii Kaazaa Mirkaneessuu' },
     blindCashTrayCount: { en: '1. Blind Cash Tray Count', am: '1. የገንዘብ ሳጥን ቆጠራ', or: '1. Lakkoofsa Kaaza Qarshii (Ija-Cufaa)' },
     reconciliationAndAudit: { en: '2. Reconciliation & Audit', am: '2. ማስታረቅ እና ኦዲት', or: '2. Mirkaneessa fi Qorannoo' },
-    blindDrawerProtocol: { en: 'Blind Drawer Count Protocol (Anti-Skimming Active)', am: 'የተደበቀ የሳጥን ቆጠራ ፕሮቶኮል (ፀረ-ስርቆት ንቁ)', or: 'Sirna Lakkoofsa Kaaza Qarshii (Hanna Ittisuu)' },
+    blindDrawerProtocol: { en: 'Count the cash in the drawer', am: 'በመሳቢያው ውስጥ ያለውን ገንዘብ ይቁጠሩ', or: 'Qarshii kaazaa keessa jiru lakkaa’i' },
     blindDrawerInstruction: { en: 'Please count each physical cash denomination currently in the cash drawer. System expected totals remain concealed until physical counting is finalized.', am: 'እባክዎ በሳጥኑ ውስጥ ያለውን የእያንዳንዱን ኖት ይቁጠሩ። ሲስተሙ የሚጠብቀው ድምር ቆጠራው እስኪጠናቀቅ ድረስ ተደብቆ ይቆያል።', or: 'Maaloo qarshii kaaza keessa jiru gosa gosaan lakkaa\'aa galchaa. Herregni sirnichi eegu hanga lakkoofsi xumuramutti dhokataa ta\'a.' },
     note: { en: 'Note', am: 'ኖት', or: 'Qarshii' },
     totalCountedInDrawer: { en: 'Total Counted in Drawer', am: 'በሳጥኑ ውስጥ የተቆጠረ ጠቅላላ', or: 'Waliigala Qarshii Kaaza Keessatti Lakkaa\'ame' },
     lockCountAndProceed: { en: 'Lock Count & Proceed to Reconciliation', am: 'ቆጠራውን ቆልፍ እና ወደ ማስታረቅ ቀጥል', or: 'Lakkoofsa Cufii Gara Mirkaneessaatti Deemi' },
     blindDrawerCountSealed: { en: 'Blind Drawer Count Sealed', am: 'የሳጥን ቆጠራ ታሽጓል', or: 'Lakkoofsi Kaaza Qarshii Saamameera' },
-    blindDrawerCountSealedDesc: { en: 'Anti-Skimming Protocol: Total physical cash count is permanently locked. Register variance and expected totals are audited independently by Central HQ Finance.', am: 'ፀረ-ስርቆት ፕሮቶኮል፡ የጥሬ ገንዘብ ቆጠራ በቋሚነት ተቆልፏል። የሳጥን ልዩነት በማዕከላዊ ፋይናንስ በገለልተኝነት ይመረመራል።', or: 'Hanna Ittisuuf: Lakkoofsi qarshii callaa guutummaatti cufameera. Garaagarummaan jiru faayinaansii giddu-galeessaatiin qoratama.' },
+    blindDrawerCountSealedDesc: { en: 'Your count has been submitted. Finance will review it.', am: 'ቆጠራዎ ቀርቧል። ፋይናንስ ይገመግመዋል።', or: 'Lakkoofsi kee galfameera. Faayinaansi ni gamaaggama.' },
     sealedCashTotal: { en: 'Sealed Cash Total', am: 'የታሸገው ጠቅላላ ገንዘብ', or: 'Waliigala Qarshii Cufame' },
     shiftHandoverNotes: { en: 'Shift Handover Notes (Optional)', am: 'የፈረቃ ርክክብ ማስታወሻዎች (አማራጭ)', or: 'Yaadannoo Dabarsa Shiftii (Filannoo)' },
     shiftNotesPlaceholder: { en: 'Optional notes for HQ audit (e.g. damaged bill accepted, coin shortage)...', am: 'ለዋና መሥሪያ ቤት ኦዲት አማራጭ ማስታወሻዎች...', or: 'Yaadannoo qorannoo faayinaansiitiif (fakkeenyaaf qarshii tarsa\'e, saantima dhabuu)...' },
-    zeroTrustCompliance: { en: 'Zero-Trust Compliance', am: 'የዜሮ-ትረስት ደንብ ማክበር', or: 'Sirna Nageenyaa Guutuu' },
+    zeroTrustCompliance: { en: 'Drawer reconciliation', am: 'የገንዘብ መሳቢያ ማመሳሰል', or: 'Herrega kaazaa wal simsiisuu' },
     directHqDispatch: { en: 'Direct HQ Dispatch', am: 'ቀጥታ ወደ ዋና መሥሪያ ቤት', or: 'Gara Wiirtuu Ol-aanaatti' },
     submitSealedCount: { en: 'Submit Sealed Count & Close Register', am: 'የታሸገውን ቆጠራ አስገባ እና ሳጥኑን ዝጋ', or: 'Lakkoofsa Saamame Galchiitii Kaaza Cufi' },
 
     // Void Modal
-    zeroTrustVoidTitle: { en: 'Zero-Trust Void & Cancellation Authorization', am: 'የሽያጭ ስረዛ ማረጋገጫ ፈቃድ', or: 'Heeyyama Gurgurtaa Haquu (Hogganaatiin)' },
+    zeroTrustVoidTitle: { en: 'Approve cart cancellation', am: 'የጋሪ ስረዛን ያጽድቁ', or: 'Haquu gaarii raggaasisi' },
     supervisoryApprovalRequired: { en: 'Supervisory Approval Required (SOP-POS-008)', am: 'የተቆጣጣሪ ማረጋገጫ ያስፈልጋል', or: 'Heeyyama Hogganaa Barbaachisa' },
-    voidWarning: { en: 'Under Zero-Trust Loss Prevention, cashiers cannot unilaterally void sales. Voiding {count} item(s) worth {amount} requires on-duty supervisor co-sign.', am: 'ካሺየሮች ሽያጭን በራሳቸው መሰረዝ አይችሉም። ዋጋቸው {amount} የሆኑ {count} ዕቃዎችን ለመሰረዝ የተቆጣጣሪ ፈቃድ ያስፈልጋል።', or: 'Kaashiyaroonni gurgurtaa ofiin haquu hin danda\'an. Meeshaalee {count} kan gatiin isaanii {amount} ta\'e haquuf heeyyama hogganaa barbaachisa.' },
+    voidWarning: { en: 'Ask the supervisor on duty to approve removing {count} items worth {amount}.', am: 'ዋጋቸው {amount} የሆኑ {count} ዕቃዎችን ለማስወገድ ተቆጣጣሪውን ፈቃድ ይጠይቁ።', or: 'Meeshaalee {count} gatiin isaanii {amount} ta’e haquuf to’ataa hojii irra jiru gaafadhu.' },
     mandatoryReasonCode: { en: 'Mandatory Reason Code', am: 'አስገዳጅ የምክንያት ኮድ', or: 'Koodii Sababaa Dirqamaa' },
     supervisorEnterPin: { en: 'Supervisor Enter Staff PIN', am: 'ተቆጣጣሪ የሰራተኛ ፒን ያስገቡ', or: 'Hogganaan PIN Hojjettootaa Galchaa' },
     authorizeAndVoid: { en: 'Authorize & Void Cart', am: 'አረጋግጥ እና ጋሪውን ሰርዝ', or: 'Mirkaneessii Kaartii Haqi' },
@@ -351,7 +351,7 @@ export const pos: TranslationBlock = {
 
     // No-Sale Kick Modal
     manualDrawerKickTitle: { en: 'Manual Cash Drawer Kick (No-Sale)', am: 'የገንዘብ ሳጥን በእጅ መክፈት (ሽያጭ የለም)', or: 'Kaaza Qarshii Bani (Gurgurtaa Malee)' },
-    antiSkimmingProtocol: { en: 'Anti-Skimming Security Protocol', am: 'ፀረ-ስርቆት የደህንነት ፕሮቶኮል', or: 'Sirna Nageenyaa Hanna Ittisuu' },
+    antiSkimmingProtocol: { en: 'Supervisor approval required', am: 'የተቆጣጣሪ ፈቃድ ያስፈልጋል', or: 'Hayyamni to’ataa barbaachisa' },
     noSaleWarning: { en: 'Opening the cash drawer without a registered sale is an audited high-risk event. Supervisory co-sign is mandatory under store loss prevention policy.', am: 'ያለ ሽያጭ የገንዘብ ሳጥን መክፈት ከፍተኛ ክትትል የሚደረግበት ድርጊት ነው። የተቆጣጣሪ ማረጋገጫ ግዴታ ነው።', or: 'Gurgurtaa malee kaaza qarshii banuun gocha qoratamuudha. Heeyyama hogganaa argachuun dirqama.' },
     operationalReason: { en: 'Operational Reason', am: 'የአሰራር ምክንያት', or: 'Sababa Hojii' },
     changeMaking: { en: 'Change Making / Denomination Exchange', am: 'መልስ መስጠት / ኖት መመንዘር', or: 'Baqiyyaa Kennuu / Qarshii Jijjiiruu' },
@@ -394,7 +394,7 @@ export const pos: TranslationBlock = {
 
     // Discount Modal
     saving: { en: 'Saving', am: 'ቁጠባ', or: 'Qusannaa' },
-    zeroTrustPromotionPolicy: { en: 'Zero-Trust Promotion Policy', am: 'የዜሮ-ትረስት ማስተዋወቂያ ፖሊሲ', or: 'Imaammata Beeksisaa Qajeelaa' },
+    zeroTrustPromotionPolicy: { en: 'Promotion requirements', am: 'የማስተዋወቂያ መስፈርቶች', or: 'Ulaagaalee beeksisaa' },
     zeroTrustPromotionDesc: { en: 'Arbitrary manual cashier or manager discounts are strictly disabled. Discounts can only be redeemed through verified promotional campaign codes generated and audited centrally by HQ Finance.', am: 'በካሺየር ወይም በማናጀር የሚደረግ የዘፈቀደ ቅናሽ የተከለከለ ነው። ቅናሾች በማዕከላዊ ፋይናንስ በተረጋገጡ የቅናሽ ኮዶች ብቻ ይሰጣሉ።', or: 'Hifsa ykn hir\'ifama feete gochuun dhowwaadha. Hir\'ifamni koodii beeksisaa faayinaansii giddu-galeessaan mirkanaa\'e qofaan hojjeta.' },
     cartSubtotal: { en: 'Cart Subtotal', am: 'የጋሪ ንዑስ ድምር', or: 'Ida\'ama Kaartii Duraa' },
 

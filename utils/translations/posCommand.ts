@@ -440,7 +440,7 @@ export const posCommand: TranslationBlock = {
     openingFloatReconcileNotice: { en: 'End-of-day drawer count on {counter} will be reconciled against this amount under badge {badge}.', am: 'የቀኑ መጨረሻ የሳጥን ቆጠራ በ{counter} ላይ በዚህ መጠን እና በማንነት መለያ {badge} ይጣራል።', or: 'Lakkaawwiin dhuma guyyaa kaawuntarii {counter} irratti asxaa {badge} jalatti herrega kanaan wal-simsiifama.' },
     hardwareScannerActive: { en: 'Hardware Scanner Active', am: 'የባርኮድ አንባቢ በርቷል', or: 'Iskaaneeriin Hojjechaa Jira' },
     scanHardwareScannerPrompt: { en: 'Scan barcode with hardware scanner (Manual typing & paste disabled)...', am: 'ባርኮድን በመሳሪያ ይቃኙ (በእጅ መተየብ እና መለጠፍ አይቻልም)...', or: 'Meeshaan baarkoodii iskaanii godhi (barreessee maxxansuun hin danda\'amu)...' },
-    zeroTrustBlindProtocolNotice: { en: 'Zero-Trust Blind Audit Protocol Active (Expected counts hidden)', am: 'የዜሮ-እምነት ድብቅ ኦዲት ደንብ በርቷል (የሚጠበቁ ቁጥሮች ተደብቀዋል)', or: 'Seerri To\'annoo Dhokataa Hojirra Jira (Lakkoofsi eegamu dhokateera)' },
+    zeroTrustBlindProtocolNotice: { en: 'Count the items and record what you find.', am: 'ዕቃዎቹን ይቁጠሩ እና ያገኙትን ይመዝግቡ።', or: 'Meeshaalee lakkaa’iitii kan argite galmeessi.' },
     varianceRecordedAgainstManifest: { en: 'Variance recorded against the private shipment manifest.', am: 'ልዩነት ከጭነት ማኒፌስት ጋር ተመዝግቧል።', or: 'Baqiyyaan manifeestii ergaa waliin galmaa\'eera.' },
     driverInTransitAwaiting: { en: 'Driver In-Transit (Awaiting Arrival)', am: 'አሽከርካሪ በመንገድ ላይ (መምጣቱን በመጠባበቅ ላይ)', or: 'Konkolaachisaan Karaa Irra Jira (Dhufaatii Eegaa)' },
     driverDeliveredReady: { en: 'Driver Delivered — Ready to Receive', am: 'አሽከርካሪው አድርሷል — ለመቀበል ዝግጁ', or: 'Konkolaachisaan Geesseera — Fudhachuuf Qophii' },

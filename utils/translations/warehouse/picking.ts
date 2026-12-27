@@ -1,6 +1,9 @@
 import { TranslationBlock } from '../types';
 
 export const picking: any = {
+    amendmentSignIn: { en: 'Sign in with your supervisor account to continue.', am: 'ለመቀጠል በተቆጣጣሪ መለያዎ ይግቡ።', or: 'Itti fufuuf akkaawuntii to’ataa keetiin seeni.' },
+    amendmentSupervisorOnly: { en: 'A supervisor must sign in to change picked quantities.', am: 'የተመረጠውን ብዛት ለመቀየር ተቆጣጣሪ መግባት አለበት።', or: 'Baay’ina filatame jijjiiruuf to’ataan seenuu qaba.' },
+    amendmentReview: { en: 'Quantity changes go to HQ for review. Linked packing jobs keep the quantities the customer ordered.', am: 'የብዛት ለውጦች ለግምገማ ወደ ዋና መሥሪያ ቤት ይላካሉ። ተያያዥ የማሸግ ሥራዎች ደንበኛው ያዘዘውን ብዛት ይይዛሉ።', or: 'Jijjiiramni baay’inaa gamaaggamaaf gara waajjira muummee deema. Hojiin saamsaa walqabatu baay’ina maamilaan ajaje qabaata.' },
     // Leaf translation for the key "picking" itself (e.g. t('warehouse.picking'))
     en: 'Picking',
     am: 'በመምረጥ ላይ',

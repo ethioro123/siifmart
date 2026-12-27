@@ -87,7 +87,7 @@ export default function TerminateEmployeeModal({
         if (currentInput !== 'TERMINATE') return;
         triggerConfirm({
             reasonCode,
-            reasonDetails: reasonDetails.trim() || 'Structured offboarding action under Zero-Trust dual control.',
+            reasonDetails: reasonDetails.trim() || 'Offboarding request submitted for independent review.',
             effectiveDate,
             posAccessRevoked,
             wmsBadgeDeactivated,
@@ -109,7 +109,7 @@ export default function TerminateEmployeeModal({
                         </h4>
                         <p className="text-xs text-[var(--theme-text-secondary)] text-[var(--theme-text-muted)]">
                             You are initiating formal offboarding for <strong className="font-bold">{employee?.name}</strong> ({employee?.code || employee?.id}).
-                            Under Zero-Trust Rule 18, this action requires a mandatory structured reason code, checklist sign-off, and secondary manager approval.
+                            Select a reason and complete the checklist. A second manager must approve the request.
                         </p>
                     </div>
                 </div>

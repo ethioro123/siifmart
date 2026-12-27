@@ -61,7 +61,7 @@ export const suppliersService = {
         .select('id,name').eq('tax_id', supplier.taxId.trim())
         .eq('country_code', supplier.countryCode).maybeSingle();
       if (lookupError) throw lookupError;
-      if (existing) throw new Error(`Zero-Trust Vendor Guard: Tax ID / TIN "${supplier.taxId.trim()}" is already registered under supplier "${existing.name}".`);
+      if (existing) throw new Error(`Tax ID "${supplier.taxId.trim()}" is already registered under supplier "${existing.name}".`);
     }
     const { data, error } = await supabase.from('suppliers').insert({
       name, type: supplier.type, contact,

@@ -25,7 +25,7 @@ export const AddExpenseModal: React.FC = () => {
     const labelBase = "text-xs font-medium text-[var(--theme-text-secondary)] mb-1.5 block";
 
     return (
-        <Modal isOpen={isAddExpenseOpen} onClose={() => setIsAddExpenseOpen(false)} title="Log Expense Record (Zero-Trust)">
+        <Modal isOpen={isAddExpenseOpen} onClose={() => setIsAddExpenseOpen(false)} title="Log expense">
             <div className="space-y-4">
                 <div className="p-3 bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] rounded-xl flex items-center gap-3">
                     <ShieldCheck className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)] shrink-0" size={18} />

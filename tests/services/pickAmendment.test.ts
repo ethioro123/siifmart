@@ -117,7 +117,7 @@ describe('Zero-Trust Pick Amendment Service (Step 3)', () => {
         };
 
         await expect(pickAmendmentService.executeAmendment(params)).rejects.toThrow(
-            /Zero-Trust Security Violation: Only verified supervisors or managers/
+            /Only authorized supervisors or managers/
         );
         expect(wmsJobsService.update).not.toHaveBeenCalled();
         expect(inventoryRequestsService.create).not.toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe('Zero-Trust Pick Amendment Service (Step 3)', () => {
         };
 
         await expect(pickAmendmentService.executeAmendment(params)).rejects.toThrow(
-            /Zero-Trust Validation Violation/
+            /Choose a reason for the pick amendment/
         );
     });
 

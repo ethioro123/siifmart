@@ -31,7 +31,7 @@ export const ROLE_SEGREGATION_RULES: RoleSegregationRule[] = [
     { role: 'group_cto', siteType: 'Administration', department: 'Management', description: 'Group CTO - Global engineering architecture, infrastructure, and core platforms at Global HQ' },
     { role: 'group_cio', siteType: 'Administration', department: 'Management', description: 'Group CIO - Enterprise business systems, IT operations, and information governance at Global HQ' },
     { role: 'group_clco', siteType: 'Administration', department: 'Management', description: 'Group CLCO - Global legal affairs, regulatory compliance, and risk governance at Global HQ' },
-    { role: 'group_cae', siteType: 'Administration', department: 'Management', description: 'Chief Audit Executive - Independent enterprise audit and zero-trust assurance at Global HQ' },
+    { role: 'group_cae', siteType: 'Administration', department: 'Management', description: 'Chief Audit Executive - Independent enterprise audit at Global HQ' },
     { role: 'country_managing_director', siteType: 'Administration', department: 'Management', description: 'Country Managing Director - National executive leadership at Country HQ' },
     { role: 'country_operations_director', siteType: 'Any', department: 'Operations', description: 'Country Operations Director - Retail and store network operational execution' },
     { role: 'country_finance_director', siteType: 'Administration', department: 'Finance', description: 'Country Finance Director - National fiscal governance and tax' },

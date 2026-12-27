@@ -213,7 +213,7 @@ export const usePOSCheckoutActions = ({
             return;
         }
         if (!activeShift) {
-            addNotification('alert', 'Zero-Trust Security: Cannot process sales without an active, verified shift. Please start your shift first.');
+            addNotification('alert', t('pos.shiftRequiredForSale'));
             setIsPaymentModalOpen(false);
             return;
         }

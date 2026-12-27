@@ -60,7 +60,7 @@ export const PettyCashVoucherModal: React.FC<PettyCashVoucherModalProps> = ({
                     </div>
                     <div>
                         <h4 className="text-xs font-semibold text-[var(--theme-text-primary)]">
-                            Zero-Trust Cash Custody Rule
+                            Cash handling
                         </h4>
                         <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5 leading-relaxed">
                             Disbursements require verified vendor recipient name and immediate physical receipt retention.

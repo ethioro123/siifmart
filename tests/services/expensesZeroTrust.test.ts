@@ -25,7 +25,7 @@ describe('Zero-Trust Hardened Expenses Service', () => {
 
     it('rejects hard deletion and enforces zero-trust soft-voiding', async () => {
         await expect(expensesService.delete('EXP-001')).rejects.toThrow(
-            'Zero-Trust Policy Violation: Hard deletion of financial records is prohibited.'
+            'Void the expense and choose a reason.'
         );
     });
 

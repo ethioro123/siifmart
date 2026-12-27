@@ -405,7 +405,7 @@ export const AccountsPayableTab: React.FC = () => {
                         Loaded <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{filteredInvoices.length}</span> invoices in ledger
                     </span>
                     <span className="text-[11px]">
-                        Zero-Trust Procurement Alignment (PO ↔ Receiving Manifest ↔ Invoiced Bill)
+                        Match purchase orders, receipts, and invoices
                     </span>
                 </div>
             </div>

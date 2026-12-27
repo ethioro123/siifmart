@@ -240,7 +240,7 @@ const DiscountCodesSettings: React.FC = () => {
           <AlertTriangle className="w-4 h-4" />
         </div>
         <div className="text-xs text-[var(--theme-text-secondary)] leading-relaxed">
-          <strong className="font-semibold text-[var(--theme-text-primary)]">Zero-Trust Guard:</strong> Create authorized codes here for marketing campaigns.
+          <strong className="font-semibold text-[var(--theme-text-primary)]">Promotion codes:</strong> Create codes for approved marketing campaigns.
           Cashiers must enter a valid code at the checkout screen to apply promotional discounts.
           Free-form ad-hoc discounts are strictly blocked to eliminate unauthorized register price reductions.
         </div>

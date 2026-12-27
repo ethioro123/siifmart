@@ -103,7 +103,7 @@ export default function Finance() {
                      Financial Command Center
                   </h1>
                   <div className="flex items-center gap-2 mt-1">
-                     <p className="text-[13px] text-[var(--theme-text-secondary)]">Enterprise Resource Planning (ERP) & Zero-Trust Accounting.</p>
+                     <p className="text-[13px] text-[var(--theme-text-secondary)]">Manage expenses, accounting, and payroll.</p>
                      <span className="text-[var(--theme-border)] text-xs">|</span>
                      <span className="text-xs font-mono text-[var(--theme-text-secondary)] tabular-nums">{state.getDateRangeLabels()}</span>
                   </div>

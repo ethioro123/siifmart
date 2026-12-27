@@ -39,7 +39,7 @@ export const FiscalCloseModal: React.FC<FiscalCloseModalProps> = ({
                     </div>
                     <div>
                         <h4 className="text-xs font-semibold text-[var(--theme-text-primary)]">
-                            Zero-Trust Immutability Notice
+                            Period close
                         </h4>
                         <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5 leading-relaxed">
                             Once locked, all ledger transactions within {activePeriod} are sealed. No backdated adjustments or journal mutations can be posted.

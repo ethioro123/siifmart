@@ -326,7 +326,7 @@ export const GeneralLedgerTab: React.FC = () => {
                         </span> {selectedView === 'trial_balance' ? 'ledger rows' : 'accounts'} in period {activePeriod}
                     </span>
                     <span className="text-[11px]">
-                        Zero-Trust Ledger Equilibrium Telemetry
+                        Ledger balances
                     </span>
                 </div>
             </div>

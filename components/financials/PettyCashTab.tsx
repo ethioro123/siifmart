@@ -233,7 +233,7 @@ export const PettyCashTab: React.FC = () => {
                             </h3>
                             <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] text-xs font-medium">
                                 <ShieldCheck size={12} />
-                                <span>Zero-Trust Vault Audit</span>
+                                <span>Vault audit</span>
                             </div>
                         </div>
 
@@ -363,7 +363,7 @@ export const PettyCashTab: React.FC = () => {
                         Loaded <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{filteredVouchers.length}</span> petty cash vouchers
                     </span>
                     <span className="text-[11px]">
-                        Zero-Trust Physical Vault Imprest Audit Trail
+                        Petty cash audit history
                     </span>
                 </div>
             </div>

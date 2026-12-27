@@ -120,7 +120,7 @@ export const ExpensesTab: React.FC = () => {
                             </h3>
                             <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)] text-xs font-medium">
                                 <ShieldCheck size={12} />
-                                <span>Zero-Trust 4-Eyes</span>
+                                <span>Independent approval</span>
                             </div>
                         </div>
 

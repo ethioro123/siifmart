@@ -125,7 +125,7 @@ export function getRoleDescription(role: UserRole): string {
         group_cto: 'Group Chief Technology Officer - Global enterprise engineering, technology architecture, and infrastructure innovation',
         group_cio: 'Group Chief Information Officer - Enterprise software applications, IT systems, data intelligence, and information security',
         group_clco: 'Group Chief Legal & Compliance Officer - Global statutory compliance, regulatory affairs, trade frameworks, and risk governance',
-        group_cae: 'Chief Audit Executive - Independent internal audit, anti-fraud assurance, forensic review, and zero-trust controls',
+        group_cae: 'Chief Audit Executive - Independent internal audit, anti-fraud assurance, and forensic review',
         country_managing_director: 'Country Managing Director - National executive leadership and country operations governance',
         country_operations_director: 'Country Operations Director - Retail store network execution, store operations, and service standards',
         country_finance_director: 'Country Finance Director - National fiscal governance, statutory tax reporting, and treasury reconciliation',

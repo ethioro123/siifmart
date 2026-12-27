@@ -192,7 +192,7 @@ export default function HRSettings() {
                         <ShieldAlert size={14} />
                     </div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-primary)]">
-                        Zero-Trust Account Governance & Access Audit
+                        Account access review
                     </h3>
                 </div>
 
@@ -215,7 +215,7 @@ export default function HRSettings() {
                     <div className="p-4 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-xl flex items-center gap-3">
                         <ShieldCheck className="text-[var(--theme-status-warning-text)] shrink-0" size={20} />
                         <p className="text-xs text-[var(--theme-status-warning-text)] leading-relaxed font-medium">
-                            <strong className="font-semibold text-[var(--theme-status-warning-text)]">Rule 18 Enforced:</strong> Under Zero-Trust policy, HR personnel can audit dormant credentials and propose account deactivations for secondary executive sign-off.
+                            <strong className="font-semibold text-[var(--theme-status-warning-text)]">Account review:</strong> HR can review inactive accounts and request deactivation. An authorized executive must approve the request.
                         </p>
                     </div>
                 </div>

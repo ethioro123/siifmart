@@ -137,7 +137,7 @@ export const Step3WeighSeal: React.FC<Step3WeighSealProps> = ({
                                     {t('warehouse.packing.securityTamperTape') || 'Security Tamper Seal'}
                                 </h3>
                                 <span className="text-[11px] text-[var(--theme-text-secondary)]">
-                                    {t('warehouse.packing.affixTamperSeal') || 'Affix anti-theft void seal tape and record serial number'}
+                                    {t('warehouse.packing.affixTamperSeal')}
                                 </span>
                             </div>
                         </div>

@@ -164,7 +164,7 @@ describe('Zero-Trust Procurement & 4-Eyes Governance Suite', () => {
           taxId: 'TIN-00998811',
           countryCode: 'ET'
         })
-      ).rejects.toThrow(/Zero-Trust Vendor Guard: Tax ID \/ TIN "TIN-00998811" is already registered/);
+      ).rejects.toThrow(/Tax ID "TIN-00998811" is already registered/);
     });
   });
 

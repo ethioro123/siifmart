@@ -74,15 +74,15 @@ export const pickAmendmentService = {
         const userRole = (currentUser?.role || '').trim().toLowerCase();
         const isAuthorized = AUTHORIZED_SUPERVISORY_ROLES.some(r => r.toLowerCase() === userRole);
         if (!isAuthorized) {
-            throw new Error('Zero-Trust Security Violation: Only verified supervisors or managers can amend pick quantities.');
+            throw new Error('Only authorized supervisors or managers can amend pick quantities.');
         }
 
         // 2. Reason code and notes validation
         if (!reasonCode) {
-            throw new Error('Zero-Trust Validation Violation: A structured reason code is required for pick amendments.');
+            throw new Error('Choose a reason for the pick amendment.');
         }
         if (!reasonNotes || reasonNotes.trim().length < 4) {
-            throw new Error('Zero-Trust Validation Violation: An explanatory note (min 4 characters) is required for supervisory overrides.');
+            throw new Error('Enter a note of at least four characters explaining the amendment.');
         }
 
         const timestamp = new Date().toISOString();

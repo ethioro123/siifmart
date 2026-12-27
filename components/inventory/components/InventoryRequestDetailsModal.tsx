@@ -81,7 +81,7 @@ export const InventoryRequestDetailsModal: React.FC<InventoryRequestDetailsModal
                         <div>
                             <p className="font-bold">
                                 {requiresFinanceCoApproval(requestForDetails)
-                                    ? 'Zero-Trust Price Governance — Finance Co-Approval Mandatory'
+                                    ? 'Finance co-approval required'
                                     : 'Merchandising Price Governance'}
                             </p>
                             <p className="text-xs opacity-90 mt-0.5">

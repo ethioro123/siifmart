@@ -54,7 +54,7 @@ export default function AdjustSalaryModal({
     const forbiddenReason = (isTargetCEO && !isExecutive)
         ? 'Access Denied: Subordinate roles (including Country MD) cannot adjust or propose compensation for the Global CEO.'
         : isSelf
-        ? 'Zero-Trust Anti-Fraud Violation: You cannot adjust or propose an adjustment for your own salary.'
+        ? 'You cannot adjust or propose an adjustment for your own salary.'
         : isSubordinateOrPeer
         ? `Hierarchy Violation: Subordinate/peer role "${user?.role}" (Level ${actorLevel}) cannot adjust compensation for "${employee.role}" (Level ${targetLevel}).`
         : null;
