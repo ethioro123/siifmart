@@ -1,19 +1,21 @@
+import { useRef, useState } from 'react';
+import { logger } from '../../../../utils/logger';
 import { canProcessReceivingOrder } from '../../../../utils/purchaseOrderReceiving';
-import { PurchaseOrder, Product } from '../../../../types';
+import type { PurchaseOrder, Product, PurchaseOrderItem, User, WMSJob } from '../../../../types';
 import { convertToSellableUnits } from '../../useReceiving';
 import { generateBatchNumber } from '../../../../utils/batchNumber';
 
 interface UseReceiveScanDeps {
-    user: any;
+    user?: User | null;
     siteId?: string;
     blind?: boolean;
-    employees: any[];
-    jobs: any[];
+    jobs: WMSJob[];
     orders: PurchaseOrder[];
     products: Product[];
     allProducts: Product[];
-    unresolvedScans: any[];
-    setUnresolvedScans: React.Dispatch<React.SetStateAction<any[]>>;
+    fetchManifest: (po: PurchaseOrder) => Promise<PurchaseOrder>;
+    onUnknown: (barcode: string) => void;
+    t: (key: string, params?: Record<string, string | number>) => string;
     setSplitReceivingItem: (val: any) => void;
     setSplitReceivingPO: (val: any) => void;
     setSplitVariants: React.Dispatch<React.SetStateAction<any[]>>;
@@ -21,9 +23,9 @@ interface UseReceiveScanDeps {
     addNotification: (type: 'success' | 'alert' | 'info' | 'error', message: string) => void;
     setReceiveSearch: (val: string) => void;
     isSplitReceiving: boolean;
-    splitReceivingItem: any | null;
+    splitReceivingItem: PurchaseOrderItem | null;
     splitVariants: any[];
-    splitReceivingPO: any | null;
+    splitReceivingPO: PurchaseOrder | null;
 }
 
 export const useReceiveScan = (deps: UseReceiveScanDeps) => {
@@ -33,8 +35,7 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
         orders,
         products,
         allProducts,
-        unresolvedScans,
-        setUnresolvedScans,
+        fetchManifest, onUnknown, t,
         setSplitReceivingItem,
         setSplitReceivingPO,
         setSplitVariants,
@@ -47,60 +48,81 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
         splitReceivingPO
     } = deps;
 
-    const handleGlobalScan = async (val: string) => {
-        if (!val || val.trim() === '') return;
+    const [selectedPO, setSelectedPO] = useState<PurchaseOrder | null>(null);
+    const [choice, setChoice] = useState<{ orders: PurchaseOrder[]; barcode: string } | null>(null);
+    const [finding, setFinding] = useState(false);
+    const request = useRef(false);
+    const eligible = (po: PurchaseOrder) => Boolean(siteId) && canProcessReceivingOrder(po, jobs, user, siteId);
+    const availableOrders = orders.filter(eligible);
+    const activePO = selectedPO && availableOrders.find(po => po.id === selectedPO.id);
+    const openManifest = async (po: PurchaseOrder, onLoaded: (detail: PurchaseOrder) => void) => {
+        if (request.current || !eligible(po)) return;
+        request.current = true;
+        setFinding(true);
+        try {
+            const detail = await fetchManifest(po);
+            if (!eligible(detail)) {
+                setChoice(null);
+                addNotification('alert', t('warehouse.receivingOrderUnavailable'));
+                return;
+            }
+            setSelectedPO(detail);
+            setChoice(null);
+            setReceiveSearch('');
+            onLoaded(detail);
+        } catch (error) {
+            logger.error('ReceiveScan', 'Could not open receiving manifest', error);
+            addNotification('error', t('warehouse.receivingManifestRetry'));
+        } finally {
+            request.current = false;
+            setFinding(false);
+        }
+    };
+    const normSku = (value: string) => value.trim().toUpperCase();
+    const getBarcodesArray = (barcodes: unknown): string[] => {
+        if (Array.isArray(barcodes)) return barcodes.filter((value): value is string => typeof value === 'string');
+        if (typeof barcodes !== 'string') return [];
+        const value = barcodes.trim();
+        if (value.startsWith('[') && value.endsWith(']')) {
+            try { return getBarcodesArray(JSON.parse(value)); } catch { /* Handle older serialized lists below. */ }
+        }
+        if (/^\{.*\}$|^\[.*\]$/.test(value)) {
+            return value.slice(1, -1).split(',').map(alias => alias.trim().replace(/^"|"$/g, ''));
+        }
+        return value ? [value] : [];
+    };
+    const productMatches = (product: Product, barcode: string) => siteId && (product.siteId || product.site_id) === siteId &&
+        [product.sku, product.barcode, ...getBarcodesArray(product.barcodes)].some(code => code && normSku(code) === barcode);
+    const matchingLines = (po: PurchaseOrder, barcode: string) => {
+        const ids = new Set([...products, ...allProducts].filter(product => productMatches(product, barcode)).map(product => product.id));
+        return po.lineItems?.filter(line => !line.receiptComplete &&
+            ((line.productId && ids.has(line.productId)) || (line.sku && normSku(line.sku) === barcode))) || [];
+    };
+    const openLine = (po: PurchaseOrder, barcode: string) => {
+        const lines = matchingLines(po, normSku(barcode));
+        if (lines.length !== 1) {
+            addNotification('info', t(lines.length === 0 ? 'warehouse.receivingScanNoLine' : 'warehouse.receivingScanChooseLine'));
+            return;
+        }
+        const [line] = lines;
+        const product = [...products, ...allProducts].find(p => p.id === line.productId && (p.siteId || p.site_id) === siteId);
+        const sku = line.sku || product?.sku;
+        setSplitReceivingItem(line);
+        setSplitReceivingPO(po);
+        setSplitVariants([{
+            id: `variant-${Date.now()}`, sku, skuType: 'existing', quantity: blind ? 0 : 1,
+            productId: line.productId, productName: line.productName, barcode,
+            batchNumber: generateBatchNumber({ sku, sequence: 1 })
+        }]);
+        setIsSplitReceiving(true);
+    };
+    const handleGlobalScan = async (value: string) => {
+        const val = value.trim();
+        if (!val || request.current || choice) return;
         const normalizedVal = val.toUpperCase().trim();
 
-        const normSku = (s: string) => s.trim().toUpperCase();
-        const getBarcodesArray = (barcodes: any): string[] => {
-            if (!barcodes) return [];
-            if (Array.isArray(barcodes)) return barcodes.filter(b => typeof b === 'string');
-            if (typeof barcodes === 'string') {
-                let clean = barcodes.trim();
-                if (clean.startsWith('{') && clean.endsWith('}')) {
-                    return clean.substring(1, clean.length - 1).split(',').map(s => s.trim().replace(/^"|"$/g, ''));
-                }
-                if (clean.startsWith('[') && clean.endsWith(']')) {
-                    try {
-                        return JSON.parse(clean);
-                    } catch (e) {
-                        return clean.substring(1, clean.length - 1).split(',').map(s => s.trim().replace(/^"|"$/g, ''));
-                    }
-                }
-                return [clean];
-            }
-            return [];
-        };
-
-        const findScannedProduct = (scannedVal: string) => {
-            const normalized = scannedVal.toUpperCase().trim();
-            const normalizedInput = normSku(normalized);
-
-            const matchProduct = (p: Product) => {
-                if (!siteId || (p.siteId || p.site_id) !== siteId) return false;
-                const matchSku = p.sku?.toUpperCase().trim() === normalized;
-                const matchBarcode = p.barcode?.toUpperCase().trim() === normalized;
-                
-                const aliasList = getBarcodesArray(p.barcodes);
-                const hasAliasMatch = aliasList.some(b => {
-                    const cleanB = b.toUpperCase().trim();
-                    return normalized === cleanB || normalizedInput === normSku(cleanB);
-                });
-
-                return matchSku || matchBarcode || hasAliasMatch ||
-                    normalizedInput === normSku(p.sku || '') ||
-                    normalizedInput === normSku(p.barcode || '');
-            };
-
-            let prod = products.find(matchProduct);
-            if (!prod) {
-                prod = allProducts.find(matchProduct);
-            }
-            return prod;
-        };
-
-        if (isSplitReceiving && splitReceivingItem && splitVariants.length > 0) {
-            const scannedProduct = findScannedProduct(val);
+        if (isSplitReceiving && splitReceivingItem && splitReceivingPO && splitVariants.length > 0) {
+            const scannedProduct = [...products, ...allProducts].find(product => productMatches(product, normalizedVal));
 
             const splitItemSku = splitReceivingItem.sku?.trim().toUpperCase();
             const isSameProduct = Boolean(scannedProduct && scannedProduct.id === splitReceivingItem.productId) ||
@@ -108,7 +130,7 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
                 splitVariants.some(v => {
                     const vSku = v.sku?.trim().toUpperCase();
                     const vBarcode = v.barcode?.trim().toUpperCase();
-                    const aliases = (v.barcodes || []).map((b: string) => b.trim().toUpperCase());
+                    const aliases = getBarcodesArray(v.barcodes).map(normSku);
                     return vSku === normalizedVal || vBarcode === normalizedVal || aliases.includes(normalizedVal) ||
                         normSku(val) === normSku(vSku || '') ||
                         normSku(val) === normSku(vBarcode || '') ||
@@ -117,10 +139,10 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
 
             if (isSameProduct) {
                 // Compute previously received quantity
-                const poJobs = jobs.filter(j => j.orderRef === splitReceivingPO.id && j.type === 'PUTAWAY');
+                const poJobs = jobs.filter(j => j.orderRef && [splitReceivingPO.id, splitReceivingPO.poNumber, splitReceivingPO.po_number].includes(j.orderRef) && j.type === 'PUTAWAY');
                 let prevCount = 0;
                 poJobs.forEach(job => {
-                    job.lineItems.forEach((item: any) => {
+                    job.lineItems.forEach((item) => {
                         if (item.productId === splitReceivingItem.productId || item.sku === splitReceivingItem.sku) {
                             prevCount += (item.expectedQty || 0);
                         }
@@ -134,7 +156,7 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
                     const targetIdx = splitVariants.findIndex(v => {
                         const vSku = v.sku?.trim().toUpperCase();
                         const vBarcode = v.barcode?.trim().toUpperCase();
-                        const aliases = (v.barcodes || []).map((b: string) => b.trim().toUpperCase());
+                        const aliases = getBarcodesArray(v.barcodes).map(normSku);
                         return vSku === normalizedVal || vBarcode === normalizedVal || aliases.includes(normalizedVal) ||
                             normSku(val) === normSku(vSku || '') ||
                             normSku(val) === normSku(vBarcode || '') ||
@@ -144,79 +166,60 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
                     setSplitVariants(prev => prev.map((v, idx) =>
                         idx === idxToUpdate ? { ...v, quantity: v.quantity + 1, barcode: v.barcode || val } : v
                     ));
-                    addNotification('success', `Incremented ${splitReceivingItem.productName} to ${totalCurrentlyAllocated + 1} units`);
+                    addNotification('success', t('warehouse.receivingScanCounted', { product: splitReceivingItem.productName, count: totalCurrentlyAllocated + 1 }));
                 } else {
-                    addNotification('alert', blind ? 'Physical count could not be recorded.' : `Cannot exceed remaining PO quantity (${maxAllowed})`);
+                    addNotification('alert', t('warehouse.receivingScanLimit', { count: maxAllowed }));
                 }
                 setReceiveSearch('');
                 return;
             } else {
-                addNotification('alert', `Warning: Scanned ${scannedProduct?.name || val} but currently receiving ${splitReceivingItem.productName}.`);
+                addNotification('alert', t('warehouse.receivingScanWrongItem', { product: splitReceivingItem.productName }));
                 setReceiveSearch('');
                 return;
             }
         }
 
-        const product = findScannedProduct(val);
-
-        if (product) {
-            const relevantPO = orders.find(po => canProcessReceivingOrder(po, jobs, user, siteId)
-                && po.lineItems?.some(line => line.productId === product.id));
-
-            if (relevantPO) {
-                const lineItem = relevantPO.lineItems?.find((li: any) => li.productId === product!.id);
-                if (lineItem) {
-                    setSplitReceivingItem(lineItem);
-                    setSplitReceivingPO(relevantPO);
-                    const newBatch = generateBatchNumber({
-                        sku: product.sku,
-                        sequence: 1
-                    });
-
-                    setSplitVariants([{
-                        id: `variant-${Date.now()}`,
-                        sku: product.sku,
-                        skuType: 'existing',
-                        quantity: blind ? 0 : 1,
-                        productId: product.id,
-                        productName: product.name,
-                        barcode: val,
-                        batchNumber: newBatch
-                    }]);
-                    setIsSplitReceiving(true);
-                    addNotification('success', `Opening receive for ${product.name}`);
-                    setReceiveSearch('');
-                    return;
-                }
-            } else {
-                addNotification('alert', `${product.name} not expected on any active PO`);
-                setReceiveSearch('');
-                return;
-            }
+        const byReference = availableOrders.filter(po =>
+            [po.id, po.poNumber, po.po_number].some(ref => ref && normSku(ref) === normalizedVal));
+        if (byReference.length === 1) {
+            await openManifest(byReference[0], () => undefined);
+            return;
+        }
+        if (byReference.length > 1) {
+            setChoice({ orders: byReference, barcode: '' });
+            return;
         }
 
-        const alreadyUnresolved = unresolvedScans.some(s => s.barcode === val);
-        if (!alreadyUnresolved) {
-            const scannedBarcode = val.toUpperCase();
-            const suggestions: string[] = [];
-            const skuMatch = products.find(p => p.sku && (scannedBarcode.includes(p.sku.toUpperCase()) || p.sku.toUpperCase().includes(scannedBarcode)));
-            if (skuMatch) suggestions.push(`Similar to SKU: ${skuMatch.sku} (${skuMatch.name})`);
-            if (/^\d{13}$/.test(scannedBarcode)) suggestions.push(`EAN-13 barcode detected`);
-            else if (/^\d{12}$/.test(scannedBarcode)) suggestions.push(`UPC-A barcode detected`);
-            else if (/^\d{8}$/.test(scannedBarcode)) suggestions.push(`EAN-8 barcode detected`);
-            else if (/^[A-Z0-9]{6,20}$/i.test(scannedBarcode)) suggestions.push(`CODE128 format detected`);
-
-            const activeReceivePOs = orders.filter(po => po.siteId === siteId && ['Approved','Ordered','Partially Received'].includes(po.status));
-            if (activeReceivePOs.length > 0) {
-                const poLineMatch = activeReceivePOs.flatMap(po => po.lineItems || []).find(li => scannedBarcode.toLowerCase().includes(li.productName.toLowerCase().substring(0, 4)) || li.sku?.toLowerCase() === scannedBarcode.toLowerCase());
-                if (poLineMatch) suggestions.push(`Might be: ${poLineMatch.productName}`);
+        const knownProduct = [...products, ...allProducts].some(product => productMatches(product, normalizedVal));
+        const matches = availableOrders.filter(po => matchingLines(po, normalizedVal).length > 0);
+        if (activePO && selectedPO && (knownProduct || matches.length > 0 || matchingLines(selectedPO, normalizedVal).length > 0)) {
+            await openManifest(activePO, detail => openLine(detail, val));
+            return;
+        }
+        if (knownProduct || matches.length > 0) {
+            const candidates = availableOrders.filter(po => !po.lineItems?.length || matches.includes(po));
+            if (candidates.length === 1 && matches.includes(candidates[0])) {
+                await openManifest(candidates[0], detail => openLine(detail, val));
+                return;
             }
-
-            setUnresolvedScans(prev => [...prev, { barcode: val, scannedAt: new Date(), qty: 1, suggestions }]);
-            addNotification('alert', `Unknown barcode - click to resolve`);
+            if (candidates.length) {
+                setChoice({ orders: candidates, barcode: val });
+                return;
+            }
+            addNotification('info', t('warehouse.receivingScanNoLine'));
+        } else if (!availableOrders.some(po => po.supplierName?.toUpperCase().includes(normalizedVal))) {
+            onUnknown(val);
+        } else {
+            return; // Keep a supplier search visible in the receiving queue.
         }
         setReceiveSearch('');
     };
 
-    return { handleGlobalScan };
+    return {
+        handleGlobalScan, activePO, clearPO: () => setSelectedPO(null), finding, choice,
+        dismissChoice: () => setChoice(null),
+        chooseOrder: (po: PurchaseOrder) => openManifest(po, detail => {
+            if (choice?.barcode) openLine(detail, choice.barcode);
+        })
+    };
 };
