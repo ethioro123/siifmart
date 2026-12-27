@@ -49,7 +49,7 @@ export const useJobExecution = ({
             const indexedItems = jobLineItems.map((item: any, idx: number) => ({ ...item, originalIndex: idx }));
 
             // Sort items by bay location (Pick Path Optimization)
-            const sortedItems = [...indexedItems].sort((a: any, b: any) => {
+            const sortedItems = job.type === 'PUTAWAY' ? jobLineItems : [...indexedItems].sort((a: any, b: any) => {
                 const prodA = filteredProducts.find(p => p.id === a.productId);
                 const prodB = filteredProducts.find(p => p.id === b.productId);
                 return (prodA?.location || '').localeCompare(prodB?.location || '');

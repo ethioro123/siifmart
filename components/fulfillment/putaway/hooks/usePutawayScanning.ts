@@ -1,3 +1,4 @@
+import { matchesPutawayBarcode } from '../../../../utils/putawayBarcode';
 import { useLanguage } from '../../../../contexts/LanguageContext';
 import { PutawayBinLotConflictError } from '../../../../utils/putawayErrors';
 import { logger } from '../../../../utils/logger';
@@ -52,11 +53,11 @@ export const usePutawayScanning = (deps: UsePutawayScanningDeps) => {
         const normalized = normalizeLocation(loc);
 
         if (!normalized) {
-            addNotification('error', `Invalid storage format. Expected: A-02-03 (Zones A-Z, Aisles 1-99, Bays 1-99)`);
+            addNotification('error', t('warehouse.putaway.invalidBin'));
             throw new Error('Invalid location format');
         }
 
-        addNotification('info', `Location ${normalized} scanned`);
+        addNotification('info', t('warehouse.putaway.binScanned', { location: normalized }));
     };
 
     const handleScanItem = async (barcode: string, quantityToPutaway?: number) => {
@@ -68,60 +69,25 @@ export const usePutawayScanning = (deps: UsePutawayScanningDeps) => {
 
         // [NEW] Enforce location scan first
         if (!scannedLocation) {
-            addNotification('alert', 'Please scan a location first!');
+            addNotification('alert', t('warehouse.putaway.scanLocation'));
             throw new Error('Location not scanned');
         }
 
         const normalized = barcode.toUpperCase().trim();
         const product = currentProduct;
 
-        // Normalize SKU for matching: strip hyphens, slashes, and whitespace
-        const normSku = (s: string) => s.trim().toUpperCase();
-        const normalizedInput = normSku(normalized);
-
-        const getBarcodesArray = (barcodes: any): string[] => {
-            if (!barcodes) return [];
-            if (Array.isArray(barcodes)) return barcodes.filter(b => typeof b === 'string');
-            if (typeof barcodes === 'string') {
-                let clean = barcodes.trim();
-                if (clean.startsWith('{') && clean.endsWith('}')) {
-                    return clean.substring(1, clean.length - 1).split(',').map(s => s.trim().replace(/^"|"$/g, ''));
-                }
-                if (clean.startsWith('[') && clean.endsWith(']')) {
-                    try {
-                        return JSON.parse(clean);
-                    } catch (e) {
-                        return clean.substring(1, clean.length - 1).split(',').map(s => s.trim().replace(/^"|"$/g, ''));
-                    }
-                }
-                return [clean];
-            }
-            return [];
-        };
-
-        const aliasList = getBarcodesArray(product?.barcodes);
-        const hasAliasMatch = aliasList.some(b => {
-            const cleanB = b.toUpperCase().trim();
-            return normalized === cleanB || normalizedInput === normSku(cleanB);
-        });
-
-        const isValid =
-            normalized === currentItem.sku?.toUpperCase() ||
-            normalized === product?.barcode?.toUpperCase() ||
-            hasAliasMatch ||
-            normalizedInput === normSku(currentItem.sku || '') ||
-            normalizedInput === normSku(product?.barcode || '');
+        const isValid = matchesPutawayBarcode(normalized, currentItem, product);
 
         if (!isValid) {
-            addNotification('alert', 'Wrong item scanned!');
+            addNotification('alert', t('warehouse.putaway.wrongItem'));
             throw new Error('Wrong item');
         }
 
-        const exactIndex = selectedJob.lineItems.indexOf(currentItem);
-        const itemIndex = exactIndex >= 0 && !['Picked', 'Completed', 'Short'].includes(currentItem.status) ? exactIndex :
-            selectedJob.lineItems.findIndex(item => !['Picked', 'Completed', 'Short'].includes(item.status) &&
-                item.productId === currentItem.productId && item.sku === currentItem.sku);
-        if (itemIndex < 0) throw new Error('This item is no longer pending. Reopen the job before placing stock.');
+        // Putaway keeps the persisted line order. Equal SKUs may belong to different lots.
+        const itemIndex = selectedJob.lineItems.indexOf(currentItem);
+        if (itemIndex < 0 || ['Picked', 'Completed', 'Short', 'Discontinued'].includes(currentItem.status)) {
+            throw new Error(t('warehouse.putaway.lineUnavailable'));
+        }
         const requestedQty = quantityToPutaway ?? currentItem.expectedQty;
         if (!Number.isFinite(requestedQty) || requestedQty <= 0 || requestedQty > currentItem.expectedQty) {
             throw new Error('Enter a positive physical quantity no greater than this job item quantity.');
@@ -170,7 +136,7 @@ export const usePutawayScanning = (deps: UsePutawayScanningDeps) => {
             const itemStatus = qty < currentItem.expectedQty ? 'Short' : 'Picked';
             // The placement RPC already saved the job line with the stock movement.
 
-            addNotification('success', 'Item put away successfully');
+            addNotification('success', t('warehouse.putaway.placementSaved'));
 
             // 3. Update Local Job State
             const nextItems = [...selectedJob.lineItems];
@@ -191,11 +157,11 @@ export const usePutawayScanning = (deps: UsePutawayScanningDeps) => {
                     await completeJob(selectedJob.id, user?.id || 'Worker', false, nextItems, putawayTimestamp);
                 } catch (error) {
                     logger.error('PutawayTab', 'Stock placed but job completion was not confirmed', error);
-                    addNotification('alert', 'Stock placement was saved. Job completion was not confirmed; reopen the job to finish without placing stock again.');
+                    addNotification('alert', t('warehouse.putaway.completionUnconfirmed'));
                     setIsScannerOpen(false);
                     return;
                 }
-                addNotification('success', 'All items put away — Job completed!');
+                addNotification('success', t('warehouse.jobCompletedSuccess', { id: selectedJob.jobNumber || selectedJob.id }));
                 setIsScannerOpen(false);
                 setSelectedJob(null);
             } else {
@@ -206,7 +172,7 @@ export const usePutawayScanning = (deps: UsePutawayScanningDeps) => {
             logger.error('PutawayTab', '❌ [PUTAWAY] Error:', e);
             const message = e instanceof PutawayBinLotConflictError ? t('warehouse.putaway.binLotConflict') : t('warehouse.putaway.placementFailed');
             addNotification('alert', message);
-            if (e instanceof PutawayBinLotConflictError) throw new Error(message);
+            if (e instanceof PutawayBinLotConflictError) throw new PutawayBinLotConflictError(message);
             throw e;
         } finally {
             if (isSubmittingRef.current !== undefined) {
