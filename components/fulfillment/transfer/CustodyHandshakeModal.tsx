@@ -1,10 +1,9 @@
 import React from 'react';
-import { createPortal } from 'react-dom';
-import { ShieldCheck, AlertTriangle, CheckCircle, Truck, UserCheck, X } from 'lucide-react';
+import { TransferWorkspace } from './TransferWorkspace';
+import { ShieldCheck, AlertTriangle, CheckCircle, Truck, UserCheck } from 'lucide-react';
 import { WMSJob, ReceivingItem, Product, User } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 import { LiveCustodyCapture } from '../custody/LiveCustodyCapture';
 import { useCustodyEvidence } from '../../../hooks/useCustodyEvidence';
 
@@ -38,7 +37,6 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
     verifiedDiscrepancyCount
 }) => {
     const { t } = useLanguage();
-    const dialogRef = useFulfillmentDialogFocus(isOpen, onClose, !isSubmitting);
     const isBlindReceiving = true;
     const custody = useCustodyEvidence('store_transfer', activeTransferJob.id);
     const [evidenceId, setEvidenceId] = React.useState('');
@@ -88,37 +86,11 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
         }
     };
 
-    const modalContent = (
-        <div className="workspace-modal fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)]">
-            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.receiptAccountability')} className="ui-dialog max-w-xl w-full overflow-hidden flex flex-col max-h-[90dvh]">
-
-                {/* Header */}
-                <div className="px-6 py-4 border-b border-[var(--theme-border)] flex items-center justify-between bg-[var(--theme-bg-subtle)]">
-                    <div className="flex items-center gap-3 min-w-0">
-                        <div className={`p-2.5 rounded-xl ${hasDiscrepancy ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]' : 'bg-primary/10 text-primary'}`}>
-                            {hasDiscrepancy ? <AlertTriangle size={22} /> : <ShieldCheck size={22} />}
-                        </div>
-                        <div>
-                            <h3 className="text-base font-bold text-[var(--theme-text-primary)] tracking-tight">
-                                {t('warehouse.receiptAccountability')}
-                            </h3>
-                            <p className="text-sm text-[var(--theme-text-secondary)]">
-                                {t('warehouse.blindCountRecordedToReceiver')}
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                        className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
-                        aria-label={t('warehouse.dismiss')}
-                    >
-                        <X size={18} />
-                    </button>
-                </div>
-
+    return (
+        <TransferWorkspace title={t('warehouse.receiptAccountability')} closeLabel={t('warehouse.dismiss')}
+            description={t('warehouse.blindCountRecordedToReceiver')} onClose={onClose} busy={isSubmitting} size="receipt">
                 {/* Body Content */}
-                <div className="p-4 sm:p-6 overflow-y-auto space-y-4 custom-scrollbar text-sm">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-4 p-4 sm:p-6 text-sm">
 
                     {/* Legal Custody Notice */}
                     <div className="p-3.5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] leading-relaxed font-normal">
@@ -263,9 +235,6 @@ export const CustodyHandshakeModal: React.FC<CustodyHandshakeModalProps> = ({
                         {isSubmitting ? t('warehouse.custodyRecordingReceipt') : hasDiscrepancy ? t('warehouse.acceptVarianceAndTakeCustody') : t('warehouse.confirmReceiptAndTakeCustody')}
                     </button>
                 </div>
-            </div>
-        </div>
+        </TransferWorkspace>
     );
-
-    return createPortal(modalContent, document.body);
 };

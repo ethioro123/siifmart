@@ -32,14 +32,14 @@ export const TransferLineItemRow: React.FC<TransferLineItemRowProps> = ({
         ? (item.requestedMeasureQty !== undefined ? item.requestedMeasureQty : (itemQty * sizeNum))
         : itemQty;
     const showsPhysicalMeasure = item.requestedMeasureQty !== undefined || (isWeightVol && !product?.size && !item.size);
-    const showReceived = item.receivedQty !== undefined &&
+    const showReceived = !isBlindExpected && item.receivedQty !== undefined &&
         ['Received', 'Delivered', 'Completed'].some(s => s === selectedJob.transferStatus || s === selectedJob.status);
     const hasDiscrepancy = showReceived && (item.receivedQty !== expectedMeasure || item.condition === 'Damaged');
     const isDone = showReceived && !hasDiscrepancy;
 
     return (
         <div
-            className={`bg-[var(--theme-bg-card)] border ${isDone ? 'border-[var(--theme-status-success-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm`}
+            className={`bg-[var(--theme-bg-card)] border ${isDone ? 'border-[var(--theme-status-success-border)]' : 'border-[var(--theme-border)]'} rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3`}
         >
             <div className="flex items-center gap-3 min-w-0">
                 <div className="relative w-10 h-10 rounded-lg bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] flex items-center justify-center overflow-hidden shrink-0">
@@ -69,14 +69,14 @@ export const TransferLineItemRow: React.FC<TransferLineItemRowProps> = ({
                 </div>
             </div>
 
-            <div className="flex items-center gap-4 sm:gap-6 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-5">
                 <div className="text-right">
                     <span className="text-[11px] text-[var(--theme-text-secondary)] font-medium uppercase tracking-wider block">
-                        {t('warehouse.expected')}{isBlindExpected && !showReceived ? ' (Blind)' : ''}
+                        {t('warehouse.expected')}
                     </span>
                     {isBlindExpected && !showReceived ? (
-                        <span className="text-xs font-mono font-bold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] tracking-widest">
-                            *** Blind
+                        <span className="text-xs text-[var(--theme-text-secondary)]">
+                            {t('warehouse.transferExpectedHidden')}
                         </span>
                     ) : (
                         <TransferQtyDisplay qty={showsPhysicalMeasure ? expectedMeasure : itemQty} size={product?.size || item.size} unit={itemUnit} measureQty={showsPhysicalMeasure} t={t} />

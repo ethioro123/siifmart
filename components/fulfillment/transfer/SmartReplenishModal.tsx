@@ -1,5 +1,6 @@
 import React from 'react';
-import { createPortal } from 'react-dom';
+import { TransferWorkspace } from './TransferWorkspace';
+import { useLanguage } from '../../../contexts/LanguageContext';
 import { Product, Site, User } from '../../../types';
 import { useData } from '../../../contexts/DataContext';
 
@@ -37,6 +38,7 @@ export const SmartReplenishModal: React.FC<SmartReplenishModalProps> = ({
     renderTabs
 }) => {
     const { settings } = useData();
+    const { t } = useLanguage();
 
     const state = useSmartReplenishState({
         isOpen,
@@ -78,21 +80,11 @@ export const SmartReplenishModal: React.FC<SmartReplenishModalProps> = ({
     const criticalCount = state.distHubLowStockItems.filter(item => (item.stock / (item.minStock || 1)) <= 0.3).length;
     const stagedCount = state.dbDraftJobs.length;
 
-    return createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[color-mix(in_srgb,var(--theme-overlay)_80%,transparent)] p-3 sm:p-4 md:p-6 lg:p-8 animate-in fade-in duration-200">
-            <div className="w-full h-full max-w-[1700px] max-h-[96dvh] md:max-h-[92dvh] flex flex-col">
-                <div className="flex-1 bg-[var(--theme-bg-card)] rounded-2xl md:rounded-3xl border border-[var(--theme-border)] shadow-2xl flex flex-col overflow-hidden relative">
-                    
-                    {/* Header bar */}
-                    <SmartReplenishHeader
-                        distHubSectorIntegrity={state.distHubSectorIntegrity}
-                        criticalCount={criticalCount}
-                        stagedCount={stagedCount}
-                        renderTabs={renderTabs}
-                        onClose={onClose}
-                    />
-
-                    <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative z-10">
+    return (
+        <TransferWorkspace title={t('warehouse.smartReplenish')} closeLabel={t('warehouse.dismiss')}
+            onClose={onClose} navigation={renderTabs()}>
+            <SmartReplenishHeader criticalCount={criticalCount} stagedCount={stagedCount} t={t} />
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:overflow-hidden">
                         {/* Left Panel: Store Needs List */}
                         <CriticalNeedsPanel
                             filteredItems={filteredItems}
@@ -137,10 +129,7 @@ export const SmartReplenishModal: React.FC<SmartReplenishModalProps> = ({
                             getZoneName={state.getZoneName}
                             distHubLowStockItems={state.distHubLowStockItems}
                         />
-                    </div>
-                </div>
             </div>
-        </div>,
-        document.body
+        </TransferWorkspace>
     );
 };

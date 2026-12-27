@@ -63,7 +63,7 @@ export const AllocationSidebar: React.FC<AllocationSidebarProps> = ({
     const destSiteObj = sites.find(s => s.id === distHubSelectedDestSite);
 
     return (
-        <div className="lg:w-[45%] xl:w-[42%] bg-[var(--theme-bg-subtle)] flex flex-col h-full overflow-hidden">
+        <div className="min-w-0 min-h-0 bg-[var(--theme-bg-subtle)] flex flex-col lg:overflow-hidden">
             {/* Top Section: Available Warehouse Sources */}
             <div className="flex-1 flex flex-col overflow-hidden border-b border-[var(--theme-border)]">
                 <div className="p-4 border-b border-[var(--theme-border)] flex items-center justify-between bg-[var(--theme-bg-card)] shrink-0">
@@ -204,7 +204,7 @@ export const AllocationSidebar: React.FC<AllocationSidebarProps> = ({
             </div>
 
             {/* Bottom Section: Staged Manifests & Authorization */}
-            <div className="h-[46%] flex flex-col bg-[var(--theme-bg-card)] overflow-hidden shrink-0">
+            <div className="lg:h-[46%] flex flex-col bg-[var(--theme-bg-card)] overflow-hidden shrink-0">
                 <div className="p-3.5 border-b border-[var(--theme-border)] flex items-center justify-between bg-[var(--theme-bg-subtle)] shrink-0">
                     <div className="flex items-center gap-2">
                         <div className="w-1.5 h-5 bg-[var(--theme-status-warning-bg)] rounded-full shadow-xs" />

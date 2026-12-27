@@ -167,7 +167,7 @@ export const TransferHistory: React.FC<TransferHistoryProps> = ({
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
                         {paginatedHistory.map((transfer: any) => {
                             const formattedId = formatJobId(transfer);
-                            const totalItems = Array.isArray(transfer.items) ? transfer.items.length : (transfer.lineItems?.length || 0);
+                            const totalItems = Array.isArray(transfer.items) ? transfer.items.length : (typeof transfer.items === 'number' ? transfer.items : transfer.lineItems?.length || 0);
 
                             let itemsArr = transfer.lineItems || [];
                             if (typeof itemsArr === 'string') { try { itemsArr = JSON.parse(itemsArr); } catch { itemsArr = []; } }

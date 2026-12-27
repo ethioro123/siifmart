@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { Truck, X, ArrowRight } from 'lucide-react';
+import { TransferWorkspace } from './TransferWorkspace';
+import { ArrowRight } from 'lucide-react';
 import { Product, Site, User } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useData } from '../../../contexts/DataContext';
@@ -269,42 +269,10 @@ export const TransferRequestModal: React.FC<TransferRequestModalProps> = ({
 
     if (!isOpen) return null;
 
-    return createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[color-mix(in_srgb,var(--theme-overlay)_80%,transparent)] p-3 sm:p-4 md:p-6 lg:p-8 animate-in fade-in duration-200">
-            <div className="w-full h-full max-w-[1700px] max-h-[96dvh] md:max-h-[92dvh] flex flex-col">
-                <div className="flex-1 bg-[var(--theme-bg-card)] rounded-2xl md:rounded-3xl border border-[var(--theme-border)] shadow-2xl flex flex-col overflow-hidden relative">
-                    <div className="p-3.5 sm:p-4 md:p-5 border-b border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[var(--theme-bg-subtle)] shrink-0">
-                        <div className="flex items-center justify-between gap-2">
-                            <div className="min-w-0 flex-1">
-                                <h2 className="text-base sm:text-lg md:text-xl font-bold text-[var(--theme-text-primary)] flex items-center gap-2 tracking-tight">
-                                    <Truck className="text-primary shrink-0" size={20} />
-                                    <span className="truncate">{t('warehouse.createTransferRequest')}</span>
-                                </h2>
-                                <p className="text-[var(--theme-text-secondary)] text-[11px] sm:text-xs font-semibold uppercase tracking-wider mt-0.5 truncate">{t('warehouse.requestManageTransfers')}</p>
-                            </div>
-                            <button
-                                onClick={onClose}
-                                aria-label={t('warehouse.dismiss')}
-                                className="md:hidden min-h-[40px] min-w-[40px] flex items-center justify-center bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] shadow-xs touch-manipulation shrink-0"
-                            >
-                                <X size={16} />
-                            </button>
-                        </div>
-                        <div className="flex items-center gap-3 w-full md:w-auto">
-                            <div className="flex-1 md:flex-none w-full">
-                                {renderTabs()}
-                            </div>
-                            <button
-                                onClick={onClose}
-                                aria-label={t('warehouse.dismiss')}
-                                className="hidden md:flex min-h-[44px] min-w-[44px] items-center justify-center bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] shadow-xs touch-manipulation shrink-0"
-                            >
-                                <X size={16} />
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="p-6 space-y-5 overflow-y-auto flex-1 custom-scrollbar">
+    return (
+        <TransferWorkspace title={t('warehouse.createTransferRequest')} closeLabel={t('warehouse.dismiss')}
+            onClose={onClose} busy={isSubmitting} navigation={renderTabs()}>
+                    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-6">
                         {isReviewMode ? (
                             <TransferRequestReview
                                 t={t}
@@ -431,21 +399,22 @@ export const TransferRequestModal: React.FC<TransferRequestModalProps> = ({
                         )}
                     </div>
 
-                    <div className="p-4 md:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex gap-3 justify-end shrink-0">
+                    <div className="shrink-0 flex flex-wrap justify-end gap-2 border-t border-[var(--theme-border)] bg-[var(--theme-bg-panel)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                         {isReviewMode ? (
                             <>
                                 <button
+                                    disabled={isSubmitting}
                                     onClick={() => setIsReviewMode(false)}
-                                    className="min-h-[44px] px-4 py-2 rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] font-semibold text-xs uppercase tracking-wider transition-colors touch-manipulation"
+                                    className="ui-action ui-action--ghost text-sm"
                                 >
                                     {t('warehouse.backToEdit')}
                                 </button>
                                 <button
                                     onClick={handleCreateTransfer}
                                     disabled={isSubmitting}
-                                    className="min-h-[44px] px-6 py-2.5 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 active:scale-95 cursor-pointer touch-manipulation"
+                                    className="ui-action ui-action--primary gap-2 text-sm disabled:opacity-50"
                                 >
-                                    {isSubmitting ? 'Confirming...' : t('warehouse.confirm')}
+                                    {isSubmitting ? t('warehouse.transferConfirming') : t('warehouse.confirm')}
                                     <ArrowRight size={16} />
                                 </button>
                             </>
@@ -453,14 +422,14 @@ export const TransferRequestModal: React.FC<TransferRequestModalProps> = ({
                             <>
                                 <button
                                     onClick={onClose}
-                                    className="min-h-[44px] px-4 py-2 rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] font-semibold text-xs uppercase tracking-wider transition-colors touch-manipulation"
+                                    className="ui-action ui-action--ghost text-sm"
                                 >
                                     {t('warehouse.dismiss')}
                                 </button>
                                 <button
                                     onClick={handleReviewRequest}
                                     disabled={transferItems.length === 0}
-                                    className="min-h-[44px] px-6 py-2.5 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer touch-manipulation"
+                                    className="ui-action ui-action--primary gap-2 text-sm disabled:opacity-50"
                                 >
                                     {t('warehouse.transferRequest')}
                                     <ArrowRight size={16} />
@@ -468,9 +437,6 @@ export const TransferRequestModal: React.FC<TransferRequestModalProps> = ({
                             </>
                         )}
                     </div>
-                </div>
-            </div>
-        </div>,
-        document.body
+        </TransferWorkspace>
     );
 };

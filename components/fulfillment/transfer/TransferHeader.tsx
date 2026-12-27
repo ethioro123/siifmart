@@ -11,7 +11,6 @@ interface TransferHeaderProps {
     setTransferCenterTab: (tab: 'request' | 'bulk' | 'smart') => void;
     user: User | null;
     activeSite: Site | null;
-    fixBrokenJobs?: () => Promise<void>;
 }
 
 export const TransferHeader: React.FC<TransferHeaderProps> = ({
@@ -43,10 +42,10 @@ export const TransferHeader: React.FC<TransferHeaderProps> = ({
         setShowTransferCenter(true);
     };
 
-    return <header className="ui-panel min-w-0 p-4 sm:p-5">
+    return <header className="ui-panel min-w-0 p-4 sm:p-6">
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-                <h2 className="text-lg font-semibold text-[var(--theme-text-primary)] break-words">{t('warehouse.interSiteTransfers')}</h2>
+            <div className="min-w-0 border-l-2 border-[var(--theme-accent)] pl-3">
+                <h2 className="text-xl font-semibold text-[var(--theme-text-primary)] break-words">{t('warehouse.interSiteTransfers')}</h2>
                 <p className="mt-1 text-sm text-[var(--theme-text-secondary)] break-words">{t('warehouse.requestManageTransfers')}</p>
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -59,11 +58,11 @@ export const TransferHeader: React.FC<TransferHeaderProps> = ({
                 </button>}
             </div>
         </div>
-        <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--theme-border)] pt-4 text-sm tabular-nums">
-            <div className="flex gap-2"><dt className="text-[var(--theme-text-secondary)]">{t('warehouse.activeTransfers')}</dt><dd className="font-semibold">{active}</dd></div>
-            <div className="flex gap-2"><dt className="text-[var(--theme-text-secondary)]">{t('warehouse.inTransitLabel')}</dt><dd className="font-semibold">{inTransit}</dd></div>
-            <div className="flex gap-2"><dt className="text-[var(--theme-text-secondary)]">{t('warehouse.completed')}</dt><dd className="font-semibold">{completed}</dd></div>
-            {discrepancies > 0 && <div className="flex items-center gap-2 text-[var(--theme-status-danger-text)]"><AlertTriangle size={16} aria-hidden="true" /><dt>{t('warehouse.discrepancyCount')}</dt><dd className="font-semibold">{discrepancies}</dd></div>}
+        <dl className="mt-5 grid grid-cols-2 gap-2 text-sm tabular-nums sm:grid-cols-4">
+            <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-[var(--theme-bg-subtle)] px-3 py-2"><dt className="text-[var(--theme-text-secondary)]">{t('warehouse.activeTransfers')}</dt><dd className="text-lg font-semibold">{active}</dd></div>
+            <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-[var(--theme-bg-subtle)] px-3 py-2"><dt className="text-[var(--theme-text-secondary)]">{t('warehouse.inTransitLabel')}</dt><dd className="text-lg font-semibold">{inTransit}</dd></div>
+            <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-[var(--theme-bg-subtle)] px-3 py-2"><dt className="text-[var(--theme-text-secondary)]">{t('warehouse.completed')}</dt><dd className="text-lg font-semibold">{completed}</dd></div>
+            {discrepancies > 0 && <div className="flex items-center gap-2 text-[var(--theme-status-danger-text)]"><AlertTriangle size={16} aria-hidden="true" /><dt>{t('warehouse.discrepancyCount')}</dt><dd className="text-lg font-semibold">{discrepancies}</dd></div>}
         </dl>
     </header>;
 };

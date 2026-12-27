@@ -51,12 +51,16 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
     const [isSubmittingReceipt, setIsSubmittingReceipt] = useState(false);
     const [receiptVerification, setReceiptVerification] = useState<TransferReceiptVerification | null>(null);
     const [isLoadingVerification, setIsLoadingVerification] = useState(true);
+    const [verificationError, setVerificationError] = useState(false);
+    const [verificationAttempt, setVerificationAttempt] = useState(0);
     const verificationMutation = useTransferReceiptVerification();
     const intake = useTransferIntake();
 
     useEffect(() => {
         let active = true;
         setIsLoadingVerification(true);
+        setVerificationError(false);
+        setReceiptVerification(null);
         transferReceiptVerificationService.get(activeTransferJob.id)
             .then(result => {
                 if (!active) return;
@@ -72,11 +76,11 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
             .catch(error => {
                 if (!active) return;
                 logger.error('TransferReceiving', 'Failed to load receipt verification', error as Error);
-                addNotification('alert', 'Could not load transfer verification. Refresh and try again.');
+                setVerificationError(true);
             })
             .finally(() => { if (active) setIsLoadingVerification(false); });
         return () => { active = false; };
-    }, [activeTransferJob.id, user?.id]);
+    }, [activeTransferJob.id, user?.id, verificationAttempt]);
 
     const handleCountSubmission = async () => {
         if (!receiptVerification?.canCount || isLoadingVerification || verificationMutation.isPending) return;
@@ -92,7 +96,7 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
             setIsHandshakeModalOpen(true);
         } catch (error) {
             logger.error('TransferReceiving', 'Transfer count verification failed', error as Error);
-            addNotification('alert', error instanceof Error ? error.message : 'Could not save transfer count');
+            addNotification('alert', error instanceof Error ? error.message : t('warehouse.transferCountSaveFailed'));
         }
     };
 
@@ -118,10 +122,10 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
     };
 
     return (
-        <div className="flex flex-col h-full">
+        <div className="min-w-0 space-y-4">
             {/* Header - Sticky on mobile */}
-            <div className="ui-card p-4 sm:p-5 mb-3 sm:mb-5 shadow-xs md:sticky md:top-0 z-20">
-                <div className="flex items-center justify-between gap-4">
+            <div className="ui-panel p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h3 className="font-bold text-[var(--theme-text-primary)] flex items-center gap-2 text-lg tracking-tight">
                             <ArrowDown className="text-primary" size={20} />
@@ -133,7 +137,7 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
                                 <span className="text-[var(--theme-text-secondary)] text-xs">•</span>
                                 <span className="flex items-center gap-1 text-xs font-mono font-bold text-[var(--theme-accent)]">
                                     <MapPin size={11} className="shrink-0" />
-                                    <span>{activeSite?.name || 'Destination Site'}</span>
+                                    <span>{activeSite?.name || t('warehouse.destinationSite')}</span>
                                 </span>
                                 <span className="text-[var(--theme-text-secondary)] text-xs">•</span>
                                 <span className="text-[var(--theme-text-secondary)] text-xs font-medium">{activeTransferJob.items} {t('warehouse.itemPlural')}</span>
@@ -154,9 +158,15 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
             </div>
 
             {receiptVerification?.hasDiscrepancy && <TransferVariancePanel jobId={activeTransferJob.id} />}
+            {verificationError && (
+                <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--theme-status-warning-bg)] p-4 text-sm text-[var(--theme-status-warning-text)]">
+                    {t('warehouse.transferCountUnavailable')}
+                    <button type="button" className="ui-action ui-action--secondary" onClick={() => setVerificationAttempt(attempt => attempt + 1)}>{t('warehouse.retry')}</button>
+                </div>
+            )}
             {/* Receive List */}
-            <div className="flex-1 ui-card p-5 overflow-hidden flex flex-col shadow-xs">
-                <div className="overflow-y-auto space-y-3.5 custom-scrollbar flex-1 pb-4">
+            <div className="ui-panel min-w-0 p-3 sm:p-5">
+                <div className="grid min-w-0 gap-3 lg:grid-cols-2">
                     {transferReceiveItems.map((item, idx) => {
                         const product = allProducts.find(p => p.id === item.productId) || products.find(p => p.id === item.productId);
                         return (
@@ -177,7 +187,7 @@ export const TransferReceiving: React.FC<TransferReceivingProps> = ({
                         );
                     })}
                 </div>
-                <div className="pt-4 border-t border-[var(--theme-border)] mt-2">
+                <div className="sticky bottom-0 z-10 mt-4 border-t border-[var(--theme-border)] bg-[var(--theme-bg-panel)] pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
                     <button
                         onClick={receiptVerification?.status === 'verified' ? () => setIsHandshakeModalOpen(true) : handleCountSubmission}
                         disabled={isLoadingVerification || (!receiptVerification?.canCount && receiptVerification?.status !== 'verified') || verificationMutation.isPending}

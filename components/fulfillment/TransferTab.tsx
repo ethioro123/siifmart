@@ -3,21 +3,20 @@ import {
     Layout, Layers, Plus
 } from 'lucide-react';
 import {
-    WMSJob, JobItem, PurchaseOrder, ReceivingItem, TransferRecord, Product, Site, User
+    WMSJob, ReceivingItem, TransferRecord, Product, Site, User
 } from '../../types';
 import { TransferHistory } from './transfer/TransferHistory';
 import { TransferHeader } from './transfer/TransferHeader';
 import { TransferActiveList } from './transfer/TransferActiveList';
 import { TransferReceiving } from './transfer/TransferReceiving';
 import { TransferJobDetails } from './transfer/TransferJobDetails';
-import { logger } from '../../utils/logger';
+import { useFulfillmentData } from './FulfillmentDataProvider';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 const TransferRequestModal = React.lazy(() => import('./transfer/TransferRequestModal').then(m => ({ default: m.TransferRequestModal })));
 const BulkDistributionModal = React.lazy(() => import('./transfer/BulkDistributionModal').then(m => ({ default: m.BulkDistributionModal })));
 const SmartReplenishModal = React.lazy(() => import('./transfer/SmartReplenishModal').then(m => ({ default: m.SmartReplenishModal })));
 const DiscrepancyResolutionModal = React.lazy(() => import('./DiscrepancyResolutionModal').then(m => ({ default: m.DiscrepancyResolutionModal })));
-const QRScanner = React.lazy(() => import('../QRScanner').then(m => ({ default: m.QRScanner })));
 
 interface TransferTabProps {
     activeTab: 'TRANSFER';
@@ -26,11 +25,8 @@ interface TransferTabProps {
     sites: Site[];
     products: Product[];
     allProducts: Product[];
-    jobs: WMSJob[];
     filteredJobs: WMSJob[];
     transfers: TransferRecord[];
-    orders: PurchaseOrder[];
-    t: (key: string) => string;
     addNotification: (type: any, message: string) => void;
     refreshData: () => Promise<void>;
     wmsJobsService: any;
@@ -41,13 +37,8 @@ interface TransferTabProps {
     setIsDetailsOpen: (isOpen: boolean) => void;
     isDetailsOpen: boolean;
     selectedJob: WMSJob | null;
-    updateJobItem: (jobId: string, itemIndex: number, status: any, quantity: number) => Promise<void>;
-    completeJob: (jobId: string, user: string, skipValidation: boolean, items: JobItem[]) => Promise<any>;
-    relocateProductMutation: any;
     logSystemEvent: (event: string, details: string, user: string, module: string) => void;
-    playBeep: (type: 'success' | 'error' | 'warning') => void;
     setShowTransferArchive?: (show: boolean) => void;
-    fixBrokenJobs?: () => Promise<void>;
     historicalJobs?: WMSJob[];
     loadHistoricalJobs?: (limit?: number) => Promise<void>;
 }
@@ -61,7 +52,6 @@ export const TransferTab: React.FC<TransferTabProps> = ({
     allProducts,
     filteredJobs,
     transfers,
-    t: propT,
     addNotification,
     refreshData,
     wmsJobsService,
@@ -72,16 +62,13 @@ export const TransferTab: React.FC<TransferTabProps> = ({
     setIsDetailsOpen,
     isDetailsOpen,
     selectedJob,
-    updateJobItem,
-    completeJob,
     logSystemEvent,
-    playBeep,
     setShowTransferArchive,
-    fixBrokenJobs,
     historicalJobs = [],
     loadHistoricalJobs
 }) => {
     const { t } = useLanguage();
+    const { historyLoading, historyError, historyHasMore, loadMoreHistory } = useFulfillmentData();
     // --- STATE ---
     const [viewMode, setViewMode] = useState<'Process' | 'History'>('Process');
 
@@ -106,203 +93,29 @@ export const TransferTab: React.FC<TransferTabProps> = ({
     const [discrepancyJob, setDiscrepancyJob] = useState<WMSJob | null>(null);
     const [discrepancyItem, setDiscrepancyItem] = useState<{ item: any; index: number } | null>(null);
 
-    // QR Scanner
-    const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
-    const [qrScannerMode, setQrScannerMode] = useState<'product' | 'location'>('product');
-    const [scannedItem, setScannedItem] = useState('');
-    const [isProcessingScan, setIsProcessingScan] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [, setScannedBay] = useState('');
-    const [, setScannerStep] = useState<'NAV' | 'SCAN'>('NAV');
-
-    // --- QR SCANNER HANDLING ---
-    useEffect(() => {
-        const handleScan = (e: KeyboardEvent) => {
-            if (activeTab !== 'TRANSFER') return;
-            const target = e.target as HTMLElement;
-            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-
-            if (e.key === 'Enter') {
-                if (scannedItem) handleItemScan();
-            } else {
-                setScannedItem(prev => prev + e.key);
-            }
-        };
-        window.addEventListener('keypress', handleScan);
-        return () => window.removeEventListener('keypress', handleScan);
-    }, [activeTab, scannedItem, selectedJob]);
-
-    const handleLocationSelect = async (location: string) => {
-        if (!location || location.trim() === '') {
-            addNotification('alert', t('warehouse.pleaseSelectLocation'));
-            return;
-        }
-
-        if (selectedJob && selectedJob.type === 'PUTAWAY') {
-            try {
-                await wmsJobsService.update(selectedJob.id, { location });
-                if (selectedJob) setSelectedJob({ ...selectedJob, location });
-            } catch (err) {
-                logger.error('TransferTab', 'Failed to update job location:', err);
-            }
-        }
-
-        setScannedBay(location);
-        setScannerStep('SCAN');
-        addNotification('success', t('warehouse.locationSelected').replace('{location}', location));
-        playBeep('success');
-    };
-
     const handleResolveDiscrepancy = (job: WMSJob, item: any, index: number) => {
         setDiscrepancyJob(job);
         setDiscrepancyItem({ item, index });
         setDiscrepancyModalOpen(true);
     };
 
-    const handleItemScan = async (actualQty?: number, forcedStatus?: JobItem['status']) => {
-        if (!selectedJob || isProcessingScan || isSubmitting) return;
-        setIsProcessingScan(true);
-        setIsSubmitting(true);
-        try {
-            const itemIndex = selectedJob.lineItems.findIndex(i => i.status === 'Pending');
-            if (itemIndex === -1) {
-                setIsProcessingScan(false);
-                setIsSubmitting(false);
-                return;
-            }
-
-            const item = selectedJob.lineItems[itemIndex];
-            if (item) {
-                const originalIdx = (item as any).originalIndex;
-                const updateTargetIndex = typeof originalIdx === 'number' ? originalIdx : itemIndex;
-
-                const scanJobTypes: string[] = ['PICK', 'PACK', 'PUTAWAY', 'TRANSFER'];
-                if (scanJobTypes.includes(selectedJob.type) && scannedItem && scannedItem.trim()) {
-                    const scannedValue = scannedItem.trim().toUpperCase();
-                    const product = allProducts.find(p => p.id === item.productId || p.sku === item.sku) || products.find(p => p.id === item.productId || p.sku === item.sku);
-                    const expectedSku = (item.sku || product?.sku || '').trim().toUpperCase();
-                    const expectedBarcode = (product?.barcode || '').trim().toUpperCase();
-
-                    const normSku = (s: string) => s.replace(/[-\/\s]/g, '').toUpperCase();
-                    const normalizedInput = normSku(scannedValue);
-
-                    const getBarcodesArray = (barcodes: any): string[] => {
-                        if (!barcodes) return [];
-                        if (Array.isArray(barcodes)) return barcodes.filter(b => typeof b === 'string');
-                        if (typeof barcodes === 'string') {
-                            let clean = barcodes.trim();
-                            if (clean.startsWith('{') && clean.endsWith('}')) {
-                                return clean.substring(1, clean.length - 1).split(',').map(s => s.trim().replace(/^"|"$/g, ''));
-                            }
-                            if (clean.startsWith('[') && clean.endsWith(']')) {
-                                try {
-                                    return JSON.parse(clean);
-                                } catch (e) {
-                                    return clean.substring(1, clean.length - 1).split(',').map(s => s.trim().replace(/^"|"$/g, ''));
-                                }
-                            }
-                            return [clean];
-                        }
-                        return [];
-                    };
-
-                    const aliasList = getBarcodesArray(product?.barcodes);
-                    const hasAliasMatch = aliasList.some(b => {
-                        const cleanB = b.toUpperCase().trim();
-                        return scannedValue === cleanB || normalizedInput === normSku(cleanB);
-                    });
-
-                    const isValidScan =
-                        (expectedSku && scannedValue === expectedSku) ||
-                        (expectedBarcode && scannedValue === expectedBarcode) ||
-                        hasAliasMatch ||
-                        normalizedInput === normSku(expectedSku) ||
-                        normalizedInput === normSku(expectedBarcode);
-
-                    if (!isValidScan) {
-                        addNotification('alert', `Wrong item! Expected: ${item.name}`);
-                        playBeep('error');
-                        setScannedItem('');
-                        setIsProcessingScan(false);
-                        setIsSubmitting(false);
-                        return;
-                    }
-                }
-
-                const qtyToRecord = actualQty !== undefined ? actualQty : item.expectedQty;
-                const statusToRecord = forcedStatus || ((actualQty !== undefined && actualQty < item.expectedQty) ? 'Short' : 'Picked');
-
-                await updateJobItem(selectedJob.id, updateTargetIndex, statusToRecord, qtyToRecord);
-
-                const updatedJob = { ...selectedJob };
-                updatedJob.lineItems = [...selectedJob.lineItems];
-                updatedJob.lineItems[itemIndex] = { ...item, status: statusToRecord, pickedQty: qtyToRecord };
-                setSelectedJob(updatedJob);
-
-                setScannedItem('');
-                setIsProcessingScan(false);
-                setIsSubmitting(false);
-
-                const isJobDone = updatedJob.lineItems.every(i => i.status === 'Picked' || i.status === 'Short' || i.status === 'Discontinued');
-                if (isJobDone) {
-                    setTimeout(async () => {
-                        playBeep('success');
-                        await completeJob(selectedJob.id, user?.name || 'Worker', false, updatedJob.lineItems);
-                        addNotification('success', 'Job Complete!');
-                        setIsDetailsOpen(false);
-                        setSelectedJob(null);
-                        refreshData();
-                    }, 500);
-                }
-            }
-        } catch (err) {
-            logger.error('TransferTab', 'Scan Error:', err);
-            addNotification('error', 'Failed to process scan');
-            setScannedItem('');
-            setIsProcessingScan(false);
-            setIsSubmitting(false);
-        }
-    };
-
+    const planningLead = ['group_ceo', 'country_managing_director', 'warehouse_manager',
+        'country_operations_director', 'country_supply_chain_director', 'regional_operations_manager'].includes(user?.role || '');
+    const smartAvailable = planningLead || activeSite?.type === 'HQ' || activeSite?.type === 'Administration';
+    const modes = [
+        { id: 'request', icon: Plus, label: 'warehouse.requestTab', available: true },
+        { id: 'bulk', icon: Layers, label: 'warehouse.bulkPush', available: smartAvailable || ['Warehouse', 'Distribution Center'].includes(activeSite?.type || '') },
+        { id: 'smart', icon: Layout, label: 'warehouse.smartReplenish', available: smartAvailable },
+    ] as const;
     const renderTransferCenterTabs = () => (
-        <div className="flex w-full bg-[var(--theme-bg-subtle)] rounded-xl p-1 gap-1 border border-[var(--theme-border)]">
-            {(activeSite?.type === 'HQ' || activeSite?.type === 'Administration' || ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'country_supply_chain_director', 'regional_operations_manager'].includes(user?.role || '')) && (
-                <button
-                    onClick={() => { setTransferCenterTab('smart'); }}
-                    className={`min-h-[36px] flex-1 flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all touch-manipulation whitespace-nowrap cursor-pointer ${
-                        transferCenterTab === 'smart'
-                            ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
-                            : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)]'
-                    }`}
-                >
-                    <Layout size={14} className="shrink-0" />
-                    <span>{t('warehouse.smartReplenish')}</span>
+        <div role="group" aria-label={t('warehouse.transferCenter')} className="flex flex-wrap gap-1 rounded-xl bg-[var(--theme-bg-subtle)] p-1">
+            {modes.filter(mode => mode.available).map(({ id, icon: Icon, label }) => (
+                <button key={id} type="button" onClick={() => setTransferCenterTab(id)} aria-pressed={transferCenterTab === id}
+                    className={`ui-action min-h-11 grow gap-2 text-sm ${transferCenterTab === id ? 'ui-action--secondary bg-[var(--theme-bg-card)]' : 'ui-action--ghost'}`}>
+                    <Icon size={16} className="shrink-0" aria-hidden="true" />
+                    {t(label)}
                 </button>
-            )}
-            {(activeSite?.type === 'HQ' || activeSite?.type === 'Administration' || activeSite?.type === 'Warehouse' || activeSite?.type === 'Distribution Center' || ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'country_supply_chain_director', 'regional_operations_manager'].includes(user?.role || '')) && (
-                <button
-                    onClick={() => setTransferCenterTab('bulk')}
-                    className={`min-h-[36px] flex-1 flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all touch-manipulation whitespace-nowrap cursor-pointer ${
-                        transferCenterTab === 'bulk'
-                            ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
-                            : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)]'
-                    }`}
-                >
-                    <Layers size={14} className="shrink-0" />
-                    <span>{t('warehouse.bulkPush')}</span>
-                </button>
-            )}
-            <button
-                onClick={() => setTransferCenterTab('request')}
-                className={`min-h-[36px] flex-1 flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all touch-manipulation whitespace-nowrap cursor-pointer ${
-                    transferCenterTab === 'request'
-                        ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
-                        : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)]'
-                }`}
-            >
-                <Plus size={14} className="shrink-0" />
-                <span>{t('warehouse.requestTab')}</span>
-            </button>
+            ))}
         </div>
     );
 
@@ -322,11 +135,10 @@ export const TransferTab: React.FC<TransferTabProps> = ({
                         setTransferCenterTab={setTransferCenterTab}
                         user={user}
                         activeSite={activeSite}
-                        fixBrokenJobs={fixBrokenJobs}
                     />
 
                     {/* Content */}
-                    <div className="ui-panel min-w-0 p-4 sm:p-6">
+                    <section className="ui-panel min-w-0 p-3 sm:p-5">
                         {viewMode === 'Process' ? (
                             <TransferActiveList
                                 filteredJobs={filteredJobs}
@@ -337,16 +149,22 @@ export const TransferTab: React.FC<TransferTabProps> = ({
                                 t={t}
                             />
                         ) : (
-                            <TransferHistory
-                                transfers={transfers}
-                                jobs={historicalJobs && historicalJobs.length > 0 ? historicalJobs : filteredJobs}
-                                sites={sites}
-                                setSelectedJob={setSelectedJob}
-                                setIsDetailsOpen={setIsDetailsOpen}
-                                t={t}
-                            />
+                            <div className="space-y-4" aria-busy={historyLoading}>
+                                {historyError && (
+                                    <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--theme-status-warning-bg)] p-3 text-sm text-[var(--theme-status-warning-text)]">
+                                        <span>{t('warehouse.transferHistoryUnavailable')}</span>
+                                        <button type="button" className="ui-action ui-action--secondary" onClick={() => void loadHistoricalJobs?.()}>{t('warehouse.retry')}</button>
+                                    </div>
+                                )}
+                                {historyLoading && !historicalJobs.length ? <p role="status" className="p-4 text-sm">{t('warehouse.loadingOperations')}</p> : (
+                                    <TransferHistory transfers={transfers} jobs={historicalJobs} sites={sites}
+                                        setSelectedJob={setSelectedJob} setIsDetailsOpen={setIsDetailsOpen} t={t} />
+                                )}
+                                {historyHasMore && !historyError && <button type="button" disabled={historyLoading} onClick={() => void loadMoreHistory()}
+                                    className="ui-action ui-action--secondary">{t('warehouse.transferMoreHistory')}</button>}
+                            </div>
                         )}
-                    </div>
+                    </section>
                 </>
             ) : (
                 /* Receiving Mode */
@@ -425,23 +243,6 @@ export const TransferTab: React.FC<TransferTabProps> = ({
             {discrepancyModalOpen && Boolean(discrepancyJob) && (
                 <React.Suspense fallback={null}>
                     <DiscrepancyResolutionModal isOpen={true} onClose={() => setDiscrepancyModalOpen(false)} job={discrepancyJob!} item={discrepancyItem} currentUser={user} refreshData={refreshData} activeSite={activeSite} />
-                </React.Suspense>
-            )}
-
-            {isQRScannerOpen && (
-                <React.Suspense fallback={null}>
-                    <QRScanner
-                        onScan={(data) => {
-                            if (qrScannerMode === 'location') handleLocationSelect(data);
-                            else {
-                                setScannedItem(data);
-                                handleItemScan();
-                            }
-                        }}
-                        onClose={() => setIsQRScannerOpen(false)}
-                        title={qrScannerMode === 'location' ? 'Scan Location' : 'Scan Product'}
-                        description={qrScannerMode === 'location' ? 'Scan product barcode' : 'Scan product barcode'}
-                    />
                 </React.Suspense>
             )}
 

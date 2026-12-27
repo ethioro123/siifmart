@@ -9,8 +9,9 @@ import { useData } from '../../contexts/DataContext';
 import { useAdjustStockMutation } from '../../hooks/useAdjustStockMutation';
 import { wmsJobsService, discrepancyService } from '../../services/supabase.service';
 import { formatJobId } from '../../utils/jobIdFormatter';
-import Modal from '../../components/Modal';
 import Button from '../../components/shared/Button';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { TransferWorkspace } from './transfer/TransferWorkspace';
 import { logger } from '../../utils/logger';
 
 interface DiscrepancyResolutionModalProps {
@@ -32,6 +33,8 @@ export function DiscrepancyResolutionModal({
     refreshData,
     activeSite
 }: DiscrepancyResolutionModalProps) {
+    const { t, formatCurrency } = useLanguage();
+    const [saveFailed, setSaveFailed] = useState(false);
     const adjustStockMutation = useAdjustStockMutation();
     const [step, setStep] = useState<'TYPE' | 'ACTION' | 'DETAILS' | 'REVIEW'>('TYPE');
     const [discrepancyType, setDiscrepancyType] = useState<DiscrepancyType | null>(null);
@@ -105,6 +108,7 @@ export function DiscrepancyResolutionModal({
     const handleSubmit = async () => {
         if (!discrepancyType || !resolutionAction) return;
         setIsSubmitting(true);
+        setSaveFailed(false);
         try {
             const qty = resolveQty ? parseInt(resolveQty) : 0;
             const amount = Number(claimAmount);
@@ -223,6 +227,7 @@ export function DiscrepancyResolutionModal({
             await refreshData();
             onClose();
         } catch (err) {
+            setSaveFailed(true);
             logger.error('DiscrepancyResolutionModal', 'caught error', err as Error);
         } finally {
             setIsSubmitting(false);
@@ -230,38 +235,40 @@ export function DiscrepancyResolutionModal({
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Resolve Discrepancy" mobileFullScreen>
-            <div className="space-y-6">
+        <TransferWorkspace title={t('warehouse.resolveDiscrepancy')} closeLabel={t('warehouse.dismiss')}
+            onClose={onClose} busy={isSubmitting} size="exception">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-6">
+                {saveFailed && <p role="alert" className="rounded-xl bg-[var(--theme-status-warning-bg)] p-3 text-sm text-[var(--theme-status-warning-text)]">{t('warehouse.transferResolutionSaveFailed')}</p>}
                 {/* Header Info */}
                 <div className="bg-[var(--theme-bg-subtle)] p-4 rounded-2xl flex items-center justify-between border border-[var(--theme-border)]">
                     <div>
                         <h4 className="text-base font-bold text-[var(--theme-text-primary)] mb-1">{productName}</h4>
                         <div className="text-xs text-[var(--theme-text-secondary)] font-mono tabular-nums">
-                            Expected: <span className="text-[var(--theme-text-primary)] font-semibold">{item.item.expectedQty}</span> &nbsp;|&nbsp;
-                            Received: <span className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-semibold">{item.item.receivedQty || 0}</span>
+                            {t('warehouse.expected')} <span className="text-[var(--theme-text-primary)] font-semibold">{item.item.expectedQty}</span> &nbsp;|&nbsp;
+                            {t('warehouse.received')} <span className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-semibold">{item.item.receivedQty || 0}</span>
                         </div>
                     </div>
                     <div className="text-right">
                         <div className="text-2xl font-bold text-[var(--theme-status-danger-text)] font-mono tabular-nums">
                             {diff > 0 ? '+' : ''}{diff}
                         </div>
-                        <div className="text-[11px] uppercase tracking-wider text-[var(--theme-status-danger-text)] font-semibold">Variance</div>
+                        <div className="text-[11px] uppercase tracking-wider text-[var(--theme-status-danger-text)] font-semibold">{t('warehouse.variance')}</div>
                     </div>
                 </div>
 
-                {/* STEPS PREVIEW */}
-                <div className="flex items-center gap-2 mb-6">
-                    {(['TYPE', 'ACTION', 'DETAILS', 'REVIEW'] as const).map((s, i) => {
-                        const isCurrent = step === s;
-                        const isPast = ['TYPE', 'ACTION', 'DETAILS', 'REVIEW'].indexOf(step) > i;
-                        return (
-                            <div key={s} className="flex-1 flex flex-col items-center gap-2">
-                                <div className={`w-full h-1.5 rounded-full ${isPast || isCurrent ? 'bg-primary' : 'bg-[var(--theme-border)]'}`} />
-                                <span className={`text-[11px] font-semibold uppercase tracking-wider ${isCurrent ? 'text-primary' : 'text-[var(--theme-text-muted)]'}`}>{s}</span>
-                            </div>
-                        );
-                    })}
-                </div>
+                <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {([
+                        ['TYPE', 'warehouse.transferResolutionType'],
+                        ['ACTION', 'warehouse.transferResolutionAction'],
+                        ['DETAILS', 'warehouse.transferResolutionDetails'],
+                        ['REVIEW', 'warehouse.transferResolutionReview'],
+                    ] as const).map(([id, label]) => (
+                        <li key={id} aria-current={step === id ? 'step' : undefined}
+                            className={`rounded-lg px-2.5 py-2 text-sm ${step === id ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)]' : 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)]'}`}>
+                            {t(label)}
+                        </li>
+                    ))}
+                </ol>
 
                 {/* CONTENT AREA */}
                 <div className="min-h-[280px]">
@@ -400,16 +407,16 @@ export function DiscrepancyResolutionModal({
                         <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
                             <div className="bg-primary/5 border border-primary/20 p-5 rounded-2xl space-y-4">
                                 <h3 className="text-[var(--theme-text-primary)] font-semibold flex items-center gap-2 text-sm">
-                                    <Shield className="text-primary" size={18} /> Confirm Resolution
+                                    <Shield className="text-primary" size={18} /> {t('warehouse.transferResolutionReview')}
                                 </h3>
 
                                 <div className="grid grid-cols-2 gap-4 text-xs">
                                     <div>
-                                        <div className="text-[var(--theme-text-muted)] mb-1">Discrepancy Type</div>
+                                        <div className="text-[var(--theme-text-muted)] mb-1">{t('warehouse.transferResolutionType')}</div>
                                         <div className="text-[var(--theme-text-primary)] font-semibold capitalize">{DISCREPANCY_TYPES.find(t => t.id === discrepancyType)?.label}</div>
                                     </div>
                                     <div>
-                                        <div className="text-[var(--theme-text-muted)] mb-1">Resolution Action</div>
+                                        <div className="text-[var(--theme-text-muted)] mb-1">{t('warehouse.transferResolutionAction')}</div>
                                         <div className="text-[var(--theme-text-primary)] font-semibold capitalize">{RESOLUTION_ACTIONS.find(a => a.id === resolutionAction)?.label}</div>
                                     </div>
                                     <div className="col-span-2">
@@ -419,20 +426,20 @@ export function DiscrepancyResolutionModal({
                                     {claimAmount && (
                                         <div>
                                             <div className="text-[var(--theme-text-muted)] mb-1">Claim Value</div>
-                                            <div className="text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-mono tabular-nums font-semibold">${claimAmount}</div>
+                                            <div className="text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-mono tabular-nums font-semibold">{formatCurrency(Number(claimAmount))}</div>
                                         </div>
                                     )}
                                 </div>
                             </div>
 
                             <div className="flex gap-3">
-                                <Button variant="secondary" onClick={() => setStep('DETAILS')} className="flex-1">Back</Button>
+                                <Button variant="secondary" disabled={isSubmitting} onClick={() => setStep('DETAILS')} className="flex-1">{t('warehouse.back')}</Button>
                                 <button
                                     onClick={handleSubmit}
                                     className="flex-[2] min-h-[44px] bg-[var(--theme-primary)] text-[var(--theme-primary-text)] font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all touch-manipulation text-xs cursor-pointer"
                                     disabled={isSubmitting}
                                 >
-                                    <CheckCircle size={16} /> Confirm & Submit
+                                    <CheckCircle size={16} /> {t('warehouse.confirm')}
                                 </button>
                             </div>
                         </div>
@@ -449,11 +456,11 @@ export function DiscrepancyResolutionModal({
                             }}
                             className="text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] flex items-center gap-2 text-xs font-semibold transition-colors min-h-[44px] touch-manipulation"
                         >
-                            <ArrowLeft size={14} /> Back
+                            <ArrowLeft size={14} /> {t('warehouse.back')}
                         </button>
                     </div>
                 )}
             </div>
-        </Modal>
+        </TransferWorkspace>
     );
 }

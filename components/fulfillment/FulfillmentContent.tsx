@@ -323,11 +323,8 @@ export const FulfillmentContent: React.FC = () => {
                         sites={sites}
                         products={products}
                         allProducts={allProducts}
-                        jobs={jobs}
                         filteredJobs={filteredJobs}
                         transfers={transfers}
-                        orders={orders}
-                        t={t}
                         addNotification={addNotification}
                         refreshData={refreshOperationalData}
                         wmsJobsService={wmsJobsService}
@@ -338,24 +335,7 @@ export const FulfillmentContent: React.FC = () => {
                         setSelectedJob={setSelectedJob}
                         setIsDetailsOpen={setIsDetailsOpen}
                         isDetailsOpen={isDetailsOpen}
-                        updateJobItem={async (jobId: string, itemIndex: number, status: string, quantity: number) => {
-                            await wmsJobsService.updateJobItem(jobId, itemIndex, status, quantity);
-                            await refreshOperationalData();
-                        }}
-                        completeJob={async (jobId: string, userName: string, skipValidation: boolean, items: any[]) => {
-                            await wmsJobsService.completeJob(jobId, { user: userName, skipValidation, items });
-                            await refreshOperationalData();
-                        }}
-                        relocateProductMutation={async (params: any) => {
-                            // params might be { productId, newLocation, user } or similar based on context.
-                            // DataContext relocateProduct signature: (productId, newLocation, user)
-                            // Mutation expects object? TransferTab line 533 calls mutateAsync({ productId, locationId, user }).
-                            // So params is { productId, locationId, user }.
-                            return await relocateProduct(params.productId, params.locationId, params.user);
-                        }}
                         logSystemEvent={logSystemEvent}
-                        playBeep={(type: string) => logger.debug('FulfillmentContent', `Beep: ${type}`)}
-                        fixBrokenJobs={fixBrokenJobs}
                         historicalJobs={historicalJobs}
                         loadHistoricalJobs={loadHistoricalJobs}
                     />

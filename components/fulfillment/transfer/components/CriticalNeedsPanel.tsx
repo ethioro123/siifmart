@@ -38,7 +38,7 @@ export const CriticalNeedsPanel: React.FC<CriticalNeedsPanelProps> = ({
     sites
 }) => {
     return (
-        <div className="lg:w-[55%] xl:w-[58%] bg-[var(--theme-bg-card)] border-r border-[var(--theme-border)] flex flex-col h-full overflow-hidden">
+        <div className="min-w-0 min-h-0 flex flex-col border-b lg:border-b-0 lg:border-r border-[var(--theme-border)] lg:overflow-hidden">
             {/* Header & Controls */}
             <div className="p-4 md:p-5 border-b border-[var(--theme-border)] flex flex-col gap-3.5 bg-[var(--theme-bg-subtle)] shrink-0">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

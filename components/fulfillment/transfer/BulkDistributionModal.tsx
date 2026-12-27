@@ -1,7 +1,7 @@
 import { DistributionSummary } from './components/DistributionSummary';
 import React, { useState, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { Truck, RotateCcw, X, Layers, AlertTriangle } from 'lucide-react';
+import { TransferWorkspace } from './TransferWorkspace';
+import { Truck, RotateCcw, AlertTriangle } from 'lucide-react';
 import { Product, Site, User } from '../../../types';
 import { useData } from '../../../contexts/DataContext';
 import { logisticsZonesService } from '../../../services/supabase.service';
@@ -273,59 +273,17 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
         }
     };
 
-    useEffect(() => {
-        if (!isOpen) return;
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && !isSubmitting) onClose();
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onClose, isSubmitting]);
-
     if (!isOpen) return null;
 
-    return createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[color-mix(in_srgb,var(--theme-overlay)_80%,transparent)] p-3 sm:p-4 md:p-6 lg:p-8 animate-in fade-in duration-200">
-            <div className="w-full h-full max-w-[1700px] max-h-[96dvh] md:max-h-[92dvh] flex flex-col">
-                <div role="dialog" aria-modal="true" aria-labelledby="bulk-distribution-title" aria-busy={isSubmitting} className="flex-1 min-h-0 bg-[var(--theme-bg-card)] rounded-2xl md:rounded-3xl border border-[var(--theme-border)] shadow-2xl flex flex-col overflow-hidden relative">
-                    <div className="p-3.5 sm:p-4 md:p-5 border-b border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[var(--theme-bg-subtle)] shrink-0">
-                        <div className="flex items-center justify-between gap-2">
-                            <div className="min-w-0 flex-1">
-                                <h2 id="bulk-distribution-title" className="text-base sm:text-lg md:text-xl font-bold text-[var(--theme-text-primary)] flex items-center gap-2 tracking-tight">
-                                    <Layers className="text-primary shrink-0" size={20} />
-                                    <span className="break-words">{t('warehouse.bulkDistributionTitle')}</span>
-                                </h2>
-                                <p className="text-[var(--theme-text-secondary)] text-xs sm:text-sm leading-relaxed mt-1 break-words">
-                                    {t('warehouse.bulkDistributionSubtitle')}
-                                </p>
-                            </div>
-                            <button
-                                onClick={onClose} disabled={isSubmitting}
-                                aria-label="Close Modal"
-                                className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] shadow-xs touch-manipulation shrink-0"
-                            >
-                                <X size={16} />
-                            </button>
-                        </div>
-                        <div className="flex items-center gap-3 w-full md:w-auto">
-                            <div className="flex-1 md:flex-none w-full">
-                                {renderTabs()}
-                            </div>
-                            <button
-                                onClick={onClose} disabled={isSubmitting}
-                                aria-label="Close Modal"
-                                className="hidden md:flex min-h-[44px] min-w-[44px] items-center justify-center bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors border border-[var(--theme-border)] shadow-xs touch-manipulation shrink-0"
-                            >
-                                <X size={16} />
-                            </button>
-                        </div>
-                    </div>
-
-                    <fieldset disabled={isSubmitting} className="min-w-0 min-h-0 p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 custom-scrollbar"><legend className="sr-only">Distribution allocation</legend>
+    return (
+        <TransferWorkspace title={t('warehouse.bulkDistributionTitle')} closeLabel={t('warehouse.dismiss')}
+            onClose={onClose} busy={isSubmitting} navigation={renderTabs()}>
+                    <fieldset disabled={isSubmitting} className="min-w-0 min-h-0 p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 custom-scrollbar"><legend className="sr-only">{t('warehouse.bulkDistributionTitle')}</legend>
                         {/* Mode Selection */}
                         <div className="flex flex-wrap gap-2 mb-2">
                             <button
-                                aria-pressed={bulkDistributionMode === 'single'} disabled={isSubmitting} onClick={() => setBulkDistributionMode('single')}
+                                aria-pressed={bulkDistributionMode === 'single'} disabled={isSubmitting} aria-pressed={bulkDistributionMode === 'single'}
+                                onClick={() => setBulkDistributionMode('single')}
                                 className={`min-h-[44px] px-3 py-2 rounded-xl border transition-all text-left touch-manipulation ${bulkDistributionMode === 'single'
                                     ? 'bg-[var(--theme-bg-card)] border-[var(--theme-accent)] text-[var(--theme-text-primary)] ring-1 ring-[var(--theme-accent)]'
                                     : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] hover:bg-[var(--theme-bg-card)]'
@@ -335,7 +293,8 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
 
                             </button>
                             <button
-                                aria-pressed={bulkDistributionMode === 'wave'} disabled={isSubmitting} onClick={() => setBulkDistributionMode('wave')}
+                                aria-pressed={bulkDistributionMode === 'wave'} disabled={isSubmitting} aria-pressed={bulkDistributionMode === 'wave'}
+                                onClick={() => setBulkDistributionMode('wave')}
                                 className={`min-h-[44px] px-3 py-2 rounded-xl border transition-all text-left touch-manipulation ${bulkDistributionMode === 'wave'
                                     ? 'bg-[var(--theme-bg-card)] border-[var(--theme-accent)] text-[var(--theme-text-primary)] ring-1 ring-[var(--theme-accent)]'
                                     : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] hover:bg-[var(--theme-bg-card)]'
@@ -347,7 +306,7 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
                         </div>
 
                         {/* Source Selection */}
-                        <div className="bg-[var(--theme-bg-subtle)] p-4 rounded-xl border border-[var(--theme-border)]">
+                        <div className="ui-card p-4">
                             <label htmlFor="source-warehouse-select" className="block text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-2">{t('warehouse.distributionSource')}</label>
                             <select
                                 id="source-warehouse-select"
@@ -430,7 +389,7 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
                         )}
                     </fieldset>
 
-                    <details className="px-4 pb-3 shrink-0 max-h-[25dvh] overflow-y-auto"><summary className="min-h-[44px] cursor-pointer flex items-center text-sm text-[var(--theme-text-secondary)]">Review allocation details</summary><DistributionSummary rows={bulkDistributionMode === 'single' ? [{ productId: bulkDistributionProductId, allocations: bulkDistributionAllocations }] : waveProducts} products={[...allProducts, ...products].filter(p => (p.siteId || p.site_id) === bulkDistributionSourceSite)} sites={sites} /></details>
+                    <details className="px-4 pb-3 shrink-0 max-h-[25dvh] overflow-y-auto"><summary className="min-h-[44px] cursor-pointer flex items-center text-sm text-[var(--theme-text-secondary)]">{t('warehouse.transferReviewAllocations')}</summary><DistributionSummary rows={bulkDistributionMode === 'single' ? [{ productId: bulkDistributionProductId, allocations: bulkDistributionAllocations }] : waveProducts} products={[...allProducts, ...products].filter(p => (p.siteId || p.site_id) === bulkDistributionSourceSite)} sites={sites} /></details>
                     <div className="p-4 md:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex flex-wrap gap-3 justify-end items-center">
                         <div className="mr-auto w-full sm:w-auto text-xs text-[var(--theme-text-secondary)] font-mono font-medium">
                             {bulkDistributionMode === 'single'
@@ -465,9 +424,6 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
                             {isSubmitting ? t('warehouse.submittingRequests') : t('warehouse.submitForApproval')}
                         </button>
                     </div>
-                </div>
-            </div>
-        </div>,
-        document.body
+        </TransferWorkspace>
     );
 };

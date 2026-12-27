@@ -7,11 +7,9 @@ import { X, Package, CheckCircle, XCircle, ClipboardCheck, Truck, Clock, ArrowRi
 import { WMSJob, Product, User, Site, ReceivingItem } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import { useData } from '../../../contexts/DataContext';
-import { resolveReceivingPolicy } from '../../../utils/receivingPolicy';
 import { canDeleteTransferManifest, isTransferManager } from '../../../utils/transferGovernance';
 import { TransferLineItemRow } from './TransferLineItemRow';
-import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
+import { TransferWorkspace } from './TransferWorkspace';
 
 interface TransferJobDetailsProps {
     selectedJob: WMSJob | null;
@@ -49,20 +47,17 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
 }) => {
     const { t } = useLanguage();
     const navigate = useNavigate();
-    const { settings, effectiveCountry } = useData();
-    const isBlindReceiving = resolveReceivingPolicy(settings, effectiveCountry).blind;
     const approval = useApproveTransferPicking();
     const [loading, setLoading] = useState<'approve' | 'reject' | 'delete' | null>(null);
     const isVisible = Boolean(selectedJob && isDetailsOpen && !['PICK', 'PACK', 'DISPATCH'].includes(selectedJob.type));
-    const dialogRef = useFulfillmentDialogFocus(isVisible, () => setSelectedJob(null), !loading);
 
     if (!selectedJob || !isVisible) return null;
 
     const isManager = isTransferManager(user);
     const transferStatus = selectedJob.transferStatus || selectedJob.status || 'Requested';
-    const isAlreadyReceived = transferStatus === 'Received' || selectedJob.status === 'Completed';
+    const isAlreadyReceived = ['Received', 'Completed'].includes(transferStatus);
     const isInboundDestination = !activeSite || selectedJob.destSiteId === activeSite.id;
-    const isBlindInbound = isBlindReceiving && !isAlreadyReceived && isInboundDestination && ['In-Transit', 'Shipped', 'Delivered', 'Partially Delivered'].includes(transferStatus);
+    const isBlindInbound = !isAlreadyReceived && isInboundDestination;
     const deletionPerm = canDeleteTransferManifest(selectedJob, user);
 
     const handleApprove = async () => {
@@ -118,7 +113,7 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
     const getLocalizedStatus = (status: string) => {
         switch (status) {
             case 'Requested': return t('warehouse.requested');
-            case 'Approved': return t('warehouse.putaway.confirmLocation');
+            case 'Approved': return t('warehouse.transferApprovedStatus');
             case 'Picking': return t('warehouse.picking');
             case 'Picked': return t('warehouse.picking') + ' (OK)';
             case 'Packed': return t('warehouse.packed');
@@ -131,9 +126,9 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
     };
 
     return (
-        <div className="workspace-modal fixed inset-0 z-[150] flex items-center justify-center p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)]">
-            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.transferDetails')} className="ui-dialog w-full max-w-4xl max-h-[90dvh] flex flex-col overflow-hidden relative">
-                {/* Header */}
+        <TransferWorkspace title={t('warehouse.transferDetails')} closeLabel={t('warehouse.dismiss')}
+            onClose={() => setSelectedJob(null)} busy={loading !== null} size="details" header={
+
                 <div className="px-5 sm:px-6 py-4 border-b border-[var(--theme-border)] bg-[var(--theme-bg-card)] shrink-0 z-10">
                     <div className="flex justify-between items-center gap-3 min-w-0">
                         <div className="flex items-center gap-3 min-w-0">
@@ -178,11 +173,11 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
                                         {new Date(selectedJob.createdAt || (selectedJob as any).date || '').toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
                                     </span>
                                 </div>
-                                <TransferEvidenceTimeline record={selectedJob} />
                             </div>
                         </div>
                         <button
                             onClick={() => setSelectedJob(null)}
+                            disabled={loading !== null}
                             aria-label={t('warehouse.dismiss')}
                             className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                         >
@@ -191,8 +186,10 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
                     </div>
                 </div>
 
+            }>
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-3 custom-scrollbar z-10">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 space-y-4">
+                    <TransferEvidenceTimeline record={selectedJob} />
                     <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]">
                         <h3 className="font-semibold text-[var(--theme-accent)] flex items-center gap-2 text-xs uppercase tracking-wider">
                             <Package size={14} /> {t('warehouse.transferRequest')}
@@ -222,7 +219,7 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
                 </div>
 
                 {/* Footer */}
-                <div className="px-5 sm:px-6 py-3 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card)] flex flex-wrap items-center justify-between gap-3 shrink-0 z-10">
+                <div className="px-5 sm:px-6 py-3 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card)] flex flex-wrap items-center justify-between gap-3 shrink-0 z-10 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                     <div className="flex items-center gap-2 text-xs font-medium text-[var(--theme-text-secondary)]">
                         <span className="text-[11px] text-[var(--theme-accent)] font-semibold uppercase tracking-wider">{t('warehouse.routeLabel')}:</span>
                         {(() => {
@@ -280,16 +277,13 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
                                         id: item.id,
                                         productId: item.productId || item.product_id || item.id,
                                         productName: item.name || item.productName || item.product_name,
-                                        expectedQty: item.requestedMeasureQty ?? item.expectedQty ?? item.quantity ?? 0,
-                                        receivedQty: isBlindReceiving
-                                            ? (item.receivedQty !== undefined ? item.receivedQty : 0)
-                                            : (item.deliveredQty !== undefined ? item.deliveredQty : (item.receivedQty !== undefined ? item.receivedQty : (item.requestedMeasureQty ?? item.expectedQty ?? item.quantity ?? 0))),
+                                        expectedQty: 0,
+                                        receivedQty: 0,
                                         unit: item.unit,
                                         size: item.size,
                                         packQuantity: item.packQuantity,
                                         packageType: item.packageType,
                                         customAttributes: item.customAttributes,
-                                        requestedMeasureQty: item.requestedMeasureQty,
                                         sku: item.sku,
                                         condition: (item.condition as any) || 'Good'
                                     }));
@@ -312,8 +306,7 @@ export const TransferJobDetails: React.FC<TransferJobDetailsProps> = ({
                         </button>
                     </div>
                 </div>
-            </div>
-        </div>
+        </TransferWorkspace>
     );
 };
 

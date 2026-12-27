@@ -1,6 +1,21 @@
 import { TranslationBlock } from '../types';
 
 export const transfer: any = {
+    transferApprovedStatus: { en: 'Approved', am: 'ጸድቋል', or: 'Mirkanaa’e' },
+    transferExpectedHidden: { en: 'Hidden for blind count', am: 'ለዕውር ቆጠራ ተደብቋል', or: 'Lakkoofsa jaamaaf dhokfame' },
+    transferConfirming: { en: 'Submitting request…', am: 'ጥያቄው በመላክ ላይ…', or: 'Gaaffiin ergamaa jira…' },
+    transferReviewAllocations: { en: 'Review allocations', am: 'የምደባዎችን ዝርዝር ይመልከቱ', or: 'Qoodinsa ilaali' },
+    transferCriticalNeeds: { en: 'Critical stock needs', am: 'አስቸኳይ የክምችት ፍላጎቶች', or: 'Hanqina kuusaa ariifachiisaa' },
+    transferStagedDrafts: { en: 'Transfer drafts', am: 'የዝውውር ረቂቆች', or: 'Wixinee dabarsaa' },
+    transferHistoryUnavailable: { en: 'Transfer history could not be loaded.', am: 'የዝውውር ታሪኩ መጫን አልተቻለም።', or: 'Seenaa dabarsaa fe’uun hin danda’amne.' },
+    transferMoreHistory: { en: 'Load more history', am: 'ተጨማሪ ታሪክ ጫን', or: 'Seenaa dabalataa fe’i' },
+    transferCountUnavailable: { en: 'Receiving information could not be loaded.', am: 'የመቀበያ መረጃው መጫን አልተቻለም።', or: 'Odeeffannoo fudhannaa fe’uun hin danda’amne.' },
+    transferCountSaveFailed: { en: 'The count could not be saved.', am: 'ቆጠራውን ማስቀመጥ አልተቻለም።', or: 'Lakkoofsa kuusuun hin danda’amne.' },
+    transferResolutionType: { en: 'Discrepancy', am: 'ልዩነት', or: 'Garaagarummaa' },
+    transferResolutionAction: { en: 'Action', am: 'እርምጃ', or: 'Tarkaanfii' },
+    transferResolutionDetails: { en: 'Details', am: 'ዝርዝሮች', or: 'Bal’ina' },
+    transferResolutionReview: { en: 'Review', am: 'ግምገማ', or: 'Gamaaggama' },
+    transferResolutionSaveFailed: { en: 'The resolution could not be confirmed. Check the transfer before retrying.', am: 'መፍትሔው ሊረጋገጥ አልቻለም። ከመድገምዎ በፊት ዝውውሩን ያረጋግጡ።', or: 'Furmaatni hin mirkanoofne. Irra deebi’uun dura dabarsa ilaali.' },
     filterTransferStatus: { en: 'Filter transfer status', am: 'የዝውውር ሁኔታ ያጣሩ', or: 'Haala dabarsaa calali' },
     // Leaf translation for the key "transfer" itself (e.g. t('warehouse.transfer'))
     en: 'Transfer',
