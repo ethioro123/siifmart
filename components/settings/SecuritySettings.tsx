@@ -1,165 +1,216 @@
 import { z } from 'zod';
-import { useLocalSettings } from '../../hooks/useLocalSettings';
-import React, { useState } from 'react';
-import {
-    Shield, Lock, Globe, AlertTriangle, Download,
-    CheckCircle2, Plus, X, Network, LucideIcon
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Lock, Download, Plus, X, Network, Save } from 'lucide-react';
 import { useStore } from '../../contexts/CentralStore';
 import { useData } from '../../contexts/DataContext';
+import { useSecurityPolicySettings } from '../../hooks/useLiveSettings';
 import { RetailLossPreventionCard } from './components/RetailLossPreventionCard';
+import type { Country } from '../../utils/localization';
 
-// --- SUB-COMPONENTS ---
 interface PolicyToggleProps {
     label: string;
     enabled: boolean;
+    disabled?: boolean;
     onChange: () => void;
 }
 
-const PolicyToggle: React.FC<PolicyToggleProps> = ({ label, enabled, onChange }) => (
+const PolicyToggle: React.FC<PolicyToggleProps> = ({ label, enabled, disabled = false, onChange }) => (
     <div
-        onClick={onChange}
-        className="flex items-center justify-between p-3.5 bg-[var(--theme-bg-subtle)] rounded-xl border-[var(--theme-border)] hover:border-[var(--theme-accent)]/30 transition-colors cursor-pointer"
+        onClick={() => !disabled && onChange()}
+        className={`flex items-center justify-between p-3.5 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] transition-colors ${disabled ? 'opacity-60 cursor-not-allowed' : 'hover:border-[var(--theme-accent)]/30 cursor-pointer'}`}
     >
         <span className="font-medium text-[var(--theme-text-primary)] text-xs pr-3">{label}</span>
         <button
             type="button"
             role="switch"
             aria-checked={enabled}
+            disabled={disabled}
             onClick={(e) => {
                 e.stopPropagation();
-                onChange();
+                if (!disabled) onChange();
             }}
             aria-label={label}
-            className={`w-11 h-6 rounded-full p-0.5 transition-colors relative cursor-pointer flex-shrink-0 ${enabled ? 'bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)]' : 'bg-[var(--theme-border)]'}`}
+            className={`w-11 h-6 rounded-full p-0.5 transition-colors relative flex-shrink-0 ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'} ${enabled ? 'bg-[var(--theme-accent)]' : 'bg-[var(--theme-border)]'}`}
         >
             <div className={`w-5 h-5 rounded-full bg-[var(--theme-bg-card)] shadow-xs transition-transform ${enabled ? 'translate-x-5' : 'translate-x-0'}`} />
         </button>
     </div>
 );
 
-const draftSchema = z.object({
-    policies: z.object({
-        enforceMfaAdmin: z.boolean(), enforceMfaAll: z.boolean(),
-        strongPasswords: z.boolean(), sessionTimeout: z.boolean(),
-    }),
-    ipList: z.array(z.string()),
-    retentionDrawer: z.string(),
-    retentionBarcode: z.string(),
-});
-
 export default function SecuritySettings({ onAudit }: { onAudit?: () => void }) {
-    const { showToast, user } = useStore();
-    const { effectiveCountry, activeSite } = useData();
+    const { showToast } = useStore();
+    const { effectiveCountry, settings } = useData();
+    const activeCountry: Country = (effectiveCountry || settings?.country || 'ET') as Country;
+    const { query, saveMutation, canEdit } = useSecurityPolicySettings(activeCountry);
+
     const [ipInput, setIpInput] = useState('');
-    const draft = useLocalSettings(
-        JSON.stringify(['siifmart.policyDraft', user?.id, effectiveCountry, activeSite?.id]),
-        draftSchema,
-        {
-            policies: { enforceMfaAdmin: true, enforceMfaAll: false, strongPasswords: true, sessionTimeout: true },
-            ipList: [], retentionDrawer: 'Keep Indefinitely (Recommended)', retentionBarcode: 'Keep for 7 years (Audit Trail)'
-        }
-    );
-    const { policies, ipList, retentionDrawer, retentionBarcode } = draft.value;
-    const change = (fields: Partial<typeof draft.value>) => {
-        if (!draft.save({ ...draft.value, ...fields })) {
-            showToast('Could not save the local policy draft.', 'error');
-            return false;
-        }
-        return true;
+    const [draft, setDraft] = useState({
+        enforce_mfa_admin: true,
+        enforce_mfa_all: false,
+        strong_passwords: true,
+        session_timeout: true,
+        ip_list: [] as string[],
+        retention_drawer: 'Keep Indefinitely (Recommended)',
+        retention_barcode: 'Keep for 7 years (Audit Trail)',
+    });
+
+    useEffect(() => {
+        if (!query.data) return;
+        setDraft({
+            enforce_mfa_admin: query.data.enforce_mfa_admin,
+            enforce_mfa_all: query.data.enforce_mfa_all,
+            strong_passwords: query.data.strong_passwords,
+            session_timeout: query.data.session_timeout,
+            ip_list: query.data.ip_list ?? [],
+            retention_drawer: query.data.retention_drawer,
+            retention_barcode: query.data.retention_barcode,
+        });
+    }, [query.data]);
+
+    const disabled = !canEdit || saveMutation.isPending;
+
+    const persist = (next: typeof draft) => {
+        setDraft(next);
+        saveMutation.mutate(next);
     };
-    const togglePolicy = (key: keyof typeof policies) => change({ policies: { ...policies, [key]: !policies[key] } });
+
+    const togglePolicy = (key: 'enforce_mfa_admin' | 'enforce_mfa_all' | 'strong_passwords' | 'session_timeout') => {
+        persist({ ...draft, [key]: !draft[key] });
+    };
+
     const handleAddIp = () => {
         const ip = ipInput.trim();
         if (!z.union([z.ipv4(), z.cidrv4(), z.ipv6(), z.cidrv6()]).safeParse(ip).success) {
-            showToast('Enter an IP address or CIDR range.', 'warning');
+            showToast('Enter a valid IP address or CIDR range.', 'warning');
             return;
         }
-        if (ipList.includes(ip)) return showToast('Already in the draft.', 'info');
-        if (change({ ipList: [...ipList, ip] })) setIpInput('');
+        if (draft.ip_list.includes(ip)) {
+            showToast('Already in the allowlist.', 'info');
+            return;
+        }
+        persist({ ...draft, ip_list: [...draft.ip_list, ip] });
+        setIpInput('');
     };
-    const handleRemoveIp = (ip: string) => change({ ipList: ipList.filter(item => item !== ip) });
+
+    const handleRemoveIp = (ip: string) => {
+        persist({ ...draft, ip_list: draft.ip_list.filter(item => item !== ip) });
+    };
+
+    if (query.isError) {
+        return (
+            <div role="alert" className="ui-card p-6 text-sm text-[var(--theme-status-danger-text)]">
+                Could not load security policy for {activeCountry}.{' '}
+                <button type="button" onClick={() => void query.refetch()} className="underline font-semibold cursor-pointer">
+                    Retry
+                </button>
+            </div>
+        );
+    }
+
+    if (query.isPending) {
+        return <p role="status" className="text-sm text-[var(--theme-text-secondary)]">Loading security policy...</p>;
+    }
 
     return (
         <div className="w-full max-w-full space-y-6 animate-in fade-in slide-in-from-right-4">
-
-            {/* RETAIL LOSS PREVENTION & SUPERVISOR PIN CARD */}
             <RetailLossPreventionCard />
 
-            <p role="note" className="ui-card p-4 text-sm">Authentication, network and retention controls below save a policy draft on this device. They do not change sign-in rules, restrict network access or delete records.</p>
+            <div className="ui-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--theme-text-secondary)]">
+                <p role="note">
+                    Authentication, IP allowlist, and retention policies are saved per country ({activeCountry}) in Supabase and audited in the System Audit Log.
+                    {!canEdit && ' View-only access for this account.'}
+                </p>
+                {canEdit && (
+                    <button
+                        type="button"
+                        disabled={saveMutation.isPending}
+                        onClick={() => saveMutation.mutate(draft)}
+                        className="min-h-9 px-3.5 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] font-semibold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+                    >
+                        <Save size={13} />
+                        <span>{saveMutation.isPending ? 'Saving...' : 'Save Policy'}</span>
+                    </button>
+                )}
+            </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-                {/* GLOBAL POLICIES */}
-                <div className="lg:col-span-2 bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-5">
+                <div className="lg:col-span-2 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-5">
                     <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] flex items-center gap-2">
-                        <Lock size={16} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
-                        Authentication policy draft
+                        <Lock size={16} className="text-[var(--theme-accent)]" />
+                        Authentication Policy ({activeCountry})
                     </h3>
 
                     <div className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <PolicyToggle
                                 label="Enforce MFA for Admins"
-                                enabled={policies.enforceMfaAdmin}
-                                onChange={() => togglePolicy('enforceMfaAdmin')}
+                                enabled={draft.enforce_mfa_admin}
+                                disabled={disabled}
+                                onChange={() => togglePolicy('enforce_mfa_admin')}
                             />
                             <PolicyToggle
                                 label="Enforce MFA for All Users"
-                                enabled={policies.enforceMfaAll}
-                                onChange={() => togglePolicy('enforceMfaAll')}
+                                enabled={draft.enforce_mfa_all}
+                                disabled={disabled}
+                                onChange={() => togglePolicy('enforce_mfa_all')}
                             />
                             <PolicyToggle
                                 label="Require Strong Passwords"
-                                enabled={policies.strongPasswords}
-                                onChange={() => togglePolicy('strongPasswords')}
+                                enabled={draft.strong_passwords}
+                                disabled={disabled}
+                                onChange={() => togglePolicy('strong_passwords')}
                             />
                             <PolicyToggle
                                 label="Idle Session Timeout (15m)"
-                                enabled={policies.sessionTimeout}
-                                onChange={() => togglePolicy('sessionTimeout')}
+                                enabled={draft.session_timeout}
+                                disabled={disabled}
+                                onChange={() => togglePolicy('session_timeout')}
                             />
                         </div>
 
-                        {/* IP allowlist draft */}
-                        <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border-[var(--theme-border)] space-y-3">
+                        <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] space-y-3">
                             <h5 className="font-semibold text-[var(--theme-text-primary)] text-xs flex items-center gap-2">
-                                <Network size={14} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
-                                IP allowlist draft
+                                <Network size={14} className="text-[var(--theme-accent)]" />
+                                Administrative IP Allowlist
                             </h5>
                             <p className="text-xs text-[var(--theme-text-secondary)] leading-relaxed">
-                                Record proposed network ranges for administrative access.
+                                Saved network ranges authorized for administrative access in {activeCountry}.
                             </p>
                             <div className="flex gap-2">
                                 <input
                                     type="text"
                                     value={ipInput}
+                                    disabled={disabled}
                                     onChange={(e) => setIpInput(e.target.value)}
                                     placeholder="e.g. 192.168.1.0/24"
-                                    className="flex-1 bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] outline-none font-mono transition-colors"
+                                    className="flex-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] focus:border-[var(--theme-accent)] outline-none font-mono transition-colors disabled:opacity-50"
                                 />
                                 <button
                                     type="button"
+                                    disabled={disabled}
                                     onClick={handleAddIp}
-                                    className="h-8 px-3.5 bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)] text-[var(--theme-text-primary)] font-semibold rounded-xl text-xs hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
+                                    className="h-9 px-3.5 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] font-semibold rounded-xl text-xs hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-1.5 shadow-xs disabled:opacity-50"
                                 >
                                     <Plus size={14} /> Add IP Range
                                 </button>
                             </div>
 
-                            {ipList.length > 0 && (
+                            {draft.ip_list.length > 0 && (
                                 <div className="flex flex-wrap gap-2 pt-1">
-                                    {ipList.map((ip) => (
-                                        <span key={ip} className="px-2.5 py-1 bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-lg text-xs font-mono text-[var(--theme-text-primary)] flex items-center gap-1.5">
+                                    {draft.ip_list.map((ip) => (
+                                        <span key={ip} className="px-2.5 py-1 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-lg text-xs font-mono text-[var(--theme-text-primary)] flex items-center gap-1.5">
                                             {ip}
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRemoveIp(ip)}
-                                                className="text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] transition-colors cursor-pointer p-0.5"
-                                                title="Remove IP range"
-                                            >
-                                                <X size={12} />
-                                            </button>
+                                            {canEdit && (
+                                                <button
+                                                    type="button"
+                                                    disabled={disabled}
+                                                    onClick={() => handleRemoveIp(ip)}
+                                                    className="text-[var(--theme-text-secondary)] hover:text-[var(--theme-status-danger-text)] transition-colors cursor-pointer p-0.5"
+                                                    title="Remove IP range"
+                                                >
+                                                    <X size={12} />
+                                                </button>
+                                            )}
                                         </span>
                                     ))}
                                 </div>
@@ -168,11 +219,10 @@ export default function SecuritySettings({ onAudit }: { onAudit?: () => void }) 
                     </div>
                 </div>
 
-                {/* COMPLIANCE & DATA */}
                 <div className="space-y-6">
-                    <div className="bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
+                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-4">
                         <h3 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">
-                            Retention draft
+                            Data Retention Policy
                         </h3>
                         <div className="space-y-3.5">
                             <div className="space-y-1.5">
@@ -181,9 +231,10 @@ export default function SecuritySettings({ onAudit }: { onAudit?: () => void }) 
                                 </label>
                                 <select
                                     aria-label="POS and drawer log retention"
-                                    value={retentionDrawer}
-                                    onChange={(e) => change({ retentionDrawer: e.target.value })}
-                                    className="w-full bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3 py-2 text-xs text-[var(--theme-text-primary)] font-medium outline-none focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] transition-colors cursor-pointer"
+                                    value={draft.retention_drawer}
+                                    disabled={disabled}
+                                    onChange={(e) => persist({ ...draft, retention_drawer: e.target.value })}
+                                    className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 py-2 text-xs text-[var(--theme-text-primary)] font-medium outline-none focus:border-[var(--theme-accent)] transition-colors cursor-pointer disabled:opacity-50"
                                 >
                                     <option>Keep Indefinitely (Recommended)</option>
                                     <option>Delete after 3 years</option>
@@ -196,9 +247,10 @@ export default function SecuritySettings({ onAudit }: { onAudit?: () => void }) 
                                 </label>
                                 <select
                                     aria-label="Barcode approval retention"
-                                    value={retentionBarcode}
-                                    onChange={(e) => change({ retentionBarcode: e.target.value })}
-                                    className="w-full bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3 py-2 text-xs text-[var(--theme-text-primary)] font-medium outline-none focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] transition-colors cursor-pointer"
+                                    value={draft.retention_barcode}
+                                    disabled={disabled}
+                                    onChange={(e) => persist({ ...draft, retention_barcode: e.target.value })}
+                                    className="w-full bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3 py-2 text-xs text-[var(--theme-text-primary)] font-medium outline-none focus:border-[var(--theme-accent)] transition-colors cursor-pointer disabled:opacity-50"
                                 >
                                     <option>Keep for 7 years (Audit Trail)</option>
                                     <option>Keep Indefinitely</option>
@@ -207,7 +259,7 @@ export default function SecuritySettings({ onAudit }: { onAudit?: () => void }) 
                         </div>
                     </div>
 
-                    <div className="bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-3">
+                    <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-3">
                         <h3 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">
                             Security Compliance Export
                         </h3>
@@ -218,9 +270,9 @@ export default function SecuritySettings({ onAudit }: { onAudit?: () => void }) 
                             type="button"
                             onClick={onAudit}
                             disabled={!onAudit}
-                            className="w-full h-9 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] text-[var(--theme-text-primary)] rounded-xl text-xs font-semibold border-[var(--theme-border)] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
+                            className="w-full h-9 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-border)] text-[var(--theme-text-primary)] rounded-xl text-xs font-semibold border border-[var(--theme-border)] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
                         >
-                            <Download size={14} className="text-[var(--theme-accent)] dark:text-[var(--theme-accent)]" />
+                            <Download size={14} className="text-[var(--theme-accent)]" />
                             <span>Open audit history</span>
                         </button>
                     </div>

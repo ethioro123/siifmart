@@ -7,6 +7,7 @@ import {
 import { countrySettings, mobileChannels } from '../../utils/posSettings';
 import { useData } from '../../contexts/DataContext';
 import { Country, getCountryProfile } from '../../utils/localization';
+import { WebhookSubscriptionsPanel } from './WebhookSubscriptionsPanel';
 
 // --- SUB-COMPONENTS ---
 const SectionHeader: React.FC<{ title: string; desc: string }> = ({ title, desc }) => (
@@ -263,7 +264,7 @@ export default function IntegrationsSettings({ onPayments }: { onPayments?: () =
                         </section>
                     )}
                     {activeTab === 'api' && <SectionHeader title="API Credentials" desc="Server-side key management is unavailable in this console. Previously generated browser-only keys cannot authenticate requests." />}
-                    {activeTab === 'webhooks' && <SectionHeader title="Event Webhooks" desc="Webhook registration is unavailable in this console." />}
+                    {activeTab === 'webhooks' && <WebhookSubscriptionsPanel activeCountry={activeCountry} />}
                 </div>
             </div>
         </div>

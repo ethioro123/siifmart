@@ -297,10 +297,10 @@ export default function FinanceSettings() {
                                 />
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Accounting Basis (reference only)</label>
+                                    <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">Accounting Basis</label>
                                     <RadioCard<'accrual' | 'cash'>
                                         value={policy.accountingMethod}
-                                        disabled
+                                        disabled={!isAuthorized}
                                         onChange={(val) => setPolicy(prev => ({ ...prev, accountingMethod: val }))}
                                         options={[
                                             { value: 'accrual', label: 'Accrual Basis', desc: 'Record when transaction occurs', icon: PieChart },
@@ -357,9 +357,9 @@ export default function FinanceSettings() {
 
                                     <ToggleRow
                                         label="Tax Inclusive Pricing"
-                                        sub="Pricing-policy reference. Checkout tax behavior is not configurable here."
+                                        sub="Shelf prices include VAT when Sales Tax is enabled"
                                         checked={policy.taxInclusive}
-                                        disabled
+                                        disabled={!isAuthorized}
                                         onChange={() => setPolicy(prev => ({ ...prev, taxInclusive: !prev.taxInclusive }))}
                                     />
 
@@ -367,11 +367,11 @@ export default function FinanceSettings() {
                                         label="Withholding Tax"
                                         type="number"
                                         value={policy.withholdingTax}
-                                        disabled
+                                        disabled={!isAuthorized}
                                         onChange={(e) => setPolicy(prev => ({ ...prev, withholdingTax: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)) }))}
                                         icon={Percent}
                                         prefix="%"
-                                        sub="Reference only; automated withholding is unavailable."
+                                        sub="Country withholding tax percentage saved with fiscal policy."
                                     />
                                 </div>
                             </div>

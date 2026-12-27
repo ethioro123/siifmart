@@ -322,6 +322,8 @@ export const systemConfigService = {
             fiscalYearStart: overrides?.fiscalYearStart ?? data.fiscal_year_start ?? (isKe ? '2026-07' : '2026-01'),
             accountingMethod: overrides?.accountingMethod ?? data.accounting_method ?? 'accrual',
             taxInclusive: overrides?.taxInclusive ?? data.tax_inclusive ?? true,
+            compoundTax: overrides?.compoundTax ?? false,
+            taxExemptions: overrides?.taxExemptions ?? true,
             taxOnSelling: overrides?.taxOnSelling ?? data.tax_on_selling ?? false,
             taxOnPurchasing: overrides?.taxOnPurchasing ?? data.tax_on_purchasing ?? false,
             defaultVatRate: overrides?.defaultVatRate ?? data.default_vat_rate ?? (isKe ? 16 : 15),

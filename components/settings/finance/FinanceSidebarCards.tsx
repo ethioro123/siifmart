@@ -85,9 +85,9 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                         type="number"
                         prefix={currencySymbol}
                         value={limits.maxPettyCash}
-                        disabled
+                        disabled={!isAuthorized}
                         onChange={(e) => setLimits(prev => ({ ...prev, maxPettyCash: Math.max(0, Number(e.target.value) || 0) }))}
-                        sub="Reference only; automatic drawer cap is unavailable."
+                        sub="Maximum branch petty cash float saved for this country."
                     />
                     <InputGroup
                         label="Expense Approval"
@@ -104,9 +104,9 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                         type="number"
                         prefix={currencySymbol}
                         value={limits.defaultCreditLimit}
-                        disabled
+                        disabled={!isAuthorized}
                         onChange={(e) => setLimits(prev => ({ ...prev, defaultCreditLimit: Math.max(0, Number(e.target.value) || 0) }))}
-                        sub="Reference only; customer credit limits are set separately."
+                        sub="Default credit cap for new customer accounts."
                     />
                 </div>
             </div>
@@ -116,12 +116,12 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                 <div className="mb-4 border-b border-[var(--theme-border)] pb-3 flex justify-between items-center">
                     <div>
                         <h3 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">Compliance Rules</h3>
-                        <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Reference only; these policies are unavailable in the tax workflow</p>
+                        <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Saved tax compliance policies for this country</p>
                     </div>
                     <button
                         type="button"
                         onClick={() => handleSaveSection('compliance')}
-                        disabled
+                        disabled={isSavingCompliance || !isAuthorized}
                         className="h-8 px-3 bg-[var(--theme-accent)] dark:bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-text-primary)] font-semibold text-[11px] rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer transition-all disabled:opacity-40"
                     >
                         {isSavingCompliance ? (
@@ -137,7 +137,7 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                         label="Compound Tax"
                         sub="Apply VAT on top of Customs/Excise Duty"
                         checked={compliance.compoundTax}
-                        disabled
+                        disabled={!isAuthorized}
                         onChange={() => setCompliance(prev => ({ ...prev, compoundTax: !prev.compoundTax }))}
                     />
 
@@ -145,7 +145,7 @@ export const FinanceSidebarCards: React.FC<FinanceSidebarCardsProps> = ({
                         label="Tax Exemptions"
                         sub="Enable qualified NGO & diplomatic exemption workflows"
                         checked={compliance.taxExemptions}
-                        disabled
+                        disabled={!isAuthorized}
                         onChange={() => setCompliance(prev => ({ ...prev, taxExemptions: !prev.taxExemptions }))}
                     />
                 </div>

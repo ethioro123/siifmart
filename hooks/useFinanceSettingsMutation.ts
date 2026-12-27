@@ -40,11 +40,11 @@ export interface AssignSiteJurisdictionPayload {
 }
 
 const ALLOWED_FIELDS: Record<FinanceSettingsSection, (keyof SystemConfig)[]> = {
-  policy: ['fiscalYearStart', 'taxOnSelling', 'taxOnPurchasing', 'taxRate'],
-  limits: ['expenseApprovalLimit'],
+  policy: ['fiscalYearStart', 'accountingMethod', 'taxInclusive', 'taxOnSelling', 'taxOnPurchasing', 'taxRate', 'withholdingTax'],
+  limits: ['maxPettyCash', 'expenseApprovalLimit', 'defaultCreditLimit'],
   currency: ['exchangeRates'],
   jurisdictions: ['taxJurisdictions'],
-  compliance: [],
+  compliance: ['compoundTax', 'taxExemptions'],
 };
 
 export function useFinanceSettingsMutation() {

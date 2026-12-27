@@ -321,27 +321,27 @@ export default function InfrastructureSettings() {
                     <div className={cardBase}>
                         <div className="mb-4 border-b border-[var(--theme-border)] pb-3">
                             <h3 className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase tracking-wider">Device Settings</h3>
-                            <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Device mapping references ({countryProfile.code})</p>
+                            <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Country hardware defaults ({countryProfile.code})</p>
                         </div>
 
                         <div className="space-y-3.5">
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider block">Counter Scale IP (reference)</label>
+                                <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider block">Counter Scale IP</label>
                                 <input
                                     type="text"
                                     value={hardware.scaleIpAddress}
-                                    disabled
+                                    disabled={!canSaveGlobalHardware}
                                     onChange={(e) => setHardware(prev => ({ ...prev, scaleIpAddress: e.target.value }))}
                                     placeholder="e.g. 192.168.1.50"
                                     className="w-full bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] font-mono font-medium outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] transition-all disabled:opacity-50"
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider block">Scanner COM Port (reference)</label>
+                                <label className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider block">Scanner COM Port</label>
                                 <input
                                     type="text"
                                     value={hardware.scannerComPort}
-                                    disabled
+                                    disabled={!canSaveGlobalHardware}
                                     onChange={(e) => setHardware(prev => ({ ...prev, scannerComPort: e.target.value }))}
                                     placeholder="e.g. COM3"
                                     className="w-full bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] font-mono font-medium outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] transition-all disabled:opacity-50"
@@ -404,7 +404,7 @@ export default function InfrastructureSettings() {
                             </div>
                             <div className="space-y-1.5">
                                 <div className="flex justify-between items-center mb-1">
-                                    <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider block">Scale Calibration Unit (reference)</label>
+                                    <label className="text-[10px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider block">Scale Calibration Unit</label>
                                     {hardware.scaleUnit === 'LBS' && (
                                         <span className="text-[9px] font-semibold text-[var(--theme-status-warning-text)] flex items-center gap-1">
                                             <AlertTriangle size={10} /> Metric Mandated
@@ -414,7 +414,7 @@ export default function InfrastructureSettings() {
                                 <div className="flex bg-[var(--theme-bg-subtle)] rounded-xl border-[var(--theme-border)] p-1">
                                     <button
                                         type="button"
-                                        disabled
+                                        disabled={!canSaveGlobalHardware}
                                         onClick={() => setHardware(prev => ({ ...prev, scaleUnit: 'KG' }))}
                                         className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer disabled:opacity-50 ${hardware.scaleUnit === 'KG' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
                                     >
@@ -422,7 +422,7 @@ export default function InfrastructureSettings() {
                                     </button>
                                     <button
                                         type="button"
-                                        disabled
+                                        disabled={!canSaveGlobalHardware}
                                         onClick={() => setHardware(prev => ({ ...prev, scaleUnit: 'LBS' }))}
                                         className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer disabled:opacity-50 ${hardware.scaleUnit === 'LBS' ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-xs' : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'}`}
                                     >

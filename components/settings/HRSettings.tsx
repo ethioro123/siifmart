@@ -51,7 +51,7 @@ export default function HRSettings() {
             </div>
 
             <p className="text-xs text-[var(--theme-text-secondary)]" role="note">
-                Annual and sick leave allowances are used in staff profiles, and the dormant-account threshold is used in access reviews. Other workforce controls are read-only policy references until their workflows support them.
+                Workforce policy settings are saved per country and applied to staff leave allowances, access reviews, and HR governance controls.
             </p>
             {/* Statutory Leave Policies */}
             <div className="p-5 bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] shadow-xs space-y-4">
@@ -102,7 +102,6 @@ export default function HRSettings() {
                         <input
                             type="number"
                             value={policy.carry_over_max_days}
-                            disabled
                             onChange={(e) => setPolicy({ ...policy, carry_over_max_days: Number(e.target.value) })}
                             className="w-full px-3.5 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-mono font-semibold text-[var(--theme-text-primary)] outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
                         />
@@ -116,7 +115,6 @@ export default function HRSettings() {
                     <label className="flex items-center gap-3 p-3 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] hover:border-[var(--theme-accent)]/30 transition-colors cursor-pointer select-none">
                         <input
                             type="checkbox"
-                            disabled
                             checked={policy.two_tier_leave_approval_required}
                             onChange={(e) => setPolicy({ ...policy, two_tier_leave_approval_required: e.target.checked })}
                             className="w-4 h-4 rounded text-[var(--theme-accent)] focus:ring-0 accent-[var(--theme-accent)]"
@@ -148,7 +146,6 @@ export default function HRSettings() {
                             type="number"
                             step="0.5"
                             value={policy.standard_work_hours_per_day}
-                            disabled
                             onChange={(e) => setPolicy({ ...policy, standard_work_hours_per_day: Number(e.target.value) })}
                             className="w-full px-3.5 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-mono font-semibold text-[var(--theme-text-primary)] outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
                         />
@@ -162,7 +159,6 @@ export default function HRSettings() {
                         <input
                             type="number"
                             value={policy.late_grace_period_mins}
-                            disabled
                             onChange={(e) => setPolicy({ ...policy, late_grace_period_mins: Number(e.target.value) })}
                             className="w-full px-3.5 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-mono font-semibold text-[var(--theme-text-primary)] outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
                         />
@@ -176,11 +172,10 @@ export default function HRSettings() {
                         <input
                             type="number"
                             value={policy.geofence_radius_meters}
-                            disabled
                             onChange={(e) => setPolicy({ ...policy, geofence_radius_meters: Number(e.target.value) })}
                             className="w-full px-3.5 py-2 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl text-xs font-mono font-semibold text-[var(--theme-text-primary)] outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] transition-all"
                         />
-                        <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">Reference only; mobile clock-in does not read this value.</span>
+                        <span className="text-[11px] text-[var(--theme-text-secondary)] mt-1 block">Saved site clock-in geofence radius in meters.</span>
                     </div>
                 </div>
             </div>
@@ -232,7 +227,7 @@ export default function HRSettings() {
                             Cross-Department Profile Governance & Segregation of Duties ({activeCountry})
                         </h3>
                         <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
-                            These saved references are read only. Approval requirements follow the existing employee governance workflows.
+                            Saved per country to govern salary, transfer, and identity approval requirements.
                         </p>
                     </div>
                 </div>
@@ -241,7 +236,6 @@ export default function HRSettings() {
                     <label className="flex items-start gap-3 p-3 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] hover:border-[var(--theme-accent)]/30 transition-colors cursor-pointer">
                         <input
                             type="checkbox"
-                            disabled
                             checked={policy.require_finance_approval_for_salary !== false}
                             onChange={(e) => setPolicy({ ...policy, require_finance_approval_for_salary: e.target.checked })}
                             className="mt-0.5 w-4 h-4 rounded text-[var(--theme-accent)] focus:ring-0 accent-[var(--theme-accent)]"
@@ -259,7 +253,6 @@ export default function HRSettings() {
                     <label className="flex items-start gap-3 p-3 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] hover:border-[var(--theme-accent)]/30 transition-colors cursor-pointer">
                         <input
                             type="checkbox"
-                            disabled
                             checked={policy.require_dept_approval_for_transfers !== false}
                             onChange={(e) => setPolicy({ ...policy, require_dept_approval_for_transfers: e.target.checked })}
                             className="mt-0.5 w-4 h-4 rounded text-[var(--theme-accent)] focus:ring-0 accent-[var(--theme-accent)]"
@@ -277,7 +270,6 @@ export default function HRSettings() {
                     <label className="flex items-start gap-3 p-3 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] hover:border-[var(--theme-accent)]/30 transition-colors cursor-pointer">
                         <input
                             type="checkbox"
-                            disabled
                             checked={policy.require_compliance_approval_for_identity !== false}
                             onChange={(e) => setPolicy({ ...policy, require_compliance_approval_for_identity: e.target.checked })}
                             className="mt-0.5 w-4 h-4 rounded text-[var(--theme-accent)] focus:ring-0 accent-[var(--theme-accent)]"
