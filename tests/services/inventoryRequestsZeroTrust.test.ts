@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { inventoryRequestsService } from '../../services/inventory-requests.service';
 import { supabase } from '../../lib/supabase';
+import type { PendingInventoryChange } from '../../types';
 
 // Mock Supabase client
 vi.mock('../../lib/supabase', () => {
     const mockSelect = vi.fn();
     const mockInsert = vi.fn();
+    const mockUpsert = vi.fn();
     const mockUpdate = vi.fn();
     const mockDelete = vi.fn();
     const mockEq = vi.fn();
@@ -15,6 +17,7 @@ vi.mock('../../lib/supabase', () => {
     const queryBuilder: any = {
         select: mockSelect,
         insert: mockInsert,
+        upsert: mockUpsert,
         update: mockUpdate,
         delete: mockDelete,
         eq: mockEq,
@@ -39,6 +42,28 @@ vi.mock('../../lib/supabase', () => {
 describe('Zero-Trust Inventory Requests & HQ Approval Governance', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+    });
+
+    it('submits receiving return lines together as pending requests and reuses their IDs on retry', async () => {
+        const { mockQueryBuilder } = await import('../../lib/supabase') as unknown as {
+            mockQueryBuilder: { single: ReturnType<typeof vi.fn>; upsert: ReturnType<typeof vi.fn> };
+        };
+        mockQueryBuilder.single.mockResolvedValue({ data: { country: 'ET', region_code: 'ADD' }, error: null });
+        mockQueryBuilder.upsert.mockResolvedValue({ error: null });
+        const first: PendingInventoryChange = {
+            id: 'return-1', siteId: 'store', countryCode: 'ET', productId: 'coffee', productName: 'Coffee',
+            productSku: 'ET-COFFEE', requestedBy: 'Receiver', requestedAt: '2026-12-28T08:00:00Z',
+            changeType: 'stock_adjustment', status: 'pending', adjustmentQty: 2, adjustmentType: 'IN'
+        };
+        const batch = [first, { ...first, id: 'return-2', productId: 'oil' }];
+        await inventoryRequestsService.createReceivingReturnBatch(batch);
+        await inventoryRequestsService.createReceivingReturnBatch(batch);
+        expect(mockQueryBuilder.upsert).toHaveBeenCalledTimes(2);
+        expect(mockQueryBuilder.upsert).toHaveBeenCalledWith([
+            expect.objectContaining({ id: 'return-1', status: 'pending', country_code: 'ET', region_code: 'ADD' }),
+            expect.objectContaining({ id: 'return-2', status: 'pending' })
+        ], { onConflict: 'id', ignoreDuplicates: true });
+        expect(mockQueryBuilder.upsert.mock.calls[0]).toEqual(mockQueryBuilder.upsert.mock.calls[1]);
     });
 
     describe('Zero Autonomous Branch Authority & HQ Approval Gating', () => {

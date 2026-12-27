@@ -33,7 +33,7 @@ export function ReceivingReceiptHistory({ site, country, actor, role, t }: Props
                     <li key={receipt.id} className="grid gap-1 py-3 sm:grid-cols-2">
                         <span className="break-words"><strong>{receipt.po_number || '—'}</strong> · {receipt.product_name || receipt.sku || '—'}</span>
                         <span className="break-words text-sm text-[var(--theme-text-secondary)] sm:text-end">
-                            {receipt.employee_name || t('warehouse.unknownWorker')} · <time dateTime={receipt.created_at}>{formatDateTime(receipt.created_at, { showTime: true })}</time>
+                            {receipt.employee_name || t('warehouse.unknownWorker')} · <time dateTime={receipt.created_at}>{formatDateTime(receipt.created_at, { showTime: true, includeYear: true })}</time>
                         </span>
                     </li>
                 ))}

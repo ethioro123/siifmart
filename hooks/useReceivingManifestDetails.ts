@@ -29,6 +29,7 @@ export function useReceivingManifestDetails(summaries: PurchaseOrder[]) {
             if (!detail.lineItems?.length) throw new Error('This purchase order has no receiving items.');
             return detail;
         },
+        refetchOnMount: false,
         staleTime: 0
     });
     const details = useQueries({ queries: eligible.map(manifestQuery) });
@@ -48,7 +49,7 @@ export function useReceivingManifestDetails(summaries: PurchaseOrder[]) {
             const matches = await receivingWorkbenchService.findOrder(scopeSite, effectiveCountry, reference);
             const scoped = matches.filter(match => match.site_id === scopeSite && match.country_code === effectiveCountry);
             const details = await Promise.all(scoped.map(match => client.fetchQuery(manifestQuery(match))));
-            setScanned(details);
+            if (details.length) setScanned(details);
             return details;
         },
         loadManifest: (id: string) => {

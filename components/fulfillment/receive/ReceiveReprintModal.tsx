@@ -92,7 +92,12 @@ export const ReceiveReprintModal: React.FC<ReceiveReprintModalProps> = ({
                     <div className="flex items-center gap-1.5 p-1.5 bg-[var(--theme-bg-subtle)] rounded-2xl border border-[var(--theme-border)]">
                         <button
                             type="button"
-                            onClick={() => setLabelType?.('LPN')}
+                            onClick={() => {
+                                if (!setLabelType) return;
+                                setLabelType('LPN');
+                                if (reprintSize === 'TINY' || reprintSize === 'SMALL') setReprintSize('MEDIUM');
+                            }}
+                            aria-pressed={labelType === 'LPN'}
                             className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-2 min-h-[44px] transition-all ${labelType === 'LPN'
                                 ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
                                 : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
@@ -104,6 +109,7 @@ export const ReceiveReprintModal: React.FC<ReceiveReprintModalProps> = ({
                         <button
                             type="button"
                             onClick={() => setLabelType?.('ITEM')}
+                            aria-pressed={labelType === 'ITEM'}
                             className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-2 min-h-[44px] transition-all ${labelType === 'ITEM'
                                 ? 'bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] shadow-sm'
                                 : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'

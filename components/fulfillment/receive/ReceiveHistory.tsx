@@ -395,16 +395,19 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
                                                     try {
                                                         const order = item.rawData as PurchaseOrder;
                                                         const po = fetchManifest ? await fetchManifest(order) : order;
-                                                        const lineItems = (po.lineItems || []).flatMap(li => {
+                                                        const lineItems = (po.lineItems || []).flatMap<WMSJob['lineItems'][number]>(li => {
                                                             const receivedQty = li.receivedQty ?? li.quantity_received ?? 0;
                                                             if (!li.productId || receivedQty <= 0) return [];
                                                             return [{
                                                                 productId: li.productId, name: li.productName, sku: li.sku || '',
-                                                                receivedQty, expectedQty: receivedQty, quantity: receivedQty
+                                                                receivedQty, expectedQty: receivedQty, quantity: receivedQty, pickedQty: 0, status: 'Completed'
                                                             }];
                                                         });
                                                         setReturnType('procurement');
-                                                        setReturnJob({ ...po, type: 'RECEIVE', status: 'Completed', lineItems } as WMSJob);
+                                                        setReturnJob({
+                                                            ...po, type: 'RECEIVE', status: 'Completed', priority: 'Normal', lineItems,
+                                                            items: lineItems.length, location: '', orderRef: po.id
+                                                        });
                                                     } catch (error) {
                                                         logger.error('ReceiveHistory', 'Could not open the received PO for return', error);
                                                         addNotification('error', t('warehouse.receivingManifestRetry'));
