@@ -6,7 +6,7 @@ import { logger } from '../utils/logger';
 export interface SystemLogPayload {
     user_name?: string;
     action: string;
-    details?: string | Record<string, any>;
+    details?: string | Record<string, unknown>;
     module?: string;
     ip_address?: string;
     site_id?: string;
@@ -17,7 +17,22 @@ export interface SystemLogPayload {
     entity_type?: string;
     entity_id?: string;
     performed_by?: string;
-    metadata?: Record<string, any>;
+    metadata?: Record<string, unknown>;
+}
+
+interface RawSystemLogRow {
+    id: string;
+    created_at: string;
+    user_name?: string | null;
+    action: string;
+    details?: string | null;
+    module: string;
+    ip_address?: string | null;
+    site_id?: string | null;
+    country_code?: string | null;
+    employee_id?: string | null;
+    device_id?: string | null;
+    gps_location?: string | null;
 }
 
 export interface AuditHistoryScope {
@@ -55,7 +70,7 @@ export const systemLogsService = {
 
         // Format details: if string, wrap in audit envelope; if object, enrich with Rule 5 metadata
         let formattedDetails: string;
-        let metadata: Record<string, any> = log.metadata || {};
+        let metadata: Record<string, unknown> = log.metadata || {};
 
         if (typeof log.details === 'object' && log.details !== null) {
             metadata = { ...metadata, ...log.details };
@@ -211,7 +226,7 @@ export const systemLogsService = {
                 return [];
             }
 
-            return (data || []).map((l: any) => ({
+            return ((data || []) as RawSystemLogRow[]).map((l) => ({
                 id: l.id,
                 created_at: l.created_at,
                 user_name: l.user_name || 'System',

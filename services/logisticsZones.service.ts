@@ -2,11 +2,13 @@ import { supabase } from '../lib/supabase';
 import type { LogisticsZone } from '../types';
 import { logger } from '../utils/logger';
 
+const LOGISTICS_ZONE_COLUMNS = 'id, name, description, country, created_at, updated_at';
+
 export const logisticsZonesService = {
     async getAll(country?: string): Promise<LogisticsZone[]> {
         let query = supabase
             .from('logistics_zones')
-            .select('*')
+            .select(LOGISTICS_ZONE_COLUMNS)
             .order('name', { ascending: true });
 
         if (country) {
@@ -17,7 +19,7 @@ export const logisticsZonesService = {
             }
         }
 
-        const { data, error } = await query;
+        const { data, error } = await query.limit(200);
 
         if (error) {
             logger.error('logisticsZonesService', 'Error fetching logistics zones:', error);
@@ -36,7 +38,7 @@ export const logisticsZonesService = {
         const { data, error } = await supabase
             .from('logistics_zones')
             .insert(payload)
-            .select()
+            .select(LOGISTICS_ZONE_COLUMNS)
             .single();
 
         if (error) {
@@ -55,7 +57,7 @@ export const logisticsZonesService = {
                 updated_at: new Date().toISOString()
             })
             .eq('id', id)
-            .select()
+            .select(LOGISTICS_ZONE_COLUMNS)
             .single();
 
         if (error) {

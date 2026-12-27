@@ -32,9 +32,9 @@ describe('regionsService - Dynamic Budget & Operations', () => {
     });
     it('preserves a configured zero autonomous expense limit when loading lists and records', async () => {
         const row = { code: 'MBA', country: 'KE', autonomous_expense_limit: 0 };
-        const chain = { select: vi.fn(), eq: vi.fn(), order: vi.fn(), maybeSingle: vi.fn() };
-        chain.select.mockReturnValue(chain); chain.eq.mockReturnValue(chain);
-        chain.order.mockResolvedValue({ data: [row], error: null });
+        const chain = { select: vi.fn(), eq: vi.fn(), order: vi.fn(), limit: vi.fn(), maybeSingle: vi.fn() };
+        chain.select.mockReturnValue(chain); chain.eq.mockReturnValue(chain); chain.order.mockReturnValue(chain);
+        chain.limit.mockResolvedValue({ data: [row], error: null });
         chain.maybeSingle.mockResolvedValue({ data: row, error: null });
         vi.mocked(supabase.from).mockReturnValue(chain as never);
         expect((await regionsService.getRegions('KE'))[0].autonomous_expense_limit).toBe(0);
@@ -45,7 +45,8 @@ describe('regionsService - Dynamic Budget & Operations', () => {
         (supabase.from as any).mockReturnValue({
             select: vi.fn().mockReturnThis(),
             eq: vi.fn().mockReturnThis(),
-            order: vi.fn().mockResolvedValue({ data: null, error: { message: 'Connection refused' } })
+            order: vi.fn().mockReturnThis(),
+            limit: vi.fn().mockResolvedValue({ data: null, error: { message: 'Connection refused' } })
         });
 
         await expect(regionsService.getRegions('KE')).rejects.toEqual({ message: 'Connection refused' });

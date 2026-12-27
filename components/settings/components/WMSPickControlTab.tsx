@@ -1,8 +1,8 @@
 import { useLanguage } from '../../../contexts/LanguageContext';
 import React, { useState, useEffect } from 'react';
 import { Globe, Layers, Clock, MapPin, Play } from 'lucide-react';
-import { Site, FulfillmentStrategy, SaleRecord } from '../../../types';
-import { sitesService, warehouseZonesService } from '../../../services/supabase.service';
+import { Site, FulfillmentStrategy, SaleRecord, WarehouseZone } from '../../../types';
+import { useWmsPickControlMutations } from '../../../hooks/useSettingsMutations';
 import { formatDateTime } from '../../../utils/formatting';
 import { logger } from '../../../utils/logger';
 import { useStore } from '../../../contexts/CentralStore';
@@ -23,22 +23,28 @@ export const WMSPickControlTab: React.FC<WMSPickControlTabProps> = ({
 }) => {
     const { t } = useLanguage();
     const { showToast } = useStore();
+    const {
+        loadSiteZones,
+        updateFulfillmentStrategy,
+        updateFulfillmentNodeStatus,
+        updateZonePriority,
+    } = useWmsPickControlMutations();
     const [activeSubTab, setActiveSubTab] = useState<'strategies' | 'zones' | 'release'>('strategies');
     const [selectedSiteId, setSelectedSiteId] = useState<string>(fulfillmentSites[0]?.id || '');
-    const [siteZones, setSiteZones] = useState<any[]>([]);
+    const [siteZones, setSiteZones] = useState<WarehouseZone[]>([]);
     const [isSaving, setIsSaving] = useState<string | null>(null);
 
     useEffect(() => {
         let active = true;
         setSiteZones([]);
-        if (selectedSiteId) void warehouseZonesService.getAll(selectedSiteId).then(zones => { if (active) setSiteZones(zones); }).catch(error => logger.error('WMSSettings', 'Zone layout request failed', error));
+        if (selectedSiteId) void loadSiteZones(selectedSiteId).then(zones => { if (active) setSiteZones(zones); }).catch(error => logger.error('WMSSettings', 'Zone layout request failed', error));
         return () => { active = false; };
-    }, [selectedSiteId]);
+    }, [selectedSiteId, loadSiteZones]);
 
     const handleStrategyChange = async (siteId: string, strategy: FulfillmentStrategy) => {
         setIsSaving(siteId);
         try {
-            await sitesService.update(siteId, { fulfillmentStrategy: strategy });
+            await updateFulfillmentStrategy(siteId, strategy);
             showToast('Fulfillment strategy updated', 'success');
             refreshData();
         } catch (error) {
@@ -52,7 +58,7 @@ export const WMSPickControlTab: React.FC<WMSPickControlTabProps> = ({
     const handleToggleFulfillmentNode = async (siteId: string, isNode: boolean) => {
         setIsSaving(siteId);
         try {
-            await sitesService.update(siteId, { isFulfillmentNode: isNode });
+            await updateFulfillmentNodeStatus(siteId, isNode);
             showToast('Fulfillment node status updated', 'success');
             refreshData();
         } catch (error) {
@@ -66,7 +72,7 @@ export const WMSPickControlTab: React.FC<WMSPickControlTabProps> = ({
     const handlePriorityChange = async (zoneId: string, priority: number) => {
         setIsSaving(zoneId);
         try {
-            await warehouseZonesService.update(zoneId, { pickingPriority: priority });
+            await updateZonePriority(zoneId, priority);
             showToast('Zone priority updated', 'success');
             refreshData();
         } catch (error) {

@@ -43,6 +43,12 @@ export function ZoneManagerModal({
   handleSaveZone,
   handleDeleteZone
 }: ZoneManagerModalProps) {
+  const [pendingDeleteId, setPendingDeleteId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!isOpen) setPendingDeleteId(null);
+  }, [isOpen]);
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Manage Logistics Zones" size="lg" mobileFullScreen>
       <div className="space-y-6">
@@ -155,29 +161,54 @@ export function ZoneManagerModal({
                       <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5 line-clamp-1">{zone.description}</p>
                     )}
                   </div>
-                  <div className="flex gap-2 flex-shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingZone(zone);
-                        setZoneNameInput(zone.name);
-                        setZoneDescInput(zone.description || '');
-                      }}
-                      className="min-h-11 sm:h-8 px-2.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-lg text-[var(--theme-text-primary)] text-[11px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] touch-manipulation"
-                      title="Edit Zone"
-                    >
-                      <Edit2 size={11} className="text-[var(--theme-accent)]" />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteZone(zone.id)}
-                      className="min-h-11 sm:h-8 px-2.5 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] rounded-lg text-[var(--theme-status-danger-text)] text-[11px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] touch-manipulation"
-                      title="Delete Zone"
-                    >
-                      <Trash2 size={11} />
-                      <span>Delete</span>
-                    </button>
+                  <div className="flex gap-2 flex-shrink-0 items-center">
+                    {pendingDeleteId === zone.id ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteId(null)}
+                          className="min-h-11 sm:h-8 px-2.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-lg text-[var(--theme-text-secondary)] text-[11px] font-semibold transition-all cursor-pointer touch-manipulation"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPendingDeleteId(null);
+                            handleDeleteZone(zone.id);
+                          }}
+                          className="min-h-11 sm:h-8 px-2.5 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] rounded-lg text-[var(--theme-status-danger-text)] text-[11px] font-semibold transition-all cursor-pointer touch-manipulation"
+                        >
+                          Confirm Delete
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPendingDeleteId(null);
+                            setEditingZone(zone);
+                            setZoneNameInput(zone.name);
+                            setZoneDescInput(zone.description || '');
+                          }}
+                          className="min-h-11 sm:h-8 px-2.5 bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-lg text-[var(--theme-text-primary)] text-[11px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] touch-manipulation"
+                          title="Edit Zone"
+                        >
+                          <Edit2 size={11} className="text-[var(--theme-accent)]" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteId(zone.id)}
+                          className="min-h-11 sm:h-8 px-2.5 bg-[var(--theme-status-danger-bg)] border border-[var(--theme-status-danger-border)] rounded-lg text-[var(--theme-status-danger-text)] text-[11px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] touch-manipulation"
+                          title="Delete Zone"
+                        >
+                          <Trash2 size={11} />
+                          <span>Delete</span>
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               ))}

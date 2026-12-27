@@ -4,6 +4,36 @@ import type { Country } from '../utils/localization';
 import { getEffectiveCountry, getCountryProfile } from '../utils/localization';
 import { getCountryAdminDefaults } from '../utils/countryAdmin';
 import { generateNextSiteCode, formatDisplaySiteId, isPlaceSpecificCode, generatePlaceSpecificSiteCode } from '../utils/siteIdGenerator';
+import { logger } from '../utils/logger';
+
+const SITE_COLUMNS = 'id, name, code, type, address, status, manager, capacity, terminal_count, created_at, updated_at, tax_jurisdiction_id, warehouse_bonus_enabled, bonus_enabled, fulfillment_strategy, is_fulfillment_node, barcode_prefix, site_number, replenishment_source_id, region, logistics_zone_id, country, currency, region_code, area_manager_id, warehouse_manager_id, custody_latitude, custody_longitude, custody_geofence_tolerance_m';
+
+interface RawSiteRow extends Record<string, unknown> {
+    id: string;
+    name: string;
+    code?: string | null;
+    type: Site['type'];
+    address?: string | null;
+    status?: Site['status'] | null;
+    country?: Country | null;
+    currency?: string | null;
+    logistics_zone_id?: string | null;
+    terminal_count?: number | null;
+    bonus_enabled?: boolean | null;
+    warehouse_bonus_enabled?: boolean | null;
+    zone_count?: number | null;
+    aisle_count?: number | null;
+    bin_count?: number | null;
+    tax_jurisdiction_id?: string | null;
+    fulfillment_strategy?: Site['fulfillmentStrategy'] | null;
+    is_fulfillment_node?: boolean | null;
+    site_number?: number | null;
+    barcode_prefix?: string | null;
+    region_code?: string | null;
+    area_manager_id?: string | null;
+    warehouse_manager_id?: string | null;
+    replenishment_source_id?: string | null;
+}
 
 // Helper: fetch all replenishment source IDs for a list of site IDs
 async function fetchReplenishmentSourceIds(siteIds: string[]): Promise<Record<string, string[]>> {
@@ -11,7 +41,8 @@ async function fetchReplenishmentSourceIds(siteIds: string[]): Promise<Record<st
     const { data, error } = await supabase
         .from('site_replenishment_sources')
         .select('site_id, source_site_id')
-        .in('site_id', siteIds);
+        .in('site_id', siteIds)
+        .limit(500);
     if (error) throw error;
     if (!data) return {};
     const map: Record<string, string[]> = {};
@@ -22,32 +53,32 @@ async function fetchReplenishmentSourceIds(siteIds: string[]): Promise<Record<st
     return map;
 }
 
-function mapSiteRow(s: any, replenishmentSourceIds: string[]): any {
+function mapSiteRow(s: RawSiteRow, replenishmentSourceIds: string[]): Site {
     const ids = replenishmentSourceIds ?? [];
-    const country = s.country || getEffectiveCountry({ country: s.country, currency: s.currency });
+    const country = s.country || getEffectiveCountry({ country: s.country ?? undefined, currency: s.currency ?? undefined });
     const profile = getCountryProfile(country);
     const currency = s.currency || profile.currency;
     return {
-        ...s,
+        ...(s as unknown as Site),
         country,
         currency,
-        logisticsZoneId: s.logistics_zone_id,
-        terminalCount: s.terminal_count,
-        bonusEnabled: s.bonus_enabled,
-        warehouseBonusEnabled: s.warehouse_bonus_enabled,
-        zoneCount: s.zone_count,
-        aisleCount: s.aisle_count,
-        binCount: s.bin_count,
-        taxJurisdictionId: s.tax_jurisdiction_id,
-        fulfillmentStrategy: s.fulfillment_strategy,
-        isFulfillmentNode: s.is_fulfillment_node,
+        logisticsZoneId: s.logistics_zone_id ?? undefined,
+        terminalCount: s.terminal_count ?? undefined,
+        bonusEnabled: s.bonus_enabled ?? undefined,
+        warehouseBonusEnabled: s.warehouse_bonus_enabled ?? undefined,
+        zoneCount: s.zone_count ?? undefined,
+        aisleCount: s.aisle_count ?? undefined,
+        binCount: s.bin_count ?? undefined,
+        taxJurisdictionId: s.tax_jurisdiction_id ?? undefined,
+        fulfillmentStrategy: s.fulfillment_strategy ?? undefined,
+        isFulfillmentNode: s.is_fulfillment_node ?? undefined,
         code: (s.code && isPlaceSpecificCode(s.code))
             ? s.code
-            : formatDisplaySiteId({ ...s, country, currency }) || s.code || s.id.substring(0, 8).toUpperCase(),
-        siteNumber: s.site_number,
-        barcodePrefix: s.barcode_prefix,
-        regionCode: s.region_code,
-        region_code: s.region_code,
+            : formatDisplaySiteId({ ...s, country, currency } as unknown as Site) || s.code || s.id.substring(0, 8).toUpperCase(),
+        siteNumber: s.site_number ?? undefined,
+        barcodePrefix: s.barcode_prefix ?? undefined,
+        regionCode: s.region_code ?? undefined,
+        region_code: s.region_code ?? undefined,
         areaManagerId: s.area_manager_id ?? null,
         warehouseManagerId: s.warehouse_manager_id ?? null,
         // Legacy single-source field kept for backward compatibility
@@ -81,17 +112,19 @@ export const sitesService = {
     async getAll() {
         const { data, error } = await supabase
             .from('sites')
-            .select('*')
+            .select(SITE_COLUMNS)
             .neq('type', 'Dark Store')
             .neq('type', 'Online Store')
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false })
+            .limit(250);
 
         if (error) throw error;
 
-        const siteIds = data.map((s: any) => s.id);
+        const rows = (data || []) as RawSiteRow[];
+        const siteIds = rows.map((s) => s.id);
         const sourcesMap = await fetchReplenishmentSourceIds(siteIds);
 
-        return data.map((s: any) => mapSiteRow(s, sourcesMap[s.id] ?? []));
+        return rows.map((s) => mapSiteRow(s, sourcesMap[s.id] ?? []));
     },
 
     async getProfileWorkplace(id: string): Promise<Site | null> {
@@ -104,17 +137,18 @@ export const sitesService = {
     async getById(id: string) {
         const { data, error } = await supabase
             .from('sites')
-            .select('*')
+            .select(SITE_COLUMNS)
             .eq('id', id)
             .single();
 
         if (error) throw error;
-        if (data.type === 'Dark Store' || data.type === 'Online Store') {
+        const row = data as RawSiteRow;
+        if (row.type === 'Dark Store' || row.type === 'Online Store') {
             throw new Error('This legacy online store site is retired. Use a warehouse or distribution center.');
         }
 
         const sourcesMap = await fetchReplenishmentSourceIds([id]);
-        return mapSiteRow(data, sourcesMap[id] ?? []);
+        return mapSiteRow(row, sourcesMap[id] ?? []);
     },
 
     async create(site: Omit<Site, 'id' | 'created_at' | 'updated_at'>) {
@@ -127,7 +161,8 @@ export const sitesService = {
 
         const { data: allSites } = await supabase
             .from('sites')
-            .select('code, site_number, country');
+            .select('code, site_number, country')
+            .limit(250);
 
         if (site.type !== 'Administration' && !(site.region_code || site.regionCode)) {
             throw new Error('Operational region is mandatory. Every location must belong to a region.');
@@ -135,7 +170,7 @@ export const sitesService = {
 
         let nextSiteNum = 1;
         if (allSites && allSites.length > 0) {
-            const maxId = allSites.reduce((max, s: any) => {
+            const maxId = allSites.reduce((max, s: { site_number?: number | null }) => {
                 const siteNum = typeof s.site_number === 'number' ? s.site_number : 0;
                 return Math.max(max, siteNum);
             }, 0);
@@ -156,7 +191,7 @@ export const sitesService = {
         // Resolve legacy single-source field from new multi-source array
         const sourceIds: string[] = site.replenishmentSourceIds ?? (site.replenishmentSourceId ? [site.replenishmentSourceId] : []);
 
-        const dbSite: Record<string, any> = {
+        const dbSite: Record<string, unknown> = {
             name: site.name,
             code: resolvedCode,
             type: site.type,
@@ -183,7 +218,7 @@ export const sitesService = {
             p_site_id: null, p_changes: dbSite, p_source_ids: sourceIds
         });
         if (error) throw error;
-        return mapSiteRow(data, sourceIds);
+        return mapSiteRow(data as RawSiteRow, sourceIds);
     },
 
     async update(id: string, updates: Partial<Site>) {
@@ -244,7 +279,7 @@ export const sitesService = {
             ? sourceIds
             : (await fetchReplenishmentSourceIds([id]))[id] ?? [];
 
-        return mapSiteRow(data, finalSourceIds);
+        return mapSiteRow(data as RawSiteRow, finalSourceIds);
     },
 
     async ensureCountryAdministrationSite(country: Country): Promise<Site | null> {
@@ -252,14 +287,15 @@ export const sitesService = {
         try {
             const { data, error } = await supabase
                 .from('sites')
-                .select('*')
+                .select(SITE_COLUMNS)
                 .eq('country', countryUpper)
                 .in('type', ['Administration', 'Administrative', 'HQ', 'Headquarters', 'Central Operations'])
                 .limit(1);
 
             if (!error && data && data.length > 0) {
-                const sourcesMap = await fetchReplenishmentSourceIds([data[0].id]);
-                return mapSiteRow(data[0], sourcesMap[data[0].id] ?? []);
+                const row = data[0] as RawSiteRow;
+                const sourcesMap = await fetchReplenishmentSourceIds([row.id]);
+                return mapSiteRow(row, sourcesMap[row.id] ?? []);
             }
 
             const defaults = getCountryAdminDefaults(countryUpper);
@@ -275,7 +311,7 @@ export const sitesService = {
                 isFulfillmentNode: false
             });
         } catch (err) {
-            console.error(`Failed to ensure Administration HQ for country ${countryUpper}:`, err);
+            logger.error('sitesService', `Failed to ensure Administration HQ for country ${countryUpper}:`, err);
             return null;
         }
     },
@@ -287,15 +323,17 @@ export const sitesService = {
     async getAllActiveFulfillmentNodes() {
         const { data, error } = await supabase
             .from('sites')
-            .select('*')
+            .select(SITE_COLUMNS)
             .eq('status', 'Active')
-            .or('type.eq.Warehouse,is_fulfillment_node.eq.true');
+            .or('type.eq.Warehouse,is_fulfillment_node.eq.true')
+            .limit(250);
 
         if (error) throw error;
 
-        const siteIds = data.map((s: any) => s.id);
+        const rows = (data || []) as RawSiteRow[];
+        const siteIds = rows.map((s) => s.id);
         const sourcesMap = await fetchReplenishmentSourceIds(siteIds);
 
-        return data.map((s: any) => mapSiteRow(s, sourcesMap[s.id] ?? []));
+        return rows.map((s) => mapSiteRow(s, sourcesMap[s.id] ?? []));
     }
 };

@@ -1,7 +1,20 @@
 import { supabase } from '../lib/supabase';
 import type { SystemConfig } from '../types';
 import { getEffectiveCountry, getCountryProfile, COUNTRY_LEGAL_DEFAULTS } from '../utils/localization';
+import { logger } from '../utils/logger';
 import { LIVE_SYSTEM_CONFIG_COLUMNS, FIELD_TO_DB_MAP } from './config-schema';
+
+function redactConfigSecrets(config: Partial<SystemConfig>): Partial<SystemConfig> {
+    const {
+        managerSecurityPin: _pin,
+        centralHqCashRefundOtp: _otp,
+        mpesaPasskey: _passkey,
+        mpesaConsumerKey: _key,
+        mpesaConsumerSecret: _secret,
+        ...safe
+    } = config;
+    return safe;
+}
 
 export const systemConfigService = {
     async getSettings(): Promise<SystemConfig> {
@@ -50,18 +63,18 @@ export const systemConfigService = {
                 .maybeSingle();
 
             if (error) {
-                console.error('Failed to update system_config in Supabase:', error);
+                logger.error('systemConfigService', 'Failed to update system_config in Supabase', error);
                 throw error;
             }
             if (!data) throw new Error('System settings could not be updated for this account.');
-            if (!updates.countryConfigs) return { ...updates };
+            const safeUpdates = redactConfigSecrets(updates);
+            if (!updates.countryConfigs) return safeUpdates;
             const countryConfigs = Object.fromEntries(Object.entries(updates.countryConfigs).map(([code, config]) => {
-                const { mpesaPasskey, mpesaConsumerKey, mpesaConsumerSecret, ...safe } = config;
-                return [code, safe];
+                return [code, redactConfigSecrets(config)];
             }));
-            return { ...updates, countryConfigs };
+            return { ...safeUpdates, countryConfigs };
         } catch (err) {
-            console.error('Failed to update system_config:', err);
+            logger.error('systemConfigService', 'Failed to update system_config', err);
             throw err;
         }
     },
@@ -93,7 +106,7 @@ export const systemConfigService = {
                 // If we can't list buckets, it's likely an RLS/Permission issue on the Storage API
                 if (listError.message.toLowerCase().includes('row-level security') || listError.message.toLowerCase().includes('permission')) {
                 } else {
-                    console.warn(`[Storage] Could not list buckets: ${listError.message}`);
+                    logger.warn('systemConfigService', `[Storage] Could not list buckets: ${listError.message}`);
                 }
                 return;
             }
@@ -108,23 +121,25 @@ export const systemConfigService = {
 
                 if (createError) {
                     if (createError.message.toLowerCase().includes('row-level security')) {
-                        console.warn(`[Storage] RLS Restriction: Cannot create '${BUCKET_NAME}' bucket from client. Please run the SQL migration or create it manually.`);
+                        logger.warn('systemConfigService', `[Storage] RLS Restriction: Cannot create '${BUCKET_NAME}' bucket from client. Please run the SQL migration or create it manually.`);
                     } else {
-                        console.warn(`[Storage] Could not create '${BUCKET_NAME}' bucket:`, createError.message);
+                        logger.warn('systemConfigService', `[Storage] Could not create '${BUCKET_NAME}' bucket: ${createError.message}`);
                     }
                 } else {
                 }
             }
         } catch (err) {
-            console.warn('[Storage] Error in initializeStorage:', err);
+            logger.warn('systemConfigService', '[Storage] Error in initializeStorage', err);
         }
     },
 
-    _mapSettings(data: any, overrides?: Partial<SystemConfig>): SystemConfig {
+    _mapSettings(raw: Record<string, unknown>, overrides?: Partial<SystemConfig>): SystemConfig {
+        const data = raw as Record<string, unknown> & Partial<Record<string, unknown>>;
+        const str = (key: string) => (typeof data[key] === 'string' ? (data[key] as string) : undefined);
         const country = getEffectiveCountry({
-            country: overrides?.country || data.country,
-            currency: overrides?.currency || data.currency,
-            timezone: overrides?.timezone || data.timezone
+            country: overrides?.country || str('country'),
+            currency: overrides?.currency || str('currency'),
+            timezone: overrides?.timezone || str('timezone')
         });
         const profile = getCountryProfile(country);
         const isKe = country === 'KE';

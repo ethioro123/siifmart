@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     Building, Store, Plus, Globe, Lock, Truck, Box
 } from 'lucide-react';
@@ -6,8 +6,8 @@ import { useData } from '../../contexts/DataContext';
 import { useStore } from '../../contexts/CentralStore';
 import { Protected } from '../Protected';
 import type { Site, LogisticsZone } from '../../types';
-import { logisticsZonesService } from '../../services/supabase.service';
 import { supabase } from '../../lib/supabase';
+import { useLogisticsZoneMutations } from '../../hooks/useSettingsMutations';
 import { SiteModal } from './SiteModal';
 import { DeleteSiteModal } from './DeleteSiteModal';
 import { ZoneManagerModal } from './ZoneManagerModal';
@@ -60,8 +60,13 @@ export default function LocationSettings() {
     const [locationViewMode, setLocationViewMode] = useState<'category' | 'region' | 'zone'>('category');
 
     // Logistics Zones State
-    const [logisticsZones, setLogisticsZones] = useState<LogisticsZone[]>([]);
-    const [isLoadingZones, setIsLoadingZones] = useState(false);
+    const {
+        logisticsZones,
+        isLoadingZones,
+        fetchZones,
+        saveZone,
+        deleteZone
+    } = useLogisticsZoneMutations(activeCountry);
     const [isZoneManagerOpen, setIsZoneManagerOpen] = useState(false);
     const [isZoneSaving, setIsZoneSaving] = useState(false);
 
@@ -83,18 +88,6 @@ export default function LocationSettings() {
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
-
-    const fetchZones = useCallback(async () => {
-        setIsLoadingZones(true);
-        try {
-            const data = await logisticsZonesService.getAll(activeCountry);
-            setLogisticsZones(data);
-        } catch (error) {
-            logger.error('LocationSettings', 'Failed to load logistics zones:', error);
-        } finally {
-            setIsLoadingZones(false);
-        }
-    }, [activeCountry]);
 
     useEffect(() => {
         fetchZones();
@@ -256,20 +249,12 @@ export default function LocationSettings() {
         }
         setIsZoneSaving(true);
         try {
-            if (editingZone) {
-                await logisticsZonesService.update(editingZone.id, {
-                    name: zoneNameInput.trim(),
-                    description: zoneDescInput.trim()
-                });
-                addNotification('success', 'Logistics Zone updated successfully');
-            } else {
-                await logisticsZonesService.create({
-                    name: zoneNameInput.trim(),
-                    description: zoneDescInput.trim(),
-                    country: activeCountry
-                });
-                addNotification('success', 'Logistics Zone created successfully');
-            }
+            await saveZone({
+                id: editingZone?.id,
+                name: zoneNameInput.trim(),
+                description: zoneDescInput.trim()
+            });
+            addNotification('success', editingZone ? 'Logistics Zone updated successfully' : 'Logistics Zone created successfully');
             setZoneNameInput('');
             setZoneDescInput('');
             setEditingZone(null);
@@ -284,9 +269,8 @@ export default function LocationSettings() {
     };
 
     const handleDeleteZone = async (id: string) => {
-        if (!confirm('Are you sure you want to delete this Logistics Zone? Any locations in it will become unassigned.')) return;
         try {
-            await logisticsZonesService.delete(id);
+            await deleteZone(id);
             addNotification('success', 'Logistics Zone deleted successfully');
             fetchZones();
             refreshData();

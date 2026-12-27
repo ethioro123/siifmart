@@ -23,9 +23,12 @@ describe('logisticsZonesService', () => {
 
   describe('getAll', () => {
     it('scopes query to active country when KE is specified', async () => {
-      const mockEq = vi.fn().mockResolvedValue({
+      const mockLimit = vi.fn().mockResolvedValue({
         data: [{ id: 'z-ke-1', name: 'Nairobi Metro Zone', country: 'KE' }],
         error: null,
+      });
+      const mockEq = vi.fn().mockReturnValue({
+        limit: mockLimit,
       });
       const mockOrder = vi.fn().mockReturnValue({
         eq: mockEq,
@@ -39,16 +42,21 @@ describe('logisticsZonesService', () => {
 
       const zones = await logisticsZonesService.getAll('KE');
       expect(supabase.from).toHaveBeenCalledWith('logistics_zones');
+      expect(mockSelect).toHaveBeenCalledWith('id, name, description, country, created_at, updated_at');
       expect(mockOrder).toHaveBeenCalledWith('name', { ascending: true });
       expect(mockEq).toHaveBeenCalledWith('country', 'KE');
+      expect(mockLimit).toHaveBeenCalledWith(200);
       expect(zones).toHaveLength(1);
       expect(zones[0].name).toBe('Nairobi Metro Zone');
     });
 
     it('scopes query to ET and legacy null records when ET is specified', async () => {
-      const mockOr = vi.fn().mockResolvedValue({
+      const mockLimit = vi.fn().mockResolvedValue({
         data: [{ id: 'z-et-1', name: 'Addis Ababa Zone', country: 'ET' }],
         error: null,
+      });
+      const mockOr = vi.fn().mockReturnValue({
+        limit: mockLimit,
       });
       const mockOrder = vi.fn().mockReturnValue({
         or: mockOr,
@@ -61,7 +69,9 @@ describe('logisticsZonesService', () => {
       });
 
       const zones = await logisticsZonesService.getAll('ET');
+      expect(mockSelect).toHaveBeenCalledWith('id, name, description, country, created_at, updated_at');
       expect(mockOr).toHaveBeenCalledWith('country.eq.ET,country.is.null');
+      expect(mockLimit).toHaveBeenCalledWith(200);
       expect(zones).toHaveLength(1);
       expect(zones[0].name).toBe('Addis Ababa Zone');
     });

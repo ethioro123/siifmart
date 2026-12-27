@@ -50,7 +50,7 @@ export const DiscountCodeFormModal: React.FC<DiscountCodeFormModalProps> = ({
   setFormData,
   handleSave,
   activeStore,
-  currencySymbol = 'ETB',
+  currencySymbol = '',
 }) => {
   return (
     <Modal

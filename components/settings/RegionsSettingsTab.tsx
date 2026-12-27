@@ -30,7 +30,7 @@ export default function RegionsSettingsTab() {
     const activeCountry: Country = (effectiveCountry || settings?.country || 'ET') as Country;
     const selectedCountry = activeCountry;
     const countryProfile = getCountryProfile(selectedCountry);
-    const currency = countryProfile.currency || 'KES';
+    const currency = countryProfile.currency;
 
     const queries = useRegionalSettingsData(user?.id || '', selectedCountry);
     const regions = queries.regions.data || [];

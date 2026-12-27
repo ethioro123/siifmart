@@ -86,7 +86,7 @@ export const regionsService = {
                 query = query.eq('country', normalized);
             }
 
-            const { data, error } = await query.order('name', { ascending: true });
+            const { data, error } = await query.order('name', { ascending: true }).limit(200);
 
             if (error) {
                 logger.error('regionsService', 'Error fetching regions', error);
