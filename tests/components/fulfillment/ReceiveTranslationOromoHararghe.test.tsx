@@ -41,7 +41,7 @@ describe('WMS Operations - Receive Tab East Hararghe (Harargee Bahaa) Localizati
         // Zero-Trust Blind count uses Lakkoofsa Ija-Cufaa / To'annoo Ija-Cufaa
         expect(getOr('blindCountBadge').toLowerCase()).toContain('ija-cufaa');
         expect(getOr('blindAudit').toLowerCase()).toContain('ija-cufaa');
-        expect(getOr('blindModeActiveTitle').toLowerCase()).toContain('ija-cufaa');
+        expect(getOr('blindModeActiveTitle').toLowerCase()).toContain('lakkaa’i');
 
         // Intake & Reception uses Simannaa / Fudhannaa
         expect(getOr('manifestIntake').toLowerCase()).toContain('simannaa');
