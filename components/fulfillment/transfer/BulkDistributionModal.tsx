@@ -9,6 +9,7 @@ import { logger } from '../../../utils/logger';
 import { SingleProductAllocation } from './components/SingleProductAllocation';
 import { WaveDistributionAllocations } from './components/WaveDistributionAllocations';
 import { buildTransferLineItem } from './transferQuantity';
+import { useBulkTransferSubmission } from '../../../hooks/useTransferSubmissions';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface BulkDistributionModalProps {
@@ -19,7 +20,6 @@ interface BulkDistributionModalProps {
     allProducts: Product[];
     user: User | null;
     activeSite: Site | null;
-    wmsJobsService: any;
     addNotification: (type: any, message: string) => void;
     refreshData: () => Promise<void>;
     logSystemEvent: (event: string, details: string, user: string, module: string) => void;
@@ -34,7 +34,6 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
     allProducts,
     user,
     activeSite,
-    wmsJobsService,
     addNotification,
     refreshData,
     logSystemEvent,
@@ -43,6 +42,7 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
     const { t } = useLanguage();
     const { settings } = useData();
     const isRestricted = !['group_ceo', 'country_managing_director'].includes(user?.role || '') && !!user?.siteId;
+    const submission = useBulkTransferSubmission(user?.id);
     const submitLock = useRef(false);
     const [gridRevision, setGridRevision] = useState(0);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -173,85 +173,21 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
         submitLock.current = true;
         setIsSubmitting(true);
         try {
-            let createdJobs = 0;
-            if (bulkDistributionMode === 'single') {
-                const selectedProduct = allProducts.find(p => p.id === bulkDistributionProductId) || products.find(p => p.id === bulkDistributionProductId);
-                const product = sourceProductFor(bulkDistributionProductId);
-                for (const allocation of bulkDistributionAllocations) {
-                    if (allocation.quantity > 0) {
-                        const transferLineItem = buildTransferLineItem(product, allocation.quantity);
-                        const transferJob: any = {
-                            id: `DIST-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-                            siteId: actualSourceSite,
-                            site_id: actualSourceSite,
-                            sourceSiteId: actualSourceSite,
-                            source_site_id: actualSourceSite,
-                            destSiteId: allocation.storeId,
-                            dest_site_id: allocation.storeId,
-                            type: 'TRANSFER',
-                            status: 'Pending',
-                            priority: 'Normal',
-                            location: 'Bulk Distribution',
-                            assignedTo: '',
-                            items: 1,
-                            lineItems: [transferLineItem],
-                            orderRef: `${Date.now()}`,
-                            transferStatus: 'Requested',
-                            requestedBy: user?.name || 'System',
-                            jobNumber: undefined
-                        };
-
-                        await wmsJobsService.create(transferJob);
-                        createdJobs++;
-                    }
-                }
-            } else {
-                // Wave Implementation
-                const storeAllocations: Record<string, { productId: string; quantity: number }[]> = {};
-                for (const wp of waveProducts) {
-                    for (const alloc of wp.allocations) {
-                        if (alloc.quantity > 0) {
-                            if (!storeAllocations[alloc.storeId]) storeAllocations[alloc.storeId] = [];
-                            storeAllocations[alloc.storeId].push({ productId: wp.productId, quantity: alloc.quantity });
-                        }
-                    }
-                }
-
-                const sourceSiteObj = sites.find(s => s.id === actualSourceSite);
-                const siteCountry = sourceSiteObj?.country || (sourceSiteObj as any)?.country_code || activeSite?.country || (activeSite as any)?.country_code || 'ET';
-
-                for (const [storeId, items] of Object.entries(storeAllocations)) {
-                    const transferJob: any = {
-                        id: `WAVE-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-                        siteId: actualSourceSite,
-                        site_id: actualSourceSite,
-                        sourceSiteId: actualSourceSite,
-                        source_site_id: actualSourceSite,
-                        destSiteId: storeId,
-                        dest_site_id: storeId,
-                        type: 'TRANSFER',
-                        status: 'Pending',
-                        priority: 'Normal',
-                        location: 'Wave Distribution',
-                        assignedTo: '',
-                        countryCode: siteCountry,
-                        country_code: siteCountry,
-                        items: items.length,
-                        lineItems: items.map(item => {
-                            const product = sourceProductFor(item.productId);
-                            return buildTransferLineItem(product, item.quantity);
-                        }),
-                        orderRef: `${Date.now()}`,
-                        transferStatus: 'Requested',
-                        requestedBy: user?.name || 'System',
-                        jobNumber: undefined
-                    };
-
-                    await wmsJobsService.create(transferJob);
-                    createdJobs++;
-                }
-            }
-
+            const rows = bulkDistributionMode === 'single'
+                ? [{ productId: bulkDistributionProductId, allocations: bulkDistributionAllocations }]
+                : waveProducts;
+            const allocations = rows.flatMap(row => {
+                const product = sourceProductFor(row.productId);
+                if (!product) throw new Error('Source product unavailable');
+                return row.allocations.filter(allocation => allocation.quantity > 0).map(allocation => ({
+                    destination_id: allocation.storeId,
+                    product_id: product.id,
+                    quantity: allocation.quantity,
+                    measure: buildTransferLineItem(product, allocation.quantity).requestedMeasureQty !== undefined,
+                }));
+            });
+            const jobs = await submission.mutateAsync({ source: actualSourceSite, allocations });
+            const createdJobs = jobs.length;
             logSystemEvent(
                 'Bulk Distribution Created',
                 `Created ${createdJobs} distribution transfers. Mode: ${bulkDistributionMode}`,
@@ -263,7 +199,7 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
             onClose();
             setBulkDistributionAllocations([]);
             setWaveProducts([]);
-            refreshData();
+            void refreshData().catch(error => logger.warn('BulkDistributionModal', 'Saved distribution could not be refreshed', error));
         } catch (e) {
             logger.error('BulkDistributionModal', 'caught error', e as Error);
             addNotification('alert', 'Distribution submission did not finish. Check existing transfer requests before retrying.');

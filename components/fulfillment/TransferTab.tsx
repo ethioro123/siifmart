@@ -213,7 +213,6 @@ export const TransferTab: React.FC<TransferTabProps> = ({
                         allProducts={allProducts}
                         user={user}
                         activeSite={activeSite}
-                        wmsJobsService={wmsJobsService}
                         addNotification={addNotification}
                         refreshData={refreshData}
                         logSystemEvent={logSystemEvent}
@@ -242,7 +241,7 @@ export const TransferTab: React.FC<TransferTabProps> = ({
 
             {discrepancyModalOpen && Boolean(discrepancyJob) && (
                 <React.Suspense fallback={null}>
-                    <DiscrepancyResolutionModal isOpen={true} onClose={() => setDiscrepancyModalOpen(false)} job={discrepancyJob!} item={discrepancyItem} currentUser={user} refreshData={refreshData} activeSite={activeSite} />
+                    <DiscrepancyResolutionModal isOpen={true} onClose={() => setDiscrepancyModalOpen(false)} job={discrepancyJob!} item={discrepancyItem} currentUser={user} refreshData={refreshData} />
                 </React.Suspense>
             )}
 

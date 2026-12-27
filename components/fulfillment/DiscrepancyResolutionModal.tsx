@@ -1,15 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     AlertTriangle, CheckCircle, Search, FileText, RefreshCw, RotateCcw,
     Trash2, Hash, Lock, ChevronRight, Shield, ArrowRight, ArrowDown, ArrowLeft,
     AlertOctagon, X
 } from 'lucide-react';
 import { WMSJob, User, DiscrepancyType, ResolutionType } from '../../types';
-import { useData } from '../../contexts/DataContext';
-import { useAdjustStockMutation } from '../../hooks/useAdjustStockMutation';
-import { wmsJobsService, discrepancyService } from '../../services/supabase.service';
 import { formatJobId } from '../../utils/jobIdFormatter';
 import Button from '../../components/shared/Button';
+import { useTransferDiscrepancySubmission } from '../../hooks/useTransferSubmissions';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { TransferWorkspace } from './transfer/TransferWorkspace';
 import { logger } from '../../utils/logger';
@@ -21,7 +19,6 @@ interface DiscrepancyResolutionModalProps {
     item: { item: any; index: number } | null;
     currentUser: User | null;
     refreshData: () => Promise<void>;
-    activeSite: any;
 }
 
 export function DiscrepancyResolutionModal({
@@ -30,17 +27,16 @@ export function DiscrepancyResolutionModal({
     job,
     item,
     currentUser,
-    refreshData,
-    activeSite
+    refreshData
 }: DiscrepancyResolutionModalProps) {
     const { t, formatCurrency } = useLanguage();
+    const submission = useTransferDiscrepancySubmission(currentUser?.id);
+    const submitLock = useRef(false);
     const [saveFailed, setSaveFailed] = useState(false);
-    const adjustStockMutation = useAdjustStockMutation();
     const [step, setStep] = useState<'TYPE' | 'ACTION' | 'DETAILS' | 'REVIEW'>('TYPE');
     const [discrepancyType, setDiscrepancyType] = useState<DiscrepancyType | null>(null);
     const [resolutionAction, setResolutionAction] = useState<ResolutionType | null>(null);
 
-    const { products } = useData();
 
     const [notes, setNotes] = useState('');
     const [resolveQty, setResolveQty] = useState('');
@@ -62,7 +58,7 @@ export function DiscrepancyResolutionModal({
 
     useEffect(() => {
         if (item && step === 'TYPE') {
-            const diff = (item.item.receivedQty || 0) - (item.item.expectedQty || 0);
+            const diff = (item.item.receivedQty || 0) - (item.item.requestedMeasureQty ?? item.item.expectedQty ?? 0);
             if (diff < 0) {
                 setDiscrepancyType('shortage');
                 setResolveQty(Math.abs(diff).toString());
@@ -76,7 +72,7 @@ export function DiscrepancyResolutionModal({
 
     if (!isOpen || !job || !item) return null;
 
-    const diff = (item.item.receivedQty || 0) - (item.item.expectedQty || 0);
+    const diff = (item.item.receivedQty || 0) - (item.item.requestedMeasureQty ?? item.item.expectedQty ?? 0);
     const productName = item.item.productName || item.item.name || 'Unknown Product';
 
     const DISCREPANCY_TYPES: { id: DiscrepancyType, label: string, icon: any, color: string }[] = [
@@ -106,130 +102,23 @@ export function DiscrepancyResolutionModal({
     };
 
     const handleSubmit = async () => {
-        if (!discrepancyType || !resolutionAction) return;
+        if (!discrepancyType || !resolutionAction || submitLock.current) return;
+        submitLock.current = true;
         setIsSubmitting(true);
         setSaveFailed(false);
         try {
-            const qty = resolveQty ? parseInt(resolveQty) : 0;
-            const amount = Number(claimAmount);
-            if (resolutionAction === 'claim' && (!Number.isFinite(amount) || amount <= 0)) {
-                throw new Error('Enter a claim amount greater than zero.');
-            }
-            let replacementJobId: string | undefined = undefined;
-            const isHqApprover = ['group_ceo', 'country_managing_director', 'regional_operations_manager', 'country_operations_director', 'country_supply_chain_director'].includes((currentUser?.role || '').toLowerCase());
-
-            const reasons = {
-                overage: `Resolution: Reject Overage (Trf: ${formatJobId(job)})`,
-                damaged: `Resolution: Damaged/Defective (Trf: ${formatJobId(job)})`,
-                waste: `Resolution: Disposed (Trf: ${formatJobId(job)})`,
-                shortage: `Resolution: Found Shortage (Trf: ${formatJobId(job)})`
-            };
-
-            if (qty > 0) {
-                if (resolutionAction === 'reject' && discrepancyType !== 'shortage' && item.item.condition !== 'Damaged') {
-                    const product = products.find((p: any) => p.id === (item.item.productId || item.item.id));
-                    await adjustStockMutation.mutateAsync({
-                        productId: item.item.productId || item.item.id,
-                        productName: product?.name || item.item.name || 'Unknown',
-                        productSku: product?.sku || item.item.sku || 'N/A',
-                        siteId: activeSite?.id || '',
-                        quantity: qty,
-                        type: 'OUT',
-                        reason: reasons.overage,
-                        canApprove: isHqApprover
-                    });
-                }
-                if (resolutionAction === 'dispose' && item.item.condition !== 'Damaged') {
-                    const product = products.find((p: any) => p.id === (item.item.productId || item.item.id));
-                    await adjustStockMutation.mutateAsync({
-                        productId: item.item.productId || item.item.id,
-                        productName: product?.name || item.item.name || 'Unknown',
-                        productSku: product?.sku || item.item.sku || 'N/A',
-                        siteId: activeSite?.id || '',
-                        quantity: qty,
-                        type: 'OUT',
-                        reason: reasons.waste,
-                        canApprove: isHqApprover
-                    });
-                }
-                if (resolutionAction === 'replace') {
-                    const newJob = await wmsJobsService.create({
-                        siteId: job.sourceSiteId || activeSite?.id,
-                        type: 'TRANSFER',
-                        priority: job.priority || 'Normal',
-                        status: 'Pending',
-                        items: 1,
-                        lineItems: [{
-                            productId: item.item.productId || item.item.id,
-                            name: item.item.name || 'Unknown',
-                            sku: item.item.sku || products.find((p: any) => p.id === (item.item.productId || item.item.id))?.sku || 'N/A',
-                            image: item.item.image || '',
-                            expectedQty: qty,
-                            pickedQty: 0,
-                            status: 'Pending',
-                            receivedQty: 0
-                        }],
-                        sourceSiteId: job.sourceSiteId,
-                        destSiteId: job.destSiteId,
-                        transferStatus: 'Requested',
-                        requestedBy: currentUser?.name || 'System',
-                        notes: `Replacement for discrepancy in ${job.jobNumber || job.id}`,
-                        deliveryMethod: job.deliveryMethod || 'Internal'
-                    } as any);
-                    replacementJobId = newJob.id;
-                }
-            }
-
-            const resolution = await discrepancyService.createResolution({
-                transferId: job.id,
-                lineItemIndex: item.index,
-                productId: item.item.productId || item.item.id,
-                expectedQty: item.item.expectedQty,
-                receivedQty: item.item.receivedQty || 0,
-                variance: diff,
-                discrepancyType: discrepancyType,
-                resolutionType: resolutionAction,
-                resolutionStatus: resolutionAction === 'accept' ? 'closed' : 'pending',
-                resolutionNotes: notes,
-                reasonCode: reasonCode,
-                claimAmount: claimAmount ? parseFloat(claimAmount) : undefined,
-                reportedBy: currentUser?.id,
-                siteId: job.destSiteId,
-                resolveQty: qty,
-                replacementJobId: replacementJobId
+            await submission.mutateAsync({
+                jobId: job.id, itemIndex: item.index, discrepancy: discrepancyType, action: resolutionAction,
+                quantity: Number(resolveQty || 0), notes: notes.trim(), reason: reasonCode,
+                amount: resolutionAction === 'claim' ? Number(claimAmount) : null,
             });
-
-            if (resolutionAction === 'claim') {
-                await discrepancyService.createClaim({
-                    resolutionId: resolution.id,
-                    claimType: job.deliveryMethod === 'External' ? 'carrier' : 'internal',
-                    claimStatus: 'submitted',
-                    claimAmount: amount,
-                    carrierName: job.deliveryMethod === 'External' ? job.externalCarrierName : undefined,
-                    trackingNumber: job.trackingNumber,
-                    notes
-                });
-            }
-
-            if (['accept', 'reject', 'adjust', 'dispose', 'replace'].includes(resolutionAction)) {
-                const updatedLineItems = (job.lineItems || []).map((li: any, i: number) =>
-                    i === item.index ? { ...li, status: 'Resolved' } : li
-                );
-                const allDone = updatedLineItems.every((li: any) => ['Completed', 'Resolved'].includes(li.status));
-
-                await wmsJobsService.update(job.id, {
-                    lineItems: updatedLineItems,
-                    transferStatus: job.transferStatus,
-                    status: allDone ? 'Completed' : 'In-Progress'
-                } as any);
-            }
-
-            await refreshData();
             onClose();
-        } catch (err) {
+            void refreshData().catch(error => logger.warn('DiscrepancyResolutionModal', 'Saved resolution could not be refreshed', error));
+        } catch (error) {
             setSaveFailed(true);
-            logger.error('DiscrepancyResolutionModal', 'caught error', err as Error);
+            logger.error('DiscrepancyResolutionModal', 'Resolution could not be confirmed', error);
         } finally {
+            submitLock.current = false;
             setIsSubmitting(false);
         }
     };
@@ -244,7 +133,7 @@ export function DiscrepancyResolutionModal({
                     <div>
                         <h4 className="text-base font-bold text-[var(--theme-text-primary)] mb-1">{productName}</h4>
                         <div className="text-xs text-[var(--theme-text-secondary)] font-mono tabular-nums">
-                            {t('warehouse.expected')} <span className="text-[var(--theme-text-primary)] font-semibold">{item.item.expectedQty}</span> &nbsp;|&nbsp;
+                            {t('warehouse.expected')} <span className="text-[var(--theme-text-primary)] font-semibold">{item.item.requestedMeasureQty ?? item.item.expectedQty}</span> &nbsp;|&nbsp;
                             {t('warehouse.received')} <span className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-semibold">{item.item.receivedQty || 0}</span>
                         </div>
                     </div>
