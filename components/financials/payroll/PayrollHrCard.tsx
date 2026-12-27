@@ -119,7 +119,7 @@ export const PayrollHrCard: React.FC<PayrollHrCardProps> = ({
             isCurrentUserFinanceSignatory && !isSuperAdminOrCeo ? (
               <p className="text-xs text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] flex items-center gap-1.5 font-medium">
                 <AlertTriangle size={14} className="shrink-0" />
-                Zero-Trust Notice: You already signed as Finance. A distinct HR officer must certify this department.
+                You already signed as Finance. A distinct HR officer must certify this department.
               </p>
             ) : (
               <div className="space-y-2">

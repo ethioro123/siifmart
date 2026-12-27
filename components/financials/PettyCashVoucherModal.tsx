@@ -57,7 +57,7 @@ export const PettyCashVoucherModal: React.FC<PettyCashVoucherModalProps> = ({
                     </div>
                     <div>
                         <h4 className="text-xs font-semibold text-[var(--theme-text-primary)]">
-                            Expense approval
+                            Cash handling
                         </h4>
                         <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5 leading-relaxed">
                             Finance reviews the request in Expense Ledger. The float is debited when Finance records payment with its reference.

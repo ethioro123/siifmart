@@ -108,7 +108,7 @@ export function IssueNoticeModal({
                                 Issue Disciplinary Notice
                             </h3>
                             <p className="text-xs text-[var(--theme-text-secondary)]">
-                                Formal zero-trust disciplinary sanction with audit logging
+                                Formal disciplinary notice recorded in the case history
                             </p>
                         </div>
                     </div>

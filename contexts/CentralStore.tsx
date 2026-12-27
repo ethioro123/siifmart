@@ -55,7 +55,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [showToast]);
 
   const handleSessionTimeout = useCallback(() => {
-    showToast('Session expired due to inactivity per Zero-Trust role security policy.', 'warning');
+    showToast('You were signed out due to inactivity. Sign in to continue.', 'warning');
     setUser(null);
     void authService.signOut();
   }, []);

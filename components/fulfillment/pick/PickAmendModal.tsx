@@ -111,7 +111,7 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
             return;
         }
         if (!currentUser?.id) {
-            addNotification('alert', 'Zero-Trust Error: Missing authenticated supervisor identity.');
+            addNotification('alert', t('warehouse.picking.amendmentSignIn'));
             return;
         }
 
@@ -199,7 +199,7 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                             {t('warehouse.picking.supervisorRequired') || 'Supervisory Authority Required'}
                         </p>
                         <p className="text-xs text-[var(--theme-text-secondary)] mt-2 max-w-md">
-                            Zero-Trust Rule 18: Pick amendments are managerial overrides that affect stock balances and require authenticated supervisor credentials.
+                            {t('warehouse.picking.amendmentSupervisorOnly')}
                         </p>
                     </div>
                 ) : step === 'EDIT' ? (
@@ -208,7 +208,7 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                         <div className="mx-4 sm:mx-6 mt-4 p-3.5 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl flex items-start gap-2.5 shrink-0">
                             <AlertTriangle size={15} className="text-[var(--theme-status-warning-text)] mt-0.5 shrink-0" />
                             <div className="text-[11px] text-[var(--theme-text-primary)] leading-relaxed">
-                                <span className="font-semibold">Zero-Trust Notice:</span> Amending quantities creates a pending inventory request for Central HQ review and preserves original customer requirement on linked pack jobs.
+                                {t('warehouse.picking.amendmentReview')}
                             </div>
                         </div>
 

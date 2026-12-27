@@ -220,7 +220,7 @@ export default function WMSSettings() {
                                 {inbound.receivingLogic === 'verified' && (
                                     <div className="flex items-center gap-2 p-3 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-xl text-[11px] text-[var(--theme-status-warning-text)] font-medium">
                                         <AlertTriangle size={14} className="shrink-0" />
-                                        <span>Verified Receive exposes expected quantities to staff. Zero-trust blind receiving is recommended.</span>
+                                        <span>{t('warehouse.receiving.receivingCountSettingsHelp')}</span>
                                     </div>
                                 )}
                                 <div className="p-4 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] space-y-4">

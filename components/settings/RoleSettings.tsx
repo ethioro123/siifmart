@@ -94,7 +94,7 @@ const SecurityScore: React.FC<SecurityScoreProps> = ({ policies, role }) => {
                 </div>
                 <div>
                     <h5 className="font-semibold text-xs text-[var(--theme-text-primary)]">Security Health Score</h5>
-                    <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Automated Zero-Trust role policy audit</p>
+                    <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">Role and permission review</p>
                 </div>
             </div>
             {issues.length > 0 && (
@@ -116,7 +116,7 @@ const DEFAULT_PERMISSIONS: RolePermissionCategory = {
     'POS & Sales': [
         { id: 'pos_access', label: 'Access POS Terminal', admin: true, store_manager: true, cashier: true, warehouse: false },
         { id: 'void_bill', label: 'Void Transaction', description: 'Requires HQ Dual-Control OTP or Admin Override', hqApprovalRequired: true, admin: true, store_manager: false, cashier: false, warehouse: false },
-        { id: 'give_discount', label: 'Apply Custom Discount', description: 'Zero-Trust: Ad-hoc discounts blocked. Use HQ promo codes', hqApprovalRequired: true, admin: true, store_manager: false, cashier: false, warehouse: false },
+        { id: 'give_discount', label: 'Apply Custom Discount', description: 'Use an approved promotion code', hqApprovalRequired: true, admin: true, store_manager: false, cashier: false, warehouse: false },
     ],
     'Inventory': [
         { id: 'view_stock', label: 'View Stock Levels', admin: true, store_manager: true, cashier: true, warehouse: true },
@@ -168,7 +168,7 @@ export default function RoleSettings() {
 
         return [
             { id: 'admin', name: 'Assistant CEO / Admin', users: counts.admin, badge: 'bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border-[var(--theme-accent)]/20', description: 'HQ executive administration with complete audit visibility' },
-            { id: 'store_manager', name: 'Store Manager', users: counts.store_manager, badge: 'bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border-[var(--theme-status-info-border)]', description: 'Branch retail oversight constrained by Zero-Trust approval rules' },
+            { id: 'store_manager', name: 'Store Manager', users: counts.store_manager, badge: 'bg-[var(--theme-status-info-bg)] text-[var(--theme-status-info-text)] border-[var(--theme-status-info-border)]', description: 'Oversees store operations and routes approvals' },
             { id: 'cashier', name: 'Retail Staff (Cashier)', users: counts.cashier, badge: 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]', description: 'POS checkout operators locked to local terminal registers' },
             { id: 'warehouse', name: 'Warehouse Ops', users: counts.warehouse, badge: 'bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] border-[var(--theme-border-accent)]', description: 'Fulfillment and putaway personnel governed by blind scanning' },
         ];
@@ -182,7 +182,7 @@ export default function RoleSettings() {
 
         // Zero-Trust policy gate: Prevent granting autonomous stock adjustments or custom discounts to branch staff
         if (targetPerm?.hqApprovalRequired && activeRole !== 'admin') {
-            showToast('Zero-Trust Policy: Autonomous override prohibited. High-risk operations require HQ approval workflow.', 'warning');
+            showToast('Send this action to HQ for approval.', 'warning');
             return;
         }
 
@@ -233,7 +233,7 @@ export default function RoleSettings() {
                     </div>
                     <div>
                         <h4 className="text-[var(--theme-text-primary)] font-semibold text-sm">Enterprise Security Engine</h4>
-                        <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Zero-Trust Access Control & Role Policy Enforcement</p>
+                        <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">Manage role permissions and approvals</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2 bg-[var(--theme-bg-subtle)] px-2.5 py-1 rounded-full border-[var(--theme-border)]">

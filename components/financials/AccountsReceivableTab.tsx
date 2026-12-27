@@ -281,7 +281,7 @@ export const AccountsReceivableTab: React.FC = () => {
                         Loaded <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{filteredInvoices.length}</span> receivables in ledger
                     </span>
                     <span className="text-[11px]">
-                        Zero-Trust Commercial Aging Telemetry
+                        Receivables aging
                     </span>
                 </div>
             </div>

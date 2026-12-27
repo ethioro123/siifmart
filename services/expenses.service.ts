@@ -345,7 +345,7 @@ export const expensesService = {
      * Prohibited: Zero-trust rules prohibit hard deletion of financial records.
      */
     async delete(_id: string): Promise<never> {
-        throw new Error('Zero-Trust Policy Violation: Hard deletion of financial records is prohibited. Use voidExpense() with mandatory reason code.');
+        throw new Error('Void the expense and choose a reason.');
     },
 
     // Server-Side Financial Analytics with Multi-Country Tenant Isolation

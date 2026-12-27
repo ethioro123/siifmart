@@ -53,7 +53,7 @@ export const EmployeeChangeApprovalModal: React.FC<EmployeeChangeApprovalModalPr
 
     const handleApprove = async (req: EmployeeProfileChangeRequest) => {
         if (req.employeeId === user?.id) {
-            addNotification('alert', 'Zero-Trust Anti-Fraud Violation: You cannot approve changes to your own profile.');
+            addNotification('alert', 'You cannot approve changes to your own profile.');
             return;
         }
 

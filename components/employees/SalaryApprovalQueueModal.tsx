@@ -104,7 +104,7 @@ export default function SalaryApprovalQueueModal({
         }
 
         if (request.employeeId === user?.id) {
-            addNotification('alert', 'Zero-Trust Anti-Fraud Violation: You cannot approve your own salary adjustment.');
+            addNotification('alert', 'You cannot approve your own salary adjustment.');
             return;
         }
 
@@ -337,7 +337,7 @@ export default function SalaryApprovalQueueModal({
                                                         <p className="text-[11px] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] flex items-center gap-1">
                                                             <AlertTriangle size={13} />
                                                             {isOwnRecord
-                                                                ? 'Zero-Trust: You cannot approve your own compensation adjustment'
+                                                                ? 'You cannot approve your own compensation adjustment'
                                                                 : 'Separation of Duties: Another manager must approve'}
                                                         </p>
                                                     )}

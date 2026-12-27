@@ -257,7 +257,7 @@ export const CentralOpsTeamSection: React.FC<CentralOpsTeamSectionProps> = ({
                 </div>
                 <div className="flex items-center gap-2 self-end sm:self-center">
                     <span className="text-[11px] font-bold text-[var(--theme-text-secondary)]">
-                        Zero-Trust Compliance:
+                        Compliance:
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--theme-status-success-text)]">
                         <CheckCircle2 size={13} className="text-[var(--theme-status-success-text)]" /> Active

@@ -107,7 +107,7 @@ export const EmployeeGovernanceBanners: React.FC<EmployeeGovernanceBannersProps>
                      <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
                         {userRole === 'regional_hr_manager'
                            ? 'Division of Responsibility: Regional HR continuously audits branch headcount, attendance, and leave. Country-wide payroll cycle certification is finalized at Country HQ / Managing Director.'
-                           : 'Zero-Trust Multi-Department Governance: Staff roster, active attendance, and leave deductions must be certified by HQ HR or Managing Director before release.'}
+                           : 'Staff roster, active attendance, and leave deductions must be certified by HQ HR or Managing Director before release.'}
                      </p>
                   </div>
                </div>

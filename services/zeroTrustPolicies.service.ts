@@ -176,7 +176,7 @@ export function checkTimeRestriction(userRole?: string): { allowed: boolean; rea
     if (currentHour < 6 || currentHour >= 22) {
         return {
             allowed: false,
-            reason: `Zero-Trust Policy: Access denied for role "${userRole}" outside authorized operational shift hours (06:00 - 22:00). Current time is ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
+            reason: `Access denied for role "${userRole}" outside authorized operational shift hours (06:00 - 22:00). Current time is ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
         };
     }
 
@@ -210,7 +210,7 @@ export function checkIpRestriction(userRole?: string, hostOrIp?: string): { allo
     if (!isTrustedNetwork) {
         return {
             allowed: false,
-            reason: `Zero-Trust Network Guard: Access for role "${userRole}" is restricted to authorized store / corporate networks.`
+            reason: `Access for role "${userRole}" is restricted to authorized store / corporate networks.`
         };
     }
 
@@ -244,7 +244,7 @@ export function checkMfaRequirement(
         return {
             required: true,
             satisfied: false,
-            reason: `Zero-Trust Governance: Role "${userRole}" requires Multi-Factor Authentication (MFA). Please ensure MFA is configured.`
+            reason: `Role "${userRole}" requires Multi-Factor Authentication (MFA). Please ensure MFA is configured.`
         };
     }
 

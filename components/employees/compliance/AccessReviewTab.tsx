@@ -233,7 +233,7 @@ export default function AccessReviewTab() {
                                 <th className="py-3.5 px-4">Assigned Role</th>
                                 <th className="py-3.5 px-4">Last Login</th>
                                 <th className="py-3.5 px-4">Security Status</th>
-                                <th className="py-3.5 px-4 text-right">Zero-Trust Action</th>
+                                <th className="py-3.5 px-4 text-right">Access action</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-[var(--theme-border)]/60">

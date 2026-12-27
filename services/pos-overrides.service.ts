@@ -1,6 +1,6 @@
 /**
  * Supervisory Overrides & Velocity Monitoring Service
- * Implements Rule 18 ("Captain Owns the Ship" doctrine) & Zero-Trust 4-Eyes Governance.
+ * Implements Rule 18 ("Captain Owns the Ship" doctrine) & Independent approval Governance.
  * Tracks and audits all cashier overrides, voids, returns, and drawer kicks.
  * Triggers automated alerts when supervisory override velocity exceeds 3.0%.
  * Traceability: .agent/RULES.md (Rule 1, Rule 3, Rule 5, Rule 18)

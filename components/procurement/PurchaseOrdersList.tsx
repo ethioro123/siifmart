@@ -351,7 +351,7 @@ export const PurchaseOrdersList: React.FC<PurchaseOrdersListProps> = ({
                                                     return (
                                                         <span
                                                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[var(--theme-accent-muted)] text-[var(--theme-accent)] text-[var(--theme-accent)] border border-[var(--theme-border-accent)]"
-                                                            title="Zero-Trust: Cannot self-approve your own PO. Dual sign-off required."
+                                                            title="Another authorized approver must review your purchase order."
                                                         >
                                                             <Clock size={11} /> Dual-Control
                                                         </span>

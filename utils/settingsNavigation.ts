@@ -24,7 +24,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     { id: 'releases', label: 'Releases & Terminals', group: 'Technology', permission: 'EDIT_SYSTEM_SETTINGS', regional: true },
     { id: 'integrations', label: 'API & Integrations', group: 'Technology', permission: 'EDIT_SYSTEM_SETTINGS', regional: true, enterprise: true },
     { id: 'data', label: 'Data Management', group: 'Technology', permission: 'EDIT_SYSTEM_SETTINGS', enterprise: true },
-    { id: 'roles', label: 'Roles & Zero-Trust', group: 'Governance', permission: 'MANAGE_ROLES', enterprise: true },
+    { id: 'roles', label: 'Roles & Permissions', group: 'Governance', permission: 'MANAGE_ROLES', enterprise: true },
     { id: 'security', label: 'Loss Prevention & PIN', group: 'Governance', permission: 'EDIT_SYSTEM_SETTINGS', enterprise: true },
     { id: 'audit', label: 'System Audit Log', group: 'Governance', permission: 'VIEW_AUDIT_LOGS', regional: true, enterprise: true },
     { id: 'notifications', label: 'Alert Notifications', group: 'Governance', permission: 'ACCESS_SETTINGS', regional: true, enterprise: true }

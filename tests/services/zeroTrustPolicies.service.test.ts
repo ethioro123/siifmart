@@ -66,7 +66,7 @@ describe('zeroTrustPolicies.service runtime enforcement', () => {
             });
             const result = checkIpRestriction('cashier', 'untrusted-public-ip.com');
             expect(result.allowed).toBe(false);
-            expect(result.reason).toContain('Zero-Trust Network Guard');
+            expect(result.reason).toContain('restricted to authorized store / corporate networks');
         });
 
         it('allows unrestricted roles or roles with ip_restriction disabled', () => {

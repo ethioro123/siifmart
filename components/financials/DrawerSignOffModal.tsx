@@ -58,7 +58,7 @@ export const DrawerSignOffModal: React.FC<DrawerSignOffModalProps> = ({
                             Dual-Control Verification (Shift #{shift.shiftNumber})
                         </h4>
                         <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5 leading-relaxed">
-                            Supervisory shift variance co-attributed under Rule 18 zero-trust financial governance.
+                            Supervisor sign-off is recorded with the shift discrepancy.
                         </p>
                     </div>
                 </div>

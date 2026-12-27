@@ -27,7 +27,7 @@ export const GovernanceApprovalBadge: React.FC<GovernanceApprovalBadgeProps> = (
                             Governance Action Blocked
                         </span>
                         <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]">
-                            Zero-Trust Enforcement
+                            Approval required
                         </span>
                     </div>
                     <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5">
@@ -97,7 +97,7 @@ export const GovernanceApprovalBadge: React.FC<GovernanceApprovalBadgeProps> = (
                         </span>
                     </div>
                     <p className="text-[11px] text-[var(--theme-text-muted)] mt-0.5">
-                        Under Zero-Trust governance, HR profile alterations to governed fields must be confirmed by the respective department heads:
+                        These profile changes require approval from the responsible department heads:
                     </p>
                     <div className="flex flex-wrap gap-1.5 mt-2">
                         {ruleResult.requiredApprovers.map((dept, idx) => (

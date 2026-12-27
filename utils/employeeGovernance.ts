@@ -88,7 +88,7 @@ export function evaluateEmployeeProfileChanges(
                 governanceCategories: ['compensation'],
                 requiredApprovers: ['Finance Department'],
                 diffs: [],
-                blockedReason: 'Zero-Trust Anti-Fraud Violation: You cannot alter or propose your own salary.'
+                blockedReason: 'You cannot alter or propose your own salary.'
             };
         }
         if (proposed.role !== undefined && proposed.role !== original.role) {
@@ -97,7 +97,7 @@ export function evaluateEmployeeProfileChanges(
                 governanceCategories: ['role_privilege'],
                 requiredApprovers: ['Executive / Compliance'],
                 diffs: [],
-                blockedReason: 'Zero-Trust Anti-Fraud Violation: You cannot alter or escalate your own role clearance.'
+                blockedReason: 'You cannot alter or escalate your own role clearance.'
             };
         }
     }

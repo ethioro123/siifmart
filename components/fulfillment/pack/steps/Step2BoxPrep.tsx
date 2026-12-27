@@ -261,7 +261,7 @@ export const Step2BoxPrep: React.FC<Step2BoxPrepProps> = ({
                             </div>
                             <div className="text-left min-w-0">
                                 <p className="text-xs font-semibold uppercase truncate text-[var(--theme-text-primary)]">{t('warehouse.packing.securityTamperTape') || 'Security Tamper Tape'}</p>
-                                <span className="text-[11px] text-[var(--theme-text-secondary)] block truncate">{t('warehouse.packing.securityTamperTapeDesc') || 'Anti-theft void seal'}</span>
+                                <span className="text-[11px] text-[var(--theme-text-secondary)] block truncate">{t('warehouse.packing.securityTamperTapeDesc')}</span>
                             </div>
                         </div>
                         <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${

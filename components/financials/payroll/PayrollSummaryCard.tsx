@@ -138,7 +138,7 @@ export const PayrollSummaryCard: React.FC<PayrollSummaryCardProps> = ({
                 onClick={onProcessPayroll}
                 className="w-full py-2.5 bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] text-[var(--theme-text-primary)] font-semibold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all shadow-sm"
             >
-                <ShieldCheck size={16} /> Zero-Trust Payroll Run (HR + Finance)
+                <ShieldCheck size={16} /> Payroll review by HR and Finance
             </button>
 
             {/* 4-Eyes Salary Approvals Queue */}

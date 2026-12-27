@@ -238,7 +238,7 @@ describe('Zero-Trust Employee Governance & Cross-Department Approvals', () => {
             );
 
             expect(result.requiresApproval).toBe(true);
-            expect(result.blockedReason).toContain('Zero-Trust Anti-Fraud Violation');
+            expect(result.blockedReason).toContain('You cannot alter or propose your own salary.');
         });
 
         it('strictly blocks self-approval of change requests', () => {

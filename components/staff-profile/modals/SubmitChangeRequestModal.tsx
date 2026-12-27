@@ -38,7 +38,7 @@ export const SubmitChangeRequestModal: React.FC<SubmitChangeRequestModalProps> =
                 <div className="p-4 rounded-2xl bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] text-xs text-[var(--theme-text-primary)] space-y-1.5">
                     <div className="flex items-center gap-2 font-bold text-[var(--theme-status-warning-text)]">
                         <ShieldCheck size={16} />
-                        Zero-Trust Segregation of Duties Governance
+                        Independent approval required
                     </div>
                     <p className="text-[11px] text-[var(--theme-text-muted)] leading-relaxed">
                         The requested modifications to <strong className="text-[var(--theme-text-primary)]">{employeeName}</strong> affect governed corporate fields. Under company policy, these changes cannot be applied unilaterally by HR and will be routed to the respective department heads for approval.

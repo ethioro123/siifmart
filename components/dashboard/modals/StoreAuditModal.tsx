@@ -133,7 +133,7 @@ export const StoreAuditModal: React.FC<StoreAuditModalProps> = ({
                                 Unannounced Store Walkthrough & Cash Spot Audit
                             </h3>
                             <p className="text-xs text-[var(--theme-text-muted)]">
-                                Central Operations Zero-Trust Field Inspection Suite • Sovereign Instance ({activeCountry})
+                                Store inspection · {activeCountry}
                             </p>
                         </div>
                     </div>

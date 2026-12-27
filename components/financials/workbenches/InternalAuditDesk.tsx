@@ -65,7 +65,7 @@ export const InternalAuditDesk: React.FC<InternalAuditDeskProps> = ({
                     </div>
                     <div>
                         <h4 className="text-base font-semibold text-[var(--theme-text-primary)] tracking-tight">
-                            Zero-Trust Internal Audit &amp; Velocity Sentinel
+                            Internal audit
                         </h4>
                         <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
                             Live override velocity, voided expenses, and flagged drawer variances in {effectiveCountry}.

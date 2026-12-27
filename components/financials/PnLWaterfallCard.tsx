@@ -54,7 +54,7 @@ export const PnLWaterfallCard: React.FC<PnLWaterfallCardProps> = ({
         {
             id: 'refunds',
             label: 'Returns & Customer Credits',
-            sublabel: 'Zero-trust verified RMA deductions & refunds',
+            sublabel: 'Verified returns and refunds',
             amount: totalRefunds,
             type: 'subtract' as const,
             icon: ArrowDownRight,
@@ -147,7 +147,7 @@ export const PnLWaterfallCard: React.FC<PnLWaterfallCardProps> = ({
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] text-xs font-medium w-fit">
                     <CheckCircle2 size={13} />
-                    <span>Zero-Trust Ledger Verified</span>
+                    <span>Ledger verified</span>
                 </div>
             </div>
 

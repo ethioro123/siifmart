@@ -379,7 +379,7 @@ export const DrawerReconciliationTab: React.FC = () => {
                         Loaded <span className="font-mono tabular-nums font-semibold text-[var(--theme-text-primary)]">{filteredShifts.length}</span> shifts in queue
                     </span>
                     <span className="text-[11px]">
-                        Zero-Trust POS Register Telemetry
+                        Register activity
                     </span>
                 </div>
             </div>

@@ -200,7 +200,6 @@ export function generateZReportReceiptHtml(
 
         <div class="border-b my-2"></div>
         <div class="text-center" style="font-size: 8px; color: #777; margin-top: 8px;">
-          <p>Zero-Trust Central Oversight • Real-Time Database Sync</p>
           <p>SIIFMART Retail Systems • ${shift.country === 'KE' || CURRENCY_SYMBOL === 'KES' || CURRENCY_SYMBOL === 'KSh' ? 'Kenya' : 'Ethiopia'}</p>
         </div>
       </body>

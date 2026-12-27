@@ -49,7 +49,7 @@ export const VoidExpenseModal: React.FC = () => {
         <Modal
             isOpen={isVoidExpenseModalOpen}
             onClose={handleClose}
-            title="Zero-Trust Expense Void Audit"
+            title="Void expense"
             size="md"
         >
             <div className="p-5 space-y-4">
@@ -60,7 +60,7 @@ export const VoidExpenseModal: React.FC = () => {
                     <div>
                         <h4 className="text-sm font-semibold text-[var(--theme-text-primary)]">Immutable Soft Void Action</h4>
                         <p className="text-[var(--theme-text-secondary)] text-xs mt-0.5 leading-relaxed">
-                            Under SIIFMART Zero-Trust Financial Governance, hard deletion is prohibited. Voided records remain permanently in the audit trail.
+                            Voided expenses remain in the audit history.
                         </p>
                     </div>
                 </div>
