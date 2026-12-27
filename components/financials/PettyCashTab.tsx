@@ -18,6 +18,7 @@ import { pettyCashService } from '../../services/petty-cash.service';
 import type { PettyCashAccount, PettyCashVoucher } from '../../types';
 import { PettyCashVoucherModal } from './PettyCashVoucherModal';
 import { PettyCashReplenishModal } from './PettyCashReplenishModal';
+import { useStoreExpenseRequest } from '../../hooks/useStoreExpenseRequest';
 import { PettyCashMobileList } from './PettyCashMobileList';
 
 export const PettyCashTab: React.FC = () => {
@@ -31,9 +32,17 @@ export const PettyCashTab: React.FC = () => {
     const [categoryFilter, setCategoryFilter] = useState('All');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const siteId = activeSite?.id || 'ST-001';
+    const siteId = activeSite?.id;
+    const submitExpense = useStoreExpenseRequest();
+    const [requestId, setRequestId] = useState(() => crypto.randomUUID());
 
     const loadData = async () => {
+        if (!siteId) {
+            setAccount(null);
+            setVouchers([]);
+            setLoading(false);
+            return;
+        }
         setLoading(true);
         try {
             const [acc, vchs] = await Promise.all([
@@ -54,48 +63,42 @@ export const PettyCashTab: React.FC = () => {
     }, [siteId, effectiveCountry]);
 
     const handleCreateVoucher = async (voucherData: {
-        category: 'Local_Transit' | 'Cleaning_Supplies' | 'Emergency_Repairs' | 'Water_Tea' | 'Other';
+        category: 'Local_Transit' | 'Cleaning_Supplies' | 'Emergency_Repair' | 'Staff_Refreshment' | 'Other';
         description: string;
         amount: string;
         paidTo: string;
-        receiptAttached: boolean;
     }) => {
+        if (!siteId || !user) return false;
         setIsSubmitting(true);
         try {
-            await pettyCashService.recordVoucher(
-                {
-                    siteId,
-                    countryCode: effectiveCountry,
-                    voucherDate: new Date().toISOString().split('T')[0],
-                    category: voucherData.category,
-                    description: voucherData.description,
-                    amount: Number(voucherData.amount),
-                    receiptAttached: voucherData.receiptAttached,
-                    paidTo: voucherData.paidTo,
-                    createdById: user?.id || 'EMP-01',
-                    createdByName: user?.name || 'Staff'
-                },
-                { id: user?.id || 'EMP-01', name: user?.name || 'Staff' }
-            );
-            addNotification('success', 'Petty cash voucher issued.');
+            await submitExpense.mutateAsync({
+                requestId, siteId, country: effectiveCountry, category: 'Other',
+                description: voucherData.description, amount: Number(voucherData.amount),
+                payee: voucherData.paidTo, pettyCategory: voucherData.category,
+            });
+            addNotification('success', 'Petty cash request submitted for approval in Expense Ledger.');
+            setRequestId(crypto.randomUUID());
             setIsVoucherModalOpen(false);
-            loadData();
+            void loadData();
+            return true;
         } catch {
-            addNotification('alert', 'Failed to issue petty cash voucher');
+            addNotification('alert', 'The petty cash request could not be confirmed.');
+            return false;
         } finally {
             setIsSubmitting(false);
         }
     };
 
     const handleRequestReplenish = async (amount: string) => {
+        if (!siteId || !account || !user) return;
         setIsSubmitting(true);
         try {
             await pettyCashService.requestReplenishment(
                 siteId,
                 Number(amount),
-                account?.currentBalance || 0,
+                account.currentBalance,
                 effectiveCountry,
-                { id: user?.id || 'EMP-01', name: user?.name || 'Branch Custodian' }
+                { id: user.id, name: user.name }
             );
             addNotification('success', 'Float replenishment requested from Treasury.');
             setIsReplenishModalOpen(false);
@@ -206,13 +209,15 @@ export const PettyCashTab: React.FC = () => {
                 {/* Quick Actions Card */}
                 <div className="ui-card p-4 shadow-xs flex flex-col justify-center gap-2">
                     <button
+                        disabled={!account || activeSite?.type !== 'Store'}
                         onClick={() => setIsVoucherModalOpen(true)}
                         className="w-full py-2 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-95 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-xs"
                     >
                         <Plus size={14} />
-                        <span>Issue Cash Voucher</span>
+                        <span>Request Petty Cash</span>
                     </button>
                     <button
+                        disabled={!account}
                         onClick={() => setIsReplenishModalOpen(true)}
                         className="w-full py-2 bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
                     >
@@ -347,7 +352,8 @@ export const PettyCashTab: React.FC = () => {
                                         <td className="py-3.5 px-4 text-center whitespace-nowrap">
                                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                                                 <CheckCircle2 size={11} />
-                                                <span>Attached</span>
+                                                <span>{v.receiptAttached ? 'Receipt marked attached' : 'No receipt marked'}</span>
+                                                <span>· {v.status === 'Draft' ? 'Open' : v.status === 'Approved' && v.expenseId ? 'Settled' : v.status}</span>
                                             </span>
                                         </td>
                                     </tr>

@@ -1,3 +1,4 @@
+import { receivingScan } from './receivingScan';
 import { frontline } from './frontline';
 import { storeClosing } from './storeClosing';
 import { dashboard } from './dashboard';
@@ -49,6 +50,7 @@ export const warehouse: TranslationBlock = {
     driverHub,
     docks,
     ...receiving,
+    ...receivingScan,
     receiving,
     ...picking,
     picking,

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
+import React, { useRef, useState } from 'react';
 import { X, Package, Undo2, AlertTriangle, CheckCircle, Loader2 } from 'lucide-react';
-import { WMSJob, Product } from '../../../types';
+import { PendingInventoryChange, WMSJob, Product } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import { useCreateInventoryRequestMutation } from '../../../hooks/useInventoryRequestMutations';
+import { useCreateInventoryRequestMutation, useCreateReceivingReturnBatchMutation } from '../../../hooks/useInventoryRequestMutations';
 import { logger } from '../../../utils/logger';
 
 interface ReturnToWarehouseModalProps {
@@ -15,6 +16,7 @@ interface ReturnToWarehouseModalProps {
     inventoryRequestsService?: any;
     wmsJobsService?: any;
     jobs?: WMSJob[];
+    fromReceiving?: boolean;
     returnType?: 'warehouse' | 'procurement';
 }
 
@@ -69,25 +71,38 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
     addNotification,
     wmsJobsService,
     jobs = [],
+    fromReceiving = false,
     returnType = 'warehouse'
 }) => {
     const { t } = useLanguage();
     const createRequestMutation = useCreateInventoryRequestMutation();
+    const createReturnBatch = useCreateReceivingReturnBatchMutation();
+    const returnAttempt = useRef<PendingInventoryChange[] | null>(null);
+    const returnLock = useRef(false);
     const [step, setStep] = useState<'select' | 'confirm' | 'done'>('select');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const [returnItems, setReturnItems] = useState<ReturnItem[]>(() => {
-        return (job.lineItems || []).map((item: any) => ({
-            productId: item.productId,
-            name: item.name || 'Unknown',
-            sku: item.sku || '',
-            maxQty: item.pickedQty || item.receivedQty || item.expectedQty || item.quantity || 1,
-            returnQty: item.pickedQty || item.receivedQty || item.expectedQty || item.quantity || 1,
-            reason: RETURN_REASONS[0],
-            condition: RETURN_CONDITIONS[0],
-            selected: false
-        }));
-    });
+    const dialogRef = useFulfillmentDialogFocus(true, onClose, !isSubmitting);
+
+    const [returnItems, setReturnItems] = useState<ReturnItem[]>(() =>
+        (job.lineItems || []).flatMap(item => {
+            const recorded = Number(item.receivedQty ?? item.pickedQty ?? 0);
+            const quantity = fromReceiving
+                ? recorded - Number(item.returnedQty ?? 0)
+                : item.pickedQty || item.receivedQty || item.expectedQty || item.quantity || 1;
+            if (fromReceiving && (!item.productId || !Number.isFinite(quantity) || quantity <= 0)) return [];
+            return [{
+                productId: item.productId,
+                name: item.name || t('warehouse.product'),
+                sku: item.sku || '',
+                maxQty: quantity,
+                returnQty: quantity,
+                reason: RETURN_REASONS[0],
+                condition: RETURN_CONDITIONS[0],
+                selected: false
+            }];
+        })
+    );
 
     const selectedItems = returnItems.filter(i => i.selected);
 
@@ -104,19 +119,21 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
     };
 
     const handleSubmit = async () => {
-        if (selectedItems.length === 0) return;
+        if (selectedItems.length === 0 || returnLock.current) return;
+        returnLock.current = true;
         setIsSubmitting(true);
 
         try {
-            for (const item of selectedItems) {
+            const requests = selectedItems.map(item => {
                 const product = products.find(p => p.id === item.productId || p.sku === item.sku);
                 const siteId = job.siteId || (job as any).site_id || product?.siteId || product?.site_id || user?.siteId || '';
 
-                const request: any = {
+                const request: Omit<PendingInventoryChange, 'id'> = {
                     productId: item.productId,
                     productName: item.name,
                     productSku: item.sku,
                     siteId,
+                    countryCode: job.countryCode || job.country_code,
                     changeType: 'stock_adjustment',
                     requestedBy: user?.name || 'WMS',
                     requestedAt: new Date().toISOString(),
@@ -129,11 +146,21 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                     approvalRole: returnType === 'procurement' ? 'country_commercial_director' : 'warehouse_manager'
                 };
 
-                await createRequestMutation.mutateAsync(request);
+                return request;
+            });
+            if (fromReceiving) {
+                if (requests.some(request => !request.siteId || !request.countryCode ||
+                    !Number.isFinite(request.adjustmentQty) || (request.adjustmentQty ?? 0) <= 0)) {
+                    throw new Error(t('warehouse.receivingReturnUnavailable'));
+                }
+                returnAttempt.current ??= requests.map(request => ({ ...request, id: crypto.randomUUID() }));
+                await createReturnBatch.mutateAsync(returnAttempt.current);
+            } else {
+                for (const request of requests) await createRequestMutation.mutateAsync(request);
             }
 
             // --- MARK SOURCE JOB LINE ITEMS AS RETURNED ---
-            if (wmsJobsService) {
+            if (!fromReceiving && wmsJobsService) {
                 try {
                     const now = new Date().toISOString();
                     const updatedLineItems = (job.lineItems || []).map((li: any) => {
@@ -185,13 +212,14 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
         } catch (err: any) {
             addNotification('alert', t('warehouse.failedToSubmitReturn') + (err.message || 'Unknown error'));
         } finally {
+            returnLock.current = false;
             setIsSubmitting(false);
         }
     };
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] w-full max-w-2xl max-h-[90dvh] rounded-3xl border border-[var(--theme-border)] shadow-2xl flex flex-col isolate overflow-hidden">
+            <div ref={dialogRef} role="dialog" aria-modal="true" tabIndex={-1} aria-label={t(returnType === 'procurement' ? 'warehouse.returnToSupplierWarehouseTitle' : 'warehouse.returnToWarehouseTitle')} className="bg-[var(--theme-bg-card)] w-full max-w-2xl max-h-[90dvh] rounded-3xl border border-[var(--theme-border)] shadow-2xl flex flex-col isolate overflow-hidden">
 
                 {/* Header */}
                 <div className="p-4 sm:p-5 border-b border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] shrink-0 flex justify-between items-center">
@@ -285,6 +313,8 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                                 </table>
                             </div>
                         </>
+                    ) : returnItems.length === 0 ? (
+                        <p role="status">{t('warehouse.receivingReturnUnavailable')}</p>
                     ) : (
                         <>
                             {/* Select Step */}
@@ -369,6 +399,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                     <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex flex-wrap items-center justify-between gap-2 shrink-0">
                         <button
                             onClick={step === 'confirm' ? () => setStep('select') : onClose}
+                            disabled={isSubmitting || (step === 'confirm' && Boolean(returnAttempt.current))}
                             className="min-h-[44px] min-w-0 max-w-full px-5 py-2.5 rounded-xl border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] font-semibold text-xs break-words transition-all touch-manipulation cursor-pointer"
                         >
                             {step === 'confirm' ? t('warehouse.backWord') : t('warehouse.cancelWord')}

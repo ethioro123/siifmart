@@ -1,0 +1,38 @@
+import type { TranslationBlock } from './types';
+
+export const storeFinancials: TranslationBlock = {
+    storeFinancialResults: { en: 'Store financial results', am: 'የመደብር የፋይናንስ ውጤቶች', or: 'Bu’aawwan faayinaansii suuqii' },
+    storePreviousMonth: { en: 'Previous month', am: 'ያለፈው ወር', or: 'Ji’a darbe' },
+    storeNextMonth: { en: 'Next month', am: 'የሚቀጥለው ወር', or: 'Ji’a itti aanu' },
+    storeFinancialError: { en: 'Store financial results are unavailable.', am: 'የመደብር የፋይናንስ ውጤቶች አይገኙም።', or: 'Bu’aawwan faayinaansii suuqii hin argaman.' },
+    storeNetSales: { en: 'Net sales', am: 'የተጣራ ሽያጭ', or: 'Gurgurtaa qulqulluu' },
+    storeRent: { en: 'Rent', am: 'ኪራይ', or: 'Kiraa' },
+    storeEmployeeCost: { en: 'Employee costs', am: 'የሠራተኞች ወጪ', or: 'Baasii hojjettootaa' },
+    storeOtherExpenses: { en: 'Other expenses', am: 'ሌሎች ወጪዎች', or: 'Baasiiwwan biroo' },
+    storeUtilities: { en: 'Utilities', am: 'የውሃና የኤሌክትሪክ ወጪ', or: 'Baasii bishaanii fi ibsaa' },
+    storeMaintenance: { en: 'Maintenance', am: 'ጥገና', or: 'Suphaa' },
+    storeOperatingProfit: { en: 'Estimated operating profit', am: 'የተገመተ የሥራ ትርፍ', or: 'Bu’aa hojii tilmaamame' },
+    storePayrollUnavailable: { en: 'Approved payroll unavailable', am: 'የጸደቀ የደመወዝ መዝገብ አይገኝም', or: 'Galmeen mindaa ragga’e hin argamu' },
+    storeProfitUnavailable: { en: 'Awaiting verified costs', am: 'የተረጋገጡ ወጪዎችን በመጠበቅ ላይ', or: 'Baasii mirkanaa’e eegaa jira' },
+    storePendingExpenses: { en: 'Requests awaiting approval: {count}', am: 'ማጽደቅ የሚጠብቁ ጥያቄዎች፦ {count}', or: 'Gaaffiiwwan raggaasisa eegan: {count}' },
+    storeFinancialBasis: {
+        en: 'Sales exclude tax and include settled refunds. Costs use approved expense vouchers and aggregate payroll.',
+        am: 'ሽያጩ ግብርን አያካትትም፣ የተጠናቀቁ ተመላሾችን ያካትታል። ወጪዎች ከጸደቁ የወጪ ሰነዶችና ከጠቅላላ ደመወዝ ይመጣሉ።',
+        or: 'Gurgurtaan gibira hin hammatu; deebii maallaqaa kaffalame ni hammata. Baasiin nagahee ragga’ee fi mindaa waliigalaa irraa dhufa.',
+    },
+    storeProfitBasis: {
+        en: 'Estimate uses recorded merchandise costs and store expenses before income tax and head-office allocations.',
+        am: 'ግምቱ የተመዘገቡ የዕቃና የመደብር ወጪዎችን ከገቢ ግብርና ከዋና መሥሪያ ቤት የወጪ ድልድል በፊት ይጠቀማል።',
+        or: 'Tilmaamni baasii meeshaalee fi suuqii galmaa’e gibira galii fi qoodinsa baasii waajjira muummee dura fayyadama.',
+    },
+    storeRequestExpense: { en: 'Request store spending', am: 'የመደብር ወጪ ይጠይቁ', or: 'Baasii suuqii gaafadhu' },
+    storePettyCash: { en: 'Petty cash', am: 'የአነስተኛ ወጪ ጥሬ ገንዘብ', or: 'Maallaqa baasii xixiqqaa' },
+    storePettyPayee: { en: 'Payee', am: 'ክፍያ ተቀባይ', or: 'Fudhataa kaffaltii' },
+    storeExpenseCategory: { en: 'Expense category', am: 'የወጪ ምድብ', or: 'Gosa baasii' },
+    storeExpenseAmount: { en: 'Amount ({currency})', am: 'መጠን ({currency})', or: 'Hanga ({currency})' },
+    storeExpenseDescription: { en: 'What is this spending for?', am: 'ወጪው ለምንድን ነው?', or: 'Baasiin kun maaliif?' },
+    storeExpenseSubmit: { en: 'Submit for approval', am: 'ለማጽደቅ ያስገቡ', or: 'Raggaasisaaf galchi' },
+    storeExpenseSubmitting: { en: 'Submitting…', am: 'በመላክ ላይ…', or: 'Ergamaa jira…' },
+    storeExpenseSubmitted: { en: 'Expense request submitted for approval.', am: 'የወጪ ጥያቄው ለማጽደቅ ቀርቧል።', or: 'Gaaffiin baasii raggaasisaaf dhihaateera.' },
+    storeExpenseFailed: { en: 'The expense request could not be confirmed.', am: 'የወጪ ጥያቄው መመዝገቡ ሊረጋገጥ አልቻለም።', or: 'Galmeen gaaffii baasii mirkanaa’uu hin dandeenye.' },
+};

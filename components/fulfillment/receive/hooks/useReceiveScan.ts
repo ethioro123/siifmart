@@ -3,6 +3,7 @@ import { logger } from '../../../../utils/logger';
 import { canProcessReceivingOrder } from '../../../../utils/purchaseOrderReceiving';
 import type { PurchaseOrder, Product, PurchaseOrderItem, User, WMSJob } from '../../../../types';
 import { convertToSellableUnits } from '../../useReceiving';
+import type { SplitVariant } from '../ReceiveSplitCard';
 import { generateBatchNumber } from '../../../../utils/batchNumber';
 
 interface UseReceiveScanDeps {
@@ -13,18 +14,19 @@ interface UseReceiveScanDeps {
     orders: PurchaseOrder[];
     products: Product[];
     allProducts: Product[];
+    lookupOrder: (reference: string) => Promise<PurchaseOrder[]>;
     fetchManifest: (po: PurchaseOrder) => Promise<PurchaseOrder>;
     onUnknown: (barcode: string) => void;
     t: (key: string, params?: Record<string, string | number>) => string;
-    setSplitReceivingItem: (val: any) => void;
-    setSplitReceivingPO: (val: any) => void;
-    setSplitVariants: React.Dispatch<React.SetStateAction<any[]>>;
+    setSplitReceivingItem: (val: PurchaseOrderItem) => void;
+    setSplitReceivingPO: (val: PurchaseOrder) => void;
+    setSplitVariants: React.Dispatch<React.SetStateAction<SplitVariant[]>>;
     setIsSplitReceiving: (val: boolean) => void;
     addNotification: (type: 'success' | 'alert' | 'info' | 'error', message: string) => void;
     setReceiveSearch: (val: string) => void;
     isSplitReceiving: boolean;
     splitReceivingItem: PurchaseOrderItem | null;
-    splitVariants: any[];
+    splitVariants: (Omit<SplitVariant, 'id' | 'skuType' | 'barcodes'> & { barcodes?: unknown })[];
     splitReceivingPO: PurchaseOrder | null;
 }
 
@@ -35,7 +37,7 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
         orders,
         products,
         allProducts,
-        fetchManifest, onUnknown, t,
+        fetchManifest, lookupOrder, onUnknown, t,
         setSplitReceivingItem,
         setSplitReceivingPO,
         setSplitVariants,
@@ -107,6 +109,10 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
         const [line] = lines;
         const product = [...products, ...allProducts].find(p => p.id === line.productId && (p.siteId || p.site_id) === siteId);
         const sku = line.sku || product?.sku;
+        if (!sku) {
+            addNotification('info', t('warehouse.receivingScanChooseLine'));
+            return;
+        }
         setSplitReceivingItem(line);
         setSplitReceivingPO(po);
         setSplitVariants([{
@@ -190,6 +196,31 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
             return;
         }
 
+        if (/^(?:[A-Z]{4}\d{4}|[A-Z]{2}-PO-\d+|[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12})$/.test(normalizedVal)) {
+            request.current = true;
+            setFinding(true);
+            try {
+                const found = (await lookupOrder(normalizedVal)).filter(eligible);
+                if (found.length === 1) {
+                    setSelectedPO(found[0]);
+                    setReceiveSearch('');
+                    return;
+                }
+                if (found.length > 1) {
+                    setChoice({ orders: found, barcode: '' });
+                    return;
+                }
+                addNotification('alert', t('warehouse.receivingOrderUnavailable'));
+            } catch (error) {
+                logger.error('ReceiveScan', 'Could not look up the delivery reference', error);
+                addNotification('error', t('warehouse.receivingManifestRetry'));
+            } finally {
+                request.current = false;
+                setFinding(false);
+            }
+            return;
+        }
+
         const knownProduct = [...products, ...allProducts].some(product => productMatches(product, normalizedVal));
         const matches = availableOrders.filter(po => matchingLines(po, normalizedVal).length > 0);
         if (activePO && selectedPO && (knownProduct || matches.length > 0 || matchingLines(selectedPO, normalizedVal).length > 0)) {
@@ -198,10 +229,6 @@ export const useReceiveScan = (deps: UseReceiveScanDeps) => {
         }
         if (knownProduct || matches.length > 0) {
             const candidates = availableOrders.filter(po => !po.lineItems?.length || matches.includes(po));
-            if (candidates.length === 1 && matches.includes(candidates[0])) {
-                await openManifest(candidates[0], detail => openLine(detail, val));
-                return;
-            }
             if (candidates.length) {
                 setChoice({ orders: candidates, barcode: val });
                 return;

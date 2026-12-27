@@ -1,3 +1,5 @@
+import { ReceivingScanOrderPicker } from './receive/ReceivingScanOrderPicker';
+import { ReceivingReceiptHistory } from './receive/ReceivingReceiptHistory';
 import { canProcessReceivingOrder, isOpenForReceiving } from '../../utils/purchaseOrderReceiving';
 import { operationsReviewRoles } from '../../types/operations-review';
 import { BlindReceiptReview } from './receive/BlindReceiptReview';
@@ -5,7 +7,7 @@ import { useReceivingLabelPrinting } from '../../hooks/useReceivingLabelPrinting
 import type { ReceivingPrintItem } from '../../utils/receivingLabelData';
 import { useReceivingManifestDetails } from '../../hooks/useReceivingManifestDetails';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { PurchaseOrder, Product } from '../../types';
+import { PurchaseOrder, PurchaseOrderItem, WMSJob } from '../../types';
 import { useFulfillment } from './FulfillmentContext';
 import { useData } from '../../contexts/DataContext';
 import { resolveReceivingPolicy } from '../../utils/receivingPolicy';
@@ -24,14 +26,20 @@ import { useReceiveScan } from './receive/hooks/useReceiveScan';
 import { focusWithoutScroll } from '../../utils/mobileFocus';
 
 export const ReceiveTab: React.FC = () => {
+    const { user } = useFulfillment();
+    const { effectiveCountry, activeSite } = useData();
+    return <ReceivingWorkbench key={JSON.stringify([user?.id, user?.role, activeSite?.id, effectiveCountry])} />;
+};
+
+const ReceivingWorkbench: React.FC = () => {
     const {
         t, jobs, orders: orderSummaries, products, allProducts, employees,
         isSubmitting, setIsSubmitting, receivePOSplit, addNotification,
-        refreshData, refreshJobs, historicalJobs, selectedJob, setSelectedJob, isDetailsOpen, setIsDetailsOpen,
+        refreshJobs, historicalJobs,
         resolveOrderRef, activeTab, finalizePO, user, wmsJobsService, sites, loadHistoricalJobs
     } = useFulfillment();
     const { settings, effectiveCountry, activeSite, refreshData: refreshReceivingData } = useData();
-    const { orders, loadManifest, isLoadingManifest, manifestError } = useReceivingManifestDetails(orderSummaries);
+    const { orders, loadManifest, fetchManifest, lookupOrder, isLoadingManifest, manifestError } = useReceivingManifestDetails(orderSummaries);
     const receivingPolicy = useMemo(() => resolveReceivingPolicy(settings, effectiveCountry), [settings, effectiveCountry]);
 
     // --- STATE ---
@@ -45,15 +53,13 @@ export const ReceiveTab: React.FC = () => {
         if (viewMode === 'History') loadHistoricalJobs();
     }, [viewMode]);
 
-    const [receivingPO, setReceivingPO] = useState<PurchaseOrder | null>(null);
-    const [unresolvedScans, setUnresolvedScans] = useState<Array<{ barcode: string; scannedAt: Date; qty: number; suggestions?: string[] }>>([]);
+    const [selectedJob, setSelectedJob] = useState<WMSJob | PurchaseOrder | null>(null);
+    const [isDetailsOpen, setIsDetailsOpen] = useState(false);
     const [resolvingBarcode, setResolvingBarcode] = useState<{ barcode: string; qty: number } | null>(null);
-    const [resolutionSearch, setResolutionSearch] = useState('');
-    const [resolutionMode, setResolutionMode] = useState<'map' | 'new' | 'hold'>('map');
 
     const [isSplitReceiving, setIsSplitReceiving] = useState(false);
-    const [splitReceivingItem, setSplitReceivingItem] = useState<any | null>(null);
-    const [splitReceivingPO, setSplitReceivingPO] = useState<any | null>(null);
+    const [splitReceivingItem, setSplitReceivingItem] = useState<PurchaseOrderItem | null>(null);
+    const [splitReceivingPO, setSplitReceivingPO] = useState<PurchaseOrder | null>(null);
     const [splitVariants, setSplitVariants] = useState<Array<{
         id: string;
         sku: string;
@@ -74,7 +80,7 @@ export const ReceiveTab: React.FC = () => {
 
     useTransactionLock(
         'fulfillment:receiving-workbench',
-        Boolean(receivingPO || isSplitReceiving || showReviewModal),
+        Boolean(isSplitReceiving || showReviewModal),
         'PO receiving session in progress'
     );
 
@@ -107,18 +113,6 @@ export const ReceiveTab: React.FC = () => {
     }, [activeTab]);
 
     // --- LOGIC ---
-    const receivedQuantities = useMemo(() => {
-        if (!receivingPO) return {};
-        const counts: Record<string, number> = {};
-        const allPoJobs = jobs.filter(j => j.orderRef === receivingPO.id);
-        allPoJobs.forEach(job => {
-            job.lineItems.forEach(item => {
-                counts[item.productId] = (counts[item.productId] || 0) + item.expectedQty;
-            });
-        });
-        return counts;
-    }, [receivingPO, jobs]);
-
     const filteredReceiveOrders = useMemo(() => {
         const activeReceiveRefs = new Set(jobs
             .filter(job => job.type === 'RECEIVE' && job.status === 'In-Progress')
@@ -147,21 +141,13 @@ export const ReceiveTab: React.FC = () => {
         });
     }, [orders, receiveSearch, jobs, user, activeSite?.id]);
 
-    const receiveOrdersTotalPages = Math.ceil(filteredReceiveOrders.length / RECEIVE_ITEMS_PER_PAGE);
-    const paginatedReceiveOrders = useMemo(() => {
-        const start = (receiveCurrentPage - 1) * RECEIVE_ITEMS_PER_PAGE;
-        return filteredReceiveOrders.slice(start, start + RECEIVE_ITEMS_PER_PAGE);
-    }, [filteredReceiveOrders, receiveCurrentPage]);
-
-    const { handleGlobalScan } = useReceiveScan({
+    const { handleGlobalScan, activePO, finding, choice, chooseOrder, dismissChoice, clearPO } = useReceiveScan({
         user, siteId: activeSite?.id, blind: receivingPolicy.blind,
-        employees,
         jobs,
         orders,
         products,
         allProducts,
-        unresolvedScans,
-        setUnresolvedScans,
+        fetchManifest, lookupOrder, onUnknown: barcode => setResolvingBarcode({ barcode, qty: 1 }), t,
         setSplitReceivingItem,
         setSplitReceivingPO,
         setSplitVariants,
@@ -173,8 +159,13 @@ export const ReceiveTab: React.FC = () => {
         splitVariants,
         splitReceivingPO
     });
+    const queueOrders = activePO ? [activePO] : filteredReceiveOrders;
+    const receiveOrdersTotalPages = Math.ceil(queueOrders.length / RECEIVE_ITEMS_PER_PAGE);
+    const start = (receiveCurrentPage - 1) * RECEIVE_ITEMS_PER_PAGE;
+    const paginatedReceiveOrders = queueOrders.slice(start, start + RECEIVE_ITEMS_PER_PAGE);
+
     const handlePrintBatch = useReceivingLabelPrinting({
-        products, allProducts, country: effectiveCountry, user, receivingPO,
+        products, allProducts, country: effectiveCountry, user, receivingPO: activePO || null,
         size: reprintSize, format: reprintFormat, options: reprintOptions,
         allowPrice: receivingPolicy.printPriceTagAt === 'receive', setIsSubmitting, addNotification
     });
@@ -200,36 +191,39 @@ export const ReceiveTab: React.FC = () => {
         <div className="flex min-w-0 w-full flex-col gap-3 sm:gap-5">
             <ReceiveHeader
                 scanInputRef={scanInputRef}
-                handleGlobalScan={handleGlobalScan}
-                unresolvedScans={unresolvedScans}
-                setUnresolvedScans={setUnresolvedScans}
-                setReceivingPO={setReceivingPO}
+                handleGlobalScan={value => { setReceiveCurrentPage(1); void handleGlobalScan(value); }}
                 filteredReceiveOrders={filteredReceiveOrders}
                 receiveSearch={receiveSearch}
-                setReceiveSearch={setReceiveSearch}
-                setResolvingBarcode={setResolvingBarcode}
-                setResolutionSearch={setResolutionSearch}
-                setResolutionMode={setResolutionMode}
+                setReceiveSearch={value => { setReceiveSearch(value); setReceiveCurrentPage(1); }}
                 viewMode={viewMode}
                 setViewMode={setViewMode}
-                orders={orders}
                 t={t}
-                isSubmitting={isSubmitting}
+                isSubmitting={isSubmitting || finding}
                 receiveStats={receiveStats}
             />
 
             {activeSite?.id && effectiveCountry && user?.id && !operationsReviewRoles.includes(user.role) && <BlindReceiptReview site={activeSite.id} country={effectiveCountry} actor={user.id} role={user.role} t={t} onSaved={async () => { refreshJobs(); await refreshReceivingData(['orders']); }} />}
             {/* CONTENT AREA */}
+            {viewMode === 'Process' && activePO && <div className="ui-panel flex flex-wrap items-center justify-between gap-2 p-3">
+                <p role="status" className="break-words font-semibold">{t('warehouse.poNumber')} {activePO.poNumber || activePO.po_number} · {activePO.supplierName}</p>
+                <button type="button" className="ui-btn ui-btn-secondary min-h-11" disabled={finding || isSubmitting} onClick={() => {
+                    clearPO();
+                    setReceiveSearch('');
+                    focusWithoutScroll(scanInputRef.current, true);
+                }}>{t('warehouse.receivingClearOrder')}</button>
+            </div>}
+            {choice && <ReceivingScanOrderPicker orders={choice.orders} busy={finding} choose={po => void chooseOrder(po)} close={dismissChoice} t={t} />}
             {viewMode === 'Process' ? (
                 <ReceiveList
                     loadManifest={loadManifest} isLoadingManifest={isLoadingManifest} manifestError={manifestError}
                     paginatedReceiveOrders={paginatedReceiveOrders}
                     receiveOrdersTotalPages={receiveOrdersTotalPages}
-                    filteredReceiveOrdersLength={filteredReceiveOrders.length}
+                    filteredReceiveOrdersLength={queueOrders.length}
+                    selectedPOId={activePO?.id}
                     receiveCurrentPage={receiveCurrentPage}
                     setReceiveCurrentPage={setReceiveCurrentPage}
                     jobs={jobs}
-                    receivedQuantities={receivedQuantities}
+                    receivedQuantities={{}}
                     setReprintItem={setReprintItem}
                     setSplitReceivingItem={setSplitReceivingItem}
                     setSplitReceivingPO={setSplitReceivingPO}
@@ -257,8 +251,10 @@ export const ReceiveTab: React.FC = () => {
                 />
             ) : (
                 <div className="min-w-0">
+                    {activeSite?.id && effectiveCountry && user?.id && <ReceivingReceiptHistory site={activeSite.id} country={effectiveCountry} actor={user.id} role={user.role} t={t} />}
                     <ReceiveHistory
                         orders={orders}
+                        fetchManifest={fetchManifest}
                         historicalJobs={historicalJobs}
                         resolveOrderRef={resolveOrderRef}
                         setSelectedJob={setSelectedJob}
@@ -302,14 +298,7 @@ export const ReceiveTab: React.FC = () => {
                 <ReceiveResolutionModal
                     resolvingBarcode={resolvingBarcode}
                     setResolvingBarcode={setResolvingBarcode}
-                    resolutionSearch={resolutionSearch}
-                    setResolutionSearch={setResolutionSearch}
                     products={products}
-                    setUnresolvedScans={setUnresolvedScans}
-                    addNotification={addNotification}
-                    refreshData={refreshData}
-                    isSubmitting={isSubmitting}
-                    t={t}
                 />
             )}
 

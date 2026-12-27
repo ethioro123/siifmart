@@ -1,3 +1,4 @@
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 import { useData } from '../../../contexts/DataContext';
 import React from 'react';
 import { X, Printer, Minus, Plus, RefreshCw, Box, Tags, Eye, EyeOff, LayoutTemplate, ScanLine, QrCode, Info } from 'lucide-react';
@@ -53,6 +54,8 @@ export const ReceiveReprintModal: React.FC<ReceiveReprintModalProps> = ({
     t
 }) => {
     const { effectiveCountry } = useData();
+    const close = () => setReprintItem(null);
+    const dialogRef = useFulfillmentDialogFocus(true, close, !isSubmitting);
     const sizes: Array<'TINY' | 'SMALL' | 'MEDIUM' | 'LARGE' | 'XL'> = ['TINY', 'SMALL', 'MEDIUM', 'LARGE', 'XL'];
     const formats: Array<'QR' | 'Barcode' | 'Both'> = ['QR', 'Barcode', 'Both'];
 
@@ -62,7 +65,7 @@ export const ReceiveReprintModal: React.FC<ReceiveReprintModalProps> = ({
 
     return (
         <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_70%,transparent)] flex items-center justify-center z-[300] p-2 sm:p-4 overflow-x-hidden animate-in fade-in duration-200">
-            <div className="relative bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90dvh] shadow-2xl animate-in zoom-in-95 duration-200">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('warehouse.advancedPrinting')} tabIndex={-1} className="relative bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90dvh] shadow-2xl animate-in zoom-in-95 duration-200">
                 {/* Header */}
                 <div className="p-4 md:p-6 border-b border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-subtle)] shrink-0">
                     <div className="flex items-center gap-3">
@@ -75,9 +78,10 @@ export const ReceiveReprintModal: React.FC<ReceiveReprintModalProps> = ({
                         </div>
                     </div>
                     <button
-                        onClick={() => setReprintItem(null)}
+                        onClick={close}
+                        disabled={isSubmitting}
                         className="p-2.5 rounded-xl text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-                        aria-label="Close"
+                        aria-label={t('warehouse.dismiss')}
                     >
                         <X size={20} />
                     </button>

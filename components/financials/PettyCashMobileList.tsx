@@ -64,7 +64,7 @@ export const PettyCashMobileList: React.FC<PettyCashMobileListProps> = ({
 
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                             <CheckCircle2 size={11} />
-                            <span>Receipt Attached</span>
+                            <span>{v.receiptAttached ? 'Receipt marked attached' : 'No receipt marked'}</span>
                         </span>
                     </div>
 
@@ -78,7 +78,7 @@ export const PettyCashMobileList: React.FC<PettyCashMobileListProps> = ({
                                 {v.category.replace(/_/g, ' ')}
                             </span>
                             <span className="text-[11px] text-[var(--theme-text-secondary)]">
-                                Paid to: <strong className="text-[var(--theme-text-primary)]">{v.paidTo}</strong>
+                                Payee <strong className="text-[var(--theme-text-primary)]">{v.paidTo}</strong>
                             </span>
                         </div>
                     </div>
@@ -86,7 +86,7 @@ export const PettyCashMobileList: React.FC<PettyCashMobileListProps> = ({
                     {/* Bottom: Amount */}
                     <div className="pt-2.5 border-t border-[var(--theme-border)] flex items-center justify-between">
                         <span className="text-[10px] uppercase font-semibold text-[var(--theme-text-secondary)] tracking-wider">
-                            Disbursed Amount
+                            {v.status === 'Draft' ? 'Open request' : v.status === 'Approved' && v.expenseId ? 'Settled amount' : v.status}
                         </span>
                         <span className="text-sm font-bold font-mono tabular-nums text-[var(--theme-text-primary)]">
                             {currencySymbol} {v.amount.toLocaleString()}

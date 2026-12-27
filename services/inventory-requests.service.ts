@@ -237,6 +237,34 @@ export const inventoryRequestsService = {
         }));
     },
 
+    async createReceivingReturnBatch(requests: PendingInventoryChange[]) {
+        const first = requests[0];
+        if (!first || requests.some(request => request.siteId !== first.siteId || request.countryCode !== first.countryCode)) {
+            throw new Error('A return batch must belong to one facility.');
+        }
+        const { data: site, error: siteError } = await supabase.from('sites')
+            .select('country, region_code').eq('id', first.siteId).single();
+        if (siteError) throw siteError;
+        if (site.country !== first.countryCode) throw new Error('Return facility country changed.');
+        const rows = requests.map(request => ({
+            id: request.id,
+            site_id: request.siteId,
+            country_code: request.countryCode,
+            region_code: site.region_code,
+            product_id: request.productId,
+            product_name: request.productName,
+            product_sku: request.productSku,
+            change_type: 'stock_adjustment',
+            requested_by: request.requestedBy,
+            status: 'pending',
+            adjustment_type: request.adjustmentType,
+            adjustment_qty: request.adjustmentQty,
+            adjustment_reason: request.adjustmentReason
+        }));
+        const { error } = await supabase.from('inventory_requests').upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
+        if (error) throw error;
+    },
+
     async create(request: Omit<PendingInventoryChange, 'id'>) {
         let country = request.countryCode || (request as any).country_code;
         let regionCode = request.regionCode || (request as any).region_code;

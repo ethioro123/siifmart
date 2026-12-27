@@ -4,7 +4,7 @@ import { systemLogsService } from './system-logs.service';
 import { logger } from '../utils/logger';
 
 const PETTY_CASH_ACCOUNT_COLUMNS = 'id, site_id, site_name, country_code, currency, authorized_float, current_balance, custodian_id, custodian_name, last_replenished_at, created_at';
-const PETTY_CASH_VOUCHER_COLUMNS = 'id, voucher_number, site_id, country_code, voucher_date, category, description, amount, receipt_attached, paid_to, created_by_id, created_by_name, status, created_at';
+const PETTY_CASH_VOUCHER_COLUMNS = 'id, voucher_number, site_id, country_code, voucher_date, category, description, amount, receipt_attached, paid_to, created_by_id, created_by_name, status, created_at, expense_id';
 
 export const pettyCashService = {
     /**
@@ -70,78 +70,13 @@ export const pettyCashService = {
                 approvedByName: v.approved_by_name,
                 createdById: v.created_by_id,
                 createdByName: v.created_by_name,
+                expenseId: v.expense_id ?? undefined,
                 status: v.status
             }));
         } catch (error) {
             logger.error('pettyCashService', 'getVouchers error:', error as Error);
             return [];
         }
-    },
-
-    /**
-     * Record a petty cash voucher spend
-     */
-    async recordVoucher(
-        voucher: Omit<PettyCashVoucher, 'id' | 'voucherNumber' | 'status' | 'createdById' | 'createdByName'> & {
-            createdById?: string;
-            createdByName?: string;
-        },
-        user: { id: string; name: string }
-    ): Promise<PettyCashVoucher> {
-        const voucherNumber = `PCV-${Date.now().toString().slice(-6)}`;
-
-        const { data, error } = await supabase
-            .from('petty_cash_vouchers')
-            .insert({
-                voucher_number: voucherNumber,
-                site_id: voucher.siteId,
-                country_code: voucher.countryCode,
-                voucher_date: voucher.voucherDate,
-                category: voucher.category,
-                description: voucher.description,
-                amount: voucher.amount,
-                receipt_attached: voucher.receiptAttached,
-                paid_to: voucher.paidTo,
-                created_by_id: user.id,
-                created_by_name: user.name,
-                status: 'Approved'
-            })
-            .select()
-            .single();
-
-        if (error) {
-            logger.error('pettyCashService', 'recordVoucher error:', error);
-            throw error;
-        }
-
-        // Deduct from current balance
-        await supabase.rpc('decrement_petty_cash_balance', {
-            p_site_id: voucher.siteId,
-            p_amount: voucher.amount
-        });
-
-        await systemLogsService.create({
-            user_name: user.name,
-            action: 'PETTY_CASH_VOUCHER_ISSUED',
-            module: 'Financials',
-            details: `Voucher ${voucherNumber} for ${voucher.amount} (${voucher.category}) paid to ${voucher.paidTo}.`
-        });
-
-        return {
-            id: data.id,
-            voucherNumber: data.voucher_number,
-            siteId: data.site_id,
-            countryCode: data.country_code,
-            voucherDate: data.voucher_date,
-            category: data.category,
-            description: data.description,
-            amount: Number(data.amount),
-            receiptAttached: Boolean(data.receipt_attached),
-            paidTo: data.paid_to,
-            createdById: data.created_by_id,
-            createdByName: data.created_by_name,
-            status: data.status
-        };
     },
 
     /**

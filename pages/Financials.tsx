@@ -1,5 +1,7 @@
 import { hasExplicitRegionalScope } from '../utils/roleSegregation';
 import { useApprovalDestination } from '../hooks/useApprovalDestination';
+import { StoreFinancialsDirectory } from '../components/store-financials/StoreFinancialsDirectory';
+import { canViewStoreFinancials } from '../utils/storeFinancialRoles';
 import POFinanceApprovalsTab from '../components/financials/POFinanceApprovalsTab';
 import React from 'react';
 import {
@@ -213,6 +215,7 @@ export default function Finance() {
 
             {/* Tabs */}
             <div role="tablist" aria-label="Financial sections" className="flex items-center gap-1 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] p-1 rounded-xl w-full max-w-full overflow-x-auto shadow-xs">
+               {canViewStoreFinancials(user?.role) && <TabButton id="store_results" label="Store Results" icon={Activity} />}
                {isRegionalStaff ? (
                   <>
                      <TabButton id="drawer" label="Drawer Reconciliation" icon={ShieldCheck} />
@@ -254,6 +257,9 @@ export default function Finance() {
                {state.activeTab === 'po_approvals' && <POFinanceApprovalsTab key={effectiveCountry} />}
                {state.activeTab === 'overview' && <OverviewTab />}
                {state.activeTab === 'expenses' && <ExpensesTab />}
+               {state.activeTab === 'store_results' && user && effectiveCountry && canViewStoreFinancials(user.role) && (
+                  <StoreFinancialsDirectory key={`${effectiveCountry}:${user.id}`} country={effectiveCountry} userId={user.id} role={user.role} />
+               )}
                {state.activeTab === 'drawer' && <DrawerReconciliationTab />}
                {state.activeTab === 'ap' && <AccountsPayableTab />}
                {state.activeTab === 'ar' && <AccountsReceivableTab />}

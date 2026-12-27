@@ -9,7 +9,7 @@ export const receiptDetail = z.object({
     po_number: z.string().nullable(), product_name: z.string().nullable(), sku: z.string().nullable(), employee_name: z.string(),
     physical_qty: count, expected_qty: count.optional(), previous_qty: count.optional(), created_at: z.string(),
     needs_review: z.boolean(), can_review: z.boolean(), can_correct: z.boolean(), issue: z.string().nullable(),
-    lines: z.array(z.object({ jobId: z.string().uuid(), quantity: count, condition: z.string(), batch: z.string().nullable(), expiry: z.string().nullable() })),
+    lines: z.array(z.object({ jobId: z.string().uuid().nullable(), quantity: count, condition: z.string(), batch: z.string().nullable(), expiry: z.string().nullable() })),
     corrections: z.array(z.object({ id: z.string().uuid(), job_id: z.string().uuid(), quantity: count, reason: z.string(), created_at: z.string() })),
     decisions: z.array(z.object({ id: z.string().uuid(), correction_id: z.string().uuid().nullable(), approve: z.boolean(), reason: z.string(), reviewer_name: z.string(), created_at: z.string() }))
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { pettyCashService } from '../../services/petty-cash.service';
+import { submitStoreExpenseRequest } from '../../services/store-expenses.service';
 import { budgetReconciliationService } from '../../services/budget-reconciliation.service';
 import { marginApprovalService } from '../../services/margin-approval.service';
 import { expensesService } from '../../services/expenses.service';
@@ -25,56 +25,20 @@ describe('SIIFMART Finance - Operations, Float, Margins & Zero-Trust Governance'
     });
 
     describe('1. Petty Cash Float & Replenishment Lifecycle', () => {
-        it('records petty cash voucher and executes balance decrement', async () => {
-            const insertMock = vi.fn().mockReturnValue({
-                select: vi.fn().mockReturnValue({
-                    single: vi.fn().mockResolvedValue({
-                        data: {
-                            id: 'PCV-001',
-                            voucher_number: 'PCV-123456',
-                            site_id: 'ST-001',
-                            country_code: 'ET',
-                            voucher_date: '2026-10-12',
-                            category: 'Office Supplies',
-                            description: 'Printer ink and reams',
-                            amount: 1500,
-                            receipt_attached: true,
-                            paid_to: 'Bole Stationery',
-                            status: 'Approved'
-                        },
-                        error: null
-                    })
-                })
+        it('submits petty cash for approval without deducting the balance', async () => {
+            const requestId = '080b9630-d96e-4366-a24d-8f284c4f9a66';
+            vi.mocked(supabase.rpc).mockResolvedValueOnce({ data: requestId, error: null } as Awaited<ReturnType<typeof supabase.rpc>>);
+
+            await submitStoreExpenseRequest({
+                requestId, siteId: 'ST-001', country: 'ET', category: 'Other', amount: 1500,
+                pettyCategory: 'Other', payee: 'Bole Stationery', description: 'Printer ink and reams',
             });
 
-            (supabase.from as any).mockReturnValue({ insert: insertMock });
-            (supabase.rpc as any).mockResolvedValue({ data: null, error: null });
-
-            const voucher = await pettyCashService.recordVoucher(
-                {
-                    siteId: 'ST-001',
-                    countryCode: 'ET',
-                    voucherDate: '2026-10-12',
-                    category: 'Other',
-                    description: 'Printer ink and reams',
-                    amount: 1500,
-                    receiptAttached: true,
-                    paidTo: 'Bole Stationery',
-                    createdById: 'EMP-CSH-01',
-                    createdByName: 'Custody Officer'
-                },
-                { id: 'EMP-CSH-01', name: 'Custody Officer' }
-            );
-
-            expect(voucher.amount).toBe(1500);
-            expect(voucher.receiptAttached).toBe(true);
-            expect(supabase.rpc).toHaveBeenCalledWith('decrement_petty_cash_balance', {
-                p_site_id: 'ST-001',
-                p_amount: 1500
+            expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('submit_store_expense', {
+                p_request: requestId, p_site: 'ST-001', p_country: 'ET', p_category: 'Other', p_amount: 1500,
+                p_description: 'Printer ink and reams', p_payee: 'Bole Stationery', p_petty_category: 'Other',
             });
-            expect(systemLogsService.create).toHaveBeenCalledWith(
-                expect.objectContaining({ action: 'PETTY_CASH_VOUCHER_ISSUED' })
-            );
+            expect(supabase.from).not.toHaveBeenCalled();
         });
     });
 

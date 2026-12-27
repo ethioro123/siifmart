@@ -1,0 +1,18 @@
+CREATE SCHEMA private;
+CREATE SCHEMA auth;
+CREATE ROLE anon;
+CREATE ROLE authenticated;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+CREATE TABLE public.sites (id uuid PRIMARY KEY,country text,type text);
+CREATE TABLE public.employees (id uuid PRIMARY KEY,site_id uuid,name text,role text,status text);
+CREATE TABLE public.purchase_orders (id uuid PRIMARY KEY,site_id uuid,country_code text,po_number text,supplier_name text,status text);
+CREATE TABLE public.po_items (id uuid PRIMARY KEY,po_id uuid,product_name text,sku text,received_qty numeric,quantity numeric);
+CREATE TABLE public.wms_jobs (id uuid PRIMARY KEY,line_items jsonb);
+CREATE TABLE public.system_config (country_configs jsonb);
+CREATE TABLE private.fulfillment_receipts (id uuid PRIMARY KEY,po_id uuid,item_id uuid,employee_id uuid,job_ids uuid[],inspection_lines jsonb,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE private.blind_receipt_counts (id uuid PRIMARY KEY,po_id uuid,item_id uuid,site_id uuid,country_code text,po_number text,product_name text,sku text,employee_id uuid,employee_name text,expected_qty numeric,previous_qty numeric,physical_qty numeric,lines jsonb);
+CREATE FUNCTION private.po_expected_sellable_units(i public.po_items) RETURNS numeric LANGUAGE sql AS $$ SELECT i.quantity $$;
+CREATE FUNCTION public.normalize_role(role text) RETURNS text LANGUAGE sql AS $$ SELECT lower(role) $$;
+CREATE FUNCTION private.procurement_store_receipt_scope(site uuid,country text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT EXISTS (SELECT 1 FROM public.employees e JOIN public.sites s ON s.id=e.site_id WHERE e.id=auth.uid() AND e.site_id=site AND s.country=country AND e.status='active') $$;
+CREATE FUNCTION private.blind_receipt_manager(site uuid,country text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT EXISTS (SELECT 1 FROM public.employees e JOIN public.sites s ON s.id=e.site_id WHERE e.id=auth.uid() AND e.site_id=site AND s.country=country AND e.status='active' AND e.role IN ('store_manager','warehouse_manager')) $$;
+CREATE FUNCTION private.blind_receipt_scope(site uuid,country text) RETURNS void LANGUAGE plpgsql STABLE AS $$ BEGIN IF NOT private.procurement_store_receipt_scope(site,country) THEN RAISE EXCEPTION 'Out of scope' USING ERRCODE='42501'; END IF; END $$;

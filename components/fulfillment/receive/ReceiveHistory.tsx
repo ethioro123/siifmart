@@ -1,3 +1,4 @@
+import { logger } from '../../../utils/logger';
 import { matchesReceivingJob } from '../../../utils/purchaseOrderReceiving';
 import React, { useState, useMemo, useEffect } from 'react';
 import { History as HistoryIcon, Search, ChevronRight, User, Calendar, Clock, PackageCheck, Box, ReceiptText, Undo2 } from 'lucide-react';
@@ -14,6 +15,7 @@ import { buildPartialReceiveEntries, canViewReceiveVariance } from './partialRec
 
 interface ReceiveHistoryProps {
     orders: PurchaseOrder[];
+    fetchManifest?: (po: PurchaseOrder) => Promise<PurchaseOrder>;
     historicalJobs: WMSJob[];
     resolveOrderRef: (ref: string) => string;
     setSelectedJob: (job: any) => void;
@@ -34,6 +36,7 @@ const RECEIVE_HISTORY_PER_PAGE_MOBILE = 2;
 
 export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
     orders,
+    fetchManifest,
     historicalJobs,
     resolveOrderRef,
     setSelectedJob,
@@ -51,6 +54,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
     const [search, setSearch] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [returnJob, setReturnJob] = useState<WMSJob | null>(null);
+    const [loadingReturn, setLoadingReturn] = useState(false);
     const [returnType, setReturnType] = useState<'warehouse' | 'procurement'>('warehouse');
     const [isMobile, setIsMobile] = useState(false);
 
@@ -65,7 +69,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
     const perPage = isMobile ? RECEIVE_HISTORY_PER_PAGE_MOBILE : RECEIVE_HISTORY_PER_PAGE;
 
     const filteredHistory = useMemo(() => {
-        const employeeId = employees.find((e: any) => e.email === user?.email || e.name === user?.name || e.id === user?.id)?.id || user?.employeeId || user?.id;
+        const employeeId = user?.employeeId || employees.find(e => e.id === user?.id || (user?.email && e.email === user.email))?.id || user?.id;
         const isStaffWithLimitedAccess = !['country_managing_director', 'warehouse_manager', 'group_ceo', 'dispatcher', 'inventory_specialist'].includes(user?.role || '');
 
         const receivedOrders = orders.filter(o => {
@@ -88,7 +92,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
             let qtyItems = o.lineItems || [];
             if (qtyItems.length === 1) {
                 const li = qtyItems[0];
-                const baseQty = li.receivedQty || li.quantity || 0;
+                const baseQty = li.receivedQty ?? li.quantity_received ?? 0;
                 const unitDef = getSellUnit(li.unit);
                 const sizeNum = parseFloat(li.size || '') || 0;
                 if ((unitDef.category === 'weight' || unitDef.category === 'volume') && sizeNum > 0) {
@@ -180,7 +184,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
                     actionType: 'Partial receive',
                     status: e.job.status,
                     subtitle: e.job.lineItems?.[0]?.name || 'Inbound Receipt',
-                    date: e.job.createdAt || (e.job as any).created_at || new Date().toISOString(),
+                    date: e.job.createdAt || '',
                     resolvedUser: { name: w.name, displayId: w.code || w.displayId },
                     items: e.job.items || 1,
                     rawData: e.job,
@@ -269,7 +273,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
                         <HistoryIcon size={18} />
                     </div>
                     <h4 className="text-base md:text-lg font-semibold text-[var(--theme-text-primary)] tracking-tight">
-                        {t('warehouse.recentHistory')}
+                        {t('warehouse.receivingJobHistory')}
                     </h4>
                 </div>
                 <div className="relative w-full sm:w-72">
@@ -294,11 +298,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
                         {paginatedHistory.map((item: any) => (
                             <div
                                 key={`${item.type}-${item.id}`}
-                                onClick={() => {
-                                    setSelectedJob(item.rawData);
-                                    setIsDetailsOpen(true);
-                                }}
-                                className="group bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:border-[var(--theme-border-strong)] rounded-2xl p-4 md:p-5 transition-all cursor-pointer shadow-[var(--shadow-sm)] active:scale-[0.98] flex flex-col justify-between"
+                                className="group bg-[var(--theme-bg-card)] border border-[var(--theme-border)] hover:border-[var(--theme-border-strong)] rounded-2xl p-4 md:p-5 shadow-[var(--shadow-sm)] flex flex-col justify-between"
                             >
                                 <div>
                                     {/* Top Row: Type & Status */}
@@ -356,7 +356,11 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
                                         </span>
                                     </div>
 
-                                    <div className="flex items-center gap-2 shrink-0">
+                                    <div className="flex items-center gap-2 flex-wrap justify-end">
+                                        <button type="button" className="ui-btn ui-btn-secondary min-h-11" onClick={() => {
+                                            setSelectedJob(item.rawData);
+                                            setIsDetailsOpen(true);
+                                        }}>{t('warehouse.receivingOpenDetails')}</button>
                                         {item.displayQty ? (
                                             <div className="flex items-center gap-1.5 bg-[var(--theme-bg-subtle)] px-2.5 py-1 rounded-lg border border-[var(--theme-border)]">
                                                 <Box size={12} className="text-[var(--theme-text-secondary)]" />
@@ -384,24 +388,29 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
                                         {item.type === 'PO' && (
                                             <button
                                                 type="button"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    const po = item.rawData as any;
-                                                    const adaptedJob = {
-                                                        ...po,
-                                                        type: 'RECEIVE',
-                                                        status: 'Completed',
-                                                        lineItems: (po.lineItems || []).map((li: any) => ({
-                                                            productId: li.productId || li.product_id || '',
-                                                            name: li.productName || li.name || li.sku || 'Unknown',
-                                                            sku: li.sku || '',
-                                                            receivedQty: li.receivedQty || li.received_qty || li.quantity || 0,
-                                                            expectedQty: li.quantity || 0,
-                                                            quantity: li.receivedQty || li.received_qty || li.quantity || 0
-                                                        }))
-                                                    };
-                                                    setReturnType('procurement');
-                                                    setReturnJob(adaptedJob as any);
+                                                disabled={loadingReturn}
+                                                onClick={async () => {
+                                                    if (loadingReturn) return;
+                                                    setLoadingReturn(true);
+                                                    try {
+                                                        const order = item.rawData as PurchaseOrder;
+                                                        const po = fetchManifest ? await fetchManifest(order) : order;
+                                                        const lineItems = (po.lineItems || []).flatMap(li => {
+                                                            const receivedQty = li.receivedQty ?? li.quantity_received ?? 0;
+                                                            if (!li.productId || receivedQty <= 0) return [];
+                                                            return [{
+                                                                productId: li.productId, name: li.productName, sku: li.sku || '',
+                                                                receivedQty, expectedQty: receivedQty, quantity: receivedQty
+                                                            }];
+                                                        });
+                                                        setReturnType('procurement');
+                                                        setReturnJob({ ...po, type: 'RECEIVE', status: 'Completed', lineItems } as WMSJob);
+                                                    } catch (error) {
+                                                        logger.error('ReceiveHistory', 'Could not open the received PO for return', error);
+                                                        addNotification('error', t('warehouse.receivingManifestRetry'));
+                                                    } finally {
+                                                        setLoadingReturn(false);
+                                                    }
                                                 }}
                                                 className="flex items-center gap-1 bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] px-2 py-1 rounded-lg border border-[var(--theme-status-warning-border)] text-[11px] font-semibold transition-all cursor-pointer"
                                                 title={t('warehouse.returnToWarehouse')}
@@ -443,6 +452,7 @@ export const ReceiveHistory: React.FC<ReceiveHistoryProps> = ({
             {returnJob && (
                 <ReturnToWarehouseModal
                     job={returnJob}
+                    fromReceiving
                     products={products}
                     user={user}
                     onClose={() => setReturnJob(null)}

@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Building2, ChevronRight, ShieldAlert } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import Modal from '../../Modal';
+import { StoreOperatingResults } from '../../store-financials/StoreOperatingResults';
+import { canViewStoreFinancials } from '../../../utils/storeFinancialRoles';
 import { DashboardPanel, dashboardControlClass } from './DashboardLayout';
 import type { useDashboardData } from '../../../hooks/useDashboardData';
 import { hasPermission } from '../../../utils/permissions';
@@ -226,6 +228,9 @@ export function DashboardLocations({ data }: { data: ReturnType<typeof useDashbo
                         <p className="text-sm text-[var(--theme-text-secondary)]">
                             Read-only location detail. Your workplace assignment has not changed.
                         </p>
+                        {site.type === 'Store' && data.user && canViewStoreFinancials(data.user.role) && (
+                            <StoreOperatingResults key={site.id} siteId={site.id} country={data.country} userId={data.user.id} role={data.user.role} />
+                        )}
                         {siteRollup ? (
                             <dl className="grid grid-cols-2 gap-4 rounded-xl bg-[var(--theme-bg-subtle)] p-4 text-sm sm:grid-cols-3">
                                 {canSeeMoney && (

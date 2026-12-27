@@ -1,3 +1,4 @@
+import { ReceivingWorkbenchHarness } from './receiving-workbench-harness';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -93,6 +94,8 @@ const packJob = { ...pickJob, id: 'pack-list-1', type: 'PACK', status: 'Pending'
 const putawayJob = { ...pickJob, id: 'putaway-list-1', type: 'PUTAWAY', orderRef: 'PO-VERY-LONG-REFERENCE-2026-001', location: '', assignedTo: '', priority: 'Critical' } as WMSJob;
 const receiveOrder = { ...dockOrder, lineItems: [{ productId: product.id, productName: product.name, sku: product.sku, quantity: 12, receivedQty: 0, unit: 'each' }] } as PurchaseOrder;
 
+const receivingQueryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
 function Harness() {
     const { t: localeT } = useLanguage();
     const scanRef = React.useRef<HTMLInputElement>(null);
@@ -108,6 +111,7 @@ function Harness() {
     const view = new URLSearchParams(window.location.search).get('view');
     return (
         <main className="w-full min-w-0 p-2">
+            {view === 'receiving-workbench' && <QueryClientProvider client={receivingQueryClient}><ReceivingWorkbenchHarness /></QueryClientProvider>}
             {view === 'receive-scan' && <><ReceiveHeader scanInputRef={scanRef} handleGlobalScan={setOpenedQueueJob} filteredReceiveOrders={[receiveOrder]} receiveSearch={search} setReceiveSearch={setSearch} viewMode={mode} setViewMode={setMode} t={localeT} isSubmitting={false} /><output data-opened-queue-job>{openedQueueJob}</output></>}
             {view === 'pick-scan' && <PickScanner job={pickJob} currentItem={{ ...pickJob.lineItems[0], location: 'A-01-02' }} currentProduct={product} isProcessing={false} onClose={() => undefined} onScanLocation={() => undefined} onScanItem={async () => undefined} />}
             {view === 'putaway-scan' && <PutawayScanner job={putawayJob} currentItem={putawayJob.lineItems[0]} currentProduct={product} allProducts={[product]} isProcessing={false} onClose={() => undefined} onScanLocation={() => undefined} onScanItem={async () => undefined} t={localeT} />}

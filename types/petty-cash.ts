@@ -19,7 +19,7 @@ export interface PettyCashVoucher {
     siteId: string;
     countryCode: string;
     voucherDate: string;
-    category: 'Local_Transit' | 'Cleaning_Supplies' | 'Emergency_Repairs' | 'Water_Tea' | 'Other';
+    category: 'Local_Transit' | 'Cleaning_Supplies' | 'Emergency_Repair' | 'Staff_Refreshment' | 'Stationery_Supplies' | 'Postal_Courier' | 'Other';
     description: string;
     amount: number;
     receiptAttached: boolean;
@@ -28,7 +28,8 @@ export interface PettyCashVoucher {
     approvedByName?: string;
     createdById: string;
     createdByName: string;
-    status: 'Pending' | 'Approved' | 'Voided';
+    expenseId?: string;
+    status: 'Draft' | 'Approved' | 'Voided';
 }
 
 export interface PettyCashReplenishment {

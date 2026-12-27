@@ -6,12 +6,11 @@ interface PettyCashVoucherModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSubmit: (voucher: {
-        category: 'Local_Transit' | 'Cleaning_Supplies' | 'Emergency_Repairs' | 'Water_Tea' | 'Other';
+        category: 'Local_Transit' | 'Cleaning_Supplies' | 'Emergency_Repair' | 'Staff_Refreshment' | 'Other';
         description: string;
         amount: string;
         paidTo: string;
-        receiptAttached: boolean;
-    }) => Promise<void>;
+    }) => Promise<boolean>;
     isSubmitting: boolean;
     currencySymbol: string;
 }
@@ -24,22 +23,20 @@ export const PettyCashVoucherModal: React.FC<PettyCashVoucherModalProps> = ({
     currencySymbol
 }) => {
     const [voucher, setVoucher] = useState({
-        category: 'Local_Transit' as const,
+        category: 'Local_Transit' as Parameters<PettyCashVoucherModalProps['onSubmit']>[0]['category'],
         description: '',
         amount: '',
-        paidTo: '',
-        receiptAttached: true
+        paidTo: ''
     });
 
     const handleSubmit = async () => {
-        if (!voucher.description || !voucher.amount || !voucher.paidTo) return;
-        await onSubmit(voucher);
+        if (voucher.description.trim().length < 5 || Number(voucher.amount) <= 0 || !voucher.paidTo.trim()) return;
+        if (!await onSubmit(voucher)) return;
         setVoucher({
             category: 'Local_Transit',
             description: '',
             amount: '',
-            paidTo: '',
-            receiptAttached: true
+            paidTo: ''
         });
     };
 
@@ -50,7 +47,7 @@ export const PettyCashVoucherModal: React.FC<PettyCashVoucherModalProps> = ({
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title="Issue Petty Cash Disbursement Voucher"
+            title="Request Petty Cash"
             size="md"
         >
             <div className="p-5 space-y-4">
@@ -60,23 +57,23 @@ export const PettyCashVoucherModal: React.FC<PettyCashVoucherModalProps> = ({
                     </div>
                     <div>
                         <h4 className="text-xs font-semibold text-[var(--theme-text-primary)]">
-                            Zero-Trust Cash Custody Rule
+                            Expense approval
                         </h4>
                         <p className="text-[11px] text-[var(--theme-text-secondary)] mt-0.5 leading-relaxed">
-                            Disbursements require verified vendor recipient name and immediate physical receipt retention.
+                            Finance reviews the request in Expense Ledger. The float is debited when Finance records payment with its reference.
                         </p>
                     </div>
                 </div>
 
                 <div>
-                    <label className={labelBase}>Paid To (Recipient / Vendor)</label>
+                    <label className={labelBase}>Payee</label>
                     <input
                         type="text"
                         value={voucher.paidTo}
                         onChange={(e) => setVoucher({ ...voucher, paidTo: e.target.value })}
                         placeholder="e.g. TotalEnergies Fuel Station / Express Transit"
                         className={inputBase}
-                        aria-label="Paid To"
+                        aria-label="Payee"
                     />
                 </div>
 
@@ -85,14 +82,14 @@ export const PettyCashVoucherModal: React.FC<PettyCashVoucherModalProps> = ({
                         <label className={labelBase}>Disbursement Category</label>
                         <select
                             value={voucher.category}
-                            onChange={(e) => setVoucher({ ...voucher, category: e.target.value as any })}
+                            onChange={(e) => setVoucher({ ...voucher, category: e.target.value as typeof voucher.category })}
                             className={`${inputBase} cursor-pointer`}
                             aria-label="Disbursement Category"
                         >
                             <option value="Local_Transit">Local Transit / Dispatch</option>
                             <option value="Cleaning_Supplies">Cleaning Supplies</option>
-                            <option value="Emergency_Repairs">Emergency Repairs</option>
-                            <option value="Water_Tea">Water &amp; Refreshments</option>
+                            <option value="Emergency_Repair">Emergency Repairs</option>
+                            <option value="Staff_Refreshment">Water &amp; Refreshments</option>
                             <option value="Other">Other Operational</option>
                         </select>
                     </div>
@@ -131,11 +128,11 @@ export const PettyCashVoucherModal: React.FC<PettyCashVoucherModalProps> = ({
                     </button>
                     <button
                         onClick={handleSubmit}
-                        disabled={isSubmitting || !voucher.description || !voucher.amount || !voucher.paidTo}
+                        disabled={isSubmitting || voucher.description.trim().length < 5 || Number(voucher.amount) <= 0 || !voucher.paidTo.trim()}
                         className="px-4 py-2 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-95 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         {isSubmitting && <Loader2 className="animate-spin" size={14} />}
-                        <span>Disburse Cash Voucher</span>
+                        <span>Submit for approval</span>
                     </button>
                 </div>
             </div>

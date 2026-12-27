@@ -241,6 +241,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
     };
 
     const handleClose = () => {
+        if (isSubmitting || localSubmitting || receiptLock.current) return;
         setIsSplitReceiving(false);
         setSplitReceivingItem(null);
         setSplitReceivingPO(null);
@@ -261,6 +262,7 @@ export const ReceiveSplitModal: React.FC<ReceiveSplitModalProps> = ({
                     <button
                         type="button"
                         onClick={handleClose}
+                        disabled={isSubmitting || localSubmitting}
                         className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                         aria-label={t('warehouse.dismiss')}
                     >

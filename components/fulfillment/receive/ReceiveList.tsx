@@ -15,6 +15,7 @@ import { ItemAttributeBadges } from '../ItemAttributeBadges';
 import { useIsMobile } from '../../../hooks/useIsMobile';
 
 interface ReceiveListProps {
+    selectedPOId?: string;
     loadManifest: (id: string) => void;
     isLoadingManifest: (id: string) => boolean;
     manifestError: (id: string) => string | undefined;
@@ -44,7 +45,7 @@ interface ReceiveListProps {
 }
 
 export const ReceiveList: React.FC<ReceiveListProps> = ({
-    loadManifest, isLoadingManifest, manifestError,
+    loadManifest, isLoadingManifest, manifestError, selectedPOId,
     paginatedReceiveOrders,
     receiveOrdersTotalPages,
     filteredReceiveOrdersLength,
@@ -107,7 +108,7 @@ export const ReceiveList: React.FC<ReceiveListProps> = ({
                     return (
                         <details
                             key={po.id}
-                            open={!isMobile || isActiveReceiveJob}
+                            open={!isMobile || isActiveReceiveJob || selectedPOId === po.id}
                             className={`ui-card group min-w-0 p-4 sm:p-5 ${
                                 allItemsReceived
                                     ? 'border-[var(--theme-status-success-border)]'

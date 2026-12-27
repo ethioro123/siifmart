@@ -4,6 +4,7 @@ import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useData } from '../contexts/DataContext';
 import { useStore } from '../contexts/CentralStore';
 import { purchaseOrdersService } from '../services/purchase-orders.service';
+import { receivingWorkbenchService } from '../services/receiving-workbench.service';
 import type { PurchaseOrder } from '../types';
 
 /** Load authoritative PO items only when a worker opens a manifest for receiving. */
@@ -11,12 +12,14 @@ export function useReceivingManifestDetails(summaries: PurchaseOrder[]) {
     const { effectiveCountry, activeSite } = useData();
     const { user } = useStore();
     const client = useQueryClient();
+    const [scanned, setScanned] = useState<PurchaseOrder[]>([]);
     const [requested, setRequested] = useState<string[]>([]);
     const scopeSite = user?.role === 'group_ceo' ? activeSite?.id : user?.siteId;
     const inScope = (po: PurchaseOrder) => Boolean(user?.id && scopeSite && effectiveCountry) &&
         po.siteId === scopeSite && (po.countryCode || po.country_code) === effectiveCountry;
-    const eligible = summaries.filter(po => requested.includes(po.id) && inScope(po));
-    const manifestQuery = (po: PurchaseOrder) => ({
+    const catalog = [...summaries, ...scanned.filter(po => !summaries.some(summary => summary.id === po.id) && inScope(po))];
+    const eligible = catalog.filter(po => requested.includes(po.id) && inScope(po));
+    const manifestQuery = (po: Pick<PurchaseOrder, 'id' | 'updated_at' | 'status'>) => ({
         queryKey: ['receiving_manifest', effectiveCountry, scopeSite, user?.id, po.id, po.updated_at, po.status],
         queryFn: async () => {
             const detail = usesFacilityReceivingManifest(user?.role) && scopeSite && effectiveCountry
@@ -31,14 +34,22 @@ export function useReceivingManifestDetails(summaries: PurchaseOrder[]) {
     const details = useQueries({ queries: eligible.map(manifestQuery) });
     const byId = new Map(eligible.map((po, index) => [po.id, details[index]]));
     return {
-        orders: summaries.map(po => byId.get(po.id)?.data || po),
+        orders: catalog.map(po => byId.get(po.id)?.data || po),
         fetchManifest: async (po: PurchaseOrder) => {
-            if (!inScope(po) || !summaries.some(summary => summary.id === po.id && inScope(summary))) {
+            if (!inScope(po) || !catalog.some(summary => summary.id === po.id && inScope(summary))) {
                 throw new Error('Receiving manifest unavailable in this facility.');
             }
             const detail = await client.fetchQuery(manifestQuery(po));
             setRequested(previous => previous.includes(po.id) ? previous : [...previous, po.id]);
             return detail;
+        },
+        lookupOrder: async (reference: string) => {
+            if (!user?.id || !scopeSite || !effectiveCountry) return [];
+            const matches = await receivingWorkbenchService.findOrder(scopeSite, effectiveCountry, reference);
+            const scoped = matches.filter(match => match.site_id === scopeSite && match.country_code === effectiveCountry);
+            const details = await Promise.all(scoped.map(match => client.fetchQuery(manifestQuery(match))));
+            setScanned(details);
+            return details;
         },
         loadManifest: (id: string) => {
             const existing = byId.get(id);

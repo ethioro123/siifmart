@@ -83,14 +83,14 @@ export function ReviewWorkspace({ site, country, actor, t, onClose, onSaved, rol
                     {value.can_correct && !value.issue && !value.decisions.some(d => d.correction_id === null) && <button type="button" className={control} disabled={busy || reason.trim().length < 3} onClick={() => void submit('issue')}>{t('warehouse.receiptReportIssue')}</button>}
                     {value.can_review && value.needs_review && !pending.length && !value.decisions.some(d => d.correction_id === null) &&
                         <button type="button" className={`${control} bg-[var(--theme-primary)] text-[var(--theme-primary-text)]`} disabled={busy || reason.trim().length < 3} onClick={() => void submit('review')}>{t('warehouse.receiptConfirmReview')}</button>}
-                    {value.can_correct && !pending.length && <details className="border-t border-[var(--theme-border)] pt-3">
+                    {value.can_correct && !pending.length && value.lines.some(line => line.jobId) && <details className="border-t border-[var(--theme-border)] pt-3">
                         <summary className="cursor-pointer min-h-[44px] text-sm font-semibold">{t('warehouse.receiptRequestCorrection')}</summary>
                         <p className="text-sm my-3 text-[var(--theme-text-secondary)]">{t('warehouse.receiptCorrectionNote')}</p>
                         <div className="grid sm:grid-cols-2 gap-3">
                             <label className="text-sm space-y-2"><span>{t('warehouse.batchLotNo')}</span>
                                 <select className={`${control} w-full`} value={job} onChange={e => setJob(e.target.value)} disabled={busy}>
                                     <option value="">{t('warehouse.receiptChooseLot')}</option>
-                                    {value.lines.map((line, index) => <option key={line.jobId} value={line.jobId}>{index + 1} · {line.batch} · {line.quantity}</option>)}
+                                    {value.lines.map((line, index) => line.jobId && <option key={line.jobId} value={line.jobId}>{index + 1} · {line.batch} · {line.quantity}</option>)}
                                 </select>
                             </label>
                             <label className="text-sm space-y-2"><span>{t('warehouse.receiptCorrectedCount')}</span>
@@ -133,7 +133,7 @@ export function ReceiptEvidence({ value, t }: { value: ReceiptDetail; t: (key: s
             </>}
         </dl>
         {value.can_review && <p className="text-sm text-[var(--theme-text-secondary)]">{t('warehouse.receiptPartialNote')}</p>}
-        {value.lines.map(line => <div key={line.jobId} className="py-2 border-t border-[var(--theme-border)] text-sm space-y-1">
+        {value.lines.map((line, index) => <div key={line.jobId ?? index} className="py-2 border-t border-[var(--theme-border)] text-sm space-y-1">
             <p className="break-words">{t('warehouse.batchLotNo')}: {line.batch} · {line.quantity} {t('warehouse.unitsLabel')}</p>
             <p>{t(line.condition === 'Good' ? 'warehouse.conditionGood' : line.condition === 'Damaged' ? 'warehouse.conditionDamaged' : line.condition === 'Expired' ? 'warehouse.conditionExpired' : 'warehouse.receiptRejected')}</p>
             {line.expiry && <p>{t('warehouse.expiryDate')}: {line.expiry}</p>}

@@ -37,6 +37,9 @@ registerTranslationNamespace('posCommand', posCommand as Record<string, unknown>
 import SiteRoster from '../components/SiteRoster';
 import RosterManager from '../components/RosterManager';
 import { StorePerformancePanel } from '../components/pos-command/StorePerformancePanel';
+import { StoreOperatingResults } from '../components/store-financials/StoreOperatingResults';
+import { StoreExpenseRequestForm } from '../components/store-financials/StoreExpenseRequestForm';
+import { canViewStoreFinancials } from '../utils/storeFinancialRoles';
 
 import { useStore } from '../contexts/CentralStore';
 import { useData } from '../contexts/DataContext';
@@ -203,7 +206,15 @@ const POSCommandContent: React.FC<StoreControlsProps> = ({ embedded = false }) =
         )}
 
         {canSeePerformance && activeSite && user && (activeTab === 'performance' || activeTab === 'all') && (
-          <StorePerformancePanel site={activeSite} userId={user.id} onReview={() => setActiveTab('audit')} />
+          <div className="space-y-4">
+            {canViewStoreFinancials(user.role) && (activeSite.country === 'KE' || activeSite.country === 'ET') && (
+              <StoreOperatingResults key={activeSite.id} siteId={activeSite.id} country={activeSite.country} userId={user.id} role={user.role} />
+            )}
+            {['store_manager', 'assistant_store_manager'].includes(user.role) && (activeSite.country === 'KE' || activeSite.country === 'ET') && (
+              <StoreExpenseRequestForm key={activeSite.id} siteId={activeSite.id} country={activeSite.country} />
+            )}
+            <StorePerformancePanel site={activeSite} userId={user.id} onReview={() => setActiveTab('audit')} />
+          </div>
         )}
 
         {/* All Modals */}

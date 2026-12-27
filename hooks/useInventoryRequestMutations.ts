@@ -206,3 +206,15 @@ export function useCreateInventoryRequestMutation() {
         }
     });
 }
+
+
+export function useCreateReceivingReturnBatchMutation() {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (requests: PendingInventoryChange[]) => inventoryRequestsService.createReceivingReturnBatch(requests),
+        onSuccess: () => {
+            void client.invalidateQueries({ queryKey: ['inventory_requests'] });
+            void client.invalidateQueries({ queryKey: [PRODUCT_APPROVAL_INBOX_KEY] });
+        }
+    });
+}

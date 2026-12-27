@@ -82,10 +82,6 @@ export const AddExpenseModal: React.FC = () => {
                         <option value="Marketing">Marketing</option>
                         <option value="Maintenance">Maintenance</option>
                         <option value="Software">Software</option>
-                        <option value="Salaries">Salaries</option>
-                        <option value="Logistics">Logistics</option>
-                        <option value="Packaging">Packaging</option>
-                        <option value="Legal_Audit">Legal & Audit</option>
                         <option value="Other">Other</option>
                     </select>
                 </div>

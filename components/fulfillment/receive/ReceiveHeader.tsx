@@ -73,7 +73,7 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                 </div>
 
                 {/* Unified Smart Scan & Search Bar */}
-                <form onSubmit={handleSubmit} className="flex min-w-0 items-stretch gap-1.5 sm:gap-3 mb-2 sm:mb-3">
+                {viewMode === 'Process' && <form onSubmit={handleSubmit} className="flex min-w-0 items-stretch gap-1.5 sm:gap-3 mb-2 sm:mb-3">
                     <div className="flex-1 min-w-0 relative group">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] pointer-events-none flex items-center">
                             <Scan size={16} className="text-[var(--theme-accent)] sm:w-5 sm:h-5" />
@@ -105,7 +105,7 @@ export const ReceiveHeader: React.FC<ReceiveHeaderProps> = ({
                         {isSubmitting && <Loader2 size={14} aria-hidden="true" className="shrink-0 animate-spin" />}
                         {t(isSubmitting ? 'warehouse.frontlineFindingDelivery' : 'warehouse.frontlineFindDelivery')}
                     </button>
-                </form>
+                </form>}
 
                 {/* Controls row */}
                 <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
