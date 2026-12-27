@@ -193,7 +193,9 @@ export const BulkDistributionModal: React.FC<BulkDistributionModalProps> = ({
                     `Submitted ${createdJobs} distribution transfers. Mode: ${bulkDistributionMode}`,
                     user?.name || 'System', 'Inventory');
             } catch (error) {
-                logger.warn('BulkDistributionModal', 'Saved distribution could not be logged by the client', error);
+                logger.warn('BulkDistributionModal', 'Saved distribution could not be logged by the client', {
+                    error: error instanceof Error ? error.message : String(error),
+                });
             }
 
             addNotification('success', `Submitted ${createdJobs} distribution transfers for warehouse manager approval.`);
