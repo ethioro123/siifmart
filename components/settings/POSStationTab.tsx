@@ -63,7 +63,7 @@ export function POSStationTab({
           <InputGroup
             label="Shift Target Orders"
             value={workflow.posDailyTxTarget !== undefined ? String(workflow.posDailyTxTarget) : '50'}
-            onChange={(e: any) => setWorkflow(prev => ({ ...prev, posDailyTxTarget: parseInt(e.target.value, 10) || 0 }))}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWorkflow(prev => ({ ...prev, posDailyTxTarget: parseInt(e.target.value, 10) || 0 }))}
             icon={Target}
             placeholder="50"
             sub="Target transactions per shift"

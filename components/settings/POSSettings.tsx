@@ -22,8 +22,9 @@ export default function POSSettings({ openPayments = false }: { openPayments?: b
     // L4 staff (cashiers, pickers, drivers) MUST NOT configure POS settings.
     // They could disable shift enforcement, enable guest checkout, or turn off
     // stock compliance — all of which undermine zero-trust controls.
-    const POS_CONFIG_ROLES = ['group_ceo', 'country_managing_director', 'country_operations_director', 'store_manager', 'warehouse_manager', 'regional_operations_manager', 'assistant_store_manager'];
+    const POS_CONFIG_ROLES = ['group_ceo', 'country_managing_director', 'country_operations_director'];
     const canConfigurePOS = POS_CONFIG_ROLES.includes(user?.role || '');
+    const canEditTaxId = user?.role === 'group_ceo';
 
     // ── INVISIBLE MULTI-TENANCY & BACKGROUND ISOLATION (AGENTS.md Rule 8 / §6) ──
     // Country is determined exclusively by the central global switch (effectiveCountry).
@@ -248,6 +249,7 @@ export default function POSSettings({ openPayments = false }: { openPayments?: b
                         isNavOpen={isNavOpen}
                         setIsNavOpen={setIsNavOpen}
                         selectedCountry={activeCountry}
+                        canEditTaxId={canEditTaxId}
                     />
                 )}
             </div>

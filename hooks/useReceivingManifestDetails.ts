@@ -1,6 +1,6 @@
 import { usesFacilityReceivingManifest } from '../utils/purchaseOrderReceiving';
 import { useState } from 'react';
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useData } from '../contexts/DataContext';
 import { useStore } from '../contexts/CentralStore';
 import { purchaseOrdersService } from '../services/purchase-orders.service';
@@ -10,11 +10,13 @@ import type { PurchaseOrder } from '../types';
 export function useReceivingManifestDetails(summaries: PurchaseOrder[]) {
     const { effectiveCountry, activeSite } = useData();
     const { user } = useStore();
+    const client = useQueryClient();
     const [requested, setRequested] = useState<string[]>([]);
     const scopeSite = user?.role === 'group_ceo' ? activeSite?.id : user?.siteId;
-    const eligible = summaries.filter(po => requested.includes(po.id) && po.siteId === scopeSite &&
-        (po.countryCode || po.country_code) === effectiveCountry);
-    const details = useQueries({ queries: eligible.map(po => ({
+    const inScope = (po: PurchaseOrder) => Boolean(user?.id && scopeSite && effectiveCountry) &&
+        po.siteId === scopeSite && (po.countryCode || po.country_code) === effectiveCountry;
+    const eligible = summaries.filter(po => requested.includes(po.id) && inScope(po));
+    const manifestQuery = (po: PurchaseOrder) => ({
         queryKey: ['receiving_manifest', effectiveCountry, scopeSite, user?.id, po.id, po.updated_at, po.status],
         queryFn: async () => {
             const detail = usesFacilityReceivingManifest(user?.role) && scopeSite && effectiveCountry
@@ -25,10 +27,19 @@ export function useReceivingManifestDetails(summaries: PurchaseOrder[]) {
             return detail;
         },
         staleTime: 0
-    })) });
+    });
+    const details = useQueries({ queries: eligible.map(manifestQuery) });
     const byId = new Map(eligible.map((po, index) => [po.id, details[index]]));
     return {
         orders: summaries.map(po => byId.get(po.id)?.data || po),
+        fetchManifest: async (po: PurchaseOrder) => {
+            if (!inScope(po) || !summaries.some(summary => summary.id === po.id && inScope(summary))) {
+                throw new Error('Receiving manifest unavailable in this facility.');
+            }
+            const detail = await client.fetchQuery(manifestQuery(po));
+            setRequested(previous => previous.includes(po.id) ? previous : [...previous, po.id]);
+            return detail;
+        },
         loadManifest: (id: string) => {
             const existing = byId.get(id);
             if (existing) void existing.refetch();

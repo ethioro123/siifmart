@@ -153,6 +153,7 @@ export function useFinanceSettingsMutation() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['system_config'] });
+      queryClient.invalidateQueries({ queryKey: ['settings'] });
       const sectionName = variables.section.charAt(0).toUpperCase() + variables.section.slice(1);
       showToast(`${sectionName} finance settings saved successfully.`, 'success');
     },
@@ -180,7 +181,7 @@ export function useFinanceSettingsMutation() {
         name: site.name,
         type: site.type,
         address: site.address,
-        taxJurisdictionId: taxJurisdictionId || undefined,
+        taxJurisdictionId: taxJurisdictionId ?? null,
       };
 
       await updateSite(siteUpdatePayload as Site, user?.name || 'Finance Admin');

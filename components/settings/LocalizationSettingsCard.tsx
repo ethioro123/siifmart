@@ -116,7 +116,7 @@ export const LocalizationSettingsCard: React.FC<LocalizationSettingsCardProps> =
                         <CheckCircle2 size={16} className="text-[var(--theme-status-success-text)]" />
                     </div>
 
-                    <div className="grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono border-t border-[var(--theme-border)] pt-2.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono border-t border-[var(--theme-border)] pt-2.5">
                         <div>
                             <span className="text-[var(--theme-text-muted)] block">Currency:</span>
                             <strong className="text-[var(--theme-text-primary)]">{activeProfile.currencySymbol} ({activeProfile.currencyCode})</strong>
@@ -150,7 +150,7 @@ export const LocalizationSettingsCard: React.FC<LocalizationSettingsCardProps> =
                 )}
 
                 {/* Core Field Controls */}
-                <div className="grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {/* Currency */}
                     <div className="space-y-1.5">
                         <label className="text-[11px] text-[var(--theme-text-secondary)] font-semibold uppercase tracking-wider block flex items-center gap-1.5">
@@ -236,7 +236,7 @@ export const LocalizationSettingsCard: React.FC<LocalizationSettingsCardProps> =
                                 {formatPreferredDate(new Date(),timezone,dateFormat)}
                             </span>
                         </div>
-                        <div className="bg-[var(--theme-bg-subtle)] p-1 rounded-xl border-[var(--theme-border)] grid-cols-3 gap-1">
+                        <div className="bg-[var(--theme-bg-subtle)] p-1 rounded-xl border-[var(--theme-border)] grid grid-cols-3 gap-1">
                             {(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'] as const).map(fmt => (
                                 <button
                                     key={fmt}

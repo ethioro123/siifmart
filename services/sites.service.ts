@@ -253,7 +253,11 @@ export const sitesService = {
             ['regionCode', 'region_code'],
         ];
         for (const [tsKey, dbKey] of fieldMap) {
-            if (updates[tsKey] !== undefined) dbUpdates[dbKey] = tsKey === 'logisticsZoneId' && updates[tsKey] === '' ? null : updates[tsKey];
+            if (updates[tsKey] !== undefined) {
+                dbUpdates[dbKey] = (tsKey === 'logisticsZoneId' || tsKey === 'taxJurisdictionId') && updates[tsKey] === ''
+                    ? null
+                    : updates[tsKey];
+            }
         }
 
         // Compute new source IDs from multi-source array (falling back to single-source)

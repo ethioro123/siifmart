@@ -87,7 +87,7 @@ const SecurityScore: React.FC<SecurityScoreProps> = ({ policies, role }) => {
     };
 
     return (
-        <div className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-2xl p-4.5 flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-2xl p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
             <div className="flex items-center gap-3.5">
                 <div className={`w-12 h-12 rounded-xl border flex items-center justify-center font-bold text-base bg-[var(--theme-bg-card)] ${getColor(score)}`}>
                     {score}%
@@ -245,7 +245,7 @@ export default function RoleSettings() {
                 </div>
             </div>
 
-            <div className="grid-cols-1 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                 {/* ROLE SIDEBAR */}
                 <div className="space-y-2.5">
                     {roleDefinitions.map(role => (
@@ -274,7 +274,7 @@ export default function RoleSettings() {
                 {/* MAIN CONTENT */}
                 <div className="lg:col-span-3 bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-5 lg:p-6 shadow-xs">
                     {/* TABS */}
-                    <div className="flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-[var(--theme-border)]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-[var(--theme-border)]">
                         <div>
                             <h3 className="text-sm font-semibold tracking-tight text-[var(--theme-text-primary)] flex items-center gap-2">
                                 {roleDefinitions.find(r => r.id === activeRole)?.name}
@@ -373,7 +373,7 @@ export default function RoleSettings() {
                             )}
 
                             {/* Session Security */}
-                            <div className="grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="p-4 bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl">
                                     <div className="flex items-center gap-2.5 mb-3">
                                         <div className="w-8 h-8 bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] dark:bg-[var(--theme-accent)]/15 dark:text-[var(--theme-accent)] rounded-lg flex items-center justify-center border-[var(--theme-accent)]/20">

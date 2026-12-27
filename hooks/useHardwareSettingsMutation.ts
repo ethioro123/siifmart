@@ -43,11 +43,11 @@ export function useHardwareSettingsMutation() {
 
   return useMutation<void, Error, HardwareSettingsPayload>({
     mutationFn: async ({ targetCountry = 'ET', data }) => {
-      // ── 1. ROLE GUARD ──
-      const allowedRoles = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_technology_director', 'regional_it_manager', 'it_support', 'regional_operations_manager', 'area_operations_manager', 'store_manager', 'warehouse_manager'];
+      // ── 1. ROLE GUARD (matches live system_config RLS) ──
+      const allowedRoles = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_technology_director'];
       const isAuthorized = allowedRoles.includes(user?.role || '');
       if (!isAuthorized) {
-        throw new Error('Unauthorized: Modifying station hardware and device mappings requires store manager or administrator credentials.');
+        throw new Error('Unauthorized: Modifying global hardware defaults requires Group CEO or Country Director credentials.');
       }
 
       // ── 2. ZOD VALIDATION ──
@@ -109,6 +109,7 @@ export function useHardwareSettingsMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['system_config'] });
+      queryClient.invalidateQueries({ queryKey: ['settings'] });
       showToast('Hardware device configuration saved successfully.', 'success');
     },
     onError: (error) => {

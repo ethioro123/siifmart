@@ -19,12 +19,15 @@ interface CategoryZoneRow {
     updated_at?: string;
 }
 
+const CATEGORY_ZONE_COLUMNS = 'id,site_id,category,default_zone,created_at,updated_at';
+
 export const categoryZonesService = {
     async getMappings(siteId: string): Promise<CategoryZoneMapping[]> {
         const { data, error } = await supabase
             .from('category_zones')
-            .select('id,site_id,category,default_zone,created_at,updated_at')
-            .eq('site_id', siteId);
+            .select(CATEGORY_ZONE_COLUMNS)
+            .eq('site_id', siteId)
+            .limit(200);
 
         if (error) {
             logger.error('categoryZonesService', 'Failed to load category zone mappings', error);
@@ -48,7 +51,7 @@ export const categoryZonesService = {
                 { site_id: siteId, category, default_zone: defaultZone, updated_at: new Date().toISOString() },
                 { onConflict: 'site_id, category' }
             )
-            .select()
+            .select(CATEGORY_ZONE_COLUMNS)
             .single();
 
         if (error) {

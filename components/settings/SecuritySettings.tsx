@@ -148,7 +148,7 @@ export default function SecuritySettings({ onAudit }: { onAudit?: () => void }) 
                             </div>
 
                             {ipList.length > 0 && (
-                                <div className="flex-wrap gap-2 pt-1">
+                                <div className="flex flex-wrap gap-2 pt-1">
                                     {ipList.map((ip) => (
                                         <span key={ip} className="px-2.5 py-1 bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-lg text-xs font-mono text-[var(--theme-text-primary)] flex items-center gap-1.5">
                                             {ip}

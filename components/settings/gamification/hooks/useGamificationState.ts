@@ -11,7 +11,7 @@ import { useGamificationSettingsMutation } from '../../../../hooks/useGamificati
 import { useSettingsDraft } from '../../../../hooks/useSettingsDraft';
 
 export const useGamificationState = (distributionCenter = false) => {
-    const { showToast } = useStore();
+    const { user, showToast } = useStore();
     const { settings: systemSettings, effectiveCountry, sites, updateSite } = useData();
     const country = effectiveCountry || systemSettings.country;
     const partition = country ? systemSettings.countryConfigs?.[country] || {} : {};
@@ -326,7 +326,7 @@ export const useGamificationState = (distributionCenter = false) => {
     const toggleStoreBonusEligibility = async (site: Site, field: 'bonusEnabled' | 'warehouseBonusEnabled') => {
         try {
             const currentValue = site[field] ?? true;
-            await updateSite({ ...site, [field]: !currentValue }, 'Current User');
+            await updateSite({ ...site, [field]: !currentValue }, user?.name || 'Admin');
             showToast(`${site.name} bonus ${!currentValue ? 'enabled' : 'disabled'}`, 'success');
         } catch (error) {
             showToast('Failed to update store settings', 'error');

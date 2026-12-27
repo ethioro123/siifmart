@@ -66,6 +66,12 @@ export function usePOSSettingsMutation() {
 
   return useMutation<void, Error, POSSettingsPayload>({
     mutationFn: async ({ section, data, targetCountry = 'ET' }) => {
+      // ── 1. ROLE GUARD (matches live system_config RLS) ──
+      const authorizedRoles = ['group_ceo', 'country_managing_director', 'country_operations_director'];
+      if (!authorizedRoles.includes(user?.role || '')) {
+        throw new Error('Unauthorized: POS settings require Group CEO, Country Managing Director, or Country Operations Director access.');
+      }
+
       // ── ANTI-HACKING VALIDATION (Zod Schemas) ──
       if (section === 'branding') {
         const validation = POSReceiptBrandingSchema.safeParse({
@@ -94,6 +100,10 @@ export function usePOSSettingsMutation() {
       const secretFields = new Set(['mpesaPasskey', 'mpesaConsumerKey', 'mpesaConsumerSecret']);
       const safePayload = allowed.reduce<Partial<SystemConfig>>(
         (acc, key) => {
+          // Only Group CEO may modify legal/tax identifier fields (enforced by DB trigger)
+          if (section === 'branding' && key === 'posReceiptTaxId' && user?.role !== 'group_ceo') {
+            return acc;
+          }
           // Secret values are never returned by the settings read RPC. A blank
           // field means "keep the existing credential", not "erase it".
           if (data[key] !== undefined && !(secretFields.has(key) && data[key] === '')) {
@@ -179,6 +189,7 @@ export function usePOSSettingsMutation() {
       const label = section.charAt(0).toUpperCase() + section.slice(1);
       showToast(`${label} settings saved for ${targetCountry}!`, 'success');
       queryClient.invalidateQueries({ queryKey: ['settings'] });
+      queryClient.invalidateQueries({ queryKey: ['system_config'] });
       logger.info('POSSettings', `Section saved: ${section} [${targetCountry}]`);
     },
 

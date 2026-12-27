@@ -29,7 +29,7 @@ interface IntegrationCardProps {
 const IntegrationCard: React.FC<IntegrationCardProps> = ({
     name, desc, icon: Icon, connected, category, badge, onAction
 }) => (
-    <div className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-2xl p-4 flex-col justify-between hover:border-[var(--theme-accent)]/30 transition-all shadow-xs relative">
+    <div className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-2xl p-4 flex flex-col justify-between hover:border-[var(--theme-accent)]/30 transition-all shadow-xs relative">
         {connected && (
             <div className="absolute top-3 right-3 px-2 py-0.5 bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)] text-[10px] font-semibold rounded-full flex items-center gap-1">
                 <CheckCircle2 size={11} /> Enabled

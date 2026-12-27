@@ -21,6 +21,7 @@ import { useData } from '../contexts/DataContext';
 import { logger } from '../utils/logger';
 import { supabase } from '../lib/supabase';
 import type { Country } from '../utils/localization';
+import type { SystemConfig } from '../types';
 import type { RolePolicy, RolePermissionCategory, ManagedRoleId } from '../types/roles';
 import { RoleSettingsPayloadSchema, RolePolicySchema } from '../schemas/role-settings.schema';
 
@@ -62,10 +63,10 @@ export function useRoleSettingsMutation() {
       }
 
       // ── 100% COUNTRY-LEVEL SETTING ISOLATION ──
-      const existingConfigs = (settings?.countryConfigs || {}) as Record<string, any>;
+      const existingConfigs = (settings?.countryConfigs || {}) as Record<string, Partial<SystemConfig>>;
       const countryPartition = existingConfigs[targetCountry] || {};
 
-      let updatedPartition: Record<string, any>;
+      let updatedPartition: Partial<SystemConfig>;
 
       if (section === 'policies' && policies) {
         // Individual policy validation
@@ -90,11 +91,17 @@ export function useRoleSettingsMutation() {
         [targetCountry]: updatedPartition,
       };
 
+      const activeSystemCountry = settings?.country || 'ET';
+      const rootUpdate: Partial<SystemConfig> =
+        targetCountry === activeSystemCountry
+          ? (section === 'policies' ? { rolePolicies: policies } : { rolePermissions: permissions })
+          : {};
+
       // Persist to central configuration state and Supabase
       await updateSettings(
         {
           countryConfigs: newCountryConfigs,
-          ...(section === 'policies' ? { rolePolicies: policies } : { rolePermissions: permissions }),
+          ...rootUpdate,
         },
         user?.name || user?.email || 'Executive Admin'
       );
@@ -126,6 +133,7 @@ export function useRoleSettingsMutation() {
 
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['system_config'] });
+      queryClient.invalidateQueries({ queryKey: ['settings'] });
       const label = variables.section === 'policies' ? 'Security policy' : 'Access permission';
       showToast(`${label} saved`, 'success');
     },

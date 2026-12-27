@@ -34,6 +34,7 @@ interface POSIdentityTabProps {
   isNavOpen: boolean;
   setIsNavOpen: (val: boolean) => void;
   selectedCountry?: Country;
+  canEditTaxId?: boolean;
 }
 
 export function POSIdentityTab({
@@ -42,6 +43,7 @@ export function POSIdentityTab({
   isSavingBranding,
   handleSaveSection,
   selectedCountry = 'ET',
+  canEditTaxId = true,
 }: POSIdentityTabProps) {
   const countryProfile = getCountryProfile({ country: selectedCountry });
   const isKenya = selectedCountry === 'KE';
@@ -154,11 +156,13 @@ export function POSIdentityTab({
             <InputGroup
               label={isKenya ? 'KRA PIN / eTIMS ID' : 'TIN / VAT Identifier'}
               value={receiptBranding.posReceiptTaxId}
+              disabled={!canEditTaxId}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setReceiptBranding(prev => ({ ...prev, posReceiptTaxId: e.target.value }))
               }
               icon={Shield}
               placeholder={isKenya ? 'P051234567Z' : '0001234567'}
+              sub={!canEditTaxId ? 'Managed by Group CEO in General & Legal Settings' : undefined}
             />
           </div>
 

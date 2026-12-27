@@ -1,20 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import { MapPin, Save, Plus, Trash2, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { MapPin, Plus, Trash2, ArrowRight } from 'lucide-react';
 import { useData } from '../../../contexts/DataContext';
-import { categoryZonesService, CategoryZoneMapping } from '../../../services/category-zones.service';
-import Button from '../../shared/Button';
+import type { CategoryZoneMapping } from '../../../services/category-zones.service';
+import type { Site, WarehouseZone } from '../../../types';
 import { ALL_CATEGORY_OPTIONS } from '../../../constants';
-import { warehouseZonesService } from '../../../services/supabase.service';
+import { useSmartRoutingMutations } from '../../../hooks/useSettingsMutations';
 import { logger } from '../../../utils/logger';
 
 interface Props {
-    siteId: string;
+    siteId?: string;
+    sites?: Site[];
 }
 
-export default function SmartRoutingConfig({ siteId }: Props) {
+export default function SmartRoutingConfig({ siteId, sites = [] }: Props) {
     const { addNotification } = useData();
+    const { loadRoutingConfig, saveMapping, removeMapping } = useSmartRoutingMutations();
+    const [selectedSiteId, setSelectedSiteId] = useState<string>(siteId || sites[0]?.id || '');
     const [mappings, setMappings] = useState<CategoryZoneMapping[]>([]);
-    const [zones, setZones] = useState<any[]>([]);
+    const [zones, setZones] = useState<WarehouseZone[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
 
@@ -23,39 +26,48 @@ export default function SmartRoutingConfig({ siteId }: Props) {
     const [newZone, setNewZone] = useState<string>('');
 
     useEffect(() => {
-        if (!siteId) return;
-        loadData();
-    }, [siteId]);
+        if (sites.length > 0 && !sites.some(s => s.id === selectedSiteId)) {
+            setSelectedSiteId(sites[0].id);
+        } else if (sites.length === 0 && siteId && selectedSiteId !== siteId) {
+            setSelectedSiteId(siteId);
+        }
+    }, [sites, siteId, selectedSiteId]);
 
-    const loadData = async () => {
+    const loadData = useCallback(async (targetSiteId: string) => {
         setIsLoading(true);
         try {
-            const [fetchedMappings, fetchedZones] = await Promise.all([
-                categoryZonesService.getMappings(siteId),
-                warehouseZonesService.getAll(siteId)
-            ]);
+            const { mappings: fetchedMappings, zones: fetchedZones } = await loadRoutingConfig(targetSiteId);
             setMappings(fetchedMappings);
             setZones(fetchedZones);
-            if (fetchedZones.length > 0) {
-                setNewZone(fetchedZones[0].name);
-            }
+            setNewZone(fetchedZones[0]?.name || '');
         } catch (error) {
             logger.error('SmartRoutingConfig', 'Failed to load config', error as Error);
             addNotification('alert', 'Smart routing rules could not be loaded. Retry before changing routing.');
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [loadRoutingConfig, addNotification]);
+
+    useEffect(() => {
+        if (!selectedSiteId) {
+            setMappings([]);
+            setZones([]);
+            setNewZone('');
+            setIsLoading(false);
+            return;
+        }
+        void loadData(selectedSiteId);
+    }, [selectedSiteId, loadData]);
 
     const handleAddMapping = async () => {
-        if (!newCategory || !newZone) {
+        if (!selectedSiteId || !newCategory || !newZone) {
             addNotification('alert', 'Please select a category and a zone');
             return;
         }
 
         setIsSaving(true);
         try {
-            const added = await categoryZonesService.setMapping(siteId, newCategory, newZone);
+            const added = await saveMapping(selectedSiteId, newCategory, newZone);
             setMappings(prev => [...prev.filter(m => m.category !== newCategory), added]);
             addNotification('success', 'Smart routing rule added');
         } catch (error) {
@@ -67,8 +79,9 @@ export default function SmartRoutingConfig({ siteId }: Props) {
     };
 
     const handleRemoveMapping = async (category: string) => {
+        if (!selectedSiteId) return;
         try {
-            await categoryZonesService.removeMapping(siteId, category);
+            await removeMapping(selectedSiteId, category);
             setMappings(prev => prev.filter(m => m.category !== category));
             addNotification('success', 'Rule removed');
         } catch (error) {
@@ -76,6 +89,14 @@ export default function SmartRoutingConfig({ siteId }: Props) {
             addNotification('alert', 'Failed to remove rule');
         }
     };
+
+    if (!selectedSiteId) {
+        return (
+            <div className="p-6 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl text-xs text-[var(--theme-text-secondary)]">
+                No active facility is available for smart putaway routing in this country.
+            </div>
+        );
+    }
 
     if (isLoading) return <div className="text-[var(--theme-text-secondary)] text-sm">Loading routing engine...</div>;
 
@@ -91,9 +112,27 @@ export default function SmartRoutingConfig({ siteId }: Props) {
                 </div>
             </div>
 
+            {sites.length > 1 && (
+                <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-2xl p-4">
+                    <label className="text-[11px] uppercase text-[var(--theme-text-secondary)] font-semibold tracking-wider block mb-1.5">
+                        Facility
+                    </label>
+                    <select
+                        aria-label="Select facility for smart routing"
+                        value={selectedSiteId}
+                        onChange={(e) => setSelectedSiteId(e.target.value)}
+                        className="w-full sm:max-w-sm bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs font-medium text-[var(--theme-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/30"
+                    >
+                        {sites.map(site => (
+                            <option key={site.id} value={site.id}>{site.name} ({site.type})</option>
+                        ))}
+                    </select>
+                </div>
+            )}
+
             <div className="bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-6 shadow-xs">
                 <h3 className="text-sm font-semibold text-[var(--theme-text-primary)] mb-4">Add Routing Rule</h3>
-                <div className="flex-col sm:flex-row items-end gap-4">
+                <div className="flex flex-col sm:flex-row items-end gap-4">
                     <div className="flex-1 w-full">
                         <label className="text-[11px] uppercase text-[var(--theme-text-secondary)] font-semibold tracking-wider block mb-1.5">Category</label>
                         <select

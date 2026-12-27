@@ -63,18 +63,18 @@ export function KenyaGatewaysPanel({
                 </div>
 
                 {form.mpesaTillEnabled && (
-                    <div className="grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--theme-border)]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--theme-border)]">
                         <InputGroup
                             label="Buy Goods Till Number"
                             value={form.mpesaTillNumber}
-                            onChange={(e: any) => setForm(p => ({ ...p, mpesaTillNumber: e.target.value.replace(/\D/g, '') }))}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, mpesaTillNumber: e.target.value.replace(/\D/g, '') }))}
                             placeholder="e.g. 882910"
                             sub="Displayed to cashier and on counter QR signage"
                         />
                         <InputGroup
                             label="Store / Till Display Name"
                             value={form.mpesaTillName}
-                            onChange={(e: any) => setForm(p => ({ ...p, mpesaTillName: e.target.value }))}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, mpesaTillName: e.target.value }))}
                             placeholder="e.g. SIIFMART MAIN STORE"
                             sub="Registered business name with Safaricom"
                         />
@@ -112,18 +112,18 @@ export function KenyaGatewaysPanel({
                 </div>
 
                 {form.airtelMoneyEnabled && (
-                    <div className="grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--theme-border)]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--theme-border)]">
                         <InputGroup
                             label="Airtel Till / Merchant Number"
                             value={form.airtelTillNumber}
-                            onChange={(e: any) => setForm(p => ({ ...p, airtelTillNumber: e.target.value.replace(/\D/g, '') }))}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, airtelTillNumber: e.target.value.replace(/\D/g, '') }))}
                             placeholder="e.g. 554433"
                             sub="Assigned Airtel Money Till code"
                         />
                         <InputGroup
                             label="Airtel Merchant Display Name"
                             value={form.airtelMerchantName}
-                            onChange={(e: any) => setForm(p => ({ ...p, airtelMerchantName: e.target.value }))}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, airtelMerchantName: e.target.value }))}
                             placeholder="e.g. SIIFMART AIRTEL"
                             sub="Display title on Airtel customer SMS"
                         />
@@ -156,17 +156,17 @@ export function KenyaGatewaysPanel({
                 </div>
 
                 {form.mpesaPaybillEnabled && (
-                    <div className="grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--theme-border)]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--theme-border)]">
                         <InputGroup
                             label="Paybill Business Number"
                             value={form.mpesaPaybillNumber}
-                            onChange={(e: any) => setForm(p => ({ ...p, mpesaPaybillNumber: e.target.value }))}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, mpesaPaybillNumber: e.target.value }))}
                             placeholder="e.g. 400200"
                         />
                         <InputGroup
                             label="Default Account Identifier"
                             value={form.mpesaPaybillAccount}
-                            onChange={(e: any) => setForm(p => ({ ...p, mpesaPaybillAccount: e.target.value }))}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, mpesaPaybillAccount: e.target.value }))}
                             placeholder="e.g. SIIFMART or Invoice No"
                         />
                     </div>

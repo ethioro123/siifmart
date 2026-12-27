@@ -91,7 +91,7 @@ export default function AuditSettings() {
             <div className="bg-[var(--theme-bg-card)] border-[var(--theme-border)] rounded-2xl p-6 shadow-xs space-y-5">
 
                 {/* TOOLBAR */}
-                <div className="flex-col md:flex-row gap-3 justify-between items-center">
+                <div className="flex flex-col md:flex-row gap-3 justify-between items-center">
                     <HistorySearch value={searchTerm} onChange={value => { setSearchTerm(value); setCurrentPage(1); }} label="Search system audit history" placeholder="Search event or staff member" />
                     <div className="flex items-center gap-2 w-full md:w-auto">
                         <select
@@ -170,7 +170,7 @@ export default function AuditSettings() {
 
                 {/* PAGINATION CONTROLS (LIMITED TO 25) */}
                 {(totalItems > 0 || currentPage > 1) && (
-                    <div className="flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-[var(--theme-border)]">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-[var(--theme-border)]">
                         <div className="text-xs text-[var(--theme-text-secondary)] font-medium">
                             Showing <strong className="text-[var(--theme-text-primary)] font-semibold">{startIndex}</strong> to <strong className="text-[var(--theme-text-primary)] font-semibold">{endIndex}</strong> of <strong className="text-[var(--theme-text-primary)] font-semibold">{totalItems}</strong> audit logs
                         </div>

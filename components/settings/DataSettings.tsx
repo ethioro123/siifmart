@@ -12,6 +12,39 @@ import { archiveReportPeriod, readSettingsArchive, type ArchiveReportType } from
 import Modal from '../Modal';
 import { countrySettings } from '../../utils/posSettings';
 import { Country, getCountryProfile } from '../../utils/localization';
+import { hasPermission } from '../../utils/permissions';
+
+const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+function buildFiscalQuarterOptions(fiscalYearStart?: string) {
+    const match = /^\d{4}-(0[1-9]|1[0-2])$/.exec(fiscalYearStart || '');
+    const firstMonth = match ? Number(match[1]) - 1 : 0;
+    const quarters = [0, 1, 2, 3].map(q => {
+        const startIdx = (firstMonth + q * 3) % 12;
+        const endIdx = (startIdx + 2) % 12;
+        const value = `Q${q + 1}`;
+        return { value, label: `${value} (${MONTH_ABBR[startIdx]}-${MONTH_ABBR[endIdx]})` };
+    });
+    return [...quarters, { value: 'Full Year', label: 'Full Year' }];
+}
+
+type CountryScopedRow = {
+    country?: string | null;
+    country_code?: string | null;
+    siteId?: string | null;
+    site_id?: string | null;
+};
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
 
 export default function DataSettings() {
     const { showToast, user } = useStore();
@@ -27,9 +60,12 @@ export default function DataSettings() {
     const [isGenerating, setIsGenerating] = useState(false);
     const archiveRequest = useRef<AbortController | null>(null);
     useEffect(() => () => archiveRequest.current?.abort(), [activeCountry, activeSite?.id, user?.id]);
+    const fiscalYearStart = countrySettings(settings, activeCountry).fiscalYearStart;
     const { start: periodStart, end: periodEnd } = archiveReportPeriod(
-        selectedYear, selectedPeriod, countrySettings(settings, activeCountry).fiscalYearStart,
+        selectedYear, selectedPeriod, fiscalYearStart,
     );
+    const periodOptions = buildFiscalQuarterOptions(fiscalYearStart);
+    const canViewCost = hasPermission(user?.role, 'VIEW_COST_PRICE');
 
     // Reset Confirmation Modal State
     const [isResetModalOpen, setIsResetModalOpen] = useState(false);
@@ -76,13 +112,8 @@ export default function DataSettings() {
                 }
             };
 
-            const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(backupPayload, null, 2))}`;
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute('href', jsonString);
-            downloadAnchor.setAttribute('download', `siifmart_${activeCountry.toLowerCase()}_backup_${new Date().toISOString().split('T')[0]}.json`);
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+            triggerBlobDownload(blob, `siifmart_${activeCountry.toLowerCase()}_backup_${new Date().toISOString().split('T')[0]}.json`);
 
             showToast('Snapshot download requested', 'info');
         } catch (e) {
@@ -91,36 +122,49 @@ export default function DataSettings() {
     };
 
     const handleExportProductsCSV = () => {
-        const productList = products || [];
-        const csvContent = "data:text/csv;charset=utf-8,"
-            + "SKU,Name,Category,Price,CostPrice,Stock,Location,Status\n"
-            + productList.map(p => csvRow([p.sku, p.name, p.category, p.price, p.costPrice, p.stock, p.location, p.status])
-            ).join("\n");
-
-        const encodedUri = encodeURI(csvContent).replaceAll('#', '%23');
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `products_catalog_${activeCountry.toLowerCase()}_${new Date().toISOString().split('T')[0]}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const countrySiteIds = new Set(
+            (sites || []).filter(s => (s.country || 'ET').toUpperCase() === activeCountry).map(s => s.id)
+        );
+        const productList = (products || []).filter(p => {
+            const scoped = p as typeof p & CountryScopedRow;
+            const pCountry = (scoped.country || scoped.country_code || '').toUpperCase();
+            if (pCountry) return pCountry === activeCountry;
+            const sid = scoped.siteId || scoped.site_id;
+            return Boolean(sid && countrySiteIds.has(sid));
+        });
+        if (!productList.length) {
+            showToast(`No loaded products for ${activeCountry} to export.`, 'info');
+            return;
+        }
+        const header = canViewCost
+            ? 'SKU,Name,Category,Price,CostPrice,Stock,Location,Status\n'
+            : 'SKU,Name,Category,Price,Stock,Location,Status\n';
+        const rows = productList.map(p =>
+            csvRow(
+                canViewCost
+                    ? [p.sku, p.name, p.category, p.price, p.costPrice, p.stock, p.location, p.status]
+                    : [p.sku, p.name, p.category, p.price, p.stock, p.location, p.status]
+            )
+        ).join('\n');
+        const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8' });
+        triggerBlobDownload(blob, `products_catalog_${activeCountry.toLowerCase()}_${new Date().toISOString().split('T')[0]}.csv`);
         showToast('Products catalog exported to CSV', 'success');
     };
 
     const handleExportCustomersCSV = () => {
-        const customerList = customers || [];
-        const csvContent = "data:text/csv;charset=utf-8,"
-            + "Name,Phone,Email,LoyaltyPoints,TotalSpent\n"
-            + customerList.map(c => csvRow([c.name, c.phone, c.email, c.loyaltyPoints, c.totalSpent])
-            ).join("\n");
-
-        const encodedUri = encodeURI(csvContent).replaceAll('#', '%23');
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `customers_registry_${activeCountry.toLowerCase()}_${new Date().toISOString().split('T')[0]}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const customerList = (customers || []).filter(c => {
+            const scoped = c as typeof c & CountryScopedRow;
+            const cCountry = (scoped.country || scoped.country_code || '').toUpperCase();
+            return cCountry ? cCountry === activeCountry : true;
+        });
+        if (!customerList.length) {
+            showToast(`No loaded customers for ${activeCountry} to export.`, 'info');
+            return;
+        }
+        const csvContent = 'Name,Phone,Email,LoyaltyPoints,TotalSpent\n'
+            + customerList.map(c => csvRow([c.name, c.phone, c.email, c.loyaltyPoints, c.totalSpent])).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+        triggerBlobDownload(blob, `customers_registry_${activeCountry.toLowerCase()}_${new Date().toISOString().split('T')[0]}.csv`);
         showToast('Customers registry exported to CSV', 'success');
     };
 
@@ -200,8 +244,8 @@ export default function DataSettings() {
                                     className="w-full min-h-11 bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] font-semibold appearance-none outline-none focus:ring-2 focus:ring-[var(--theme-accent)]/20 focus:border-[var(--theme-accent)] cursor-pointer transition-colors touch-manipulation"
                                     aria-label="Select Period"
                                 >
-                                    {['Q1 (Jan-Mar)', 'Q2 (Apr-Jun)', 'Q3 (Jul-Sep)', 'Q4 (Oct-Dec)', 'Full Year'].map(p => (
-                                        <option key={p} value={p === 'Full Year' ? p : p.split(' ')[0]}>{p}</option>
+                                    {periodOptions.map(opt => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
                                     ))}
                                 </select>
                                 <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--theme-text-secondary)] pointer-events-none" size={14} />

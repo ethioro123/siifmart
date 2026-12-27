@@ -24,7 +24,7 @@ export default function WMSSettings() {
     // ── ROLE GUARD (RULES.md §Role Hierarchy & Zero-Trust) ──
     // Only L1–L2 central operations and warehouse managers may configure WMS engine policies.
     // Store-level staff (store_manager, cashier, picker) are unconditionally blocked.
-    const WMS_ALLOWED_ROLES = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_supply_chain_director', 'warehouse_manager'];
+    const WMS_ALLOWED_ROLES = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_supply_chain_director'];
     const canConfigureWMS = WMS_ALLOWED_ROLES.includes(user?.role || '');
     const { t } = useLanguage();
 
@@ -125,14 +125,25 @@ export default function WMSSettings() {
     };
 
     const fulfillmentSites = useMemo(() =>
-        sites.filter(s => s.type === 'Warehouse' || s.type === 'Store' || s.type === 'Distribution Center'),
-        [sites]
+        sites.filter(s =>
+            (s.country || 'ET').toUpperCase() === activeCountry &&
+            (s.type === 'Warehouse' || s.type === 'Store' || s.type === 'Distribution Center')
+        ),
+        [sites, activeCountry]
     );
 
-    const pendingOrders = useMemo(() =>
-        allSales.filter(s => s.release_status === 'PENDING'),
-        [allSales]
-    );
+    const routingSites = useMemo(() => {
+        const hubs = fulfillmentSites.filter(s => s.type === 'Warehouse' || s.type === 'Distribution Center');
+        return hubs.length > 0 ? hubs : fulfillmentSites;
+    }, [fulfillmentSites]);
+
+    const pendingOrders = useMemo(() => {
+        const siteIds = new Set(fulfillmentSites.map(s => s.id));
+        return allSales.filter(s =>
+            s.release_status === 'PENDING' &&
+            ((s.country_code && s.country_code.toUpperCase() === activeCountry) || (s.siteId && siteIds.has(s.siteId)))
+        );
+    }, [allSales, activeCountry, fulfillmentSites]);
 
     const activeProfile = getCountryProfile(activeCountry);
     const cardBase = "ui-card p-6 lg:p-8 shadow-xs";
@@ -354,7 +365,7 @@ export default function WMSSettings() {
 
             {activeTab === 'smart-routing' && (
                 <div className="space-y-6">
-                    <SmartRoutingConfig siteId={fulfillmentSites[0]?.id || ''} />
+                    <SmartRoutingConfig sites={routingSites} siteId={routingSites[0]?.id} />
                 </div>
             )}
 

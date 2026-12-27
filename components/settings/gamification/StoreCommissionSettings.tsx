@@ -1,13 +1,14 @@
 import { useData } from '../../../contexts/DataContext';
 import { useGamificationSettingsMutation } from '../../../hooks/useGamificationSettingsMutation';
 import { useSettingsDraft } from '../../../hooks/useSettingsDraft';
+import { getCountryProfile } from '../../../utils/localization';
 
 export function StoreCommissionSettings() {
     const { settings, effectiveCountry } = useData();
     const { save, canSave } = useGamificationSettingsMutation();
     const country = effectiveCountry || settings.country;
     const config = country ? settings.countryConfigs?.[country] : undefined;
-    const currency = country === 'KE' ? 'KES' : 'ETB';
+    const currency = getCountryProfile(country || 'ET').currencyCode;
     const profit = useSettingsDraft(config?.storeProfitPerPoint ?? 100);
     const rate = useSettingsDraft(config?.storeCommissionPerPoint ?? 0);
     const share = useSettingsDraft(config?.storeManagerShare ?? 35);

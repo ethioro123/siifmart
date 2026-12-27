@@ -42,7 +42,7 @@ export function EthiopiaGatewaysPanel({
                         <InputGroup
                             label="Telebirr Merchant Code / Shortcode"
                             value={form.telebirrMerchantId}
-                            onChange={(e: any) => setForm(p => ({ ...p, telebirrMerchantId: e.target.value }))}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, telebirrMerchantId: e.target.value }))}
                             placeholder="e.g. TB-998811"
                         />
                     </div>
@@ -78,7 +78,7 @@ export function EthiopiaGatewaysPanel({
                         <InputGroup
                             label="CBE Birr Merchant Code"
                             value={form.cbeBirrMerchantCode}
-                            onChange={(e: any) => setForm(p => ({ ...p, cbeBirrMerchantCode: e.target.value }))}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, cbeBirrMerchantCode: e.target.value }))}
                             placeholder="e.g. CBE-445566"
                         />
                     </div>

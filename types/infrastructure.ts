@@ -68,7 +68,7 @@ export interface Site {
   aisleCount?: number;
   bayCount?: number;
   binCount?: number;
-  taxJurisdictionId?: string; // Links this site to a specific tax jurisdiction
+  taxJurisdictionId?: string | null; // Links this site to a specific tax jurisdiction
   fulfillmentStrategy?: FulfillmentStrategy;
   isFulfillmentNode?: boolean;
   barcodePrefix?: string; // 4-digit unique prefix for location barcodes (e.g. "1001")

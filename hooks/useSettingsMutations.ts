@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { FulfillmentStrategy, LogisticsZone, WarehouseZone } from '../types';
 import { logisticsZonesService, sitesService, warehouseZonesService } from '../services/supabase.service';
+import { categoryZonesService, type CategoryZoneMapping } from '../services/category-zones.service';
 import type { Country } from '../utils/localization';
 import { logger } from '../utils/logger';
 
@@ -80,5 +81,33 @@ export function useWmsPickControlMutations() {
         updateFulfillmentStrategy,
         updateFulfillmentNodeStatus,
         updateZonePriority,
+    };
+}
+
+export function useSmartRoutingMutations() {
+    const loadRoutingConfig = useCallback(async (siteId: string): Promise<{
+        mappings: CategoryZoneMapping[];
+        zones: WarehouseZone[];
+    }> => {
+        if (!siteId) return { mappings: [], zones: [] };
+        const [mappings, zones] = await Promise.all([
+            categoryZonesService.getMappings(siteId),
+            warehouseZonesService.getAll(siteId),
+        ]);
+        return { mappings, zones: zones as WarehouseZone[] };
+    }, []);
+
+    const saveMapping = useCallback(async (siteId: string, category: string, defaultZone: string) => {
+        return categoryZonesService.setMapping(siteId, category, defaultZone);
+    }, []);
+
+    const removeMapping = useCallback(async (siteId: string, category: string) => {
+        await categoryZonesService.removeMapping(siteId, category);
+    }, []);
+
+    return {
+        loadRoutingConfig,
+        saveMapping,
+        removeMapping,
     };
 }

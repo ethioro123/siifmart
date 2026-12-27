@@ -65,7 +65,7 @@ const DeviceCard: React.FC<DeviceCardProps> = ({ device, onTest, onConfig, isTes
     };
 
     return (
-        <div className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-2xl p-4.5 hover:border-[var(--theme-accent)]/30 transition-all flex-col gap-3.5 group relative overflow-hidden shadow-xs">
+        <div className="bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-2xl p-4.5 hover:border-[var(--theme-accent)]/30 transition-all flex flex-col gap-3.5 group relative overflow-hidden shadow-xs">
             {/* Status Indicator */}
             <div
                 className={`absolute top-4 right-4 w-2 h-2 rounded-full ${
@@ -121,8 +121,11 @@ export default function InfrastructureSettings() {
     const mutation = useHardwareSettingsMutation();
 
     // ── ROLE GATING (RULES.md Zero-Trust §1) ──
-    const allowedRoles = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_technology_director', 'regional_it_manager', 'it_support', 'regional_operations_manager', 'area_operations_manager', 'store_manager', 'warehouse_manager'];
-    const isAuthorized = allowedRoles.includes(user?.role || '');
+    const localPeripheralRoles = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_technology_director', 'regional_it_manager', 'it_support', 'regional_operations_manager', 'area_operations_manager', 'store_manager', 'warehouse_manager'];
+    const globalHardwareRoles = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_technology_director'];
+    const canManageLocalPeripherals = localPeripheralRoles.includes(user?.role || '');
+    const canSaveGlobalHardware = globalHardwareRoles.includes(user?.role || '');
+    const isAuthorized = canManageLocalPeripherals;
 
     // ── INVISIBLE TENANCY & COUNTRY ISOLATION (AGENTS.md Rule 7 & 8) ──
     const activeCountry: Country = (effectiveCountry || settings?.country || 'ET') as Country;
@@ -194,8 +197,8 @@ export default function InfrastructureSettings() {
     }, [settings, activeCountry]);
 
     const handleSave = async () => {
-        if (!isAuthorized) {
-            showToast('Unauthorized: Modifying station hardware mappings requires store manager or administrator role.', 'error');
+        if (!canSaveGlobalHardware) {
+            showToast('Unauthorized: Modifying global hardware defaults requires Group CEO or Country Director credentials.', 'error');
             return;
         }
 
@@ -347,11 +350,16 @@ export default function InfrastructureSettings() {
 
                         </div>
 
-                        <div className="mt-5 pt-3.5 border-t border-[var(--theme-border)] flex justify-end">
+                        <div className="mt-5 pt-3.5 border-t border-[var(--theme-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            {!canSaveGlobalHardware ? (
+                                <p className="text-[11px] text-[var(--theme-text-secondary)]">
+                                    Read-only: global defaults require Group CEO or Country Director access.
+                                </p>
+                            ) : <span />}
                             <button
                                 type="button"
                                 onClick={handleSave}
-                                disabled={mutation.isPending || !isAuthorized}
+                                disabled={mutation.isPending || !canSaveGlobalHardware}
                                 className="min-h-11 px-5 bg-[var(--theme-accent)] hover:opacity-90 active:scale-[0.98] text-[var(--theme-accent-text)] font-semibold rounded-xl text-xs flex items-center gap-2 shadow-xs cursor-pointer transition-all disabled:opacity-40"
                             >
                                 {mutation.isPending ? (
@@ -374,7 +382,7 @@ export default function InfrastructureSettings() {
                                 <select
                                     className="w-full bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-xs text-[var(--theme-text-primary)] font-medium outline-none focus:border-[var(--theme-accent)] dark:focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)]/20 disabled:opacity-50"
                                     value={hardware.defaultPrinter}
-                                    disabled={!isAuthorized}
+                                    disabled={!canSaveGlobalHardware}
                                     onChange={(e) => setHardware(prev => ({ ...prev, defaultPrinter: e.target.value }))}
                                     aria-label="Default Printer"
                                     title="Default Printer"

@@ -45,9 +45,9 @@ export function useWMSSettingsMutation() {
   return useMutation<void, Error, WMSSettingsPayload>({
     mutationFn: async ({ section, targetCountry, data }) => {
       // ── 1. ROLE GUARD (RULES.md §Role Hierarchy & Zero-Trust) ──
-      const authorizedRoles = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_supply_chain_director', 'warehouse_manager'];
+      const authorizedRoles = ['group_ceo', 'country_managing_director', 'country_operations_director', 'country_supply_chain_director'];
       if (!authorizedRoles.includes(user?.role || '')) {
-        throw new Error('Unauthorized: WMS policy configuration requires Warehouse Manager or HQ Operations credentials.');
+        throw new Error('Unauthorized: WMS policy configuration requires HQ Operations or Supply Chain Director credentials.');
       }
 
       // ── 2. ZOD VALIDATION (Anti-Hacking & Input Sanitization) ──
@@ -127,6 +127,7 @@ export function useWMSSettingsMutation() {
       const label = section.charAt(0).toUpperCase() + section.slice(1);
       showToast(`${label} settings saved for ${targetCountry}!`, 'success');
       queryClient.invalidateQueries({ queryKey: ['settings'] });
+      queryClient.invalidateQueries({ queryKey: ['system_config'] });
       logger.info('WMSSettings', `Section saved: ${section} for country ${targetCountry}`);
     },
 

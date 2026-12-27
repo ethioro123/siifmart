@@ -58,15 +58,22 @@ interface RawSystemConfigRow extends Record<string, unknown> {
     qc_sampling_rate?: number;
     qc_block_on_failure?: boolean;
     putaway_logic?: SystemConfig['putawayLogic'];
+    require_putaway_quantity_entry?: boolean;
     over_receive_tolerance_pct?: number;
     po_price_apply_at?: SystemConfig['poPriceApplyAt'];
     print_price_tag_at?: SystemConfig['printPriceTagAt'];
     rotation_policy?: SystemConfig['rotationPolicy'];
     require_expiry?: boolean;
     cycle_count_strategy?: SystemConfig['cycleCountStrategy'];
+    max_cycle_count_recounts?: number;
+    require_second_counter_on_variance?: boolean;
     exchange_rates?: SystemConfig['exchangeRates'];
     picking_method?: SystemConfig['pickingMethod'];
     strict_scanning?: boolean;
+    require_pick_quantity_entry?: boolean;
+    require_pack_security_seal?: boolean;
+    require_pack_carton_weight?: boolean;
+    pack_weight_tolerance_pct?: number;
     reserve_stock_buffer?: number;
     webhook_order_created?: string;
     webhook_inventory_low?: string;
@@ -312,7 +319,7 @@ export const systemConfigService = {
             payment_card: overrides?.payment_card ?? data.payment_card ?? true,
             payment_mobile_money: overrides?.payment_mobile_money ?? data.payment_mobile_money ?? true,
             payment_store_credit: overrides?.payment_store_credit ?? data.payment_store_credit ?? false,
-            fiscalYearStart: overrides?.fiscalYearStart ?? data.fiscal_year_start ?? '01/01',
+            fiscalYearStart: overrides?.fiscalYearStart ?? data.fiscal_year_start ?? (isKe ? '2026-07' : '2026-01'),
             accountingMethod: overrides?.accountingMethod ?? data.accounting_method ?? 'accrual',
             taxInclusive: overrides?.taxInclusive ?? data.tax_inclusive ?? true,
             taxOnSelling: overrides?.taxOnSelling ?? data.tax_on_selling ?? false,
@@ -326,15 +333,22 @@ export const systemConfigService = {
             qcSamplingRate: overrides?.qcSamplingRate ?? data.qc_sampling_rate ?? 10,
             qcBlockOnFailure: overrides?.qcBlockOnFailure ?? data.qc_block_on_failure ?? true,
             putawayLogic: overrides?.putawayLogic ?? data.putaway_logic ?? 'system',
+            requirePutawayQuantityEntry: overrides?.requirePutawayQuantityEntry ?? data.require_putaway_quantity_entry ?? true,
             overReceiveTolerancePct: overrides?.overReceiveTolerancePct ?? data.over_receive_tolerance_pct ?? 0,
             poPriceApplyAt: overrides?.poPriceApplyAt ?? data.po_price_apply_at ?? 'putaway',
             printPriceTagAt: overrides?.printPriceTagAt ?? data.print_price_tag_at ?? 'store',
             rotationPolicy: overrides?.rotationPolicy ?? data.rotation_policy ?? 'fefo',
             requireExpiry: overrides?.requireExpiry ?? data.require_expiry ?? true,
             cycleCountStrategy: overrides?.cycleCountStrategy ?? data.cycle_count_strategy ?? 'abc',
+            maxCycleCountRecounts: overrides?.maxCycleCountRecounts ?? data.max_cycle_count_recounts ?? 1,
+            requireSecondCounterOnVariance: overrides?.requireSecondCounterOnVariance ?? data.require_second_counter_on_variance ?? true,
             exchangeRates: overrides?.exchangeRates ?? data.exchange_rates ?? [],
             pickingMethod: overrides?.pickingMethod ?? data.picking_method ?? 'zone',
             strictScanning: overrides?.strictScanning ?? data.strict_scanning ?? true,
+            requirePickQuantityEntry: overrides?.requirePickQuantityEntry ?? data.require_pick_quantity_entry ?? true,
+            requirePackSecuritySeal: overrides?.requirePackSecuritySeal ?? data.require_pack_security_seal ?? true,
+            requirePackCartonWeight: overrides?.requirePackCartonWeight ?? data.require_pack_carton_weight ?? false,
+            packWeightTolerancePct: overrides?.packWeightTolerancePct ?? data.pack_weight_tolerance_pct ?? 5,
             reserveStockBuffer: overrides?.reserveStockBuffer ?? data.reserve_stock_buffer ?? 5,
             webhookOrderCreated: overrides?.webhookOrderCreated ?? data.webhook_order_created,
             webhookInventoryLow: overrides?.webhookInventoryLow ?? data.webhook_inventory_low,
