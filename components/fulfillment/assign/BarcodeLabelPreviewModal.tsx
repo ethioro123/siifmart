@@ -30,16 +30,21 @@ export const BarcodeLabelPreviewModal: React.FC<BarcodeLabelPreviewModalProps> =
 }) => {
     const { t } = useLanguage();
     const [copied, setCopied] = useState(false);
+    const [rawOutputHtml, setRawOutputHtml] = useState('');
     const [outputHtml, setOutputHtml] = useState('');
     const [outputError, setOutputError] = useState(false);
 
     useEffect(() => {
         if (!isOpen) return;
         let active = true;
+        setRawOutputHtml('');
         setOutputHtml('');
         setOutputError(false);
         void buildOutput().then(html => {
-            if (active) setOutputHtml(sanitizePreviewHTML(html));
+            if (active) {
+                setRawOutputHtml(html);
+                setOutputHtml(sanitizePreviewHTML(html));
+            }
         }).catch(() => {
             if (active) setOutputError(true);
         });
@@ -63,11 +68,15 @@ export const BarcodeLabelPreviewModal: React.FC<BarcodeLabelPreviewModalProps> =
     const isCodeValid = hasPayload && (previewData.format === 'QR' || (code128Payload.length <= 48 && /^[\x20-\x7E]+$/.test(code128Payload)));
     const dimensions = getLabelDimensions(previewData.size);
 
-    const handleCopyPayload = () => {
-        if (!previewData.code) return;
-        navigator.clipboard.writeText(previewData.code);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+    const handleCopyPayload = async () => {
+        if (!previewData.code || !navigator.clipboard?.writeText) return;
+        try {
+            await navigator.clipboard.writeText(previewData.code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            setCopied(false);
+        }
     };
 
     return (
@@ -99,18 +108,20 @@ export const BarcodeLabelPreviewModal: React.FC<BarcodeLabelPreviewModalProps> =
                         {onFormatChange && (
                             <div className="hidden sm:flex bg-[var(--theme-bg-card)] p-0.5 rounded-xl border border-[var(--theme-border)] text-xs">
                                 <button
+                                    type="button"
                                     onClick={() => onFormatChange('BARCODE')}
                                     className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${previewData.format === 'BARCODE'
-                                        ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs'
+                                        ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
                                         : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
                                         }`}
                                 >
                                     <ScanLine size={13} /> {t('warehouse.barcodeFormat')}
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={() => onFormatChange('QR')}
                                     className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${previewData.format === 'QR'
-                                        ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs'
+                                        ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
                                         : 'text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
                                         }`}
                                 >
@@ -135,18 +146,20 @@ export const BarcodeLabelPreviewModal: React.FC<BarcodeLabelPreviewModalProps> =
                     {onFormatChange && (
                         <div className="flex sm:hidden bg-[var(--theme-bg-card)] p-1 rounded-xl border border-[var(--theme-border)] text-xs">
                             <button
+                                type="button"
                                 onClick={() => onFormatChange('BARCODE')}
                                 className={`flex-1 py-2 rounded-lg font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${previewData.format === 'BARCODE'
-                                    ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs'
+                                    ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
                                     : 'text-[var(--theme-text-secondary)]'
                                     }`}
                             >
                                 <ScanLine size={13} /> {t('warehouse.barcodeFormat')}
                             </button>
                             <button
+                                type="button"
                                 onClick={() => onFormatChange('QR')}
                                 className={`flex-1 py-2 rounded-lg font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${previewData.format === 'QR'
-                                    ? 'bg-[var(--theme-accent)] text-[var(--theme-text-primary)] shadow-xs'
+                                    ? 'bg-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
                                     : 'text-[var(--theme-text-secondary)]'
                                     }`}
                             >
@@ -193,11 +206,11 @@ export const BarcodeLabelPreviewModal: React.FC<BarcodeLabelPreviewModalProps> =
                                         {t('warehouse.payloadValidationLabel')}
                                     </span>
                                     {isCodeValid ? (
-                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]">
                                             <CheckCircle2 size={12} /> {t('warehouse.validPayloadBadge')}
                                         </span>
                                     ) : (
-                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]">
                                             <AlertTriangle size={12} /> {t('warehouse.reviewBadge')}
                                         </span>
                                     )}
@@ -254,9 +267,10 @@ export const BarcodeLabelPreviewModal: React.FC<BarcodeLabelPreviewModalProps> =
                                     </div>
                                     <div className="flex items-center gap-2 bg-[var(--theme-bg-subtle)] p-1 rounded-xl border border-[var(--theme-border)]">
                                         <button
+                                            type="button"
                                             onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
                                             className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] transition-colors cursor-pointer"
-                                            aria-label="Decrease quantity"
+                                            aria-label={t('warehouse.decreaseQuantity')}
                                         >
                                             <Minus size={14} />
                                         </button>
@@ -264,9 +278,10 @@ export const BarcodeLabelPreviewModal: React.FC<BarcodeLabelPreviewModalProps> =
                                             {quantity}
                                         </span>
                                         <button
+                                            type="button"
                                             onClick={() => onQuantityChange(quantity + 1)}
                                             className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] transition-colors cursor-pointer"
-                                            aria-label="Increase quantity"
+                                            aria-label={t('warehouse.increaseQuantity')}
                                         >
                                             <Plus size={14} />
                                         </button>
@@ -286,11 +301,12 @@ export const BarcodeLabelPreviewModal: React.FC<BarcodeLabelPreviewModalProps> =
                         {t('warehouse.closePreviewButton')}
                     </button>
                     <button
+                        type="button"
                         onClick={() => {
-                            onPrint(outputHtml);
+                            onPrint(rawOutputHtml || outputHtml);
                         }}
                         disabled={isPrinting || !outputHtml || !isCodeValid}
-                        className="px-6 py-2.5 rounded-xl bg-[var(--theme-accent)] hover:opacity-90 active:scale-95 text-[var(--theme-text-primary)] font-semibold text-xs min-h-[44px] flex items-center gap-2 shadow-xs transition-all disabled:opacity-50 touch-manipulation cursor-pointer"
+                        className="px-6 py-2.5 rounded-xl bg-[var(--theme-primary)] hover:opacity-90 active:scale-95 text-[var(--theme-primary-text)] font-semibold text-xs min-h-[44px] flex items-center gap-2 shadow-xs transition-all disabled:opacity-50 touch-manipulation cursor-pointer"
                     >
                         <Printer size={16} />
                         <span>{quantity > 1 ? t('warehouse.printLabelsNowButton', { count: quantity }) : t('warehouse.printSingleLabelNowButton')}</span>

@@ -55,8 +55,9 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
     // Location config derived from site settings
     const maxAisles = Math.min(99,Math.max(1,activeSite?.aisleCount || 20));
     const maxBays = Math.min(99,Math.max(1,activeSite?.bayCount || 20));
-    const zoneLetters = useMemo(() => [...new Set(zones.filter(zone => (zone.siteId || zone.site_id) === activeSite?.id)
-        .flatMap(zone => zone.name.trim().toUpperCase().match(/^(?:ZONE\s+)?([A-Z])(?:$|[\s-])/)?.[1] || []))], [zones, activeSite?.id]);
+    const siteZones = useMemo(() => zones.filter(zone => (zone.siteId || zone.site_id) === activeSite?.id), [zones, activeSite?.id]);
+    const zoneLetters = useMemo(() => [...new Set(siteZones
+        .flatMap(zone => zone.name.trim().toUpperCase().match(/^(?:ZONE\s+)?([A-Z])(?:$|[\s-])/)?.[1] || []))], [siteZones]);
 
     // Bay Config State — single location (zone/aisle/bay)
     const [bayConfig, setBayConfig] = useState({
@@ -233,7 +234,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                     zoneLetters={zoneLetters}
                                     maxAisles={maxAisles}
                                     maxBays={maxBays}
-                                    zones={zones}
+                                    zones={siteZones}
                                 />
 
                                 {!zoneLetters.length ? (
@@ -259,8 +260,9 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                         </div>
                                         <button
                                             type="button"
+                                            disabled={!zoneLetters.length || isPrinting}
                                             onClick={() => setIsPreviewOpen(true)}
-                                            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-medium text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
+                                            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-medium text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] disabled:opacity-50"
                                         >
                                             <Eye size={13} />
                                             <span>{t('warehouse.expandPreviewButton')}</span>
@@ -287,8 +289,9 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                 <div className="flex flex-col sm:flex-row gap-3">
                                     <button
                                         type="button"
+                                        disabled={!zoneLetters.length || isPrinting}
                                         onClick={() => setIsPreviewOpen(true)}
-                                        className="ui-btn ui-btn-secondary flex min-h-11 items-center justify-center gap-2 text-sm"
+                                        className="ui-btn ui-btn-secondary flex min-h-11 items-center justify-center gap-2 text-sm disabled:opacity-50"
                                     >
                                         <Eye size={16} className="text-[var(--theme-accent)]" />
                                         <span>{t('warehouse.quickPreviewButton')}</span>
@@ -330,7 +333,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                         <div className={`min-w-0 rounded-xl p-4 ${matchedProduct ? 'bg-[var(--theme-bg-subtle)]' : 'bg-[var(--theme-status-warning-bg)]'}`}>
                                             <div className="flex flex-wrap gap-2 justify-between items-start">
                                                 <div>
-                                                    <h4 className={`text-sm font-semibold mb-1 ${matchedProduct ? 'text-[var(--theme-text-primary)]' : 'text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]'}`}>
+                                                    <h4 className={`text-sm font-semibold mb-1 ${matchedProduct ? 'text-[var(--theme-text-primary)]' : 'text-[var(--theme-status-warning-text)]'}`}>
                                                         {matchedProduct ? matchedProduct.name : t('warehouse.noUniqueProductMatch')}
                                                     </h4>
                                                     <div className="flex min-w-0 flex-wrap gap-3 break-all font-mono text-xs tabular-nums">
@@ -356,8 +359,9 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                                 </span>
                                                 <button
                                                     type="button"
+                                                    disabled={!matchedProduct || isPrinting}
                                                     onClick={() => setIsPreviewOpen(true)}
-                                                    className="flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-medium text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
+                                                    className="flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-medium text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] disabled:opacity-50"
                                                 >
                                                     <Eye size={12} />
                                                     <span>{t('warehouse.expandPreviewButton')}</span>

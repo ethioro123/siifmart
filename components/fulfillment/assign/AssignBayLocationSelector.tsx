@@ -33,14 +33,16 @@ export const AssignBayLocationSelector: React.FC<AssignBayLocationSelectorProps>
                 </label>
                 <select
                     title={t('warehouse.zoneTitle')}
-                    className="w-full bg-[var(--theme-bg-app)] border border-[var(--theme-border)] rounded-xl p-3 text-[var(--theme-text-primary)] text-sm font-semibold min-h-[44px] outline-none cursor-pointer focus:ring-2 focus:ring-[var(--theme-accent)]/30 transition-all"
+                    aria-label={t('warehouse.zoneTitle')}
+                    disabled={!zoneLetters.length}
+                    className="w-full bg-[var(--theme-bg-app)] border border-[var(--theme-border)] rounded-xl p-3 text-[var(--theme-text-primary)] text-sm font-semibold min-h-[44px] outline-none cursor-pointer focus:ring-2 focus:ring-[var(--theme-accent)]/30 transition-all disabled:opacity-50"
                     value={bayConfig.zone}
                     onChange={(e) => setBayConfig({ ...bayConfig, zone: e.target.value })}
                 >
                     {zoneLetters.map(z => {
                         const matched = zones.find(item => {
-                            const name = item.name.trim().toUpperCase();
-                            return name.startsWith(`ZONE ${z}`) || name.startsWith(z);
+                            const letter = item.name.trim().toUpperCase().match(/^(?:ZONE\s+)?([A-Z])(?:$|[\s-])/)?.[1];
+                            return letter === z;
                         });
                         return <option key={z} value={z}>{matched?.name || z}</option>;
                     })}
@@ -52,6 +54,7 @@ export const AssignBayLocationSelector: React.FC<AssignBayLocationSelectorProps>
                 </label>
                 <select
                     title={t('warehouse.aisleTitle')}
+                    aria-label={t('warehouse.aisleTitle')}
                     className="w-full bg-[var(--theme-bg-app)] border border-[var(--theme-border)] rounded-xl p-3 text-[var(--theme-text-primary)] text-sm font-semibold min-h-[44px] outline-none cursor-pointer focus:ring-2 focus:ring-[var(--theme-accent)]/30 transition-all"
                     value={bayConfig.aisle}
                     onChange={(e) => setBayConfig({ ...bayConfig, aisle: e.target.value })}
@@ -68,6 +71,7 @@ export const AssignBayLocationSelector: React.FC<AssignBayLocationSelectorProps>
                 </label>
                 <select
                     title={t('warehouse.bayTitle')}
+                    aria-label={t('warehouse.bayTitle')}
                     className="w-full bg-[var(--theme-bg-app)] border border-[var(--theme-border)] rounded-xl p-3 text-[var(--theme-text-primary)] text-sm font-semibold min-h-[44px] outline-none cursor-pointer focus:ring-2 focus:ring-[var(--theme-accent)]/30 transition-all"
                     value={bayConfig.bay}
                     onChange={(e) => setBayConfig({ ...bayConfig, bay: e.target.value })}
