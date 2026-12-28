@@ -12,6 +12,18 @@ CREATE TABLE private.driver_incident_receipts (
 ALTER TABLE private.driver_incident_receipts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON private.driver_incident_receipts FROM PUBLIC, anon, authenticated;
 
+CREATE POLICY driver_incident_task_read_scope ON public.employee_tasks AS RESTRICTIVE
+  FOR SELECT TO authenticated USING (
+    task_type IS DISTINCT FROM 'DRIVER_INCIDENT'
+    OR created_by = public.get_my_employee_id()::text
+    OR assigned_to = public.get_my_employee_id()::text
+    OR (
+      public.is_site_in_my_authorized_scope(site_id,NULL) IS TRUE
+      AND (public.is_manager() OR public.normalize_role(public.get_my_role()) IN
+        ('dispatcher','dispatch_supervisor','fleet_maintenance_supervisor','regional_logistics_manager'))
+    )
+  );
+
 CREATE FUNCTION private.submit_driver_incident(p_request uuid, p_job uuid, p_type text, p_description text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE

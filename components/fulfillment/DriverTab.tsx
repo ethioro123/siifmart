@@ -42,13 +42,13 @@ interface DriverTabProps {
     addNotification: (type: any, message: string) => void;
     wmsJobsService: any;
     addProduct: any;
-    jobs: WMSJob[]; // Needed for parent transfer updates
+    jobs: WMSJob[];
     t: (key: string, params?: Record<string, string | number>) => string;
     loadHistoricalJobs?: (limit?: number) => Promise<void>;
 }
 
 export const DriverTab: React.FC<DriverTabProps> = ({
-    filteredJobs: allFilteredJobs,
+    jobs,
     employees,
     user,
     sites,
@@ -81,7 +81,7 @@ export const DriverTab: React.FC<DriverTabProps> = ({
         (user?.email && employee.email?.toLowerCase() === user.email.toLowerCase()));
     const origin = activeSite?.id || user?.siteId;
     const country = activeSite?.country || user?.country || user?.country_code || '';
-    const filteredJobs = getDriverMissions(allFilteredJobs, user, user?.employeeId || currentEmployee?.id, origin, country);
+    const filteredJobs = origin && country ? getDriverMissions(jobs, user, user?.employeeId || currentEmployee?.id, origin, country) : [];
     const history = useScopedJobHistory(origin, country, user, employees, 'DRIVER');
     const loadHistory = useRef(history.loadHistoricalJobs);
     loadHistory.current = history.loadHistoricalJobs;
@@ -111,7 +111,7 @@ export const DriverTab: React.FC<DriverTabProps> = ({
         else if (filteredJobs.length > 1) { setChooseFromDocs(true); setDriverScannerOpen(true); }
         else addNotification('info', t('warehouse.driverHub.noActiveJob'));
     };
-    const detailCandidate = selectedJob && (allFilteredJobs.find(job => job.id === selectedJob.id)
+    const detailCandidate = selectedJob && (jobs.find(job => job.id === selectedJob.id)
         || history.historicalJobs.find(job => job.id === selectedJob.id) || selectedJob);
     const visibleDetails = detailCandidate && isShipment(detailCandidate) && (detailCandidate.sourceSiteId || detailCandidate.siteId) === origin &&
         (detailCandidate.countryCode || detailCandidate.country_code) === country &&
@@ -266,7 +266,7 @@ export const DriverTab: React.FC<DriverTabProps> = ({
 
             {/* DRIVER SCANNER OVERLAY */}
             {driverScannerOpen && (
-                <DriverScanner jobs={filteredJobs} showChoices={chooseFromDocs} onClose={() => setDriverScannerOpen(false)}
+                <DriverScanner jobs={filteredJobs} showChoices={chooseFromDocs} resolveOrderRef={resolveOrderRef} onClose={() => setDriverScannerOpen(false)}
                     onSelect={openShipment}
                 />
             )}

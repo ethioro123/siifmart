@@ -1,6 +1,16 @@
 import { TranslationBlock } from '../types';
 
 export const driverHub: TranslationBlock = {
+    chooseShipment: { en: "Choose the shipment on the parcel.", am: "በእሽጉ ላይ ያለውን ጭነት ይምረጡ።", or: "Ergaa paakeejii irra jiru filadhu." },
+    incidentInstructions: { en: "Record what happened and link a shipment if it applies.", am: "የተከሰተውን ይመዝግቡ፤ የሚመለከተው ጭነት ካለ ያገናኙ።", or: "Waan taʼe galmeessi. Ergaa ilaallatu yoo jiraate wal qabsiisi." },
+    incidentShipment: { en: "Related shipment", am: "ተዛማጅ ጭነት", or: "Ergaa wal qabatu" },
+    incidentNoShipment: { en: "No shipment selected", am: "ጭነት አልተመረጠም", or: "Ergaan hin filatamne" },
+    incidentUnconfirmed: { en: "The incident save was not confirmed. Your report is still here for retry.", am: "ሪፖርቱ መቀመጡ አልተረጋገጠም። ለድጋሚ ሙከራ ጽሑፉ እዚህ አለ።", or: "Gabaasni galmaaʼuun hin mirkanoofne. Irra deebitee yaaluuf gabaasni as jira." },
+    incidentAssigned: { en: "Incident saved and assigned for follow-up.", am: "ሪፖርቱ ተመዝግቦ ለክትትል ተመድቧል።", or: "Gabaasni galmaaʼee hordoffiif ramadameera." },
+    incidentQueued: { en: "Incident saved in the facility queue. It is awaiting assignment.", am: "ሪፖርቱ በተቋሙ ዝርዝር ውስጥ ተመዝግቧል። ምደባ ይጠብቃል።", or: "Gabaasni tarree dhaabbatichaa keessatti galmaaʼeera. Ramaddii eega." },
+    noUndeliveredReturn: { en: "This shipment has no recorded undelivered stock available to return.", am: "ከዚህ ጭነት ለመመለስ የሚቻል ያልደረሰ የተመዘገበ ዕቃ የለም።", or: "Ergaa kana keessaa kuusaan hin geenye galmaaʼee deebifamu hin jiru." },
+    undeliveredReturnQty: { en: "Available undelivered quantity {qty}", am: "መመለስ የሚቻለው ያልደረሰ ብዛት {qty}", or: "Baayʼina hin geenye deebifamu {qty}" },
+    arrivalRecordedBy: { en: "Arrival recorded by", am: "መድረሱን የመዘገበው", or: "Dhufaatii kan galmeesse" },
     confirmEachQuantity: { en: "Enter the quantity that actually arrived for every item. Enter zero if none arrived.", am: "ለእያንዳንዱ ዕቃ በእርግጥ የደረሰውን ብዛት ያስገቡ። ምንም ካልደረሰ ዜሮ ያስገቡ።", or: "Meeshaa hundaaf baayʼina dhugumaan gaʼe galchi. Yoo homtuu hin geenye zeeroo galchi." },
     arrivalUnconfirmed: { en: "Arrival was not confirmed. Check the saved shipment before retrying.", am: "መድረሱ አልተረጋገጠም። ደግመው ከመሞከርዎ በፊት መዝገቡን ይመልከቱ።", or: "Dhufaatiin hin mirkanoofne. Irra deebiin dura ergaa galmaaʼe ilaali." },
     dashboard: { en: 'Driver Dashboard', am: 'የአሽከርካሪ ዳሽቦርድ', or: 'Daashboordii Konkolaachisaa' },

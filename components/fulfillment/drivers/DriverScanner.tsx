@@ -9,12 +9,13 @@ import { focusWithoutScroll } from '../../../utils/mobileFocus';
 interface DriverScannerProps {
     jobs: WMSJob[];
     showChoices?: boolean;
+    resolveOrderRef?: (ref: string) => string;
     onClose: () => void;
     onSelect: (job: WMSJob) => void;
 }
 
 /** Shipment lookup never changes custody or delivery status. */
-export const DriverScanner: React.FC<DriverScannerProps> = ({ jobs, showChoices, onClose, onSelect }) => {
+export const DriverScanner: React.FC<DriverScannerProps> = ({ jobs, showChoices, resolveOrderRef, onClose, onSelect }) => {
     const { t } = useLanguage();
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
@@ -23,7 +24,8 @@ export const DriverScanner: React.FC<DriverScannerProps> = ({ jobs, showChoices,
     const choices = matches.length ? matches : showChoices && !error ? jobs : [];
     const inputRef = useRef<HTMLInputElement>(null);
     useEffect(() => {
-        focusWithoutScroll(inputRef.current, true);
+        const frame = window.requestAnimationFrame(() => focusWithoutScroll(inputRef.current, true));
+        return () => window.cancelAnimationFrame(frame);
     }, []);
     return <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="driver-scan-title"
         className="fixed inset-0 z-[110] flex items-start pt-6 sm:items-center sm:pt-0 justify-center bg-[var(--theme-bg-app)] p-4 overflow-y-auto h-[100dvh] max-h-[100dvh]">
@@ -37,7 +39,8 @@ export const DriverScanner: React.FC<DriverScannerProps> = ({ jobs, showChoices,
                 event.preventDefault();
                 const scan = code.trim().replace(/^#/, '').toLowerCase();
                 const found = scan ? jobs.filter(candidate => [
-                    candidate.id, candidate.jobNumber, candidate.trackingNumber, formatJobId(candidate)
+                    candidate.id, candidate.jobNumber, candidate.trackingNumber, formatJobId(candidate),
+                    candidate.orderRef, candidate.orderRef && resolveOrderRef?.(candidate.orderRef)
                 ].some(value => value?.toLowerCase() === scan)) : [];
                 setMatches(found);
                 if (found.length === 0) { setError(t('warehouse.driverHub.noShipmentMatch')); return; }
@@ -57,7 +60,7 @@ export const DriverScanner: React.FC<DriverScannerProps> = ({ jobs, showChoices,
                         const current = jobs.find(candidate => candidate.id === job.id);
                         if (current) onSelect(current);
                         else { setMatches([]); setError(t('warehouse.driverHub.noShipmentMatch')); }
-                    }}>{formatJobId(job)} · {job.trackingNumber || job.orderRef}</button>
+                    }}>{[formatJobId(job), job.orderRef && (resolveOrderRef?.(job.orderRef) || job.orderRef), job.trackingNumber].filter(Boolean).join(' · ')}</button>
                 </li>)}</ul>
             </section>}
         </div>
