@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     Activity, ChevronDown, Search, X
 } from 'lucide-react';
 import { WMSJob, User, Site, Product } from '../../types';
 import { useSearchParams } from 'react-router-dom';
 import { getVisibleFulfillmentTabs } from '../../utils/fulfillmentTabPermissions';
-import { inventoryRequestsService } from '../../services/supabase.service';
+import { useScopedJobHistory } from '../../hooks/useScopedJobHistory';
+import { wmsJobsService as scopedJobs } from '../../services/wms-jobs.service';
 import { DriversHistory } from './drivers/DriversHistory';
 import { DriverHeader } from './drivers/DriverHeader';
 import { DriverActiveMission } from './drivers/DriverActiveMission';
@@ -19,7 +20,7 @@ import { authService } from '../../services/auth.service';
 import { useDriverIncident } from '../../hooks/useDriverIncident';
 import { logger } from '../../utils/logger';
 import { canManageDispatch, getDriverMissions } from '../../utils/shipmentWorkflow';
-import { formatOrderRef } from '../../utils/jobIdFormatter';
+
 
 interface DriverTabProps {
     filteredJobs: WMSJob[];
@@ -48,7 +49,6 @@ interface DriverTabProps {
 
 export const DriverTab: React.FC<DriverTabProps> = ({
     filteredJobs: allFilteredJobs,
-    historicalJobs,
     employees,
     user,
     sites,
@@ -63,22 +63,14 @@ export const DriverTab: React.FC<DriverTabProps> = ({
     selectedJob,
     resolveOrderRef,
     addNotification,
-    wmsJobsService,
-    addProduct,
-    jobs,
-    t,
-    loadHistoricalJobs
+    t
 }) => {
     // --- DRIVER TAB STATES ---
     const [viewMode, setViewMode] = useState<'Active' | 'History'>('Active');
 
-    // RULE 10: Fetch history on demand when user switches to History view
-    useEffect(() => {
-        if (viewMode === 'History' && loadHistoricalJobs) loadHistoricalJobs();
-    }, [viewMode, loadHistoricalJobs]);
-
     const [processingJobIds, setProcessingJobIds] = useState<Set<string>>(new Set());
     const [driverScannerOpen, setDriverScannerOpen] = useState(false);
+    const [chooseFromDocs, setChooseFromDocs] = useState(false);
     const [isIncidentModalOpen, setIsIncidentModalOpen] = useState(false);
     const [globalSearch, setGlobalSearch] = useState('');
     const [showControlCenter, setShowControlCenter] = useState(false);
@@ -87,46 +79,42 @@ export const DriverTab: React.FC<DriverTabProps> = ({
 
     const currentEmployee = employees.find(employee => employee.id === user?.id ||
         (user?.email && employee.email?.toLowerCase() === user.email.toLowerCase()));
-    const filteredJobs = getDriverMissions(allFilteredJobs, user, currentEmployee?.id, activeSite?.id || user?.siteId);
-
-    const historyOrigin = activeSite?.id || user?.siteId;
-    const scopedHistory = historicalJobs.filter(job => Boolean(historyOrigin) && (job.sourceSiteId || job.siteId) === historyOrigin);
+    const origin = activeSite?.id || user?.siteId;
+    const country = activeSite?.country || user?.country || user?.country_code || '';
+    const filteredJobs = getDriverMissions(allFilteredJobs, user, user?.employeeId || currentEmployee?.id, origin, country);
+    const history = useScopedJobHistory(origin, country, user, employees, 'DRIVER');
+    const loadHistory = useRef(history.loadHistoricalJobs);
+    loadHistory.current = history.loadHistoricalJobs;
+    useEffect(() => {
+        if (viewMode === 'History' && origin && country) void loadHistory.current();
+    }, [viewMode, origin, country, user?.id, user?.employeeId, user?.role]);
 
     const incident = useDriverIncident();
-    const handleReportIssue = async (data: { type: string; description: string; priority: 'High' | 'Critical'; jobId?: string }) => {
-        const managerRoles = ['warehouse_manager', 'country_operations_director', 'regional_operations_manager', 'country_managing_director', 'group_ceo'];
-        const siteManager = employees.find(e =>
-            (e.siteId === activeSite?.id || e.site_id === activeSite?.id) &&
-            managerRoles.includes((e.role || '').toLowerCase())
-            && (e.status || '').toLowerCase() === 'active'
-        );
-
-        if (!siteManager || !activeSite?.id) throw new Error('No active manager was found at this facility. The incident was not saved.');
-        const targetAssignee = siteManager.id;
-
-        const saved = await incident.mutateAsync({
-            title: `INCIDENT: ${data.type}`,
-            description: `Driver Report (${user?.name || 'Driver'}): ${data.description}${data.jobId ? ` (Job: ${formatOrderRef(data.jobId)})` : ''}`,
-            assignedTo: targetAssignee,
-            status: 'Pending',
-            priority: data.priority,
-            dueDate: new Date().toISOString(),
-        } as any);
-
-        if (!saved?.id) throw new Error('Incident save was not confirmed. Please retry.');
-        addNotification('success', 'Incident report saved for the facility manager.');
-    };
-
-    const handleViewDocs = () => {
-        const activeMission = filteredJobs.find(job => job.transferStatus === 'In-Transit' || job.transferStatus === 'Shipped') || filteredJobs[0];
-
-        if (activeMission) {
-            setSelectedJob(activeMission);
-            setIsDetailsOpen(true);
-        } else {
-            addNotification('info', 'No active mission manifest found.');
+    const incidentAttempt = useRef<{signature: string; id: string} | null>(null);
+    const handleReportIssue = async (data: { type: string; description: string; jobId?: string }) => {
+        const signature = JSON.stringify([user?.id, data.type, data.description, data.jobId]);
+        if (incidentAttempt.current?.signature !== signature) {
+            incidentAttempt.current = { signature, id: crypto.randomUUID() };
         }
+        const saved = await incident.mutateAsync({ requestId: incidentAttempt.current.id, ...data });
+        incidentAttempt.current = null;
+        addNotification('success', t(saved.routed ? 'warehouse.driverHub.incidentAssigned' : 'warehouse.driverHub.incidentQueued'));
     };
+
+    const openShipment = (job: WMSJob) => {
+        setSelectedJob(job);
+        setDriverScannerOpen(false);
+        setIsDetailsOpen(true);
+    };
+    const handleViewDocs = () => {
+        if (filteredJobs.length === 1) openShipment(filteredJobs[0]);
+        else if (filteredJobs.length > 1) { setChooseFromDocs(true); setDriverScannerOpen(true); }
+        else addNotification('info', t('warehouse.driverHub.noActiveJob'));
+    };
+    const visibleDetails = selectedJob && [ ...allFilteredJobs, ...history.historicalJobs ].find(job =>
+        job.id === selectedJob.id && (job.sourceSiteId || job.siteId) === origin && (job.countryCode || job.country_code) === country &&
+        (canManageDispatch(user?.role) || [user?.employeeId, currentEmployee?.id, user?.id].some(id => id && (id === job.assignedTo || id === job.completedBy)))
+    );
 
     const handleEndShift = async () => {
         if (window.confirm("Are you sure you want to end your shift and sign out?")) {
@@ -178,7 +166,7 @@ export const DriverTab: React.FC<DriverTabProps> = ({
                         <DriverMetrics
                             t={t}
                             filteredJobs={filteredJobs}
-                            historicalJobs={scopedHistory}
+                            historicalJobs={history.historicalJobs}
                             employees={employees}
                             user={user}
                         />
@@ -186,7 +174,7 @@ export const DriverTab: React.FC<DriverTabProps> = ({
                         {/* MIDDLE: ACTION CENTER (Tight horizontal tools) */}
                         <DriverTools
                             t={t}
-                            setDriverScannerOpen={setDriverScannerOpen}
+                            setDriverScannerOpen={open => { setChooseFromDocs(false); setDriverScannerOpen(open); }}
                             onIssue={() => setIsIncidentModalOpen(true)}
                             onDocs={handleViewDocs}
                             onEnd={handleEndShift}
@@ -252,7 +240,7 @@ export const DriverTab: React.FC<DriverTabProps> = ({
                 /* FULL WIDTH SECTION: MISSION LOG (History) */
                 <DriversHistory
                     t={t}
-                    historicalJobs={scopedHistory}
+                    historicalJobs={history.historicalJobs}
                     sites={sites}
                     employees={employees}
                     resolveOrderRef={resolveOrderRef}
@@ -261,28 +249,36 @@ export const DriverTab: React.FC<DriverTabProps> = ({
                     products={products}
                     user={user}
                     addNotification={addNotification}
-                    inventoryRequestsService={inventoryRequestsService}
-                    wmsJobsService={wmsJobsService}
-                    jobs={jobs}
+                    loading={history.historyLoading}
+                    error={history.historyError}
+                    hasMore={history.historyHasMore}
+                    onRetry={() => void history.loadHistoricalJobs()}
+                    onLoadMore={() => void history.loadMoreHistory()}
+                    loadShipment={async job => {
+                        const siteId = job.sourceSiteId || job.siteId;
+                        if (siteId !== origin || !country || country !== (job.countryCode || job.country_code)) return null;
+                        return scopedJobs.getById(job.id, { siteId, country, type: job.type, origin: true });
+                    }}
                 />
             )}
 
             {/* DRIVER SCANNER OVERLAY */}
             {driverScannerOpen && (
-                <DriverScanner jobs={filteredJobs} onClose={() => setDriverScannerOpen(false)}
-                    onSelect={job => { setSelectedJob(job); setDriverScannerOpen(false); setIsDetailsOpen(true); }}
+                <DriverScanner jobs={filteredJobs} showChoices={chooseFromDocs} onClose={() => setDriverScannerOpen(false)}
+                    onSelect={openShipment}
                 />
             )}
 
             {/* SHIPMENT DETAILS MODAL */}
-            {selectedJob && (
+            {visibleDetails && (
                 <OutboundJobModal
+                    key={visibleDetails.id}
                     isOpen={isDetailsOpen}
                     onClose={() => {
                         setIsDetailsOpen(false);
                         setSelectedJob(null);
                     }}
-                    job={selectedJob}
+                    job={visibleDetails}
                     user={user}
                     sites={sites}
                     products={products}
@@ -297,7 +293,8 @@ export const DriverTab: React.FC<DriverTabProps> = ({
                 isOpen={isIncidentModalOpen}
                 onClose={() => setIsIncidentModalOpen(false)}
                 user={user}
-                activeJob={filteredJobs.find(job => job.id === selectedJob?.id) || filteredJobs.find(job => job.transferStatus === 'Shipped' || job.transferStatus === 'In-Transit') || null}
+                activeJob={filteredJobs.find(job => job.id === selectedJob?.id) || (filteredJobs.length === 1 ? filteredJobs[0] : null)}
+                shipments={filteredJobs}
                 onReport={handleReportIssue}
             />
         </div>

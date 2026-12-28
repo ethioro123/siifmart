@@ -14,7 +14,7 @@ interface CountTabProps {
     user: User | null;
     isSubmitting: boolean;
     setIsSubmitting: (v: boolean) => void;
-    setSelectedJob: (job: StockMovement) => void;
+    setSelectedJob(job: StockMovement): void;
     setIsDetailsOpen: (open: boolean) => void;
     inventoryRequestsService?: unknown;
     addNotification: (type: 'alert' | 'success' | 'info', message: string) => void;

@@ -25,7 +25,7 @@ export const DriverMetrics: React.FC<DriverMetricsProps> = ({
         ((user as any)?.employeeId && e.id === (user as any).employeeId) ||
         e.id === user?.id
     );
-    const employeeId = currentEmployee?.id || user?.id;
+    const employeeId = user?.employeeId || currentEmployee?.id || user?.id;
 
     const shouldInclude = (j: WMSJob) => {
         if (!isShipment(j) || j.deliveryMethod === 'External') return false;

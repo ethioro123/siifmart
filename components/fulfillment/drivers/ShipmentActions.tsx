@@ -24,7 +24,7 @@ export function ShipmentActions({ job, user, onRefresh, onArrival, onNavigate, o
     const manager = canManageDispatch(user?.role);
     const employee = employees.find(candidate => candidate.id === user?.id ||
         (user?.email && candidate.email?.toLowerCase() === user.email.toLowerCase()));
-    const assigned = Boolean(job.assignedTo && [user?.id, employee?.id].includes(job.assignedTo));
+    const assigned = Boolean(job.assignedTo && [user?.id, user?.employeeId, employee?.id].includes(job.assignedTo));
     const canArrive = manager || (user?.role === 'driver' && assigned);
     if (phase === 'ready') {
         const error = getShipmentDepartureError(job);

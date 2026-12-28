@@ -72,7 +72,7 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                                     </div>
 
                                     {/* Destination & Address */}
-                                    <div onClick={() => { setSelectedJob(job); setIsDetailsOpen(true); }} className="cursor-pointer hover:opacity-80 transition-opacity min-w-0">
+                                    <button type="button" onClick={() => { setSelectedJob(job); setIsDetailsOpen(true); }} className="min-h-11 cursor-pointer text-start hover:opacity-80 transition-opacity min-w-0">
                                         <h3 className="text-xs sm:text-base font-semibold text-[var(--theme-text-primary)] leading-tight tracking-tight break-words">{destSite?.name || t('warehouse.driverHub.customer')}</h3>
                                         <div className="flex items-start gap-1 text-[var(--theme-text-secondary)] mt-0.5 sm:mt-1 min-w-0">
                                             <MapPin size={12} className="mt-0.5 shrink-0 text-[var(--theme-primary)] sm:w-3.5 sm:h-3.5" />
@@ -80,7 +80,7 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                                                 {destSite?.address || t('warehouse.driverHub.addressPending')}{job.location ? ` • ${job.location}` : ''}
                                             </p>
                                         </div>
-                                    </div>
+                                    </button>
 
                                     {/* Simplified Mobile-Friendly Manifest */}
                                     {(() => {
@@ -126,7 +126,7 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
 
                                         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                             {(job.transferStatus === 'In-Transit' || job.transferStatus === 'Shipped') && (
-                                                <button onClick={(e) => { e.stopPropagation(); if (destSite?.address) window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destSite.address)}`, '_blank'); else addNotification('info', t('warehouse.driverHub.addressPending')); }} className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[34px] sm:min-h-[44px] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-lg sm:rounded-xl text-xs font-semibold text-[var(--theme-text-primary)] flex items-center justify-center gap-1 sm:gap-1.5 transition-all shadow-xs active:scale-[0.98] touch-manipulation">
+                                                <button onClick={(e) => { e.stopPropagation(); if (destSite?.address) window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destSite.address)}`, '_blank', 'noopener,noreferrer'); else addNotification('info', t('warehouse.driverHub.addressPending')); }} className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[34px] sm:min-h-[44px] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-lg sm:rounded-xl text-xs font-semibold text-[var(--theme-text-primary)] flex items-center justify-center gap-1 sm:gap-1.5 transition-all shadow-xs active:scale-[0.98] touch-manipulation">
                                                     <Navigation size={12} className="text-[var(--theme-primary)] sm:w-3.5 sm:h-3.5" />
                                                     {t('warehouse.driverHub.nav')}
                                                 </button>
@@ -134,7 +134,7 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                                             {(job.transferStatus === 'In-Transit' || job.transferStatus === 'Shipped') ? (
                                                 (() => {
                                                     const currentEmp = employees.find(e => (user?.email && e.email === user.email) || (user?.name && e.name?.toLowerCase() === user.name.toLowerCase()) || ((user as any)?.employeeId && e.id === (user as any).employeeId) || e.id === user?.id);
-                                                    const empId = currentEmp?.id || user?.id;
+                                                    const empId = user?.employeeId || currentEmp?.id || user?.id;
                                                     const isAssigned = Boolean(job.assignedTo) && (job.assignedTo === empId || job.assignedTo === user?.id);
                                                     const isManagerRole = canManageDispatch(user?.role);
                                                     const canComplete = isAssigned || isManagerRole;
