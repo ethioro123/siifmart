@@ -14,6 +14,7 @@ interface ReplenishHeaderProps {
     viewMode?: 'Process' | 'History';
     setViewMode?: (val: 'Process' | 'History') => void;
     filteredProducts: Product[];
+    products?: Product[];
     replenishSearch: string;
     setReplenishSearch: (val: string) => void;
     replenishFilter: 'all' | 'critical' | 'low' | 'optimal';

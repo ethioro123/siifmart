@@ -63,6 +63,8 @@ describe('replenishLogic', () => {
                 type: 'REPLENISH',
                 status: 'Pending',
                 priority: 'High',
+                location: 'A1',
+                orderRef: 'REPLENISH-KE-OIL-5L',
                 items: 1,
                 lineItems: [{ productId: 'prod-1', sku: 'KE-OIL-5L', name: 'Cooking Oil 5L', expectedQty: 20, pickedQty: 0, status: 'Pending' }]
             },
@@ -72,6 +74,8 @@ describe('replenishLogic', () => {
                 type: 'REPLENISH',
                 status: 'Completed',
                 priority: 'Normal',
+                location: 'A2',
+                orderRef: 'REPLENISH-KE-COF-1KG',
                 items: 1,
                 lineItems: [{ productId: 'prod-2', sku: 'KE-COF-1KG', name: 'Coffee 1KG', expectedQty: 10, pickedQty: 10, status: 'Completed' }]
             }

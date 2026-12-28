@@ -31,7 +31,8 @@ export const ReplenishHistory: React.FC<ReplenishHistoryProps> = ({
     }, [replenishHistorySearch]);
 
     const getWorkerDisplay = (job: WMSJob) => {
-        const rawUserId = job.completedBy || job.completed_by || job.assignedTo || job.assigned_to;
+        const legacyJob = job as WMSJob & { assigned_to?: string };
+        const rawUserId = job.completedBy || job.completed_by || job.assignedTo || legacyJob.assigned_to;
         const resolved = resolveFulfillmentWorker({
             userId: rawUserId,
             job,
@@ -52,7 +53,8 @@ export const ReplenishHistory: React.FC<ReplenishHistoryProps> = ({
             const orderRefStr = (j.orderRef || '').toLowerCase();
             const noteStr = (j.notes || '').toLowerCase();
             const statusStr = (j.status || '').toLowerCase();
-            const jobNum = (j.jobNumber || j.job_number || '').toLowerCase();
+            const legacyJob = j as WMSJob & { job_number?: string };
+            const jobNum = (j.jobNumber || legacyJob.job_number || '').toLowerCase();
             const worker = getWorkerDisplay(j).toLowerCase();
 
             const items = j.lineItems || [];

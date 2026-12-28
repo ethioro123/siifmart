@@ -8,7 +8,7 @@ import {
 import { logger } from '../utils/logger';
 
 export interface ReplenishJobsServiceLike {
-    create: (job: WMSJob) => Promise<unknown>;
+    create?: (job: WMSJob) => Promise<unknown>;
 }
 
 export interface CreateReplenishTasksInput {
@@ -81,6 +81,10 @@ export function useReplenishMutations() {
             );
 
             try {
+                if (!wmsJobsService.create) {
+                    failedCount++;
+                    continue;
+                }
                 await wmsJobsService.create(job);
                 queuedSkus.add(skuKey);
                 createdCount++;
