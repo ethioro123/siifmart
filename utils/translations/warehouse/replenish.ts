@@ -30,6 +30,11 @@ export const replenish: any = {
     // Process & History Modes
     processMode: { en: 'Process', am: 'ሂደት', or: 'Hojii Irra Jira' },
     historyMode: { en: 'History', am: 'ታሪክ', or: 'Seenaa' },
+    replenishNoActiveSite: { en: 'Select an active location before creating replenishment tasks.', am: 'የማሟያ ስራዎችን ከመፍጠርዎ በፊት ንቁ ቦታ ይምረጡ።', or: 'Hojii deebisanii guutuu uumuu dura iddoo hojii filadhu.' },
+    replenishAlreadyQueued: { en: 'An open replenishment task already exists for {sku}.', am: 'ለ {sku} ክፍት የማሟያ ስራ ቀድሞውኑ አለ።', or: 'Hojiin deebisanii guutuu banaa ta\'e {sku}\'f dursee jira.' },
+    replenishCreateFailed: { en: 'Failed to create replenishment task.', am: 'የማሟያ ስራ መፍጠር አልተሳካም።', or: 'Hojii deebisanii guutuu uumuun hin milkoofne.' },
+    replenishNoneEligible: { en: 'No selected items are eligible (set max stock or clear open tasks first).', am: 'ከተመረጡት ዕቃዎች ብቁ የሆነ የለም (ከፍተኛ ክምችት ያስቀምጡ ወይም ክፍት ስራዎችን ይጨርሱ)።', or: 'Meeshaalee filataman keessaa ulaagaa kan guutu hin jiru (daangaa kuusaa ol\'aanaa kaa\'i ykn hojii banaa xumuri).' },
+    replenishQueuedBadge: { en: 'Task Queued', am: 'ስራ ተሰልፏል', or: 'Hojiin Tarree Galera' },
 
     // Replenishment List & Item Cards
     optimizationStrategy: { en: 'Optimization Strategy', am: 'የማመቻቸት ስልት', or: 'Tarsiimoo Guutuu Qaxalee' },

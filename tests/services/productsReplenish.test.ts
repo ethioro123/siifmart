@@ -3,8 +3,10 @@ import type { Product } from '../../types';
 
 const state = vi.hoisted(() => ({
   sourceRows: [] as Array<{ source_site_id: string }>,
+  siteMeta: null as { country?: string; replenishment_source_id?: string | null } | null,
   siblingProducts: [] as Array<{ size: string; unit: string | null; custom_attributes?: Record<string, unknown> }>,
-  existingDrafts: [] as Array<{ id: string; line_items: any[] }>,
+  existingDrafts: [] as Array<{ id: string; transfer_status?: string; line_items: any[] }>,
+  inFlightTransfers: [] as Array<{ id: string; transfer_status?: string; line_items: any[] }>,
   insertedDrafts: [] as any[],
   updatedDrafts: [] as any[],
   siblingSiteFilter: undefined as string[] | undefined,
@@ -34,7 +36,10 @@ vi.mock('../../lib/supabase', () => {
       gt: vi.fn(() => builder),
       order: vi.fn(() => builder),
       limit: vi.fn(() => builder),
-      maybeSingle: vi.fn(async () => ({ data: null, error: null })),
+      maybeSingle: vi.fn(async () => {
+        if (table === 'sites') return { data: state.siteMeta, error: null };
+        return { data: null, error: null };
+      }),
       insert: vi.fn((row: any) => {
         isInsert = true;
         payload = row;
@@ -60,6 +65,9 @@ vi.mock('../../lib/supabase', () => {
           if (isUpdate) {
             state.updatedDrafts.push(payload);
             return Promise.resolve({ data: payload, error: null }).then(resolve, reject);
+          }
+          if (Array.isArray(filters['transfer_status'])) {
+            return Promise.resolve({ data: state.inFlightTransfers, error: null }).then(resolve, reject);
           }
           return Promise.resolve({ data: state.existingDrafts, error: null }).then(resolve, reject);
         }
@@ -95,8 +103,10 @@ const baseProduct = (overrides: Partial<Product>): Product => ({
 describe('handleAutoReplenish', () => {
   beforeEach(() => {
     state.sourceRows = [{ source_site_id: 'wh-1' }];
+    state.siteMeta = null;
     state.siblingProducts = [];
     state.existingDrafts = [];
+    state.inFlightTransfers = [];
     state.insertedDrafts = [];
     state.updatedDrafts = [];
     state.siblingSiteFilter = undefined;
@@ -207,5 +217,37 @@ describe('handleAutoReplenish', () => {
     expect(state.insertedDrafts).toHaveLength(1);
     expect(state.insertedDrafts[0].line_items[0].expectedQty).toBe(6); // Math.round(10 * 0.7) - 1
     expect(state.insertedDrafts[0].line_items[0].requestedMeasureQty).toBe(0.3); // 6 * 0.05 KG
+  });
+
+  it('resolves country_code from the destination site and skips creating drafts when an in-flight transfer already exists', async () => {
+    state.siteMeta = { country: 'KE' };
+    await handleAutoReplenish(baseProduct({
+      sku: 'GEN-OIL-1L',
+      siteId: 'store-ke-1',
+      stock: 1,
+      minStock: 5,
+      maxStock: 20,
+    }));
+
+    expect(state.insertedDrafts).toHaveLength(1);
+    expect(state.insertedDrafts[0].country_code).toBe('KE');
+
+    state.insertedDrafts = [];
+    state.inFlightTransfers = [{
+      id: 'tr-active-1',
+      transfer_status: 'In Transit',
+      line_items: [{ productId: 'prod-1', sku: 'GEN-OIL-1L', expectedQty: 10 }],
+    }];
+
+    await handleAutoReplenish(baseProduct({
+      sku: 'GEN-OIL-1L',
+      siteId: 'store-ke-1',
+      stock: 1,
+      minStock: 5,
+      maxStock: 20,
+    }));
+
+    expect(state.insertedDrafts).toHaveLength(0);
+    expect(state.updatedDrafts).toHaveLength(0);
   });
 });

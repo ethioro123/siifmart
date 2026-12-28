@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { History as HistoryIcon, Search, User } from 'lucide-react';
 import Pagination from '../../shared/Pagination';
-import { WMSJob } from '../../../types';
+import type { Employee, WMSJob } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { formatDateTime } from '../../../utils/formatting';
 import { resolveFulfillmentWorker } from '../../../utils/fulfillmentUserResolver';
@@ -12,7 +12,7 @@ interface ReplenishHistoryProps {
     REPLENISH_HISTORY_PER_PAGE: number;
     setSelectedJob: (job: WMSJob) => void;
     setIsDetailsOpen: (open: boolean) => void;
-    employees?: any[];
+    employees?: Employee[];
 }
 
 export const ReplenishHistory: React.FC<ReplenishHistoryProps> = ({
@@ -26,36 +26,39 @@ export const ReplenishHistory: React.FC<ReplenishHistoryProps> = ({
     const [replenishHistorySearch, setReplenishHistorySearch] = useState('');
     const [replenishHistoryPage, setReplenishHistoryPage] = useState(1);
 
+    useEffect(() => {
+        setReplenishHistoryPage(1);
+    }, [replenishHistorySearch]);
+
     const getWorkerDisplay = (job: WMSJob) => {
-        const rawUserId = job.completedBy || (job as any).completed_by || job.assignedTo || (job as any).assigned_to;
+        const rawUserId = job.completedBy || job.completed_by || job.assignedTo || job.assigned_to;
         const resolved = resolveFulfillmentWorker({
             userId: rawUserId,
             job,
             employees: employees || [],
             sites: [],
-            siteId: job.siteId || (job as any).site_id
+            siteId: job.siteId || job.site_id
         });
         return resolved.code ? `${resolved.name} (${resolved.code})` : resolved.name;
     };
 
     const filteredReplenishHistory = useMemo(() => {
+        const q = replenishHistorySearch.trim().toLowerCase();
         return historicalJobs.filter((j: WMSJob) => {
             if (j.type !== 'REPLENISH') return false;
-            if (!replenishHistorySearch) return true;
+            if (!q) return true;
 
-            const q = replenishHistorySearch.toLowerCase();
             const cleanJobId = formatJobId(j).toLowerCase();
             const orderRefStr = (j.orderRef || '').toLowerCase();
             const noteStr = (j.notes || '').toLowerCase();
             const statusStr = (j.status || '').toLowerCase();
-            const jobNum = (j.jobNumber || (j as any).job_number || '').toLowerCase();
+            const jobNum = (j.jobNumber || j.job_number || '').toLowerCase();
             const worker = getWorkerDisplay(j).toLowerCase();
 
-            // Search product names and SKUs
-            const items = j.lineItems || (j as any).line_items || [];
-            const matchesItems = items.some((item: any) =>
+            const items = j.lineItems || [];
+            const matchesItems = items.some(item =>
                 (item.name || '').toLowerCase().includes(q) ||
-                (item.productName || '').toLowerCase().includes(q) ||
+                ((item as { productName?: string }).productName || '').toLowerCase().includes(q) ||
                 (item.sku || '').toLowerCase().includes(q)
             );
 
@@ -73,11 +76,12 @@ export const ReplenishHistory: React.FC<ReplenishHistoryProps> = ({
     }, [historicalJobs, replenishHistorySearch, employees]);
 
     const replenishHistoryTotalPages = Math.ceil(filteredReplenishHistory.length / REPLENISH_HISTORY_PER_PAGE);
+    const safeReplenishHistoryPage = Math.min(Math.max(1, replenishHistoryPage), Math.max(1, replenishHistoryTotalPages));
 
     const paginatedReplenishHistory = useMemo(() => {
-        const start = (replenishHistoryPage - 1) * REPLENISH_HISTORY_PER_PAGE;
+        const start = (safeReplenishHistoryPage - 1) * REPLENISH_HISTORY_PER_PAGE;
         return filteredReplenishHistory.slice(start, start + REPLENISH_HISTORY_PER_PAGE);
-    }, [filteredReplenishHistory, replenishHistoryPage]);
+    }, [filteredReplenishHistory, safeReplenishHistoryPage, REPLENISH_HISTORY_PER_PAGE]);
 
     return (
         <div className="space-y-4">
@@ -129,7 +133,7 @@ export const ReplenishHistory: React.FC<ReplenishHistoryProps> = ({
                                             {job.jobNumber && <span className="text-[var(--theme-text-primary)] ml-1 font-mono">• {job.jobNumber}</span>}
                                         </p>
                                     </div>
-                                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)] uppercase shrink-0">
+                                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)] uppercase shrink-0">
                                         {job.status}
                                     </span>
                                 </div>
@@ -155,7 +159,7 @@ export const ReplenishHistory: React.FC<ReplenishHistoryProps> = ({
 
                     <div className="pt-2">
                         <Pagination
-                            currentPage={replenishHistoryPage}
+                            currentPage={safeReplenishHistoryPage}
                             totalPages={replenishHistoryTotalPages}
                             totalItems={filteredReplenishHistory.length}
                             itemsPerPage={REPLENISH_HISTORY_PER_PAGE}

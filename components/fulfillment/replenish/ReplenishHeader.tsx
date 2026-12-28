@@ -1,14 +1,19 @@
 import React from 'react';
 import { RefreshCw, Search, Filter, ChevronDown, CheckCircle, Box, AlertTriangle, Hash, Zap, Loader2 } from 'lucide-react';
 import { SortDropdown } from '../FulfillmentShared';
-import { WMSJob, Product } from '../../../types';
+import type { WMSJob, Product, Site } from '../../../types';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import {
+    getReplenishThresholds,
+    hasOpenReplenishJob,
+    isLowStockForReplenish
+} from '../../../utils/replenishLogic';
+import { useReplenishMutations, type ReplenishJobsServiceLike } from '../../../hooks/useReplenishMutations';
 
 interface ReplenishHeaderProps {
     viewMode?: 'Process' | 'History';
     setViewMode?: (val: 'Process' | 'History') => void;
     filteredProducts: Product[];
-    products: Product[];
     replenishSearch: string;
     setReplenishSearch: (val: string) => void;
     replenishFilter: 'all' | 'critical' | 'low' | 'optimal';
@@ -23,16 +28,18 @@ interface ReplenishHeaderProps {
     setSelectedReplenishItems: (val: Set<string>) => void;
     isSubmitting: boolean;
     setIsSubmitting: (val: boolean) => void;
-    wmsJobsService: any;
+    wmsJobsService: ReplenishJobsServiceLike;
     addNotification: (type: 'alert' | 'success' | 'info', message: string) => void;
-    activeSite: any;
+    activeSite: Partial<Site> | null;
+    countryCode?: string;
+    activeJobs?: WMSJob[];
+    onJobsCreated?: () => void;
 }
 
 export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
     viewMode = 'Process',
     setViewMode,
     filteredProducts,
-    products,
     replenishSearch,
     setReplenishSearch,
     replenishFilter,
@@ -49,10 +56,14 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
     setIsSubmitting,
     wmsJobsService,
     addNotification,
-    activeSite
+    activeSite,
+    countryCode,
+    activeJobs,
+    onJobsCreated
 }) => {
     const { t } = useLanguage();
-    const alertCount = filteredProducts.filter(p => p.stock < (p.minStock || 10)).length;
+    const { createReplenishTasks } = useReplenishMutations();
+    const alertCount = filteredProducts.filter(isLowStockForReplenish).length;
 
     const getFilterLabel = (filter: 'all' | 'critical' | 'low' | 'optimal', isArchive: boolean = false) => {
         switch (filter) {
@@ -66,6 +77,46 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
                 return t('warehouse.optimal');
             default:
                 return filter;
+        }
+    };
+
+    const handleSelectLowStock = () => {
+        const eligibleLowStock = filteredProducts.filter(p =>
+            isLowStockForReplenish(p) &&
+            getReplenishThresholds(p).restockQty > 0 &&
+            !hasOpenReplenishJob(activeJobs, activeSite?.id, p.sku)
+        );
+        setSelectedReplenishItems(new Set(eligibleLowStock.map(p => p.id)));
+        addNotification('info', t('warehouse.selectedForOptimization', { count: eligibleLowStock.length }));
+    };
+
+    const handleBulkExecute = async () => {
+        setIsSubmitting(true);
+        try {
+            const selectedProducts = filteredProducts.filter(p => selectedReplenishItems.has(p.id));
+            const result = await createReplenishTasks({
+                items: selectedProducts,
+                activeSite,
+                countryCode,
+                activeJobs,
+                wmsJobsService,
+                onCreated: onJobsCreated
+            });
+
+            if (result.missingActiveSite) {
+                addNotification('alert', t('warehouse.replenishNoActiveSite'));
+                return;
+            }
+            if (result.createdCount > 0) {
+                addNotification('success', t('warehouse.initializedSequences', { count: result.createdCount }));
+                setSelectedReplenishItems(new Set());
+            } else if (result.failedCount > 0) {
+                addNotification('alert', t('warehouse.replenishCreateFailed'));
+            } else {
+                addNotification('info', t('warehouse.replenishNoneEligible'));
+            }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -182,11 +233,7 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
                             {/* Bulk Actions */}
                             <button
                                 type="button"
-                                onClick={() => {
-                                    const lowStock = filteredProducts.filter(p => p.stock < (p.minStock || 10));
-                                    setSelectedReplenishItems(new Set(lowStock.map(p => p.id)));
-                                    addNotification('info', t('warehouse.selectedForOptimization', { count: lowStock.length }));
-                                }}
+                                onClick={handleSelectLowStock}
                                 className="ui-action ui-action--secondary min-h-11 min-w-0 max-w-full text-sm break-words"
                             >
                                 {t('warehouse.selectLowStock')}
@@ -194,51 +241,7 @@ export const ReplenishHeader: React.FC<ReplenishHeaderProps> = ({
                             <button
                                 type="button"
                                 disabled={selectedReplenishItems.size === 0 || isSubmitting}
-                                onClick={async () => {
-                                    setIsSubmitting(true);
-                                    try {
-                                        let createdCount = 0;
-                                        for (const id of Array.from(selectedReplenishItems)) {
-                                            const p = products.find(prod => prod.id === id);
-                                            if (!p) continue;
-                                            const restockQty = Math.min((p.maxStock || 100) - p.stock, 50);
-                                            if (restockQty <= 0) continue;
-
-                                            const job: WMSJob = {
-                                                id: `REP-${Date.now()}-${createdCount}`,
-                                                siteId: activeSite?.id || '',
-                                                site_id: activeSite?.id,
-                                                sourceSiteId: activeSite?.id || '',
-                                                source_site_id: activeSite?.id,
-                                                destSiteId: activeSite?.id || '',
-                                                dest_site_id: activeSite?.id,
-                                                type: 'REPLENISH',
-                                                status: 'Pending',
-                                                priority: p.stock === 0 ? 'Critical' : p.stock < (p.minStock || 10) / 2 ? 'High' : 'Normal',
-                                                location: p.location || 'Warehouse Floor',
-                                                assignedTo: '',
-                                                items: 1,
-                                                lineItems: [{
-                                                    productId: p.id,
-                                                    sku: p.sku,
-                                                    name: p.name,
-                                                    image: p.image,
-                                                    expectedQty: restockQty,
-                                                    pickedQty: 0,
-                                                    status: 'Pending'
-                                                }],
-                                                jobNumber: (p.sku || 'UNKNOWN').toUpperCase(),
-                                                orderRef: `REPLENISH-${p.sku}`
-                                            };
-                                            await wmsJobsService.create(job);
-                                            createdCount++;
-                                        }
-                                        addNotification('success', t('warehouse.initializedSequences', { count: createdCount }));
-                                        setSelectedReplenishItems(new Set());
-                                    } finally {
-                                        setIsSubmitting(false);
-                                    }
-                                }}
+                                onClick={handleBulkExecute}
                                 className="ui-action ui-action--primary min-h-11 min-w-0 max-w-full text-sm break-words disabled:opacity-40"
                             >
                                 {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}

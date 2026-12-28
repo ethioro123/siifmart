@@ -17,6 +17,7 @@ interface UseSmartReplenishStateProps {
     addNotification: (type: any, message: string) => void;
     refreshData: () => Promise<void>;
     settings: any;
+    activeCountry?: string;
 }
 
 export const useSmartReplenishState = ({
@@ -30,9 +31,12 @@ export const useSmartReplenishState = ({
     productsService,
     addNotification,
     refreshData,
-    settings
+    settings,
+    activeCountry
 }: UseSmartReplenishStateProps) => {
+    const resolvedCountry = activeCountry || settings?.country || 'ET';
     const [logisticsZones, setLogisticsZones] = useState<any[]>([]);
+    const [loadedProducts, setLoadedProducts] = useState<Product[]>([]);
     const isRestricted = !['group_ceo', 'country_managing_director'].includes(user?.role || '') && !!user?.siteId;
     const userSiteObj = sites.find(s => s.id === user?.siteId);
     const userZoneId = userSiteObj?.logisticsZoneId || '';
@@ -59,10 +63,10 @@ export const useSmartReplenishState = ({
             interval = setInterval(() => setDistHubTimer(prev => prev + 1), 1000);
             fetchDistHubData();
 
-            // Fetch logistics zones
+            // Fetch logistics zones scoped to active country
             const fetchZones = async () => {
                 try {
-                    const zones = await logisticsZonesService.getAll();
+                    const zones = await logisticsZonesService.getAll(resolvedCountry);
                     setLogisticsZones(zones);
                 } catch (err) {
                     logger.error('useSmartReplenishState', 'Failed to fetch logistics zones:', err);
@@ -71,7 +75,7 @@ export const useSmartReplenishState = ({
             fetchZones();
         }
         return () => clearInterval(interval);
-    }, [isOpen]);
+    }, [isOpen, resolvedCountry]);
 
     const formatMissionTime = (seconds: number) => {
         const mins = Math.floor(seconds / 60);
@@ -96,6 +100,7 @@ export const useSmartReplenishState = ({
             } else {
                 const result = await productsService.getAll(targetSiteId, 50, 0);
                 allSiteProducts = result.data || [];
+                setLoadedProducts(allSiteProducts);
             }
             const lowStock: any[] = [];
             let totalItems = 0;
@@ -105,6 +110,13 @@ export const useSmartReplenishState = ({
                 const productSite = sites.find(s => s.id === (p.siteId || p.site_id));
                 if (productSite?.type !== 'Store') {
                     return; // Skip warehouses/distribution centers
+                }
+                if (productSite.status === 'Closed') {
+                    return;
+                }
+                const siteCountry = productSite.country || (productSite as { country_code?: string }).country_code;
+                if (siteCountry && siteCountry !== resolvedCountry) {
+                    return; // Multi-country border isolation
                 }
 
                 // If zoning is enforced and user is restricted, only show stores in the same zone as the user's site
@@ -126,8 +138,12 @@ export const useSmartReplenishState = ({
             setDistHubSectorIntegrity(totalItems > 0 ? (healthyItems / totalItems) * 100 : 100);
 
             // 2. Fetch staged draft WMS jobs from database (Rule 10: capped to 25 records)
-            const allJobs = await wmsJobsService.getAll(targetSiteId, 25, undefined, settings?.country || 'ET');
-            const drafts = allJobs.filter((j: WMSJob) => j.type === 'TRANSFER' && j.transferStatus === 'Draft' && j.status === 'Pending');
+            const allJobs = await wmsJobsService.getAll(targetSiteId, 25, undefined, resolvedCountry);
+            const drafts = allJobs.filter((j: WMSJob) => {
+                if (j.type !== 'TRANSFER' || j.transferStatus !== 'Draft' || j.status !== 'Pending') return false;
+                const jobCountry = j.countryCode || j.country_code;
+                return !jobCountry || jobCountry === resolvedCountry;
+            });
             setDbDraftJobs(drafts);
         } catch (err) {
             logger.error('useSmartReplenishState', 'Dist Hub Analysis Failed', err);
@@ -143,9 +159,11 @@ export const useSmartReplenishState = ({
         setDistHubSelectedDestSite(destId);
 
         const targetStore = sites.find(s => s.id === destId);
+        const targetCountry = targetStore?.country || resolvedCountry;
+        const catalogPool = allProducts && allProducts.length > 0 ? allProducts : loadedProducts;
 
-        // Find sources with stock > 0 of this SKU
-        let potentialSources = allProducts.filter(p => {
+        // Find sources with stock > 0 of this SKU in the same active country
+        let potentialSources = catalogPool.filter(p => {
             if (p.sku !== targetProduct.sku) return false;
             if (p.stock <= 0) return false;
             if ((p.siteId || p.site_id) === destId) return false;
@@ -158,6 +176,10 @@ export const useSmartReplenishState = ({
                 (sourceSiteObj.type as any) === 'Regional Hub'
             );
             if (!isWarehouseType) return false;
+            if (sourceSiteObj.status === 'Closed' || sourceSiteObj.status === 'Maintenance') return false;
+
+            const sourceCountry = sourceSiteObj.country || (sourceSiteObj as { country_code?: string }).country_code;
+            if (sourceCountry && sourceCountry !== targetCountry) return false;
 
             // Under regional zoning, we route by zone.
             // Regular managers can only target warehouses in the same zone.
@@ -219,10 +241,12 @@ export const useSmartReplenishState = ({
     };
 
     const addToDistDraft = async (sourceProd: any, qty: number) => {
+        const destSiteId = distHubSelectedDestSite;
+        const sourceSiteId = sourceProd.siteId || sourceProd.site_id;
+        if (!destSiteId || !sourceSiteId || qty <= 0) return;
+
         setDistHubLoading(true);
         try {
-            const destSiteId = distHubSelectedDestSite;
-            const sourceSiteId = sourceProd.siteId || sourceProd.site_id;
 
             const finalExpectedQty = qty;
             const unitConfig = getTransferQuantityConfig(sourceProd);
@@ -271,7 +295,7 @@ export const useSmartReplenishState = ({
             } else {
                 // Create a new draft manifest
                 const sourceSite = sites.find((s: Site) => s.id === sourceSiteId);
-                const siteCountry = sourceSite?.country || (sourceSite as any)?.country_code || settings?.country || 'ET';
+                const siteCountry = sourceSite?.country || (sourceSite as any)?.country_code || resolvedCountry;
                 const orderRef = `AUTO-REPL-${sourceProd.sku}-${Date.now().toString().slice(-4)}`;
                 const newDraft = {
                     siteId: sourceSiteId,
@@ -378,6 +402,20 @@ export const useSmartReplenishState = ({
         }
     };
 
+    const deleteDraftManifest = async (jobId: string) => {
+        setDistHubLoading(true);
+        try {
+            await wmsJobsService.delete(jobId);
+            addNotification('success', 'Draft manifest deleted');
+            await fetchDistHubData();
+        } catch (err) {
+            logger.error('useSmartReplenishState', 'Failed to delete draft manifest:', err);
+            addNotification('alert', 'Failed to delete draft manifest');
+        } finally {
+            setDistHubLoading(false);
+        }
+    };
+
     const submitDistTransfers = async () => {
         if (!isTransferManager(user)) {
             addNotification('alert', 'Only a warehouse manager or higher can approve transfer deployments. Your manifests remain saved as drafts.');
@@ -443,6 +481,7 @@ export const useSmartReplenishState = ({
         handleQtyChange,
         addToDistDraft,
         removeDraftItem,
+        deleteDraftManifest,
         updateDraftItemQty,
         submitDistTransfers,
         setDistHubLoading

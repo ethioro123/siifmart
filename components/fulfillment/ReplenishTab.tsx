@@ -1,22 +1,29 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Product, WMSJob } from '../../types';
+import type { Product, SaleRecord, Site, WMSJob } from '../../types';
 import { ReplenishHeader } from './replenish/ReplenishHeader';
 import { ReplenishList } from './replenish/ReplenishList';
 import { ReplenishHistory } from './replenish/ReplenishHistory';
 import { useFulfillment } from './FulfillmentContext';
+import { useData } from '../../contexts/DataContext';
+import {
+    getReplenishThresholds,
+    isLowStockForReplenish,
+    needsReplenishAttention
+} from '../../utils/replenishLogic';
+import type { ReplenishJobsServiceLike } from '../../hooks/useReplenishMutations';
 
 interface ReplenishTabProps {
     filteredProducts: Product[];
     products: Product[];
     historicalJobs: WMSJob[];
-    sales: any[];
+    sales: SaleRecord[];
     isSubmitting: boolean;
     setIsSubmitting: (v: boolean) => void;
-    setSelectedJob: (job: any) => void;
+    setSelectedJob: (job: WMSJob) => void;
     setIsDetailsOpen: (open: boolean) => void;
-    wmsJobsService: any;
+    wmsJobsService: ReplenishJobsServiceLike;
     addNotification: (type: 'alert' | 'success' | 'info', message: string) => void;
-    activeSite: any;
+    activeSite: Partial<Site> | null;
 }
 
 const REPLENISH_ITEMS_PER_PAGE = 25;
@@ -24,7 +31,6 @@ const REPLENISH_HISTORY_PER_PAGE = 25;
 
 export const ReplenishTab: React.FC<ReplenishTabProps> = ({
     filteredProducts,
-    products,
     historicalJobs,
     sales,
     isSubmitting,
@@ -35,23 +41,29 @@ export const ReplenishTab: React.FC<ReplenishTabProps> = ({
     addNotification,
     activeSite
 }) => {
-    let fulfillmentContext: any = null;
+    let fulfillmentContext: ReturnType<typeof useFulfillment> | null = null;
     try {
         fulfillmentContext = useFulfillment();
     } catch {
         // Fallback when rendered outside context
     }
 
+    let effectiveCountry = '';
+    try {
+        const data = useData();
+        effectiveCountry = data.effectiveCountry || data.settings?.country || '';
+    } catch {
+        // Fallback when rendered outside DataContext
+    }
+
     const [viewMode, setViewMode] = useState<'Process' | 'History'>('Process');
 
     // RULE 10: Fetch history on demand when user switches to History view
     useEffect(() => {
-        if (viewMode === 'History') {
-            if (fulfillmentContext?.loadHistoricalJobs) {
-                fulfillmentContext.loadHistoricalJobs();
-            }
+        if (viewMode === 'History' && fulfillmentContext?.loadHistoricalJobs) {
+            fulfillmentContext.loadHistoricalJobs();
         }
-    }, [viewMode]);
+    }, [viewMode, fulfillmentContext]);
 
     // --- REPLENISH-SPECIFIC STATE ---
     const [replenishSearch, setReplenishSearch] = useState('');
@@ -64,22 +76,35 @@ export const ReplenishTab: React.FC<ReplenishTabProps> = ({
     const [expandedReplenishItem, setExpandedReplenishItem] = useState<string | null>(null);
     const [creatingReplenishTask, setCreatingReplenishTask] = useState<string | null>(null);
 
+    const activeJobs = fulfillmentContext?.filteredJobs || fulfillmentContext?.jobs || [];
+    const countryCode = activeSite?.country || effectiveCountry || 'ET';
+
+    // Clear stale selections when switching active branch
+    useEffect(() => {
+        setSelectedReplenishItems(new Set());
+        setExpandedReplenishItem(null);
+    }, [activeSite?.id]);
+
     // --- SORTED/FILTERED REPLENISH ITEMS ---
     const sortedReplenishItems = useMemo(() => {
+        const query = replenishSearch.trim().toLowerCase();
         return filteredProducts
             .filter(p => {
-                if (replenishSearch && !p.name.toLowerCase().includes(replenishSearch.toLowerCase()) && !p.sku?.toLowerCase().includes(replenishSearch.toLowerCase())) return false;
-                const minStock = p.minStock || 10;
-                if (replenishFilter === 'critical') return p.stock === 0;
-                if (replenishFilter === 'low') return p.stock > 0 && p.stock < minStock;
-                if (replenishFilter === 'optimal') return p.stock >= minStock;
-                return p.stock < minStock * 2;
+                if (query && !p.name.toLowerCase().includes(query) && !(p.sku || '').toLowerCase().includes(query)) {
+                    return false;
+                }
+                if (replenishFilter === 'critical') return p.stock <= 0;
+                if (replenishFilter === 'low') return p.stock > 0 && isLowStockForReplenish(p);
+                if (replenishFilter === 'optimal') return !isLowStockForReplenish(p);
+                return needsReplenishAttention(p);
             })
             .sort((a, b) => {
                 if (replenishSortBy === 'urgency') {
-                    if (a.stock === 0 && b.stock !== 0) return -1;
-                    if (b.stock === 0 && a.stock !== 0) return 1;
-                    return (a.stock / (a.minStock || 10)) - (b.stock / (b.minStock || 10));
+                    if (a.stock <= 0 && b.stock > 0) return -1;
+                    if (b.stock <= 0 && a.stock > 0) return 1;
+                    const aMin = getReplenishThresholds(a).minStock || 1;
+                    const bMin = getReplenishThresholds(b).minStock || 1;
+                    return (a.stock / aMin) - (b.stock / bMin);
                 }
                 if (replenishSortBy === 'stock') return a.stock - b.stock;
                 if (replenishSortBy === 'name') return a.name.localeCompare(b.name);
@@ -105,7 +130,6 @@ export const ReplenishTab: React.FC<ReplenishTabProps> = ({
                 viewMode={viewMode}
                 setViewMode={setViewMode}
                 filteredProducts={filteredProducts}
-                products={products}
                 replenishSearch={replenishSearch}
                 setReplenishSearch={setReplenishSearch}
                 replenishFilter={replenishFilter}
@@ -123,6 +147,9 @@ export const ReplenishTab: React.FC<ReplenishTabProps> = ({
                 wmsJobsService={wmsJobsService}
                 addNotification={addNotification}
                 activeSite={activeSite}
+                countryCode={countryCode}
+                activeJobs={activeJobs}
+                onJobsCreated={fulfillmentContext?.refreshJobs}
             />
 
             <div className="flex flex-col min-w-0">
@@ -144,6 +171,9 @@ export const ReplenishTab: React.FC<ReplenishTabProps> = ({
                         wmsJobsService={wmsJobsService}
                         addNotification={addNotification}
                         activeSite={activeSite}
+                        countryCode={countryCode}
+                        activeJobs={activeJobs}
+                        onJobsCreated={fulfillmentContext?.refreshJobs}
                     />
                 ) : (
                     <ReplenishHistory

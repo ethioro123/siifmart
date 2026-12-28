@@ -37,8 +37,9 @@ export const SmartReplenishModal: React.FC<SmartReplenishModalProps> = ({
     refreshData,
     renderTabs
 }) => {
-    const { settings } = useData();
+    const { settings, effectiveCountry } = useData();
     const { t } = useLanguage();
+    const activeCountry = effectiveCountry || settings?.country || 'ET';
 
     const state = useSmartReplenishState({
         isOpen,
@@ -51,7 +52,8 @@ export const SmartReplenishModal: React.FC<SmartReplenishModalProps> = ({
         productsService,
         addNotification,
         refreshData,
-        settings
+        settings,
+        activeCountry
     });
 
     if (!isOpen) return null;
@@ -125,6 +127,7 @@ export const SmartReplenishModal: React.FC<SmartReplenishModalProps> = ({
                             fetchDistHubData={state.fetchDistHubData}
                             updateDraftItemQty={state.updateDraftItemQty}
                             removeDraftItem={state.removeDraftItem}
+                            deleteDraftManifest={state.deleteDraftManifest}
                             submitDistTransfers={state.submitDistTransfers}
                             getZoneName={state.getZoneName}
                             distHubLowStockItems={state.distHubLowStockItems}

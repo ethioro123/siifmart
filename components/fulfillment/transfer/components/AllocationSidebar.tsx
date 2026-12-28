@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     Warehouse, ShoppingBag, AlertTriangle, Trash2, ArrowRight, Plus, Minus, RefreshCw, Send, Package, Sparkles, X
 } from 'lucide-react';
 import { formatTransferStock, getTransferQuantityConfig, resolveDraftTransferProduct, toTransferMeasureQuantity } from '../transferQuantity';
 import { Site, Product, User } from '../../../../types';
-import { logger } from '../../../../utils/logger';
 import { isTransferManager } from '../../../../utils/transferGovernance';
 
 interface AllocationSidebarProps {
@@ -28,6 +27,7 @@ interface AllocationSidebarProps {
     fetchDistHubData: () => Promise<void>;
     updateDraftItemQty: (jobId: string, itemIdx: number, val: number) => Promise<void>;
     removeDraftItem: (jobId: string, itemIdx: number) => Promise<void>;
+    deleteDraftManifest: (jobId: string) => Promise<void>;
     submitDistTransfers: () => Promise<void>;
     getZoneName: (zoneId?: string) => string;
     distHubLowStockItems: any[];
@@ -54,10 +54,12 @@ export const AllocationSidebar: React.FC<AllocationSidebarProps> = ({
     fetchDistHubData,
     updateDraftItemQty,
     removeDraftItem,
+    deleteDraftManifest,
     submitDistTransfers,
     getZoneName,
     distHubLowStockItems
 }) => {
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const canAuthorizeTransfers = isTransferManager(user);
     const selectedProduct = distHubLowStockItems.find(p => p.sku === distHubSelectedSku);
     const destSiteObj = sites.find(s => s.id === distHubSelectedDestSite);
@@ -139,7 +141,7 @@ export const AllocationSidebar: React.FC<AllocationSidebarProps> = ({
                                                         Zone: <span className="text-[var(--theme-text-primary)] font-semibold">{getZoneName(source.site?.logisticsZoneId)}</span>
                                                     </div>
                                                     {isCrossZone && settings?.enforceRegionalZoning && (
-                                                        <span className="inline-flex items-center gap-1 mt-1 text-[11px] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] px-2 py-0.5 rounded font-semibold tracking-wider uppercase">
+                                                        <span className="inline-flex items-center gap-1 mt-1 text-[11px] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] px-2 py-0.5 rounded font-semibold tracking-wider uppercase">
                                                             <AlertTriangle size={12} /> Cross-Zone Override
                                                         </span>
                                                     )}
@@ -214,7 +216,7 @@ export const AllocationSidebar: React.FC<AllocationSidebarProps> = ({
                         </div>
                     </div>
                     {dbDraftJobs.length > 0 && (
-                        <div className="px-2.5 py-1 bg-[var(--theme-status-warning-bg)] rounded-lg border border-[var(--theme-status-warning-border)] text-[11px] font-mono text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] font-bold shrink-0">
+                        <div className="px-2.5 py-1 bg-[var(--theme-status-warning-bg)] rounded-lg border border-[var(--theme-status-warning-border)] text-[11px] font-mono text-[var(--theme-status-warning-text)] font-bold shrink-0">
                             {dbDraftJobs.length} {dbDraftJobs.length === 1 ? 'LOAD' : 'LOADS'}
                         </div>
                     )}
@@ -248,27 +250,38 @@ export const AllocationSidebar: React.FC<AllocationSidebarProps> = ({
                                             <span className="px-2 py-0.5 bg-[var(--theme-bg-card)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] rounded-md font-mono text-[11px] tabular-nums">
                                                 {totalQty} units
                                             </span>
-                                            <button
-                                                onClick={async () => {
-                                                    if (confirm('Delete this entire draft replenishment manifest?')) {
-                                                        setDistHubLoading(true);
-                                                        try {
-                                                            await wmsJobsService.delete(draft.id);
-                                                            addNotification('success', 'Draft manifest deleted');
-                                                            await fetchDistHubData();
-                                                        } catch (err) {
-                                                            logger.error('AllocationSidebar', 'caught error', err as Error);
-                                                        } finally {
-                                                            setDistHubLoading(false);
-                                                        }
-                                                    }
-                                                }}
-                                                className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[var(--theme-text-secondary)] text-[var(--theme-status-danger-text)] p-1 bg-[var(--theme-status-danger-bg)] rounded-lg transition-colors touch-manipulation"
-                                                title="Delete Manifest"
-                                                aria-label="Delete Manifest"
-                                            >
-                                                <Trash2 size={14} />
-                                            </button>
+                                            {confirmDeleteId === draft.id ? (
+                                                <div className="flex items-center gap-1">
+                                                    <button
+                                                        type="button"
+                                                        disabled={distHubLoading}
+                                                        onClick={async () => {
+                                                            setConfirmDeleteId(null);
+                                                            await deleteDraftManifest(draft.id);
+                                                        }}
+                                                        className="min-h-[32px] px-2 rounded-lg bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                                                    >
+                                                        Confirm
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setConfirmDeleteId(null)}
+                                                        className="min-h-[32px] px-2 rounded-lg bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)] text-[10px] font-semibold uppercase tracking-wider cursor-pointer"
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setConfirmDeleteId(draft.id)}
+                                                    className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[var(--theme-status-danger-text)] p-1 bg-[var(--theme-status-danger-bg)] rounded-lg transition-colors touch-manipulation cursor-pointer"
+                                                    title="Delete Manifest"
+                                                    aria-label="Delete Manifest"
+                                                >
+                                                    <Trash2 size={14} />
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
 
