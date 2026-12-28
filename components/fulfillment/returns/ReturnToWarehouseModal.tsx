@@ -163,12 +163,14 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                 const product = products.find(p => p.id === item.productId || p.sku === item.sku);
                 const siteId = job.siteId || (job as any).site_id || product?.siteId || product?.site_id || user?.siteId || '';
 
+                const productCountry = (product as (Product & { countryCode?: string; country_code?: string }) | undefined)?.countryCode
+                    || (product as (Product & { country_code?: string }) | undefined)?.country_code;
                 const request: Omit<PendingInventoryChange, 'id'> = {
                     productId: item.productId,
                     productName: item.name,
                     productSku: item.sku,
                     siteId,
-                    countryCode: job.countryCode || job.country_code,
+                    countryCode: job.countryCode || job.country_code || productCountry || user?.country || user?.country_code,
                     changeType: 'stock_adjustment',
                     requestedBy: user?.name || 'WMS',
                     requestedAt: new Date().toISOString(),
@@ -271,7 +273,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        aria-label="Close"
+                        aria-label={t('warehouse.cancelWord')}
                         className="w-10 h-10 min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-card)] rounded-full transition-colors shrink-0 touch-manipulation cursor-pointer"
                     >
                         <X size={18} />
@@ -306,7 +308,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                             {/* Confirm Step */}
                             <div className="flex items-center gap-3 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl p-3.5">
                                 <AlertTriangle className="text-[var(--theme-status-warning-text)] shrink-0" size={18} />
-                                <p className="text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] text-xs sm:text-sm font-semibold leading-snug">
+                                <p className="text-[var(--theme-status-warning-text)] text-xs sm:text-sm font-semibold leading-snug">
                                     {t('warehouse.confirmReturnStockAdjustmentWarning', { count: selectedItems.length, role: returnType === 'procurement' ? t('warehouse.procurementOrSuperAdminRole') : t('warehouse.warehouseManagerRole') })}
                                 </p>
                             </div>
@@ -329,15 +331,15 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                                                     <p className="text-[var(--theme-text-secondary)] text-[11px] font-mono break-all">{item.sku}</p>
                                                 </td>
                                                 <td className="px-4 py-3 text-center">
-                                                    <span className="font-mono font-bold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] bg-[var(--theme-status-warning-bg)] px-2 py-0.5 rounded-full border border-[var(--theme-status-warning-border)] text-xs tabular-nums">
+                                                    <span className="font-mono font-bold text-[var(--theme-status-warning-text)] bg-[var(--theme-status-warning-bg)] px-2 py-0.5 rounded-full border border-[var(--theme-status-warning-border)] text-xs tabular-nums">
                                                         {item.returnQty}
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-3 text-[var(--theme-text-secondary)] text-xs">{getReasonLabel(item.reason, t)}</td>
                                                 <td className="px-4 py-3">
-                                                    <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-semibold ${item.condition === 'Good' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]' :
-                                                        item.condition === 'Damaged' ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]' :
-                                                            'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]'
+                                                    <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-semibold ${item.condition === 'Good' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border border-[var(--theme-status-success-border)]' :
+                                                        item.condition === 'Damaged' ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]' :
+                                                            'bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)]'
                                                         }`}>
                                                         {getConditionLabel(item.condition, t)}
                                                     </span>
@@ -370,7 +372,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                                                 checked={item.selected}
                                                 onChange={() => handleToggle(idx)}
                                                 className="w-5 h-5 accent-[var(--theme-primary)] cursor-pointer shrink-0 touch-manipulation"
-                                                aria-label={`Select ${item.name}`}
+                                                aria-label={`${t('warehouse.selectItem')}: ${item.name}`}
                                             />
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-xs sm:text-sm text-[var(--theme-text-primary)] font-semibold break-words">{item.name}</p>
@@ -457,7 +459,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                             <button
                                 disabled={isSubmitting}
                                 onClick={handleSubmit}
-                                className="min-h-[44px] min-w-0 max-w-full px-6 py-2.5 rounded-xl bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)] font-semibold text-xs break-words transition-all flex items-center gap-2 shadow-sm disabled:opacity-50 touch-manipulation active:scale-[0.98] cursor-pointer"
+                                className="min-h-[44px] min-w-0 max-w-full px-6 py-2.5 rounded-xl bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)] font-semibold text-xs break-words transition-all flex items-center gap-2 shadow-sm disabled:opacity-50 touch-manipulation active:scale-[0.98] cursor-pointer"
                             >
                                 {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Undo2 size={16} />}
                                 {isSubmitting ? t('warehouse.submittingWord') : t('warehouse.submitForApprovalButton')}

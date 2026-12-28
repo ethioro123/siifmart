@@ -248,6 +248,11 @@ export const returns: any = {
         am: '{count} ምርቶች',
         or: 'Oomishoota {count}'
     },
+    returnSelectFacility: {
+        en: 'Select an active facility to view return requests.',
+        am: 'የምላሽ ጥያቄዎችን ለማየት ንቁ ጣቢያ ይምረጡ።',
+        or: 'Gaaffilee deebisaa ilaaluuf damee hojii filadhu.'
+    },
     processedByColon: {
         en: 'Processed By',
         am: 'ያካሄደው',
