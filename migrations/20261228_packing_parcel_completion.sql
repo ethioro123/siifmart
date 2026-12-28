@@ -20,7 +20,7 @@ BEGIN
 
   IF job.status = 'Pending' OR nullif(btrim(job.tracking_number),'') IS NULL THEN
     UPDATE public.wms_jobs SET status = 'In-Progress',
-      tracking_number = coalesce(nullif(btrim(tracking_number),''), 'PK-' || replace(id::text,'-',''))
+      tracking_number = coalesce(nullif(btrim(tracking_number),''), 'PK-' || upper(right(replace(id::text,'-',''),20)))
       WHERE id = job.id RETURNING * INTO job;
   END IF;
   RETURN to_jsonb(job);
