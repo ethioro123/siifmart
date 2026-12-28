@@ -22,7 +22,7 @@ describe('confirmed picking completion UI',()=>{
  it('shows an explicit no-pack outcome for a confirmed all-short job',async()=>{
   vi.mocked(pickingExecutionService.complete).mockResolvedValueOnce({job,pack:null});
   const {complete,notify,invalidate}=setup();await act(async()=>{await complete('pick');});
-  expect(notify).toHaveBeenCalledWith('success',expect.stringContaining('No packing job was created'));
+  expect(notify).toHaveBeenCalledWith('success','warehouse.picking.pickCompletedWithoutPack');
   expect(invalidate).toHaveBeenCalledWith({queryKey:['products','dc']});
  });
  it('adds only the returned PACK and preserves a previously loaded copy on retry',async()=>{
@@ -31,6 +31,6 @@ describe('confirmed picking completion UI',()=>{
   const {complete,setJobs,notify}=setup();await act(async()=>{await complete('pick');});
   const update=setJobs.mock.calls[0][0] as (jobs:WMSJob[])=>WMSJob[];
   expect(update([job])).toHaveLength(2);expect(update([job,pack])).toHaveLength(2);
-  expect(notify).toHaveBeenCalledWith('success',expect.stringContaining('Stock deducted and packing job created'));
+  expect(notify).toHaveBeenCalledWith('success','warehouse.picking.pickCompletedWithPack');
  });
 });

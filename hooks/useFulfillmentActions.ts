@@ -49,7 +49,12 @@ export const useFulfillmentActions = ({
         if (!validateTransferStart(job)) return;
 
         // 2. Auto-Assign
-        if (job.type !== 'PUTAWAY') await checkAndAssignJob(job);
+        if (job.type !== 'PUTAWAY') {
+            const assigned = await checkAndAssignJob(job);
+            if (job.type === 'PICK' && !job.assignedTo && !assigned) {
+                throw new Error(t('warehouse.jobAssignFailed'));
+            }
+        }
 
         // 3. Execute
         await startJobExecution(job);

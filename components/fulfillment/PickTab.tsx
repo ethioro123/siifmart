@@ -1,3 +1,4 @@
+import { useScopedJobHistory } from '../../hooks/useScopedJobHistory';
 import type {PickLotProof} from './pick/components/PickLotVerification';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -10,7 +11,6 @@ import { PickJobModal } from './pick/PickJobModal';
 import { PickScanner } from './pick/PickScanner';
 import { PickDetailsModal } from './pick/PickDetailsModal';
 import { ReturnToWarehouseModal } from './returns/ReturnToWarehouseModal';
-import { inventoryRequestsService } from '../../services/supabase.service';
 import { FulfillmentSuccessScreen } from './FulfillmentSuccessScreen';
 import { logger } from '../../utils/logger';
 import { formatJobId } from '../../utils/jobIdFormatter';
@@ -25,9 +25,9 @@ const PICK_ITEMS_PER_PAGE = 12;
 
 export const PickTab: React.FC = () => {
     const {
-        filteredJobs, user, historicalJobs, employees, sites, products, jobs,
+        filteredJobs, user, employees, sites, products, activeSite,
         resolveOrderRef, handleStartJob, setSelectedJob, selectedJob, setIsDetailsOpen, isDetailsOpen,
-        completeJob, isSubmitting, addNotification, wmsJobsService, loadHistoricalJobs,
+        completeJob, isSubmitting, addNotification,
         deleteJob, refreshJobs
     } = useFulfillment();
 
@@ -40,10 +40,12 @@ export const PickTab: React.FC = () => {
     const [pickCurrentPage, setPickCurrentPage] = useState(1);
     const [viewMode, setViewMode] = useState<'Process' | 'History'>('Process');
 
-    // RULE 10: Fetch history on demand when user switches to History view
+    const history = useScopedJobHistory(activeSite?.id, activeSite?.country || '', user, employees, 'PICK');
+    const historyLoader = useRef(history.loadHistoricalJobs);
+    historyLoader.current = history.loadHistoricalJobs;
     useEffect(() => {
-        if (viewMode === 'History') loadHistoricalJobs();
-    }, [viewMode]);
+        if (viewMode === 'History' && activeSite?.id && activeSite.country) void historyLoader.current();
+    }, [viewMode, activeSite?.id, activeSite?.country, user?.id, user?.role, user?.employeeId]);
 
     // --- MODAL & SCANNER STATE ---
     const [isJobModalOpen, setIsJobModalOpen] = useState(false);
@@ -83,9 +85,11 @@ export const PickTab: React.FC = () => {
 
     const preparePick=usePrepareFefoPick();
     const preparingPick=useRef(false);
+    const [startingPick, setStartingPick] = useState(false);
     const handleStartPick = async(job: WMSJob) => {
         if(preparingPick.current)return;
         preparingPick.current=true;
+        setStartingPick(true);
         try{
             await handleStartJob(job);
             const ready=await preparePick.mutateAsync(job.id);
@@ -93,7 +97,7 @@ export const PickTab: React.FC = () => {
             setIsJobModalOpen(false);
             setIsScannerOpen(true);
         }catch(error){addNotification('alert',t(error&&typeof error==='object'&&'details' in error&&error.details==='PICK_LEGACY_RECONCILIATION_REQUIRED'?'warehouse.fefoExistingWorkReview':'warehouse.fefoPrepareFailed'));}
-        finally{preparingPick.current=false;}
+        finally{preparingPick.current=false;setStartingPick(false);}
     };
 
     const [isCompletingPick, setIsCompletingPick] = useState(false);
@@ -105,20 +109,19 @@ export const PickTab: React.FC = () => {
         completionLock.current = true;
         setIsCompletingPick(true);
         try {
-            await completeJob(latestJob.id, user?.name || 'Worker', false, latestJob.lineItems);
+            const result = await completeJob(latestJob.id, user?.name || 'Worker', false, latestJob.lineItems);
+            setCompletedJobInfo({
+                id: latestJob.id, jobNumber: latestJob.jobNumber, type: 'PICK',
+                chainedJobId: result?.packJobId
+            });
         } catch (error) {
-            logger.error('PickTab', 'PICK completion follow-up failed; see the completion notification for next steps.', error);
+            logger.error('PickTab', 'Picking completion was not confirmed', error);
+            addNotification('alert', t('warehouse.picking.pickCompletionUnconfirmed'));
             return;
         } finally { completionLock.current = false; setIsCompletingPick(false); }
         refreshJobs();
         setIsJobModalOpen(false);
         setIsScannerOpen(false);
-        // Show Success Screen
-        setCompletedJobInfo({
-            id: latestJob.id,
-            jobNumber: latestJob.jobNumber,
-            type: 'PICK'
-        });
         setShowSuccessScreen(true);
         
         setSelectedJob(null);
@@ -166,10 +169,10 @@ export const PickTab: React.FC = () => {
 
         const APPROVED_STATUSES = ['Approved', 'Picking', 'Picked', 'Packed', 'Shipped', 'In-Transit', 'Delivered', 'Received'];
 
-        const employeeId = employees.find((e: any) => e.email === user?.email || e.name === user?.name || e.id === user?.id)?.id;
+        const employeeId = user?.employeeId || user?.id;
 
         return filteredJobs.filter(j => {
-            if (j.type !== 'PICK') return false;
+            if (j.type !== 'PICK' || j.siteId !== activeSite?.id) return false;
             if (['completed', 'cancelled'].includes((j.status || '').toLowerCase())) return false;
             if (j.assignedTo && j.assignedTo !== employeeId && !['country_managing_director','warehouse_manager','group_ceo','inventory_manager','country_operations_director','regional_operations_manager','regional_supply_chain_manager'].includes(user?.role || '')) return false;
 
@@ -223,7 +226,7 @@ export const PickTab: React.FC = () => {
             // Regular outbound PICK (linked to a Sale) — always visible
             return true;
         });
-    }, [filteredJobs, user?.name, user?.role, pickSearch, employees]);
+    }, [filteredJobs, user?.name, user?.role, pickSearch, employees, activeSite?.id, user?.id, user?.employeeId]);
 
     // --- PICK PAGINATION ---
     const pickJobsTotalPages = Math.ceil(filteredPickJobs.length / PICK_ITEMS_PER_PAGE);
@@ -267,23 +270,22 @@ export const PickTab: React.FC = () => {
                 />
             ) : (
                 <PickHistory
-                    historicalJobs={historicalJobs}
+                    historicalJobs={history.historicalJobs}
                     resolveOrderRef={resolveOrderRef}
-                    setSelectedJob={setSelectedJob}
-                    setIsDetailsOpen={setIsDetailsOpen}
+                    openJob={job => { setSelectedJob(job); setIsDetailsOpen(true); }}
                     employees={employees}
-                    products={products}
                     user={user}
-                    addNotification={addNotification}
-                    inventoryRequestsService={inventoryRequestsService}
-                    wmsJobsService={wmsJobsService}
-                    jobs={jobs}
+                    loading={history.historyLoading}
+                    error={history.historyError}
+                    hasMore={history.historyHasMore}
+                    onRetry={() => void history.loadHistoricalJobs()}
+                    onLoadMore={() => void history.loadMoreHistory()}
                     t={t}
                 />
             )}
 
             {/* MODALS AND SCANNERS */}
-            {selectedJob && selectedJob.type === 'PICK' && (
+            {selectedJob && selectedJob.type === 'PICK' && selectedJob.siteId === activeSite?.id && (
                 <>
                     <PickJobModal
                         isOpen={isJobModalOpen}
@@ -298,7 +300,7 @@ export const PickTab: React.FC = () => {
                         employees={employees}
                         onStartPick={handleStartPick}
                         onCompleteJob={handleCompleteJob}
-                        isSubmitting={isSubmitting || isCompletingPick || preparePick.isPending}
+                        isSubmitting={isSubmitting || isCompletingPick || preparePick.isPending || startingPick}
                         currentItem={currentScannerItem}
                         resolveOrderRef={resolveOrderRef}
                         onDeleteJob={deleteJob}
@@ -337,7 +339,6 @@ export const PickTab: React.FC = () => {
                             products={products}
                             sites={sites}
                             onReturn={(job) => setReturnJob(job)}
-                            onDeleteJob={deleteJob}
                         />
                     )}
 
@@ -349,7 +350,6 @@ export const PickTab: React.FC = () => {
                             products={products}
                             user={user}
                             addNotification={addNotification}
-                            inventoryRequestsService={inventoryRequestsService}
                         />
                     )}
                 </>
@@ -360,6 +360,9 @@ export const PickTab: React.FC = () => {
                 isOpen={showSuccessScreen}
                 onClose={() => setShowSuccessScreen(false)}
                 jobData={completedJobInfo}
+                title={t('warehouse.picking.pickCompletedTitle')}
+                message={t('warehouse.picking.pickCompletedMessage')}
+                handoffMessage={t(completedJobInfo?.chainedJobId ? 'warehouse.picking.packJobCreated' : 'warehouse.picking.packJobNotCreated')}
                 onViewHistory={() => {
                     setShowSuccessScreen(false);
                     setViewMode('History');

@@ -1,3 +1,4 @@
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 import {PickLotVerification,PickLotProof,emptyPickLotProof} from './components/PickLotVerification';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { X } from 'lucide-react';
@@ -65,6 +66,10 @@ export const PickScanner: React.FC<PickScannerProps> = ({
     const [isItemMatched, setIsItemMatched] = useState(false);
     const [matchedBarcode, setMatchedBarcode] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const saveLock = useRef(false);
+    const busy = isProcessing || isSubmitting;
+    const close = () => { if (!busy && !saveLock.current) onClose(); };
+    const dialogRef = useFulfillmentDialogFocus(true, close, !busy);
     const lastStepChangeRef = useRef<number>(0);
     const inputRef = useRef<HTMLInputElement>(null);
     const qtyRef = useRef<HTMLInputElement>(null);
@@ -165,6 +170,7 @@ export const PickScanner: React.FC<PickScannerProps> = ({
         }
 
         // If there are no items left to pick, clicking the button completes the job
+        if (busy || saveLock.current) return;
         if (!currentItem) {
             if (onCompleteJob) {
                 onCompleteJob(job);
@@ -250,7 +256,8 @@ export const PickScanner: React.FC<PickScannerProps> = ({
             playBeep('success');
             const prod = product || getProduct(currentItem);
             setQtyVal('');
-            if (shortPickMode || requirePickQuantityEntry) {
+            if (shortPickMode || requirePickQuantityEntry || !lotProof.verified) {
+                if (!shortPickMode && !requirePickQuantityEntry) setQtyVal(String(remainingPickQuantity(currentItem)));
                 setIsItemMatched(true);
                 setMatchedBarcode(val);
                 setSelectedUnit(getSellUnit(prod?.unit || currentItem?.unit).code);
@@ -288,7 +295,8 @@ export const PickScanner: React.FC<PickScannerProps> = ({
     };
 
     const executePick = async (barcode: string, quantity?: number) => {
-        if (isSubmitting) return;
+        if (busy || saveLock.current) return;
+        saveLock.current = true;
         setIsSubmitting(true);
         try {
             if (quantity !== 0 && !barcode) throw new Error('Scan the product before recording a positive quantity.');
@@ -312,25 +320,26 @@ export const PickScanner: React.FC<PickScannerProps> = ({
             playBeep('error');
             setErrorMsg(err.message || 'Error saving pick');
             setShowError(true);
-            setIsItemMatched(false);
-            setStep('ITEM');
+            if (step === 'ITEM') setIsItemMatched(false);
             setTimeout(() => {
                 setShowError(false);
                 scanOnlyHandlers.reset(); 
             }, 2500);
         } finally {
+            saveLock.current = false;
             setIsSubmitting(false);
         }
     };
 
     return (
-        <div className="fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col overflow-hidden max-w-full h-[100dvh] max-h-[100dvh]">
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('warehouse.picking.startScanning')} tabIndex={-1} className="fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col overflow-hidden max-w-full h-[100dvh] max-h-[100dvh]">
             {/* Top Bar */}
             <div className="px-3 py-2.5 sm:p-4 bg-[var(--theme-bg-panel)] border-b border-[var(--theme-border-subtle)] text-[var(--theme-text-primary)] shrink-0">
                 <div className="flex justify-between items-center gap-2">
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                         <button
-                            onClick={onClose}
+                            onClick={close}
+                            disabled={busy}
                             className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0 touch-manipulation cursor-pointer"
                             aria-label={t('warehouse.dismiss')}
                         >
@@ -388,6 +397,7 @@ export const PickScanner: React.FC<PickScannerProps> = ({
                         <button
                             type="button"
                             onClick={onReportDiscrepancy}
+                            disabled={busy}
                             className="mt-3 w-full max-w-2xl min-h-[44px] rounded-xl border border-[var(--theme-border)] px-4 text-sm text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] transition-colors touch-manipulation cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] shrink-0"
                         >
                             {t('warehouse.picking.physicalDiscrepancyReconciliation') || 'Physical discrepancy / supervisor reconciliation'}

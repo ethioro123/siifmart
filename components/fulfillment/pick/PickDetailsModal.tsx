@@ -1,3 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+import { wmsJobsService as scopedJobsService } from '../../../services/wms-jobs.service';
+import { AUTHORIZED_PICK_AMENDMENT_ROLES } from '../../../services/pick-amendment.service';
+import { recordedPickedQuantity, remainingPickedReturnQuantity } from '../../../utils/pickRecordedQuantity';
 import { FloorAuditTimeline } from '../discrepancies/FloorAuditTimeline';
 import React, { useState } from 'react';
 import { X, Calendar, User, Package, Box, MapPin, ArrowRight, Undo2, FileEdit, Trash2 } from 'lucide-react';
@@ -19,7 +23,6 @@ interface PickDetailsModalProps {
     products?: Product[];
     sites?: any[];
     onReturn?: (job: WMSJob) => void;
-    onDeleteJob?: (jobId: string) => void;
 }
 
 export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
@@ -29,33 +32,40 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
     employees,
     products,
     sites = [],
-    onReturn,
-    onDeleteJob
+    onReturn
 }) => {
     const { t } = useLanguage();
     const dialogRef = useFulfillmentDialogFocus(true, onClose);
-    const { user, jobs, wmsJobsService, addNotification, refreshData } = useFulfillment();
+    const { user, addNotification, refreshData } = useFulfillment();
     const [amendModalOpen, setAmendModalOpen] = useState(false);
 
-    const canDelete = ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
-
-    const handleDelete = () => {
-        if (!window.confirm(t('warehouse.confirmDeleteJob') || 'Are you sure you want to delete this job? This action cannot be undone.')) return;
-        onDeleteJob?.(selectedItem.id);
-        onClose();
-    };
+    const country = selectedItem.countryCode || selectedItem.country_code || '';
+    const details = useQuery({
+        queryKey: ['pick-history-detail', country, selectedItem.siteId, user?.id, user?.role, selectedItem.id],
+        enabled: Boolean(user?.id && selectedItem.siteId && country),
+        queryFn: async () => {
+            const job = await scopedJobsService.getById(selectedItem.id, { siteId: selectedItem.siteId, country, type: 'PICK' });
+            if (!job) throw new Error('Picking record unavailable');
+            return job;
+        }
+    });
+    const detailJob = details.data;
+    const canAmend = AUTHORIZED_PICK_AMENDMENT_ROLES.includes((user?.role || '').trim().toLowerCase());
 
     // Resolve User Name: prioritize completion author for completed jobs
     const isCompleted = (selectedItem.status || '').toLowerCase() === 'completed';
-    const completedUserId = selectedItem.completedBy || (selectedItem as any).completed_by;
+    const completedUserId = selectedItem.completedBy;
+    const canReturn = canAmend || Boolean(completedUserId && completedUserId === (user?.employeeId || user?.id));
     const assignedUserId = selectedItem.assignedTo || (selectedItem as any).assigned_to;
-    const rawTargetUserId = (isCompleted || completedUserId) ? (completedUserId || assignedUserId) : (assignedUserId || completedUserId);
+    const rawTargetUserId = (isCompleted || completedUserId) ? completedUserId : assignedUserId;
     const workerLabel = (isCompleted || Boolean(completedUserId))
         ? (t('warehouse.completedBy') || 'Completed By')
         : (t('warehouse.assignedTo') || 'Assigned To');
 
     const resolvedWorker = resolveFulfillmentWorker({
         userId: rawTargetUserId,
+        recordedOnly: isCompleted,
+        missingLabel: t('warehouse.unknownWorker'),
         job: selectedItem,
         employees,
         sites,
@@ -63,22 +73,14 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
         siteId: selectedItem.siteId || (selectedItem as any).site_id
     });
 
-    let rawItems = selectedItem.lineItems || selectedItem.items || [];
-    if (typeof rawItems === 'string') {
-        try {
-            rawItems = JSON.parse(rawItems);
-        } catch (e) {
-            rawItems = [];
-        }
-    }
-    const itemsArray = Array.isArray(rawItems) ? rawItems : [];
+    const itemsArray = detailJob?.lineItems || [];
 
     const data = {
         id: selectedItem.id,
         reference: formatJobId(selectedItem),
         title: t('warehouse.pickJobs'),
         status: selectedItem.status,
-        date: isCompleted ? (selectedItem.completedAt || selectedItem.updatedAt || '') : (selectedItem.updatedAt || selectedItem.createdAt || ''),
+        date: isCompleted ? (selectedItem.completedAt || '') : (selectedItem.updatedAt || selectedItem.createdAt || ''),
         user: resolvedWorker.name,
         items: itemsArray,
         sourceSite: sites.find(s => s.id === (selectedItem.siteId || (selectedItem as any).site_id)),
@@ -153,7 +155,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                         </div>
                         <div className="min-w-0 flex-1">
                             <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider leading-none mb-1">{t('warehouse.timeSort')}</p>
-                            <p className="text-xs text-[var(--theme-text-primary)] font-mono break-words leading-tight">{data.date ? formatDateTime(data.date, { showTime: true }) : t('warehouse.completionTimeUnrecorded')}</p>
+                            <p className="text-xs text-[var(--theme-text-primary)] font-mono break-words leading-tight">{data.date ? <time dateTime={data.date}>{formatDateTime(data.date, { showTime: true, includeYear: true })}</time> : t('warehouse.completionTimeUnrecorded')}</p>
                         </div>
                     </div>
 
@@ -263,9 +265,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                                                 <div>
                                                     {(() => {
                                                         const expected = item.expectedQty || (item as any).quantity || item.orderedQty || 0;
-                                                        const picked = item.pickedQty !== undefined && item.pickedQty !== null
-                                                            ? item.pickedQty
-                                                            : ((data.status === 'Completed' || item.status === 'Picked' || item.status === 'Completed') ? expected : 0);
+                                                        const picked = recordedPickedQuantity(item);
                                                         const packDesc = formatPackagingDescription(productInfo, expected);
                                                         const unitDef = getSellUnit(productInfo?.unit || item.unit);
                                                         const unitLabel = unitDef.category === 'count' && unitDef.code !== 'UNIT' ? unitDef.shortLabel : 'pk';
@@ -273,7 +273,7 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                                                         return (
                                                             <div className="flex flex-col items-end">
                                                                 <span className="text-base font-mono font-bold text-[var(--theme-status-success-text)] tabular-nums">
-                                                                    {picked} / {expected} <span className="text-xs uppercase font-semibold text-[var(--theme-status-success-text)]">{unitLabel}</span>
+                                                                    {picked ?? '—'} / {expected} <span className="text-xs uppercase font-semibold text-[var(--theme-status-success-text)]">{unitLabel}</span>
                                                                 </span>
                                                                 {packDesc && (
                                                                     <span className="text-[11px] font-mono text-[var(--theme-text-secondary)] uppercase">
@@ -293,12 +293,18 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                     </div>
                 </div>
 
+                {details.isFetching && <p className="p-4" role="status">{t('warehouse.recoveryLoading')}</p>}
+                {details.isError && <div className="space-y-2 p-4" role="alert">
+                    <p>{t('warehouse.picking.pickHistoryUnavailable')}</p>
+                    <button type="button" className="ui-btn ui-btn-secondary min-h-11"
+                        onClick={() => void details.refetch()}>{t('warehouse.recoveryRetry')}</button>
+                </div>}
                 {/* Footer */}
                 <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card)] flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 shrink-0">
                     <div className="flex gap-2">
-                        {isCompleted && (
+                        {isCompleted && detailJob && onReturn && canReturn && itemsArray.some(item => remainingPickedReturnQuantity(item) > 0) && (
                             <button
-                                onClick={() => onReturn?.(selectedItem)}
+                                onClick={() => onReturn(detailJob)}
                                 className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] rounded-xl font-semibold uppercase tracking-wider text-xs transition-colors min-h-[44px]"
                             >
                                 <Undo2 size={14} />
@@ -306,23 +312,13 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
                             </button>
                         )}
                         {/* Amend Pick — manager only */}
-                        {isCompleted && (
+                        {isCompleted && detailJob && canAmend && (
                             <button
                                 onClick={() => setAmendModalOpen(true)}
                                 className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] rounded-xl font-semibold uppercase tracking-wider text-xs transition-colors min-h-[44px]"
                             >
                                 <FileEdit size={14} />
                                 {t('warehouse.picking.amendQuantities')}
-                            </button>
-                        )}
-                        {canDelete && onDeleteJob && (
-                            <button
-                                onClick={handleDelete}
-                                className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] rounded-xl font-semibold uppercase tracking-wider text-xs transition-colors min-h-[44px]"
-                                title={t('common.delete') || 'Delete Job'}
-                            >
-                                <Trash2 size={14} />
-                                {t('common.delete') || 'Delete'}
                             </button>
                         )}
                     </div>
@@ -338,16 +334,14 @@ export const PickDetailsModal: React.FC<PickDetailsModalProps> = ({
         </div>
 
         {/* Pick Amendment Modal — supervisor only */}
-        <PickAmendModal
+        {detailJob && canAmend && <PickAmendModal
             isOpen={amendModalOpen}
             onClose={() => setAmendModalOpen(false)}
-            job={selectedItem}
+            job={detailJob}
             currentUser={user}
-            allJobs={jobs}
-            wmsJobsService={wmsJobsService}
             addNotification={addNotification}
-            refreshData={refreshData}
-        />
+            refreshData={async () => { await refreshData(); await details.refetch(); }}
+        />}
         </>
     );
 };

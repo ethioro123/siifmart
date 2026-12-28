@@ -32,7 +32,8 @@ export const useJobExecution = ({
         try {
             // Update status to In-Progress if Pending
             if (job.status === 'Pending' && job.type !== 'PUTAWAY') {
-                updateJobStatus(job.id, 'In-Progress');
+                const update = updateJobStatus(job.id, 'In-Progress');
+                if (job.type === 'PICK') await update;
             }
 
             // SAFETY CHECK: Ensure lineItems exists

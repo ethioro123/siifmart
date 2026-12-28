@@ -1,16 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import { useSubmitPickAdjustments } from '../../../hooks/useSubmitPickAdjustments';
+import { parsePickAmendedQuantity, recordedPickedQuantity } from '../../../utils/pickRecordedQuantity';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-    X, Edit3, AlertTriangle, CheckCircle, Loader2, FileEdit, ShieldAlert, ArrowRight, MapPin, Send
+    X, Edit3, AlertTriangle, CheckCircle, Loader2, FileEdit, ShieldAlert, ArrowRight, Send
 } from 'lucide-react';
 import { WMSJob, User } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import {
-    pickAmendmentService,
     PICK_AMEND_REASON_CODES,
+    AUTHORIZED_PICK_AMENDMENT_ROLES,
     PickAmendReasonCode
 } from '../../../services/pick-amendment.service';
-import { fetchLoginLocation } from '../../../utils/geolocationHelper';
 import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
 interface AmendLine {
@@ -27,21 +28,15 @@ interface PickAmendModalProps {
     onClose: () => void;
     job: WMSJob;
     currentUser: User | null;
-    /** All jobs — needed to find the linked PACK job */
-    allJobs: WMSJob[];
-    wmsJobsService: any;
     addNotification: (type: 'success' | 'alert' | 'info', msg: string) => void;
     refreshData: () => Promise<void>;
 }
-
-const AUTHORIZED_SUPERVISORY_ROLES = ['group_ceo', 'country_managing_director', 'regional_operations_manager', 'country_operations_director', 'warehouse_manager', 'store_manager', 'inventory_manager', 'regional_supply_chain_manager', 'assistant_store_manager', 'shift_supervisor', 'dispatch_supervisor', 'country_commercial_director', 'country_supply_chain_director'];
 
 export const PickAmendModal: React.FC<PickAmendModalProps> = ({
     isOpen,
     onClose,
     job,
     currentUser,
-    allJobs,
     addNotification,
     refreshData,
 }) => {
@@ -49,63 +44,54 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
     const [lines, setLines] = useState<AmendLine[]>([]);
     const [reasonCode, setReasonCode] = useState<PickAmendReasonCode>('BIN_SHORTAGE');
     const [reasonNotes, setReasonNotes] = useState('');
-    const [gpsLocation, setGpsLocation] = useState<string>('Fetching GPS...');
+    const submit = useSubmitPickAdjustments();
+    const lock = useRef(false);
+    const attempt = useRef<{ signature: string; requestId: string } | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const dialogRef = useFulfillmentDialogFocus(isOpen, onClose, !isSubmitting);
     const [step, setStep] = useState<'EDIT' | 'CONFIRM'>('EDIT');
 
-    // Populate line items and capture GPS on open
     useEffect(() => {
         if (!isOpen || !job?.lineItems) return;
         setStep('EDIT');
         setReasonNotes('');
         setReasonCode('BIN_SHORTAGE');
-        setGpsLocation('Locating terminal...');
-
-        let isMounted = true;
-        fetchLoginLocation().then(loc => {
-            if (isMounted) setGpsLocation(loc || 'GPS: Undefined');
-        }).catch(() => {
-            if (isMounted) setGpsLocation('GPS: Fallback');
-        });
-
+        attempt.current = null;
         setLines(
-            (job.lineItems as any[]).map((item: any, idx: number) => ({
+            job.lineItems.flatMap((item, idx) => {
+                const picked = recordedPickedQuantity(item);
+                if (picked === null) return [];
+                return [{
                 index: idx,
-                name: item.name || item.productName || t('warehouse.picking.unknownUser'),
+                name: item.name || t('warehouse.picking.unknownUser'),
                 sku: item.sku || '',
-                required: item.expectedQty || (item as any).quantity || 0,
-                picked: item.pickedQty ?? item.expectedQty ?? 0,
-                amended: String(item.pickedQty ?? item.expectedQty ?? 0),
-            }))
+                required: item.expectedQty,
+                picked,
+                amended: String(picked),
+                }];
+            })
         );
 
-        return () => {
-            isMounted = false;
-        };
     }, [isOpen, job, t]);
 
     if (!isOpen || !job) return null;
 
     const userRole = (currentUser?.role || '').trim().toLowerCase();
-    const isManager = AUTHORIZED_SUPERVISORY_ROLES.includes(userRole);
+    const isManager = AUTHORIZED_PICK_AMENDMENT_ROLES.includes(userRole);
 
     const hasChanges = lines.some(l => {
-        const val = parseInt(l.amended, 10);
-        return !isNaN(val) && val !== l.picked;
+        const val = parsePickAmendedQuantity(l.amended);
+        return val !== null && val !== l.picked;
     });
 
-    const linkedPackJob = allJobs.find(j =>
-        j.type === 'PACK' &&
-        (j.orderRef === job.id || j.orderRef === String(job.jobNumber)) &&
-        j.status !== 'Completed'
-    );
+    const validEdits = lines.every(line => parsePickAmendedQuantity(line.amended) !== null);
 
     const handleAmendChange = (idx: number, val: string) => {
         setLines(prev => prev.map((l, i) => i === idx ? { ...l, amended: val } : l));
     };
 
     const handleConfirm = async () => {
+        if (isSubmitting || !isManager || !hasChanges || !validEdits) return;
         if (!reasonNotes.trim()) {
             addNotification('alert', t('warehouse.picking.pleaseEnterReason') || 'Please enter an explanatory reason for the amendment.');
             return;
@@ -115,43 +101,27 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
             return;
         }
 
+        if (lock.current) return;
+        lock.current = true;
         setIsSubmitting(true);
         try {
-            const amendLines = lines.map(l => {
-                const val = parseInt(l.amended, 10);
-                return {
-                    index: l.index,
-                    sku: l.sku,
-                    name: l.name,
-                    productId: (job.lineItems as any[])?.[l.index]?.productId,
-                    originalPicked: l.picked,
-                    amendedPicked: !isNaN(val) ? val : l.picked,
-                };
+            const changes = lines.flatMap(line => {
+                const quantity = parsePickAmendedQuantity(line.amended);
+                return quantity === null || quantity === line.picked ? [] : [{ index: line.index, quantity }];
             });
-
-            const result = await pickAmendmentService.executeAmendment({
-                job,
-                lines: amendLines,
-                reasonCode,
-                reasonNotes,
-                currentUser: {
-                    id: currentUser.id,
-                    name: currentUser.name || 'Supervisor',
-                    role: currentUser.role || 'warehouse_manager',
-                },
-                gpsLocation,
-                linkedPackJob,
+            const reason = `${reasonCode}: ${reasonNotes.trim()}`;
+            const signature = JSON.stringify([job.id, changes, reason]);
+            if (attempt.current?.signature !== signature) attempt.current = { signature, requestId: crypto.randomUUID() };
+            const result = await submit.mutateAsync({
+                requestId: attempt.current.requestId, jobId: job.id, kind: 'amend', reason, lines: changes
             });
-
-            await refreshData();
-            addNotification(
-                'success',
-                `Pick amended (${result.amendedLinesCount} item(s)). ${result.inventoryRequestsSubmitted} stock adjustment request(s) routed to Central HQ.`
-            );
+            addNotification('success', t('warehouse.picking.amendmentRequested', { count: result.requestIds.length }));
             onClose();
-        } catch (err: any) {
-            addNotification('alert', t('warehouse.picking.amendmentFailed') + (err?.message || 'Unknown error'));
+            void refreshData().catch(() => undefined);
+        } catch {
+            addNotification('alert', t('warehouse.picking.amendmentSaveUnconfirmed'));
         } finally {
+            lock.current = false;
             setIsSubmitting(false);
         }
     };
@@ -173,15 +143,12 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                             </div>
                             <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[var(--theme-text-secondary)] font-mono">
                                 <span>{formatJobId(job)}</span>
-                                <span className="opacity-40">/</span>
-                                <span className="flex items-center gap-1 text-[var(--theme-accent)]">
-                                    <MapPin size={11} /> {gpsLocation}
-                                </span>
                             </div>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
+                        disabled={isSubmitting}
                         className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                         aria-label={t('warehouse.dismiss')}
                     >
@@ -208,7 +175,7 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                         <div className="mx-4 sm:mx-6 mt-4 p-3.5 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl flex items-start gap-2.5 shrink-0">
                             <AlertTriangle size={15} className="text-[var(--theme-status-warning-text)] mt-0.5 shrink-0" />
                             <div className="text-[11px] text-[var(--theme-text-primary)] leading-relaxed">
-                                {t('warehouse.picking.amendmentReview')}
+                                {t('warehouse.picking.amendmentPreservesReceipt')}
                             </div>
                         </div>
 
@@ -218,10 +185,9 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                                 {t('warehouse.picking.correctQuantities')}
                             </p>
                             {lines.map((line, i) => {
-                                const amendedVal = parseInt(line.amended, 10);
-                                const isValid = !isNaN(amendedVal) && amendedVal >= 0;
-                                const isDiff = isValid && amendedVal !== line.picked;
-                                const isOver = isValid && amendedVal > line.required;
+                                const amendedVal = parsePickAmendedQuantity(line.amended);
+                                const isDiff = amendedVal !== null && amendedVal !== line.picked;
+                                const isOver = amendedVal !== null && amendedVal > line.required;
                                 return (
                                     <div
                                         key={i}
@@ -251,11 +217,11 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                                                         inputMode="decimal"
                                                         pattern="[0-9]*"
                                                         min={0}
-                                                        max={line.required * 2}
+                                                        step="any"
                                                         value={line.amended}
                                                         onChange={e => handleAmendChange(i, e.target.value)}
-                                                        aria-label="Amended quantity"
-                                                        title="Amended quantity"
+                                                        aria-label={t('warehouse.picking.amendedQuantity')}
+                                                        title={t('warehouse.picking.amendedQuantity')}
                                                         placeholder="0"
                                                         className={`w-16 text-center text-sm font-bold font-mono border rounded-xl px-2 py-1.5 focus:outline-none transition-colors min-h-[36px] ${
                                                             isOver
@@ -311,12 +277,13 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                         <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card)] flex justify-between items-center shrink-0">
                             <button
                                 onClick={onClose}
+                        disabled={isSubmitting}
                                 className="px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors min-h-[44px]"
                             >
                                 {t('warehouse.dismiss')}
                             </button>
                             <button
-                                disabled={!hasChanges || !reasonNotes.trim()}
+                                disabled={!hasChanges || !validEdits || reasonNotes.trim().length < 4}
                                 onClick={() => setStep('CONFIRM')}
                                 className="px-6 py-2.5 bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] disabled:opacity-40 text-[var(--theme-text-primary)] font-semibold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 min-h-[44px]"
                             >
@@ -332,17 +299,17 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                                 {t('warehouse.picking.confirmTheseCorrections') || 'Confirm Supervisory Overrides'}
                             </p>
                             {lines.filter(l => {
-                                const v = parseInt(l.amended, 10);
-                                return !isNaN(v) && v !== l.picked;
+                                const v = parsePickAmendedQuantity(l.amended);
+                                return v !== null && v !== l.picked;
                             }).map((line, i) => {
-                                const delta = parseInt(line.amended, 10) - line.picked;
+                                const delta = (parsePickAmendedQuantity(line.amended) ?? line.picked) - line.picked;
                                 return (
                                     <div key={i} className="p-4 rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-status-warning-border)] flex items-center justify-between gap-3">
                                         <div>
                                             <p className="text-xs font-semibold text-[var(--theme-text-primary)] uppercase">{line.name}</p>
                                             <p className="text-[11px] font-mono text-[var(--theme-text-secondary)] mt-0.5">{line.sku}</p>
                                             <span className="inline-block mt-1 text-[11px] font-semibold font-mono text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]">
-                                                Stock Request: {delta < 0 ? `+${Math.abs(delta)} Return to Stock (IN)` : `-${delta} Deduct from Stock (OUT)`}
+                                                {t(delta < 0 ? 'warehouse.picking.correctionIncreaseStock' : 'warehouse.picking.correctionDecreaseStock')}
                                             </span>
                                         </div>
                                         <div className="flex items-center gap-3">
@@ -354,19 +321,9 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                                 );
                             })}
 
-                            {linkedPackJob && (
-                                <div className="p-3.5 bg-[var(--theme-status-info-bg)] border border-[var(--theme-status-info-border)] rounded-2xl flex items-start gap-2">
-                                    <CheckCircle size={14} className="text-[var(--theme-status-info-text)] mt-0.5 shrink-0" />
-                                    <p className="text-[11px] text-[var(--theme-status-info-text)] text-[var(--theme-status-info-text)] font-medium">
-                                        Linked PACK job ({formatJobId(linkedPackJob)}) will record shortage variance while strictly preserving original customer demand.
-                                    </p>
-                                </div>
-                            )}
-
                             <div className="p-3.5 ui-card space-y-1 font-mono text-[11px]">
                                 <div className="flex justify-between text-[var(--theme-text-secondary)]">
                                     <span>Supervisor: {currentUser?.name} ({currentUser?.role})</span>
-                                    <span>{gpsLocation}</span>
                                 </div>
                                 <p className="text-[var(--theme-text-secondary)] font-semibold uppercase">
                                     Reason: {reasonCode}
@@ -378,6 +335,7 @@ export const PickAmendModal: React.FC<PickAmendModalProps> = ({
                         <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card)] flex justify-between items-center shrink-0">
                             <button
                                 onClick={() => setStep('EDIT')}
+                                disabled={isSubmitting}
                                 className="px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] transition-colors min-h-[44px]"
                             >
                                 {t('warehouse.back')}

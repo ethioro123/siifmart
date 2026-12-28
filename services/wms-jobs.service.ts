@@ -31,6 +31,11 @@ export const generateTransferId = (): string => {
 
 const WMS_JOB_COLUMNS = 'id, country_code, site_id, type, priority, status, items_count, assigned_to, location, order_ref, completed_at, completed_by, created_at, updated_at, line_items, source_site_id, dest_site_id, transfer_status, requested_by, approved_by, job_number, delivery_method, tracking_number, external_carrier_name, assigned_by, notes, has_discrepancy, discrepancy_details, shipped_at, delivered_at, received_at, received_by, pack_security_seal_serial';
 
+const pickSummaryRow = z.object({
+    product_name: z.string().nullable(),
+    product_search: z.string()
+}).passthrough();
+
 const putawaySummaryRow = z.object({
     placed_count: z.number().finite().nonnegative().nullable(),
     placed_bins: z.array(z.string()),
@@ -111,6 +116,17 @@ export const wmsJobsService = {
                     placedCount: row.placed_count, bins: row.placed_bins,
                     productName: row.product_name, productSearch: row.product_search
                 }
+            }));
+        }
+        if (type === 'PICK') {
+            if (!siteId || !countryCode) return [];
+            const { data, error } = await supabase.rpc('pick_history_summary', {
+                p_site: siteId, p_country: countryCode, p_employee: employeeId ?? null, p_page: page, p_limit: limit
+            });
+            if (error) throw error;
+            return z.array(pickSummaryRow).parse(data).map(row => ({
+                ...mapWmsJobRow(row),
+                pickSummary: { productName: row.product_name, productSearch: row.product_search }
             }));
         }
         let q = supabase

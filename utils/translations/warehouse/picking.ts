@@ -1,6 +1,23 @@
 import { TranslationBlock } from '../types';
 
 export const picking: any = {
+    noPickedStockToReturn: { en: 'This job has no recorded picked stock available to return.', am: 'ከዚህ ሥራ ለመመለስ የተመዘገበ የተሰበሰበ ዕቃ የለም።', or: 'Hojii kana irraa kuusaan galmaaʼee deebifamu hin jiru.' },
+    searchPickHistory: { en: 'Search job, order, worker, or product', am: 'ሥራ፣ ትዕዛዝ፣ ሠራተኛ ወይም ምርት ይፈልጉ', or: 'Hojii, ajaja, hojjetaa yookaan oomisha barbaadi' },
+    pickHistoryUnavailable: { en: 'Could not load the picking record.', am: 'የዕቃ መሰብሰብ መዝገብ መጫን አልተቻለም።', or: 'Galmee walitti qabuu feʼuun hin dandaʼamne.' },
+    pickCompletedTitle: { en: 'Picking completed', am: 'ዕቃ መሰብሰቡ ተጠናቋል', or: 'Walitti qabuun xumurameera' },
+    pickCompletedMessage: { en: 'The server confirmed this picking job is complete.', am: 'ሰርቨሩ የመሰብሰቢያ ሥራው መጠናቀቁን አረጋግጧል።', or: 'Sarvarri hojiin walitti qabuu kun xumuramuu mirkaneesseera.' },
+    packJobCreated: { en: 'Packing job created', am: 'የማሸጊያ ሥራ ተፈጥሯል', or: 'Hojiin saamsuu uumameera' },
+    packJobNotCreated: { en: 'No packing job was created', am: 'የማሸጊያ ሥራ አልተፈጠረም', or: 'Hojiin saamsuu hin uumamne' },
+    pickCompletedWithPack: { en: 'Picking completed. Stock deducted and packing job created.', am: 'ዕቃ መሰብሰቡ ተጠናቋል። ዕቃው ከክምችት ተቀንሶ የማሸጊያ ሥራ ተፈጥሯል።', or: 'Walitti qabuun xumurameera. Kuusaan hirʼifameera, hojiin saamsuus uumameera.' },
+    pickCompletedWithoutPack: { en: 'Picking completed. No packing job was created.', am: 'ዕቃ መሰብሰቡ ተጠናቋል። የማሸጊያ ሥራ አልተፈጠረም።', or: 'Walitti qabuun xumurameera. Hojiin saamsuu hin uumamne.' },
+    pickCompletionUnconfirmed: { en: 'Picking completion was not confirmed. Refresh the job before retrying.', am: 'ሥራው መጠናቀቁ አልተረጋገጠም። እንደገና ከመሞከርዎ በፊት ሥራውን ያድሱ።', or: 'Xumuri hojii hin mirkanoofne. Deebii dura hojii haaromsi.' },
+    amendedQuantity: { en: 'Corrected quantity', am: 'የተስተካከለ ብዛት', or: 'Baayʼina sirreeffame' },
+    amendmentPreservesReceipt: { en: 'Submit a stock correction for review. The original picking and packing records remain intact.', am: 'የክምችት ማስተካከያውን ለግምገማ ያቅርቡ። የመሰብሰብና የማሸግ ዋና መዝገቦች ይጠበቃሉ።', or: 'Sirreeffama kuusaa qorannoof galchi. Galmeewwan walitti qabuu fi saamsuu jalqabaa ni eegamu.' },
+    amendmentRequested: { en: '{count} stock correction requests submitted.', am: '{count} የክምችት ማስተካከያ ጥያቄዎች ቀርበዋል።', or: 'Gaaffiin sirreeffama kuusaa {count} galfameera.' },
+    amendmentSaveUnconfirmed: { en: 'The stock correction request was not confirmed.', am: 'የክምችት ማስተካከያ ጥያቄው አልተረጋገጠም።', or: 'Gaaffiin sirreeffama kuusaa hin mirkanoofne.' },
+    correctionIncreaseStock: { en: 'Request stock increase', am: 'የክምችት ጭማሪ ይጠይቁ', or: 'Kuusaa dabaluuf gaafadhu' },
+    correctionDecreaseStock: { en: 'Request stock decrease', am: 'የክምችት ቅናሽ ይጠይቁ', or: 'Kuusaa hirʼisuuf gaafadhu' },
+
     amendmentSignIn: { en: 'Sign in with your supervisor account to continue.', am: 'ለመቀጠል በተቆጣጣሪ መለያዎ ይግቡ።', or: 'Itti fufuuf akkaawuntii to’ataa keetiin seeni.' },
     amendmentSupervisorOnly: { en: 'A supervisor must sign in to change picked quantities.', am: 'የተመረጠውን ብዛት ለመቀየር ተቆጣጣሪ መግባት አለበት።', or: 'Baay’ina filatame jijjiiruuf to’ataan seenuu qaba.' },
     amendmentReview: { en: 'Quantity changes go to HQ for review. Linked packing jobs keep the quantities the customer ordered.', am: 'የብዛት ለውጦች ለግምገማ ወደ ዋና መሥሪያ ቤት ይላካሉ። ተያያዥ የማሸግ ሥራዎች ደንበኛው ያዘዘውን ብዛት ይይዛሉ።', or: 'Jijjiiramni baay’inaa gamaaggamaaf gara waajjira muummee deema. Hojiin saamsaa walqabatu baay’ina maamilaan ajaje qabaata.' },

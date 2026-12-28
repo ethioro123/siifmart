@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 import type { Dispatch, SetStateAction } from 'react';
 import type { QueryClient } from '@tanstack/react-query';
 import type { WMSJob } from '../types';
@@ -12,6 +13,7 @@ interface Deps {
 }
 /** The server confirms stock, assignment, parent and PACK together before UI success. */
 export function useCompletePickJob({ setJobs, queryClient, addNotification }: Deps) {
+    const { t } = useLanguage();
     return useCallback(async (jobId: string) => {
         const { job, pack } = await pickingExecutionService.complete(jobId);
         setJobs(previous => {
@@ -28,9 +30,7 @@ export function useCompletePickJob({ setJobs, queryClient, addNotification }: De
         window.dispatchEvent(new CustomEvent('fulfillment:job-completed', { detail: {
             job, userId: job.completedBy, employeeId: job.completedBy, pointsResult, accuracy
         } }));
-        addNotification('success', pack
-            ? 'Picking completed. Stock deducted and packing job created.'
-            : 'Picking completed with no stock picked. No packing job was created; the order requires supervisor review.');
-        return { points: 0, breakdown: [], pendingConfirmation: true };
-    }, [setJobs, queryClient, addNotification]);
+        addNotification('success', t(pack ? 'warehouse.picking.pickCompletedWithPack' : 'warehouse.picking.pickCompletedWithoutPack'));
+        return { points: 0, breakdown: [], pendingConfirmation: true, packJobId: pack?.id };
+    }, [setJobs, queryClient, addNotification, t]);
 }

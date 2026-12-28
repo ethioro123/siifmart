@@ -197,6 +197,7 @@ export const PickJobModal: React.FC<PickJobModalProps> = ({
                     <button
                         type="button"
                         onClick={onClose}
+                        disabled={isSubmitting}
                         className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                         aria-label={t('warehouse.dismiss')}
                     >
@@ -275,6 +276,7 @@ export const PickJobModal: React.FC<PickJobModalProps> = ({
                             <button
                                 type="button"
                                 onClick={onClose}
+                        disabled={isSubmitting}
                                 className="min-h-[44px] px-3.5 sm:px-5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-semibold text-xs uppercase tracking-wider transition-colors active:scale-95 cursor-pointer touch-manipulation"
                             >
                                 {t('warehouse.dismiss') || 'Dismiss'}

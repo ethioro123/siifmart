@@ -1,233 +1,36 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import {
-    pickAmendmentService,
-    PickAmendParams,
-} from '../../services/pick-amendment.service';
-import { wmsJobsService } from '../../services/wms-jobs.service';
-import { inventoryRequestsService } from '../../services/inventory-requests.service';
-import { systemLogsService } from '../../services/system-logs.service';
-import { WMSJob } from '../../types';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { pickAdjustmentsService } from '../../services/pick-adjustments.service';
 
-vi.mock('../../services/wms-jobs.service', () => ({
-    wmsJobsService: {
-        update: vi.fn().mockResolvedValue({ id: 'job-1' }),
-    },
-}));
+const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+vi.mock('../../lib/supabase', () => ({ supabase: { rpc } }));
 
-vi.mock('../../services/inventory-requests.service', () => ({
-    inventoryRequestsService: {
-        create: vi.fn().mockResolvedValue({ id: 'inv-req-1' }),
-    },
-}));
+const requestId = '00000000-0000-4000-8000-000000000001';
+const jobId = '00000000-0000-4000-8000-000000000002';
+const savedId = '00000000-0000-4000-8000-000000000003';
+const submission = { requestId, jobId, kind: 'amend' as const, reason: 'Verified weighted stock', lines: [{ index: 2, quantity: 1.25 }] };
 
-vi.mock('../../services/system-logs.service', () => ({
-    systemLogsService: {
-        create: vi.fn().mockResolvedValue({ id: 'log-1' }),
-    },
-}));
+beforeEach(() => rpc.mockReset());
 
-describe('Zero-Trust Pick Amendment Service (Step 3)', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
+describe('pick adjustments', () => {
+    it('submits the exact decimal, original line index and stable request ID', async () => {
+        rpc.mockResolvedValue({ data: { saved: true, requestIds: [savedId] }, error: null });
+        await expect(pickAdjustmentsService.submit(submission)).resolves.toEqual({ saved: true, requestIds: [savedId] });
+        expect(rpc).toHaveBeenCalledExactlyOnceWith('submit_pick_adjustment_requests', {
+            p_batch: requestId, p_job: jobId, p_kind: 'amend', p_reason: submission.reason, p_lines: submission.lines
+        });
     });
 
-    const mockPickJob: WMSJob = {
-        id: 'job-pick-100',
-        jobNumber: '100',
-        type: 'PICK',
-        status: 'In-Progress',
-        siteId: 'WH-001',
-        countryCode: 'ET',
-        priority: 'Normal',
-        items: 2,
-        location: 'Zone A - Bay 01',
-        orderRef: 'ORD-1001',
-        lineItems: [
-            {
-                name: 'Organic Honey 500g',
-                sku: 'ET-DY001',
-                productId: 'prod-honey-1',
-                expectedQty: 10,
-                pickedQty: 10,
-                status: 'Picked',
-            } as any,
-            {
-                name: 'Highland Coffee 1kg',
-                sku: 'ET-BV004',
-                productId: 'prod-coffee-4',
-                expectedQty: 5,
-                pickedQty: 5,
-                status: 'Picked',
-            } as any,
-        ],
-        notes: 'Initial pick batch',
-    };
-
-    const mockPackJob: WMSJob = {
-        id: 'job-pack-200',
-        jobNumber: '200',
-        type: 'PACK',
-        status: 'Pending',
-        orderRef: 'job-pick-100',
-        siteId: 'WH-001',
-        countryCode: 'ET',
-        priority: 'Normal',
-        items: 2,
-        location: 'Pack Station 02',
-        lineItems: [
-            {
-                name: 'Organic Honey 500g',
-                sku: 'ET-DY001',
-                productId: 'prod-honey-1',
-                expectedQty: 10,
-                pickedQty: 0,
-                status: 'Pending',
-            } as any,
-            {
-                name: 'Highland Coffee 1kg',
-                sku: 'ET-BV004',
-                productId: 'prod-coffee-4',
-                expectedQty: 5,
-                pickedQty: 0,
-                status: 'Pending',
-            } as any,
-        ],
-        notes: '',
-    };
-
-    it('rejects amendment when requested by non-manager floor worker (Zero Autonomous Authority)', async () => {
-        const params: PickAmendParams = {
-            job: mockPickJob,
-            lines: [
-                {
-                    index: 0,
-                    sku: 'ET-DY001',
-                    name: 'Organic Honey 500g',
-                    originalPicked: 10,
-                    amendedPicked: 7,
-                },
-            ],
-            reasonCode: 'BIN_SHORTAGE',
-            reasonNotes: 'Only 7 jars found on bin A1',
-            currentUser: {
-                id: 'emp-picker-1',
-                name: 'Dawit Picker',
-                role: 'picker', // Floor worker role
-            },
-        };
-
-        await expect(pickAmendmentService.executeAmendment(params)).rejects.toThrow(
-            /Only authorized supervisors or managers/
-        );
-        expect(wmsJobsService.update).not.toHaveBeenCalled();
-        expect(inventoryRequestsService.create).not.toHaveBeenCalled();
+    it('rejects a zero return before sending a request', async () => {
+        await expect(pickAdjustmentsService.submit({ ...submission, kind: 'return', lines: [{ index: 0, quantity: 0 }] })).rejects.toThrow();
+        expect(rpc).not.toHaveBeenCalled();
     });
 
-    it('rejects amendment when structured reason code or notes are missing (Rule 18)', async () => {
-        const params: any = {
-            job: mockPickJob,
-            lines: [
-                {
-                    index: 0,
-                    sku: 'ET-DY001',
-                    name: 'Organic Honey 500g',
-                    originalPicked: 10,
-                    amendedPicked: 6,
-                },
-            ],
-            reasonCode: '',
-            reasonNotes: '',
-            currentUser: {
-                id: 'emp-mgr-1',
-                name: 'Sara Manager',
-                role: 'warehouse_manager',
-            },
-        };
-
-        await expect(pickAmendmentService.executeAmendment(params)).rejects.toThrow(
-            /Choose a reason for the pick amendment/
-        );
-    });
-
-    it('successfully amends pick quantities, files inventory adjustment request to Central HQ, and logs audit', async () => {
-        const params: PickAmendParams = {
-            job: mockPickJob,
-            lines: [
-                {
-                    index: 0,
-                    sku: 'ET-DY001',
-                    name: 'Organic Honey 500g',
-                    productId: 'prod-honey-1',
-                    originalPicked: 10,
-                    amendedPicked: 6, // 4 units short
-                },
-            ],
-            reasonCode: 'BIN_SHORTAGE',
-            reasonNotes: 'Physical bin count variance confirmed by supervisor',
-            currentUser: {
-                id: 'emp-mgr-1',
-                name: 'Sara Manager',
-                role: 'warehouse_manager',
-            },
-            gpsLocation: 'GPS: 9.0300, 38.7400',
-            linkedPackJob: mockPackJob,
-        };
-
-        const result = await pickAmendmentService.executeAmendment(params);
-
-        expect(result.success).toBe(true);
-        expect(result.amendedLinesCount).toBe(1);
-        expect(result.inventoryRequestsSubmitted).toBe(1);
-        expect(result.packJobUpdated).toBe(true);
-
-        // 1. Check Pick Job Update
-        expect(wmsJobsService.update).toHaveBeenCalledWith(
-            'job-pick-100',
-            expect.objectContaining({
-                hasAmendment: true,
-                notes: expect.stringContaining('[PICK AMENDED by Sara Manager (warehouse_manager, ID: emp-mgr-1)'),
-            })
-        );
-
-        // 2. Check Inventory Request creation (Rule 1: All stock adjustments route to HQ)
-        expect(inventoryRequestsService.create).toHaveBeenCalledWith(
-            expect.objectContaining({
-                productSku: 'ET-DY001',
-                adjustmentType: 'IN', // Delta is negative (-4), so previously deducted units return to system
-                adjustmentQty: 4,
-                siteId: 'WH-001',
-                countryCode: 'ET',
-                requestedBy: 'Sara Manager',
-                status: 'pending',
-            })
-        );
-
-        // 3. Check PACK Job preservation (Rule: never erase original expected demand)
-        expect(wmsJobsService.update).toHaveBeenCalledWith(
-            'job-pack-200',
-            expect.objectContaining({
-                hasDiscrepancy: true,
-                lineItems: expect.arrayContaining([
-                    expect.objectContaining({
-                        sku: 'ET-DY001',
-                        expectedQty: 10, // Original expected qty PRESERVED
-                        originalExpectedQty: 10,
-                        pickedQty: 6, // Actual amended picked qty
-                        shortageQty: 4,
-                        hasDiscrepancy: true,
-                    }),
-                ]),
-            })
-        );
-
-        // 4. Check Tamper-Proof Audit Logging (Rule 5 & Rule 18)
-        expect(systemLogsService.create).toHaveBeenCalledWith(
-            expect.objectContaining({
-                action: 'PICK_AMENDMENT_SUPERVISORY_OVERRIDE',
-                module: 'Fulfillment',
-                user_name: 'Sara Manager',
-                details: expect.stringContaining('emp-mgr-1'),
-            })
-        );
+    it('surfaces rejection and incomplete responses without confirming a save', async () => {
+        const error = new Error('Recorded quantity exceeded');
+        rpc.mockResolvedValueOnce({ data: null, error });
+        rpc.mockResolvedValueOnce({ data: { saved: true, requestIds: [savedId] }, error: null });
+        await expect(pickAdjustmentsService.submit(submission)).rejects.toThrow(error.message);
+        await expect(pickAdjustmentsService.submit({ ...submission, lines: [...submission.lines, { index: 3, quantity: 0.75 }] }))
+            .rejects.toThrow('not confirmed');
     });
 });
