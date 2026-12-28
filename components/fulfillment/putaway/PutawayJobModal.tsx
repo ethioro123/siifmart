@@ -54,7 +54,7 @@ interface PutawayJobModalProps {
     employees?: Employee[];
     t: (key: string) => string;
     onUpdateItemSlot?: (item: any, qty: number) => void;
-    onDeleteJob?: (jobId: string) => void;
+    onDeleteJob?: (jobId: string) => void | Promise<void>;
 }
 
 export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
@@ -74,9 +74,15 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
     onUpdateItemSlot,
     onDeleteJob,
 }) => {
-    const dialogRef = useFulfillmentDialogFocus(isOpen, onClose, !isSubmitting);
+    const [confirmCancel, setConfirmCancel] = useState(false);
+    const [cancelling, setCancelling] = useState(false);
+    const [cancelError, setCancelError] = useState(false);
+    const cancelLock = useRef(false);
+    const busy = isSubmitting || cancelling;
+    const close = () => { if (!busy && !cancelLock.current) onClose(); };
+    const dialogRef = useFulfillmentDialogFocus(isOpen, close, !busy);
     const [step, setStep] = useState<PutawayStep>('INTAKE');
-    const canDelete = ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
+    const canCancel = job.status === 'Pending' && (job.lineItems || []).every(item => item.status === 'Pending' && !item.pickedQty) && ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
 
     const getProduct = (item: any) => {
         const targetSiteId = job?.siteId || (job as any)?.site_id;
@@ -102,6 +108,8 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
     const prevOpenRef = useRef(false);
     useEffect(() => {
         if (isOpen && !prevOpenRef.current) {
+            setConfirmCancel(false);
+            setCancelError(false);
             if (isFullySlotted || isCompleted) {
                 setStep('PLACEMENT');
             } else {
@@ -116,6 +124,22 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
             onUpdateItemSlot(item, qty);
         } else {
             onStartPutaway(job);
+        }
+    };
+
+    const cancelJob = async () => {
+        if (!canCancel || !onDeleteJob || busy || cancelLock.current) return;
+        cancelLock.current = true;
+        setCancelling(true);
+        setCancelError(false);
+        try {
+            await onDeleteJob(job.id);
+            onClose();
+        } catch {
+            setCancelError(true);
+        } finally {
+            cancelLock.current = false;
+            setCancelling(false);
         }
     };
 
@@ -159,7 +183,8 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
 
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={close}
+                        disabled={busy}
                         className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                         aria-label={t('warehouse.dismiss')}
                     >
@@ -170,7 +195,7 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
                 {/* Step Indicator */}
                 <PutawayStepIndicator
                     currentStep={step}
-                    setStep={setStep}
+                    setStep={value => { if (!busy && !confirmCancel) setStep(value); }}
                     isFullySlotted={isFullySlotted}
                     t={t}
                 />
@@ -214,7 +239,7 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
                             sourceSite={sourceSite}
                             totalItems={totalItems}
                             completedItems={completedItems}
-                            isSubmitting={isSubmitting}
+                            isSubmitting={busy || confirmCancel}
                             onCompleteJob={onCompleteJob}
                             resolveOrderRef={resolveOrderRef}
                             t={t}
@@ -222,13 +247,24 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
                     )}
                 </div>
 
+                {confirmCancel && <section className="border-t border-[var(--theme-border)] p-3 sm:p-4" aria-label={t('warehouse.putaway.cancelJob')}>
+                    <p role="status">{t('warehouse.putaway.cancelJobPrompt')}</p>
+                    {cancelError && <p role="alert">{t('warehouse.putaway.cancelJobFailed')}</p>}
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        <button type="button" className="ui-btn ui-btn-secondary min-h-11" disabled={busy}
+                            onClick={() => { setConfirmCancel(false); setCancelError(false); }}>{t('warehouse.back')}</button>
+                        <button type="button" className="ui-btn ui-btn-secondary min-h-11" disabled={busy}
+                            onClick={() => void cancelJob()}>{t(cancelling ? 'warehouse.processingStatus' : 'warehouse.putaway.cancelJob')}</button>
+                    </div>
+                </section>}
                 {/* Bottom Navigation Toolbar */}
                 <div className="px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-4 border-t border-[var(--theme-border)] bg-[var(--theme-bg-card)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
                     <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                         {step === 'INTAKE' ? (
                             <button
                                 type="button"
-                                onClick={onClose}
+                                onClick={close}
+                        disabled={busy}
                                 className="min-h-[44px] px-4 md:px-5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-semibold text-xs uppercase tracking-wider transition-colors active:scale-95 cursor-pointer touch-manipulation"
                             >
                                 {t('warehouse.dismiss') || 'Dismiss'}
@@ -236,6 +272,7 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
                         ) : (
                             <button
                                 type="button"
+                                disabled={busy}
                                 onClick={() => {
                                     if (step === 'PLACEMENT') setStep('SLOTTING');
                                     else if (step === 'SLOTTING') setStep('INTAKE');
@@ -247,20 +284,16 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
                             </button>
                         )}
 
-                        {canDelete && onDeleteJob && (
+                        {canCancel && onDeleteJob && !confirmCancel && (
                             <button
                                 type="button"
-                                onClick={() => {
-                                    if (window.confirm(t('warehouse.putaway.deleteJobConfirm') || 'Are you sure you want to delete this job?')) {
-                                        onDeleteJob(job.id);
-                                        onClose();
-                                    }
-                                }}
+                                disabled={busy}
+                                onClick={() => setConfirmCancel(true)}
                                 className="min-h-[44px] px-3.5 md:px-4 rounded-xl bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
-                                title={t('common.delete') || 'Delete Job'}
+                                title={t('warehouse.putaway.cancelJob')}
                             >
                                 <Trash2 size={14} />
-                                <span>{t('common.delete') || 'Delete'}</span>
+                                <span>{t('warehouse.putaway.cancelJob')}</span>
                             </button>
                         )}
                     </div>
@@ -270,7 +303,7 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
                             <button
                                 type="button"
                                 onClick={() => onStartPutaway(job)}
-                                disabled={isSubmitting || isCompleted || !totalItems}
+                                disabled={busy || confirmCancel || isCompleted || !totalItems}
                                 className="min-h-[44px] w-full sm:w-auto justify-center px-3 sm:px-5 md:px-7 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 font-semibold text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer touch-manipulation"
                             >
                                 <span>{t('warehouse.putaway.startScanning') || 'Start scanning'}</span>
@@ -281,7 +314,7 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
                         {step === 'SLOTTING' && (
                             <button
                                 type="button"
-                                disabled={isSubmitting || isCompleted || !totalItems}
+                                disabled={busy || confirmCancel || isCompleted || !totalItems}
                                 onClick={() => isFullySlotted ? setStep('PLACEMENT') : onStartPutaway(job)}
                                 className={`min-h-[44px] w-full sm:w-auto justify-center px-3 sm:px-5 md:px-7 rounded-xl font-semibold text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all touch-manipulation ${
                                     isFullySlotted
@@ -299,7 +332,7 @@ export const PutawayJobModal: React.FC<PutawayJobModalProps> = ({
                             <button
                                 type="button"
                                 onClick={() => onCompleteJob(job)}
-                                disabled={isSubmitting || !isFullySlotted || isCompleted}
+                                disabled={busy || confirmCancel || !isFullySlotted || isCompleted}
                                 className="min-h-[44px] w-full sm:w-auto justify-center px-3 sm:px-6 md:px-8 rounded-xl bg-[var(--theme-status-success-bg)] bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] font-bold text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer touch-manipulation disabled:opacity-50"
                             >
                                 {isSubmitting ? (

@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle, RotateCcw } from 'lucide-react';
+import type { JobItem } from '../../../../types';
 import { decodeLocation } from '../../../../utils/locationEncoder';
 import { PutawayScannerWarnings } from './PutawayScannerWarnings';
 import { MobileScannerLocationBadge } from '../../components/MobileScannerLocationBadge';
@@ -8,7 +9,7 @@ interface PutawayScannerInputFormProps {
     step: 'LOCATION' | 'ITEM' | 'QUANTITY';
     inputVal: string;
     setInputVal: (val: string) => void;
-    currentItem: any;
+    currentItem: JobItem;
     inputRef: React.RefObject<HTMLInputElement | null>;
     scanOnlyHandlers: {
         onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
@@ -24,7 +25,6 @@ interface PutawayScannerInputFormProps {
     handleScan: (e: React.FormEvent) => void;
     targetLocation: string;
     targetLocationLabel?: string;
-    sku?: string;
     t: (key: string, params?: Record<string, string | number>) => string;
 }
 
@@ -45,7 +45,6 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
     handleScan,
     targetLocation,
     targetLocationLabel,
-    sku,
     t
 }) => {
     const inputLabel = step === 'LOCATION' ? 'warehouse.frontlineLocationBarcode'
@@ -60,10 +59,10 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
             <MobileScannerLocationBadge
                 label={targetLocationLabel || (step === 'LOCATION' ? (t('warehouse.putaway.assignedLocation') || 'Target Location') : (t('warehouse.putawayTarget') || 'Putaway Bay'))}
                 location={targetLocation || t('warehouse.nA') || 'N/A'}
-                sku={sku || currentItem?.sku}
                 className="mb-1"
             />
 
+            {step === 'LOCATION' && <p className="break-all text-sm font-mono text-[var(--theme-text-secondary)]">{currentItem.sku}</p>}
             <div className="relative">
                 <input
                     ref={inputRef}
@@ -98,7 +97,7 @@ export const PutawayScannerInputForm: React.FC<PutawayScannerInputFormProps> = (
             {step === 'LOCATION' && inputVal.trim() && (
                 <div className="text-center animate-in fade-in duration-200">
                     <p className="text-[11px] font-semibold text-[var(--theme-accent)] flex items-center justify-center gap-2">
-                        {isStrictlyValid ? `DETECTED: ${decodeLocation(inputVal.trim().toUpperCase())}` : (t('warehouse.putaway.scanLocationBarcodePrompt') || 'Scan a location barcode')}
+                        {isStrictlyValid ? t('warehouse.putaway.binDetected', { location: decodeLocation(inputVal.trim().toUpperCase()) || '—' }) : (t('warehouse.putaway.scanLocationBarcodePrompt') || 'Scan a location barcode')}
                     </p>
                 </div>
             )}

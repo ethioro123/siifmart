@@ -11,16 +11,13 @@ interface UsePutawayScanningDeps {
     currentProduct: Product | undefined;
     scannedLocation: string;
     setScannedLocation: (v: string) => void;
-    setLocationOccupants: (occupants: Product[]) => void;
     isSubmitting: boolean;
     isSubmittingRef: React.RefObject<boolean>;
     setIsSubmitting: (v: boolean) => void;
     putawayStock: (params: any) => Promise<any>;
-    updateJobItem: (jobId: string, itemIndex: number, status: string, expectedQty: number, scannedLocation: string) => Promise<any>;
     completeJob: (jobId: string, userId: string, active: boolean, nextItems: any[], timestamp?: string) => Promise<any>;
     addNotification: (type: 'success' | 'alert' | 'info' | 'error', message: string) => void;
     activeSite: any;
-    allProducts: Product[];
     user: any;
     setSelectedJob: (job: WMSJob | null) => void;
     setIsScannerOpen: (open: boolean) => void;
@@ -34,16 +31,13 @@ export const usePutawayScanning = (deps: UsePutawayScanningDeps) => {
         currentProduct,
         scannedLocation,
         setScannedLocation,
-        setLocationOccupants,
         isSubmitting,
         isSubmittingRef,
         setIsSubmitting,
         putawayStock,
-        updateJobItem,
         completeJob,
         addNotification,
         activeSite,
-        allProducts,
         user,
         setSelectedJob,
         setIsScannerOpen
@@ -145,7 +139,6 @@ export const usePutawayScanning = (deps: UsePutawayScanningDeps) => {
             // Placement is committed independently of completion: preserve it before any follow-up.
             setSelectedJob({ ...selectedJob, lineItems: nextItems });
             setScannedLocation('');
-            setLocationOccupants([]);
 
             // 4. Auto-Complete: If all items are done, complete the job automatically
             const allDone = nextItems.every(i => !i || i.status === 'Picked' || i.status === 'Short' || i.status === 'Completed');
@@ -164,8 +157,6 @@ export const usePutawayScanning = (deps: UsePutawayScanningDeps) => {
                 addNotification('success', t('warehouse.jobCompletedSuccess', { id: selectedJob.jobNumber || selectedJob.id }));
                 setIsScannerOpen(false);
                 setSelectedJob(null);
-            } else {
-                setSelectedJob({ ...selectedJob, lineItems: nextItems });
             }
 
         } catch (e) {

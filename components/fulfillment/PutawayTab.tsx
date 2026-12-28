@@ -1,5 +1,6 @@
+import { useScopedJobHistory } from '../../hooks/useScopedJobHistory';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { WMSJob, Employee, WarehouseZone, Product } from '../../types';
+import { WMSJob, Employee } from '../../types';
 import { PutawayHistory } from './putaway/PutawayHistory';
 import { PutawayHeader } from './putaway/PutawayHeader';
 import { PutawayList } from './putaway/PutawayList';
@@ -9,10 +10,8 @@ import { useData } from '../../contexts/DataContext';
 import { useFulfillment } from './FulfillmentContext';
 import { PutawayJobModal } from './putaway/PutawayJobModal';
 import { PutawayDetailsModal } from './putaway/PutawayDetailsModal';
-import { productsService } from '../../services/supabase.service';
-import { useStore } from '../../contexts/CentralStore';
-import { normalizeLocation, parseLocation } from '../../utils/locationTracking';
-import { extractSitePrefix, extractPrefixFromBarcode } from '../../utils/locationEncoder';
+import { normalizeLocation } from '../../utils/locationTracking';
+import { extractSitePrefix } from '../../utils/locationEncoder';
 import { logger } from '../../utils/logger';
 import { usePutawayScanning } from './putaway/hooks/usePutawayScanning';
 import { resolvePickProduct } from '../../utils/pickProgress';
@@ -22,20 +21,19 @@ import { usePutawayRouting } from './putaway/hooks/usePutawayRouting';
 import { isSystemPutawayRoutingEnabled } from '../../utils/receivingPolicy';
 
 interface PutawayTabProps {
-    filteredJobs: WMSJob[]; historicalJobs: WMSJob[]; employees: Employee[]; user: any; orders: any[];
+    filteredJobs: WMSJob[]; employees: Employee[]; user: any; orders: any[];
     isSubmitting: boolean; setIsSubmitting: (v: boolean) => void; refreshData: () => void;
     handleStartJob: (job: WMSJob) => void; selectedJob: WMSJob | null; setSelectedJob: (job: any) => void;
     setIsDetailsOpen: (open: boolean) => void; isDetailsOpen: boolean; resolveOrderRef: (ref?: string) => string;
-    sites: any[]; loadHistoricalJobs?: (limit?: number) => Promise<void>;
+    sites: any[];
 }
 
 const PUTAWAY_ITEMS_PER_PAGE = 10;
 
 export const PutawayTab: React.FC<PutawayTabProps> = ({
-    filteredJobs, historicalJobs, employees, user, orders,
+    filteredJobs, employees, user, orders,
     isSubmitting, setIsSubmitting, refreshData, handleStartJob,
-    selectedJob, setSelectedJob, setIsDetailsOpen, resolveOrderRef, isDetailsOpen, sites: tabSites,
-    loadHistoricalJobs
+    selectedJob, setSelectedJob, setIsDetailsOpen, resolveOrderRef, isDetailsOpen, sites: tabSites
 }) => {
     const isSubmittingRef = useRef(false);
     const queryClient = useQueryClient();
@@ -48,14 +46,9 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
     const [putawaySortBy, setPutawaySortBy] = useState<'priority' | 'date' | 'items'>('priority');
     const [viewMode, setViewMode] = useState<'Process' | 'History'>('Process');
 
-    // RULE 10: Fetch history on demand when user switches to History view
-    useEffect(() => {
-        if (viewMode === 'History' && loadHistoricalJobs) loadHistoricalJobs();
-    }, [viewMode]);
-
     // Temp location state for the scanner flow (moved up for scope access)
     const [scannedLocation, setScannedLocation] = useState<string>('');
-    const [locationOccupants, setLocationOccupants] = useState<Product[]>([]);
+
 
     // Scanner State
     const [isScannerOpen, setIsScannerOpen] = useState(false);
@@ -63,21 +56,24 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
     const [jobForModal, setJobForModal] = useState<WMSJob | null>(null);
 
     // Context Hooks for actions
-    const { sites, settings } = useData();
-    const { user: storeUser } = useStore();
-    const { allProducts } = useData();
+    const { sites, settings, allProducts, effectiveCountry } = useData();
     const {
-        updateJobItem,
-        adjustStockMutation,
-        relocateProductMutation,
         completeJob,
         addNotification,
         activeSite,
-        zones,
         putawayStock,
         t,
         deleteJob
     } = useFulfillment();
+
+    const historySite = activeSite?.id;
+    const historyCountry = activeSite?.country || effectiveCountry || '';
+    const { loadHistoricalJobs, ...history } = useScopedJobHistory(historySite, historyCountry, user, employees, 'PUTAWAY');
+    const loadHistory = useRef(loadHistoricalJobs);
+    loadHistory.current = loadHistoricalJobs;
+    useEffect(() => {
+        if (viewMode === 'History' && historySite && historyCountry && user?.id) void loadHistory.current();
+    }, [viewMode, historySite, historyCountry, user?.id, user?.role, user?.employeeId]);
 
     // --- AUTO-REPAIR MISSING PRODUCTS FOR PUTAWAY JOBS ---
     // Missing catalog records require supervised receiving repair, never page-load product creation.
@@ -85,7 +81,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
     // --- SORTED/FILTERED PUTAWAY JOBS ---
     const sortedPutawayJobs = useMemo(() => {
         let filtered = filteredJobs.filter(j => {
-            if (j.type !== 'PUTAWAY' && j.type !== 'REPLENISH') return false;
+            if (j.type !== 'PUTAWAY' || j.siteId !== activeSite?.id) return false;
             const status = j.status?.toLowerCase() || 'pending';
             if (status === 'completed' || status === 'cancelled') return false;
             return true;
@@ -146,7 +142,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
             if (putawaySortBy === 'items') return b.items - a.items;
             return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
         });
-    }, [filteredJobs, putawayStatusFilter, putawaySearch, putawaySortBy, orders, employees]);
+    }, [filteredJobs, putawayStatusFilter, putawaySearch, putawaySortBy, orders, employees, activeSite?.id, resolveOrderRef]);
 
     const putawayTotalPages = Math.ceil(sortedPutawayJobs.length / PUTAWAY_ITEMS_PER_PAGE);
     const safePutawayCurrentPage = Math.min(Math.max(1, putawayCurrentPage), Math.max(1, putawayTotalPages));
@@ -158,7 +154,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
     const filteredJobsCount = useMemo(() => {
         let pending = 0, active = 0, completed = 0, inboundItems = 0;
         filteredJobs.forEach(j => {
-            if (j.type !== 'PUTAWAY' && j.type !== 'REPLENISH') return;
+            if (j.type !== 'PUTAWAY' || j.siteId !== activeSite?.id) return;
             if (j.status === 'Pending') pending++;
             else if (j.status === 'In-Progress') active++;
             else if (j.status === 'Completed') completed++;
@@ -168,7 +164,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
             }
         });
         return { pending, active, completed, inboundItems };
-    }, [filteredJobs]);
+    }, [filteredJobs, activeSite?.id]);
 
     // --- ACTIVE JOB HELPERS ---
     const currentItem = useMemo(() => {
@@ -190,7 +186,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
         batchNumber: currentItem?.batchNumber, expiryDate: currentItem?.expiryDate,
         storageType: currentItem?.customAttributes?.storage?.type || currentProduct?.customAttributes?.storage?.type,
         suggestedLocation: currentItem?.suggestedLocation, condition: currentItem?.condition
-    }, jobCountry, isScannerOpen && systemRouting, selectedJob?.id, user?.id);
+    }, jobCountry, isScannerOpen && selectedJob?.siteId === activeSite?.id && systemRouting, selectedJob?.id, user?.id);
     const recommendation = systemRouting ? routing.suggestions[0] || null : null;
 
     // --- MANAGE SCANNING LOGIC ---
@@ -200,16 +196,13 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
         currentProduct,
         scannedLocation,
         setScannedLocation,
-        setLocationOccupants,
         isSubmitting,
         isSubmittingRef,
         setIsSubmitting,
         putawayStock,
-        updateJobItem,
         completeJob,
         addNotification,
         activeSite,
-        allProducts,
         user,
         setSelectedJob,
         setIsScannerOpen
@@ -217,41 +210,18 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
 
 
 
-    // Wrap handleScanLocation to store it
-    const onScanLocationWrapper = async (loc: string) => {
-        // Redundant Safety Check: Validate Prefix
-        // Even if UI blocks it, API/Scanner logic should double check
-        if (loc.length >= 14) {
-            const scanPrefix = extractPrefixFromBarcode(loc);
-            const expectedPrefix = activeSite?.barcodePrefix || extractSitePrefix(activeSite?.code); // Use system prefix
-
-            if (scanPrefix && expectedPrefix && scanPrefix !== expectedPrefix) {
-                addNotification('error', `Rejected: Barcode from wrong site (${scanPrefix})`);
-                return;
-            }
-        }
-
-        const normalized = normalizeLocation(loc);
-        const canonLoc = normalized || loc;
-        setScannedLocation(canonLoc);
-
-        // Find occupants at this location
-        const occupants = allProducts.filter(p =>
-            normalizeLocation(p.location || '') === canonLoc &&
-            p.siteId === activeSite?.id &&
-            p.id !== currentProduct?.id
-        );
-        setLocationOccupants(occupants);
-
-        await handleScanLocation(loc);
+    const clearScannedLocation = () => {
+        setScannedLocation('');
     };
-
+    const onScanLocationWrapper = async (loc: string) => {
+        await handleScanLocation(loc);
+        setScannedLocation(normalizeLocation(loc) || '');
+    };
     const onScanItemWrapper = async (barcode: string, quantity?: number) => {
         await handleScanItem(barcode, quantity);
-        await queryClient.invalidateQueries({ queryKey: ['putawayRouting'] });
-        // Clean up
-        setScannedLocation(''); // Reset for next item
-        setLocationOccupants([]);
+        void queryClient.invalidateQueries({
+            queryKey: ['putawayRouting', user?.id, jobCountry, selectedJob?.siteId, selectedJob?.id]
+        });
     };
 
     const handleShowDetails = (job: WMSJob) => {
@@ -260,16 +230,17 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
     };
 
     const handleStartFromModal = async (job: WMSJob) => {
-        // Start/Resume job — startJobExecution sets selectedJob with optimized lineItems
+        clearScannedLocation();
+        // Start or resume using the saved Putaway line order.
         await handleStartJob(job);
-        // Don't overwrite selectedJob — startJobExecution already set the optimized version
         setIsScannerOpen(true);
         // Close the modal to show the scanner clearly
         setIsJobModalOpen(false);
     };
 
     const handleCompleteJobFromModal = async (job: WMSJob) => {
-        if (isSubmitting || !job.lineItems.length || !job.lineItems.every(item => ['Picked', 'Completed', 'Short'].includes(item.status))) return;
+        if (isSubmitting || isSubmittingRef.current || !job.lineItems.length || !job.lineItems.every(item => ['Picked', 'Completed', 'Short'].includes(item.status))) return;
+        isSubmittingRef.current = true;
         setIsSubmitting(true);
         try {
             await completeJob(job.id, user?.id || 'Driver', false, job.lineItems);
@@ -277,8 +248,9 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
             setJobForModal(null);
             setSelectedJob(null);
         } catch (e) {
-            logger.error('PutawayTab', 'caught error', e as Error);
+            logger.error('PutawayTab', 'Putaway completion was not confirmed', e);
         } finally {
+            isSubmittingRef.current = false;
             setIsSubmitting(false);
         }
     };
@@ -323,7 +295,12 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
                     ) : (
                         <div className="col-span-full">
                             <PutawayHistory
-                                historicalJobs={historicalJobs}
+                                historicalJobs={history.historicalJobs}
+                                loading={history.historyLoading}
+                                error={history.historyError}
+                                hasMore={history.historyHasMore}
+                                onRetry={() => void loadHistoricalJobs()}
+                                onLoadMore={() => void history.loadMoreHistory()}
                                 resolveOrderRef={resolveOrderRef}
                                 setSelectedJob={setSelectedJob}
                                 setIsDetailsOpen={setIsDetailsOpen}
@@ -337,18 +314,18 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
             </div>
 
             {/* SCANNER OVERLAY */}
-            {isScannerOpen && selectedJob && currentItem && (
+            {isScannerOpen && selectedJob && selectedJob.siteId === activeSite?.id && currentItem && (
                 <PutawayScanner
                     job={selectedJob}
                     currentItem={currentItem}
                     currentProduct={currentProduct}
                     recommendation={recommendation}
                     routing={systemRouting ? routing : undefined}
-                    occupants={locationOccupants}
                     allProducts={allProducts}
                     activeSiteId={activeSite?.id}
                     expectedPrefix={activeSite?.barcodePrefix || extractSitePrefix(activeSite?.code)}
-                    onClose={() => setIsScannerOpen(false)}
+                    onClose={() => { clearScannedLocation(); setIsScannerOpen(false); setSelectedJob(null); }}
+                    onClearLocation={clearScannedLocation}
                     onScanLocation={onScanLocationWrapper}
                     onScanItem={onScanItemWrapper}
                     isProcessing={isSubmitting}
@@ -357,7 +334,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
             )}
 
             {/* JOB DETAILS MODAL (Now the Work Hub) */}
-            {jobForModal && (
+            {jobForModal && jobForModal.siteId === activeSite?.id && (
                 <PutawayJobModal
                     isOpen={isJobModalOpen}
                     onClose={() => { setIsJobModalOpen(false); setSelectedJob(null); }}
@@ -377,7 +354,7 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
             )}
 
             {/* HISTORY DETAILS MODAL */}
-            {isDetailsOpen && selectedJob && (
+            {isDetailsOpen && selectedJob && selectedJob.siteId === activeSite?.id && (
                 <PutawayDetailsModal
                     selectedItem={selectedJob}
                     onClose={() => { setIsDetailsOpen(false); setSelectedJob(null); }}
@@ -385,7 +362,6 @@ export const PutawayTab: React.FC<PutawayTabProps> = ({
                     employees={employees}
                     sites={sites}
                     t={t}
-                    onDeleteJob={deleteJob}
                 />
             )}
         </div>

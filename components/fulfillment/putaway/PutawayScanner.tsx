@@ -1,6 +1,9 @@
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
+import { matchesPutawayBarcode } from '../../../utils/putawayBarcode';
+import { PutawayBinLotConflictError } from '../../../utils/putawayErrors';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { CheckCircle, X, RotateCcw } from 'lucide-react';
-import { WMSJob, Product } from '../../../types';
+import { WMSJob, Product, JobItem } from '../../../types';
 import { playBeep } from '../../../utils/audioUtils';
 import { normalizeLocation } from '../../../utils/locationTracking';
 import { formatJobId } from '../../../utils/jobIdFormatter';
@@ -12,26 +15,23 @@ import { logger } from '../../../utils/logger';
 import { PutawayScannerLocationCard } from './components/PutawayScannerLocationCard';
 import { PutawayScannerItemCard } from './components/PutawayScannerItemCard';
 import { PutawayScannerQuantityCard } from './components/PutawayScannerQuantityCard';
-import { PutawayScannerWarnings } from './components/PutawayScannerWarnings';
 import { PutawayScannerInputForm } from './components/PutawayScannerInputForm';
 import { resolveFulfillmentScanningPolicy } from '../../../utils/receivingPolicy';
 import { focusWithoutScroll } from '../../../utils/mobileFocus';
 
 import { PutawayRoutingSuggestions, PutawayRoutingState } from './components/PutawayRoutingSuggestions';
 
-const normalizeSku = (s: string) => s.replace(/[-\/\s]/g, '').toUpperCase();
-
 interface PutawayScannerProps {
     job: WMSJob;
-    currentItem: any;
+    currentItem: JobItem;
     currentProduct?: Product;
     onClose: () => void;
-    onScanLocation: (location: string) => void;
+    onScanLocation: (location: string) => void | Promise<void>;
+    onClearLocation?: () => void;
     onScanItem: (barcode: string, quantity?: number) => void | Promise<void>;
     isProcessing: boolean;
     recommendation?: { location: string; type: 'ASSIGNED' | 'SUGGESTED'; label: string } | null;
     routing?: PutawayRoutingState;
-    occupants?: Product[];
     allProducts: Product[];
     activeSiteId?: string;
     expectedPrefix?: string;
@@ -44,11 +44,11 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
     currentProduct,
     onClose,
     onScanLocation,
+    onClearLocation,
     onScanItem,
     isProcessing,
     recommendation, routing,
-    occupants = [],
-    allProducts,
+    allProducts = [],
     activeSiteId,
     expectedPrefix,
     t
@@ -64,10 +64,22 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
     const [errorMsg, setErrorMsg] = useState('');
     const [awaitingOccupancyConfirmation, setAwaitingOccupancyConfirmation] = useState(false);
     const [awaitingMismatchConfirmation, setAwaitingMismatchConfirmation] = useState(false);
-    const [isOverflowMode, setIsOverflowMode] = useState(false);
+    const [confirmedBin, setConfirmedBin] = useState('');
     const [lastCheckedLocation, setLastCheckedLocation] = useState<string | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const scanLockRef = useRef(false);
+    const close = () => {
+        if (!isProcessing && !scanLockRef.current) onClose();
+    };
+    const dialogRef = useFulfillmentDialogFocus(true, close, !isProcessing);
+    const resetBin = () => {
+        onClearLocation?.();
+        setConfirmedBin('');
+        setScannedSku('');
+        setInputVal('');
+        setShowError(false);
+        setStep('LOCATION');
+    };
 
     const scanOnlyHandlers = useScanOnly(setInputVal, {
         onReject: (reason) => {
@@ -87,7 +99,8 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
     useEffect(() => {
         setStep('LOCATION');
         setScannedSku('');
-        setIsOverflowMode(false);
+        setConfirmedBin('');
+        setShowError(false);
     }, [currentItem]);
 
     useEffect(() => {
@@ -97,21 +110,18 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
         setLastCheckedLocation(null);
     }, [currentItem, step]);
 
+    const rawBin = step === 'LOCATION' ? inputVal.trim().toUpperCase() : '';
+    const candidateBin = isLocationBarcode(rawBin) ? decodeLocation(rawBin) : null;
     useEffect(() => {
-        const normalized = normalizeLocation(inputVal);
-        const canonLoc = normalized || inputVal.trim().toUpperCase();
-        if (canonLoc !== lastCheckedLocation) {
+        if (candidateBin !== lastCheckedLocation) {
             setAwaitingOccupancyConfirmation(false);
             setAwaitingMismatchConfirmation(false);
         }
-    }, [inputVal, lastCheckedLocation]);
+    }, [candidateBin, lastCheckedLocation]);
 
     const currentOccupants = useMemo(() => {
         const targetSiteId = activeSiteId || job.siteId || (job as any).site_id;
-        const normalized = isLocationBarcode(inputVal.trim().toUpperCase())
-            ? decodeLocation(inputVal.trim().toUpperCase())
-            : (normalizeLocation(inputVal) || inputVal.trim().toUpperCase());
-        const canonLoc = normalized;
+        const canonLoc = step === 'LOCATION' ? candidateBin : confirmedBin;
         if (!canonLoc) return [];
 
         return allProducts.filter(p => {
@@ -122,7 +132,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                 p.id !== currentProduct?.id &&
                 (p.stock || 0) > 0;
         });
-    }, [inputVal, allProducts, activeSiteId, job.siteId, currentProduct]);
+    }, [candidateBin, confirmedBin, step, allProducts, activeSiteId, job.siteId, currentProduct]);
 
     const isStrictlyValid = useMemo(() => {
         if (step !== 'LOCATION') return inputVal.trim().length > 0;
@@ -145,13 +155,13 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
             const scanPrefix = extractPrefixFromBarcode(rawVal);
             if (scanPrefix && expectedPrefix !== scanPrefix) {
                 playBeep('error');
-                setErrorMsg(`WRONG SITE: ${scanPrefix}`);
+                setErrorMsg(t('warehouse.putaway.wrongSite'));
                 setShowError(true);
                 setInputVal('');
                 setTimeout(() => setShowError(false), 2000);
             }
         }
-    }, [inputVal, step, expectedPrefix, isProcessing]);
+    }, [inputVal, step, expectedPrefix, isProcessing, t]);
 
     const handleScan = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -162,7 +172,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
         if (step === 'LOCATION') {
             if (!isLocationBarcode(val)) {
                 playBeep('error');
-                setErrorMsg('ENCODED BARCODE REQUIRED');
+                setErrorMsg(t('warehouse.putaway.scanLocationBarcodePrompt'));
                 setShowError(true);
                 setTimeout(() => setShowError(false), 2000);
                 return;
@@ -171,7 +181,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
             const isMatch = expectedPrefix === scanPrefix;
             if (expectedPrefix && !isMatch) {
                 playBeep('error');
-                setErrorMsg(`WRONG SITE: ${scanPrefix}`);
+                setErrorMsg(t('warehouse.putaway.wrongSite'));
                 setShowError(true);
                 setTimeout(() => setShowError(false), 2000);
                 return;
@@ -184,7 +194,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                 const decoded = decodeLocation(val);
                 if (!decoded) {
                     playBeep('error');
-                    setErrorMsg('Corrupt Location Data');
+                    setErrorMsg(t('warehouse.putaway.invalidBin'));
                     setShowError(true);
                     return;
                 }
@@ -198,7 +208,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                     playBeep('warning');
                     return;
                 }
-                if (!isOverflowMode && recommendation?.type === 'ASSIGNED' && normalizedAssigned && targetLoc !== normalizedAssigned && !awaitingMismatchConfirmation) {
+                if (recommendation?.type === 'ASSIGNED' && normalizedAssigned && targetLoc !== normalizedAssigned && !awaitingMismatchConfirmation) {
                     setLastCheckedLocation(targetLoc);
                     setAwaitingMismatchConfirmation(true);
                     playBeep('warning');
@@ -206,6 +216,8 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                 }
 
                 await onScanLocation(targetLoc);
+                setConfirmedBin(targetLoc);
+                setShowError(false);
                 setStep('ITEM');
                 setInputVal('');
                 setAwaitingOccupancyConfirmation(false);
@@ -220,21 +232,21 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                 const countryCheck = validateCrossBorderSku(decodedSku, effectiveCountry || 'ET');
                 if (!countryCheck.isValid && countryCheck.isForeign) {
                     playBeep('error');
-                    setErrorMsg(countryCheck.errorMessage || 'Foreign SKU Detected');
+                    setErrorMsg(t('warehouse.putaway.foreignItem'));
                     setShowError(true);
                     setInputVal('');
                     setTimeout(() => setShowError(false), 3000);
                     return;
                 }
 
-                const codes = [currentItem?.sku, currentProduct?.barcode, ...(Array.isArray(currentProduct?.barcodes) ? currentProduct.barcodes : [])];
-                if (!codes.some(code => typeof code === 'string' && code.trim().toUpperCase() === decodedSku.trim().toUpperCase())) {
-                    setErrorMsg('Wrong item scanned. Scan the product on this putaway line.');
+                if (!matchesPutawayBarcode(decodedSku, currentItem, currentProduct)) {
+                    setErrorMsg(t('warehouse.putaway.wrongItem'));
                     setShowError(true);
                     setInputVal('');
                     return;
                 }
 
+                setShowError(false);
                 // Zero-Trust physical quantity verification config gate
                 if (scanningPolicy.requirePutawayQuantityEntry) {
                     setScannedSku(decodedSku);
@@ -247,15 +259,17 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                 // If quantity entry disabled, auto-credit full expected quantity
                 try {
                     await onScanItem(decodedSku, currentItem?.expectedQty);
-                } catch (err: any) {
+                } catch (error) {
+                    if (error instanceof PutawayBinLotConflictError) resetBin();
                     playBeep('error');
-                    setErrorMsg(err?.message || 'Putaway placement was not confirmed');
+                    setErrorMsg(error instanceof PutawayBinLotConflictError
+                        ? t('warehouse.putaway.binLotConflict') : t('warehouse.putaway.placementFailed'));
                     setShowError(true);
                     setInputVal('');
                     setTimeout(() => setShowError(false), 2500);
                     return;
                 }
-                setSuccessMsg(`Relocated ${itemName}`);
+                setSuccessMsg(t('warehouse.putaway.shelvedQuantity', { quantity: currentItem.expectedQty, item: itemName }));
                 setShowSuccess(true);
                 playBeep('success');
                 setInputVal('');
@@ -268,7 +282,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                 const enteredQty = Number(rawVal);
                 if (!Number.isFinite(enteredQty) || enteredQty <= 0) {
                     playBeep('error');
-                    setErrorMsg('Enter valid count > 0');
+                    setErrorMsg(t('warehouse.putaway.invalidCount'));
                     setShowError(true);
                     setTimeout(() => setShowError(false), 2000);
                     return;
@@ -277,7 +291,7 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                 const maxAllowed = currentItem?.expectedQty || 1;
                 if (enteredQty > maxAllowed) {
                     playBeep('error');
-                    setErrorMsg(`Cannot exceed ${maxAllowed} units`);
+                    setErrorMsg(t('warehouse.putaway.countLimit', { count: maxAllowed }));
                     setShowError(true);
                     setTimeout(() => setShowError(false), 2500);
                     return;
@@ -285,15 +299,17 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
 
                 try {
                     await onScanItem(scannedSku || currentItem?.sku, enteredQty);
-                } catch (err: any) {
+                } catch (error) {
+                    if (error instanceof PutawayBinLotConflictError) resetBin();
                     playBeep('error');
-                    setErrorMsg(err?.message || 'Putaway placement was not confirmed');
+                    setErrorMsg(error instanceof PutawayBinLotConflictError
+                        ? t('warehouse.putaway.binLotConflict') : t('warehouse.putaway.placementFailed'));
                     setShowError(true);
                     setTimeout(() => setShowError(false), 2500);
                     return;
                 }
 
-                setSuccessMsg(`Shelved ${enteredQty}x ${itemName}`);
+                setSuccessMsg(t('warehouse.putaway.shelvedQuantity', { quantity: enteredQty, item: itemName }));
                 setShowSuccess(true);
                 playBeep('success');
                 setInputVal('');
@@ -312,16 +328,17 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
         }
     };
 
-    const targetLocation = recommendation?.location || currentProduct?.location || lastCheckedLocation || '';
-    const targetLocationLabel = recommendation?.label || (step === 'LOCATION' ? (t('warehouse.putaway.assignedLocation') || 'Target Location') : (t('warehouse.putawayTarget') || 'Putaway Bay'));
+    const targetLocation = confirmedBin || recommendation?.location || normalizeLocation(currentProduct?.location || '') || '';
+    const targetLocationLabel = confirmedBin ? t('warehouse.putaway.scannedBin') : recommendation?.label || (step === 'LOCATION' ? (t('warehouse.putaway.assignedLocation') || 'Target Location') : (t('warehouse.putawayTarget') || 'Putaway Bay'));
 
     return (
-        <div className="fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col transition-colors overflow-hidden h-[100dvh] max-h-[100dvh]">
+        <div ref={dialogRef} role="dialog" aria-modal="true" tabIndex={-1} aria-label={t('warehouse.putaway.startScanning')} className="fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col transition-colors overflow-hidden h-[100dvh] max-h-[100dvh]">
             {/* Top Navigation Bar */}
             <div className="p-3.5 sm:p-4 bg-[var(--theme-bg-panel)] border-b border-[var(--theme-border-subtle)] flex justify-between items-center gap-2 shrink-0">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                     <button
-                        onClick={onClose}
+                        onClick={close}
+                        disabled={isProcessing}
                         className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0 touch-manipulation cursor-pointer"
                         aria-label={t('warehouse.dismiss')}
                     >
@@ -363,10 +380,15 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                         handleScan={handleScan}
                         targetLocation={targetLocation}
                         targetLocationLabel={targetLocationLabel}
-                        sku={currentItem?.sku}
                         t={t}
                     />
 
+                    {step !== 'LOCATION' && !showSuccess && (
+                        <button type="button" className="ui-btn ui-btn-secondary mb-4 min-h-11" disabled={isProcessing}
+                            onClick={() => { if (!scanLockRef.current) resetBin(); }}>
+                            {t('warehouse.putaway.scanAnotherBin')}
+                        </button>
+                    )}
                     {showSuccess ? (
                         <div role="status" className="text-center mb-6 animate-in fade-in duration-200">
                             <p className="text-[var(--theme-status-success-text)] text-sm sm:text-lg break-words font-bold uppercase tracking-wider">{successMsg}</p>
@@ -398,7 +420,8 @@ export const PutawayScanner: React.FC<PutawayScannerProps> = ({
                         <PutawayScannerQuantityCard
                             currentItem={currentItem}
                             scannedSku={scannedSku}
-                            onSetQty={setInputVal}
+                            onSetQty={isProcessing ? undefined : setInputVal}
+                            t={t}
                         />
                     )}
 

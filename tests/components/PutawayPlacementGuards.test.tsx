@@ -31,7 +31,7 @@ it('preserves a committed placement when completion fails and never asks to plac
  expect(setSelectedJob).toHaveBeenCalledWith(expect.objectContaining({lineItems:[expect.objectContaining({status:'Picked',pickedQty:10,location:'A-01-01'})]}));
  expect(setIsScannerOpen).toHaveBeenCalledWith(false);
  expect(notify).toHaveBeenCalledWith('alert',expect.stringContaining('Stock placement was saved'));
- expect(notify).not.toHaveBeenCalledWith('success','All items put away — Job completed!');
+ expect(notify.mock.calls.filter(([type]) => type === 'success')).toHaveLength(1);
 });
 it('rejects duplicate submission instead of returning a false success',async()=>{
  const {result,stock}=setup({isSubmittingRef:{current:true}});

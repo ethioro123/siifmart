@@ -11,7 +11,7 @@ interface Step3PutawayPlacementProps {
     isSubmitting: boolean;
     onCompleteJob: (job: WMSJob) => void;
     resolveOrderRef: (ref?: string) => string;
-    t: (key: string) => string;
+    t: (key: string, params?: Record<string, string | number>) => string;
 }
 
 export const Step3PutawayPlacement: React.FC<Step3PutawayPlacementProps> = ({
@@ -24,6 +24,7 @@ export const Step3PutawayPlacement: React.FC<Step3PutawayPlacementProps> = ({
     resolveOrderRef,
     t,
 }) => {
+    const shortLines = job.lineItems.filter(line => line.status === 'Short').length;
     return (
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 md:p-6 space-y-4 md:space-y-6 bg-[var(--theme-bg-app)]">
             {/* Handover Summary Card */}
@@ -38,7 +39,7 @@ export const Step3PutawayPlacement: React.FC<Step3PutawayPlacementProps> = ({
                                 {t('warehouse.putaway.storageSlottingVerified') || 'Storage Slotting Verified'}
                             </h3>
                             <span className="text-xs text-[var(--theme-text-secondary)]">
-                                {t('warehouse.putaway.storageSlottingDesc') || 'All stock slotted to designated aisle, rack, and bin locations'}
+                                {t('warehouse.putaway.recordedPlacementLines')}
                             </span>
                         </div>
                     </div>
@@ -48,6 +49,9 @@ export const Step3PutawayPlacement: React.FC<Step3PutawayPlacementProps> = ({
                     </span>
                 </div>
 
+                {shortLines > 0 && <p className="text-sm text-[var(--theme-status-warning-text)]">
+                    {t('warehouse.putaway.shortPlacementLines', { count: shortLines })}
+                </p>}
                 {/* Staging Metrics */}
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
                     <div className="p-3 rounded-2xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)]">

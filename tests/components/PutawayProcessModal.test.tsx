@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../components/fulfillment/ItemAttributeBadges',()=>({ItemAttributeBadges:()=>null}));
 import { PutawayJobModal } from '../../components/fulfillment/putaway/PutawayJobModal';
@@ -40,4 +40,20 @@ it('allows completion retry after an already-recorded short placement without re
  const complete=screen.getByRole('button',{name:'Complete Putaway'}) as HTMLButtonElement;
  expect(complete.disabled).toBe(false);
  expect(screen.queryByRole('button',{name:'Start scanning'})).toBeNull();
+});
+
+
+it('keeps an unstarted job open when cancellation is unconfirmed', async () => {
+ const close = vi.fn();
+ let reject!: (error: Error) => void;
+ const cancel = vi.fn(() => new Promise<void>((_resolve, fail) => { reject = fail; }));
+ render(<PutawayJobModal {...props} onClose={close} job={{ ...job, status: 'Pending' }}
+  user={{ id: 'manager', name: 'Warehouse supervisor', role: 'warehouse_manager', avatar: '', title: 'Supervisor' }} onDeleteJob={cancel} />);
+ fireEvent.click(screen.getByRole('button', { name: 'warehouse.putaway.cancelJob' }));
+ fireEvent.click(screen.getByRole('button', { name: 'warehouse.putaway.cancelJob' }));
+ expect(cancel).toHaveBeenCalledExactlyOnceWith(job.id);
+ expect(close).not.toHaveBeenCalled();
+ await act(async () => reject(new Error('Offline')));
+ expect(screen.getByRole('alert').textContent).toBe('warehouse.putaway.cancelJobFailed');
+ expect(close).not.toHaveBeenCalled();
 });

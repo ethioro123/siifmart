@@ -58,6 +58,7 @@ export interface WMSJob {
   items_count?: number;
   lineItems: JobItem[];
   line_items?: JobItem[];
+  putawaySummary?: { placedCount: number | null; bins: string[]; productName: string | null; productSearch: string };
   assignedTo?: string;
   startedAt?: string;
   location: string;

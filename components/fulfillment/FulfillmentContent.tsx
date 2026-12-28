@@ -260,7 +260,6 @@ export const FulfillmentContent: React.FC = () => {
                 activeTab === 'PUTAWAY' && (
                     <PutawayTab
                         filteredJobs={filteredJobs}
-                        historicalJobs={historicalJobs}
                         employees={employees}
                         user={user}
                         orders={orders}
@@ -274,7 +273,6 @@ export const FulfillmentContent: React.FC = () => {
                         isDetailsOpen={isDetailsOpen}
                         resolveOrderRef={resolveOrderRef}
                         sites={sites}
-                        loadHistoricalJobs={loadHistoricalJobs}
                     />
                 )
             }

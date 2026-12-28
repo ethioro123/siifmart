@@ -36,7 +36,7 @@ export const PutawayList: React.FC<PutawayListProps> = ({
         <ul className="col-span-full grid min-w-0 grid-cols-1 gap-2 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
             {paginatedPutawayJobs.map(job => {
                 const items = job.lineItems || [];
-                const completed = items.filter(item => item.status === 'Completed').length;
+                const completed = items.filter(item => ['Picked', 'Completed', 'Short'].includes(item.status)).length;
                 const progress = items.length ? Math.round(completed / items.length * 100) : 0;
                 const workerId = job.status === 'Completed' ? job.completedBy || job.assignedTo : job.assignedTo;
                 const worker = employees.find(employee => employee.id === workerId || employee.name === workerId || employee.email === workerId);

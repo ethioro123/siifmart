@@ -1,6 +1,9 @@
+import { useQuery } from '@tanstack/react-query';
+import { wmsJobsService } from '../../../services/wms-jobs.service';
+import { recordedPutawayQuantity } from '../../../utils/putawayHistory';
 import React from 'react';
-import { X, Calendar, User, Box, PackageCheck, Printer, ScanBarcode, ArrowRight, MapPin, Trash2 } from 'lucide-react';
-import { WMSJob } from '../../../types';
+import { X, Calendar, User, Box, PackageCheck, Printer, ScanBarcode, ArrowRight, MapPin } from 'lucide-react';
+import { Employee, Site, WMSJob } from '../../../types';
 import { useFulfillment } from '../FulfillmentContext';
 import { formatDateTime } from '../../../utils/formatting';
 import { formatJobId } from '../../../utils/jobIdFormatter';
@@ -13,10 +16,9 @@ interface PutawayDetailsModalProps {
     selectedItem: WMSJob;
     onClose: () => void;
     resolveOrderRef: (ref?: string) => string;
-    employees: any[];
-    sites?: any[];
-    t: (key: string) => string;
-    onDeleteJob?: (jobId: string) => void;
+    employees: Employee[];
+    sites?: Site[];
+    t: (key: string, params?: Record<string, string | number>) => string;
 }
 
 export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
@@ -25,19 +27,21 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
     resolveOrderRef,
     employees,
     sites = [],
-    t,
-    onDeleteJob
+    t
 }) => {
     const { user } = useStore();
     const dialogRef = useFulfillmentDialogFocus(true, onClose);
     const { allProducts } = useFulfillment();
-    const canDelete = ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
-
-    const handleDelete = () => {
-        if (!window.confirm(t('warehouse.putaway.deleteJobConfirm') || 'Are you sure you want to delete this job?')) return;
-        onDeleteJob?.(selectedItem.id);
-        onClose();
-    };
+    const country = selectedItem.countryCode || selectedItem.country_code || '';
+    const details = useQuery({
+        queryKey: ['putaway-history-detail', country, selectedItem.siteId, user?.id, user?.role, selectedItem.id],
+        enabled: Boolean(user?.id && selectedItem.siteId && country),
+        queryFn: async () => {
+            const job = await wmsJobsService.getById(selectedItem.id, { siteId: selectedItem.siteId, country, type: 'PUTAWAY' });
+            if (!job) throw new Error('Putaway record unavailable');
+            return job;
+        }
+    });
     const isCompleted = (selectedItem.status || '').toLowerCase() === 'completed';
     // Resolve User Name: prioritize actual completion author for completed jobs
     const completedUserId = selectedItem.completedBy || (selectedItem as any).completed_by;
@@ -61,12 +65,6 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
     const displayId = resolvedWorker.code || resolvedWorker.displayId;
     const userName = resolvedWorker.name;
 
-    // Resolve destination location across all items
-    const isRealBay = (loc?: string) => loc && loc !== 'Receiving Dock' && loc !== 'Unknown' && loc !== 'Unassigned';
-    const itemBay = selectedItem.lineItems?.find(li => isRealBay(li.location))?.location;
-    const jobBay = isRealBay((selectedItem as any).location) ? (selectedItem as any).location : undefined;
-    const resolvedLocation = itemBay || jobBay || 'Registry Archive';
-
     const data = {
         id: selectedItem.id,
         reference: formatJobId(selectedItem),
@@ -74,8 +72,8 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
         status: selectedItem.status,
         date: isCompleted ? selectedItem.completedAt : selectedItem.updatedAt || selectedItem.createdAt,
         user: userName,
-        items: selectedItem.lineItems || [],
-        location: resolvedLocation,
+        items: details.data?.lineItems || [],
+        orderRef: resolveOrderRef(selectedItem.orderRef),
         site: sites.find(s => s.id === (selectedItem.siteId || (selectedItem as any).site_id))
     };
 
@@ -92,12 +90,12 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                             <div className="flex items-center gap-2.5 mb-1.5">
                                 <h3 className="min-w-0 break-all text-lg md:text-xl font-semibold text-[var(--theme-text-primary)] tracking-tight font-mono leading-tight">#{data.reference}</h3>
                                 <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border ${data.status === 'Completed' ? 'bg-[var(--theme-status-success-bg)] border-[var(--theme-status-success-border)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)]' : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)] text-[var(--theme-text-secondary)]'}`}>
-                                    {data.status === 'Completed' ? t('warehouse.completed') : data.status === 'Pending' ? t('warehouse.pending') : t('warehouse.inProgress')}
+                                    {data.status === 'Completed' ? t('warehouse.completed') : data.status === 'Cancelled' ? t('warehouse.cancelled') : t('warehouse.inProgress')}
                                 </span>
                             </div>
                             <p className="text-sm text-[var(--theme-text-secondary)] font-medium flex items-center gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success)]" />
-                                {data.title}
+                                {data.title}{data.orderRef && ` · ${data.orderRef}`}
                             </p>
                         </div>
                     </div>
@@ -113,9 +111,9 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                 {/* Metadata Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-px bg-[var(--theme-border)] border-b border-[var(--theme-border)] relative z-10 min-w-0">
                     {[
-                        { label: t('warehouse.date'), icon: <Calendar size={18} />, value: data.date ? formatDateTime(data.date, { showTime: true }) : t('warehouse.completionTimeUnrecorded'), mono: true },
+                        { label: t(isCompleted ? 'warehouse.putaway.completedAt' : 'warehouse.date'), icon: <Calendar size={18} />, value: data.date ? formatDateTime(data.date, { showTime: true, includeYear: true }) : t('warehouse.completionTimeUnrecorded'), mono: true },
                         { label: workerLabel, icon: <User size={18} />, value: displayId ? `${data.user} (${displayId})` : data.user, mono: false },
-                        { label: t('warehouse.putaway.hubTitle'), icon: <MapPin size={18} />, value: data.site ? `${data.site.name} (${data.site.code || data.site.id})` : 'UNLISTED SITE', mono: false }
+                        { label: t('warehouse.putaway.hubTitle'), icon: <MapPin size={18} />, value: data.site ? `${data.site.name} (${data.site.code || data.site.id})` : t('warehouse.nA'), mono: false }
                     ].map((item, i) => (
                         <div key={i} className="bg-[var(--theme-bg-card)] p-3.5 md:p-4 flex items-center gap-3 transition-colors">
                             <div className="hidden md:flex p-2.5 bg-[var(--theme-bg-subtle)] rounded-xl text-[var(--theme-text-secondary)] border border-[var(--theme-border)]">
@@ -138,9 +136,15 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                         </div>
                     </div>
 
+                    {details.isFetching && <p role="status">{t('warehouse.recoveryLoading')}</p>}
+                    {details.isError && <div role="alert" className="space-y-2">
+                        <p>{t('warehouse.putaway.historyUnavailable')}</p>
+                        <button type="button" className="ui-btn ui-btn-secondary min-h-11"
+                            onClick={() => void details.refetch()}>{t('warehouse.recoveryRetry')}</button>
+                    </div>}
                     <div className="space-y-3">
-                        {data.items.map((item: any, idx: number) => (
-                            <div key={idx} className="ui-card p-4 flex items-center justify-between transition-colors shadow-sm">
+                        {data.items.map((item, idx) => (
+                            <div key={idx} className="ui-card p-4 flex flex-wrap items-center justify-between gap-3 transition-colors shadow-sm">
                                 <div className="flex items-center gap-3.5 min-w-0">
                                     <div className="hidden md:flex w-10 h-10 bg-[var(--theme-bg-subtle)] rounded-xl border border-[var(--theme-border)] items-center justify-center text-[var(--theme-text-secondary)] font-semibold text-xs font-mono">
                                         {String(idx + 1).padStart(2, '0')}
@@ -154,7 +158,7 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                                             <div className="flex items-center gap-1.5 px-2 py-0.5 bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] border border-[var(--theme-border)] rounded-md">
                                                 <MapPin size={11} className="shrink-0" />
                                                 <span className="text-[11px] font-medium font-mono uppercase">
-                                                    {isRealBay(item.location) ? item.location : data.location}
+                                                    {recordedPutawayQuantity(item) !== null && item.location ? item.location : t('warehouse.putaway.binUnrecorded')}
                                                 </span>
                                             </div>
                                         </div>
@@ -163,10 +167,13 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                                 </div>
 
                                 <div className="text-right flex-shrink-0 ml-4">
-                                    <p className="text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider mb-1 leading-none">{t('warehouse.expectedAbbr')} {t('warehouse.qty')}</p>
-                                    <p className="text-xl md:text-2xl font-bold text-[var(--theme-text-primary)] tabular-nums font-mono leading-none">
-                                        {item.pickedQty ?? item.expectedQty ?? 0}
+                                    <p className="text-sm font-semibold">
+                                        {recordedPutawayQuantity(item) === null ? t('warehouse.putaway.quantityUnrecorded')
+                                            : t('warehouse.putaway.placedUnits', { count: recordedPutawayQuantity(item) ?? 0 })}
                                     </p>
+                                    {Number.isFinite(item.expectedQty) && <p className="text-sm text-[var(--theme-text-secondary)]">
+                                        {t('warehouse.putaway.expectedQuantity')} {item.expectedQty}
+                                    </p>}
                                 </div>
                             </div>
                         ))}
@@ -174,19 +181,7 @@ export const PutawayDetailsModal: React.FC<PutawayDetailsModalProps> = ({
                 </div>
 
                 {/* Footer Controls */}
-                <div className="p-4 md:p-6 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex justify-between items-center relative z-20 shrink-0">
-                    <div>
-                        {canDelete && onDeleteJob && (
-                            <button
-                                onClick={handleDelete}
-                                className="flex items-center gap-1.5 md:gap-2 px-3.5 md:px-4 py-2.5 min-h-[44px] bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] rounded-xl font-semibold uppercase tracking-wider text-xs transition-colors"
-                                title={t('common.delete') || 'Delete Job'}
-                            >
-                                <Trash2 size={14} />
-                                <span>{t('common.delete') || 'Delete'}</span>
-                            </button>
-                        )}
-                    </div>
+                <div className="p-4 md:p-6 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex justify-end items-center relative z-20 shrink-0">
                     <button
                         onClick={onClose}
                         className="px-8 py-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] text-[var(--theme-text-primary)] text-xs uppercase tracking-wider font-semibold min-h-[44px] transition-colors"
