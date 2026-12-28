@@ -72,6 +72,8 @@ export const DriverTab: React.FC<DriverTabProps> = ({
     const [driverScannerOpen, setDriverScannerOpen] = useState(false);
     const [chooseFromDocs, setChooseFromDocs] = useState(false);
     const [isIncidentModalOpen, setIsIncidentModalOpen] = useState(false);
+    const [confirmEndShift, setConfirmEndShift] = useState(false);
+    const [isSigningOut, setIsSigningOut] = useState(false);
     const [globalSearch, setGlobalSearch] = useState('');
     const [showControlCenter, setShowControlCenter] = useState(false);
 
@@ -118,10 +120,20 @@ export const DriverTab: React.FC<DriverTabProps> = ({
         (canManageDispatch(user?.role) || [user?.employeeId, currentEmployee?.id, user?.id]
             .some(id => id && (id === detailCandidate.assignedTo || id === detailCandidate.completedBy))) ? detailCandidate : null;
 
-    const handleEndShift = async () => {
-        if (window.confirm("Are you sure you want to end your shift and sign out?")) {
+    const handleEndShift = () => {
+        setConfirmEndShift(true);
+    };
+
+    const confirmAndSignOut = async () => {
+        setIsSigningOut(true);
+        try {
             await authService.signOut();
             window.location.reload();
+        } catch (err) {
+            logger.error('DriverTab', 'Failed to sign out at end of shift', err);
+            addNotification('alert', t('warehouse.driverHub.signOutFailed'));
+            setIsSigningOut(false);
+            setConfirmEndShift(false);
         }
     };
 
@@ -182,6 +194,30 @@ export const DriverTab: React.FC<DriverTabProps> = ({
                             onEnd={handleEndShift}
                             addNotification={addNotification}
                         />
+
+                        {confirmEndShift && (
+                            <div role="alertdialog" aria-label={t('warehouse.driverHub.confirmSignOut')} className="ui-card flex flex-wrap items-center justify-between gap-3 border-[var(--theme-status-danger-border)] bg-[var(--theme-status-danger-bg)] p-3.5">
+                                <p className="text-xs font-semibold text-[var(--theme-text-primary)]">{t('warehouse.driverHub.endShiftConfirmPrompt')}</p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={isSigningOut}
+                                        onClick={() => void confirmAndSignOut()}
+                                        className="ui-action min-h-11 bg-[var(--theme-primary)] text-[var(--theme-primary-text)] text-xs font-semibold disabled:opacity-50"
+                                    >
+                                        {t('warehouse.driverHub.confirmSignOut')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={isSigningOut}
+                                        onClick={() => setConfirmEndShift(false)}
+                                        className="ui-action ui-action--secondary min-h-11 text-xs font-semibold disabled:opacity-50"
+                                    >
+                                        {t('warehouse.driverHub.cancel')}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
 
                         {/* GLOBAL SEARCH */}
                         <div className="relative w-full">

@@ -41,12 +41,12 @@ export const DriverJobBoard: React.FC<DriverJobBoardProps> = ({ filteredJobs, si
                 className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] p-3 text-left text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--theme-primary)]">
                 <Truck size={18} className="shrink-0 text-[var(--theme-primary)]" />
                 <span className="min-w-0 flex-1">
-                    <span className="block font-mono text-xs font-semibold break-all">#{formatJobId(job)} · {getShipmentUnits(job)} units</span>
-                    <span className="block break-words text-xs text-[var(--theme-text-secondary)]">{sites.find(site => site.id === job.destSiteId)?.name || 'Customer'} · {job.location || 'Staging'}</span>
+                    <span className="block font-mono text-xs font-semibold break-all">#{formatJobId(job)} · {getShipmentUnits(job)} {t('warehouse.driverHub.units')}</span>
+                    <span className="block break-words text-xs text-[var(--theme-text-secondary)]">{sites.find(site => site.id === job.destSiteId)?.name || t('warehouse.driverHub.customer')} · {job.location || t('warehouse.driverHub.stagingLabel')}</span>
                 </span>
                 <ArrowRight size={16} className="shrink-0" />
             </button>)}
-            {jobs.length > 6 && <Pagination currentPage={page} totalPages={pages} totalItems={jobs.length} itemsPerPage={6} onPageChange={setPage} itemName="shipments" />}
+            {jobs.length > 6 && <Pagination currentPage={page} totalPages={pages} totalItems={jobs.length} itemsPerPage={6} onPageChange={setPage} itemName={t('warehouse.driverHub.shipmentsWord')} />}
         </>}
     </section>;
 };

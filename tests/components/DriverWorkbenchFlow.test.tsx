@@ -206,11 +206,12 @@ it('preserves the incident draft and request ID after an unconfirmed save',async
  expect(m.notify).toHaveBeenCalledWith('success','warehouse.driverHub.incidentAssigned');
 });
 
-it('allows the driver to cancel the native end-shift confirmation without signing out',()=>{
- const confirm=vi.spyOn(window,'confirm').mockReturnValue(false);
+it('allows the driver to cancel the inline end-shift confirmation without signing out',()=>{
  wrap(<Workbench/>);
  click('warehouse.driverHub.finish');
- expect(confirm).toHaveBeenCalledOnce();
+ expect(screen.getByRole('alertdialog',{name:'warehouse.driverHub.confirmSignOut'})).toBeTruthy();
+ click('warehouse.driverHub.cancel');
+ expect(screen.queryByRole('alertdialog',{name:'warehouse.driverHub.confirmSignOut'})).toBeNull();
  expect(m.signOut).not.toHaveBeenCalled();
 });
 

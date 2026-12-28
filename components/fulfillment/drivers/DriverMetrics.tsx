@@ -46,8 +46,8 @@ export const DriverMetrics: React.FC<DriverMetricsProps> = ({
                     <p className="text-base sm:text-xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums leading-none">{totalJobs}</p>
                 </div>
                 <div className="text-center px-2 border-x border-[var(--theme-border)]">
-                    <p className="text-xs text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-medium mb-1">{t('warehouse.driverHub.done')}</p>
-                    <p className="text-base sm:text-xl font-bold font-mono text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] tabular-nums leading-none">{stats.completed}</p>
+                    <p className="text-xs text-[var(--theme-status-success-text)] font-medium mb-1">{t('warehouse.driverHub.done')}</p>
+                    <p className="text-base sm:text-xl font-bold font-mono text-[var(--theme-status-success-text)] tabular-nums leading-none">{stats.completed}</p>
                 </div>
                 <div className="text-center px-2">
                     <p className="text-xs text-[var(--theme-primary)] font-medium mb-1">{t('warehouse.driverHub.units')}</p>

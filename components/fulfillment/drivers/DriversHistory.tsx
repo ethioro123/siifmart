@@ -4,7 +4,6 @@ import Pagination from '../../shared/Pagination';
 import { WMSJob, Site, Product } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { formatDateTime } from '../../../utils/formatting';
-import { formatDisplayEmployeeId } from '../../../utils/employeeIdGenerator';
 import { ReturnToWarehouseModal } from '../returns/ReturnToWarehouseModal';
 import { canManageDispatch, isShipment, getShipmentPhase, remainingUndeliveredReturnQuantity } from '../../../utils/shipmentWorkflow';
 import { resolveFulfillmentWorker } from '../../../utils/fulfillmentUserResolver';
@@ -43,7 +42,11 @@ export const DriversHistory: React.FC<DriversHistoryProps> = ({
         }
     };
 
-    const currentEmployee = useMemo(() => employees.find(e => (user?.email && e.email === user.email) || (user?.name && e.name?.toLowerCase() === user.name.toLowerCase()) || ((user as any)?.employeeId && e.id === (user as any).employeeId) || e.id === user?.id), [employees, user]);
+    const currentEmployee = useMemo(() => employees.find(e =>
+        (user?.employeeId && e.id === user.employeeId) ||
+        e.id === user?.id ||
+        (user?.email && e.email?.toLowerCase() === user.email.toLowerCase())
+    ), [employees, user]);
     const filteredHistory = useMemo(() => {
         const canSeeGlobalQueue = canManageDispatch(user?.role);
         const employeeId = user?.employeeId || currentEmployee?.id || user?.id;
@@ -199,7 +202,7 @@ export const DriversHistory: React.FC<DriversHistoryProps> = ({
 
                                         <div className="flex items-center gap-1.5 bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] px-2.5 py-1 rounded-full">
                                             <div className="w-1.5 h-1.5 rounded-full bg-[var(--theme-status-success-bg)]" />
-                                            <span className="text-xs text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] font-semibold">{t(job.transferStatus === 'Partially Delivered' ? 'warehouse.docks.statusPartialArrival' : 'warehouse.docks.statusFullArrival')}</span>
+                                            <span className="text-xs text-[var(--theme-status-success-text)] font-semibold">{t(job.transferStatus === 'Partially Delivered' ? 'warehouse.docks.statusPartialArrival' : 'warehouse.docks.statusFullArrival')}</span>
                                         </div>
 
                                         {job.status === 'Completed' && job.transferStatus === 'Partially Delivered' && job.completedBy && job.completedAt &&
@@ -207,7 +210,7 @@ export const DriversHistory: React.FC<DriversHistoryProps> = ({
                                             <button
                                                 disabled={loadingReturn}
                                                 onClick={() => void openReturn(job)}
-                                                className="flex items-center gap-1.5 bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] px-3.5 py-2 rounded-xl border border-[var(--theme-status-warning-border)] transition-all text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] shadow-xs active:scale-[0.98] min-h-[44px] touch-manipulation font-semibold text-xs"
+                                                className="flex items-center gap-1.5 bg-[var(--theme-status-warning-bg)] px-3.5 py-2 rounded-xl border border-[var(--theme-status-warning-border)] transition-all text-[var(--theme-status-warning-text)] shadow-xs active:scale-[0.98] min-h-[44px] touch-manipulation font-semibold text-xs"
                                             >
                                                 <Undo2 size={14} />
                                                 <span>{t('warehouse.driverHub.return')}</span>
@@ -229,7 +232,7 @@ export const DriversHistory: React.FC<DriversHistoryProps> = ({
                 )}
                 {filteredHistory.length > ITEMS_PER_PAGE && (
                     <div className="pt-4">
-                        <Pagination currentPage={page} totalPages={totalPages} totalItems={filteredHistory.length} itemsPerPage={ITEMS_PER_PAGE} onPageChange={setCurrentPage} isLoading={false} itemName="records" />
+                        <Pagination currentPage={page} totalPages={totalPages} totalItems={filteredHistory.length} itemsPerPage={ITEMS_PER_PAGE} onPageChange={setCurrentPage} isLoading={false} itemName={t('warehouse.driverHub.recordsWord')} />
                     </div>
                 )}
             </div>

@@ -205,12 +205,12 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                         {/* Progress summary */}
                         <div className="mx-4 sm:mx-5 mt-4 p-3 bg-[var(--theme-status-warning-bg)] border border-[var(--theme-status-warning-border)] rounded-2xl flex flex-wrap items-center justify-between gap-2 shrink-0">
                             <div className="min-w-0">
-                                <p className="text-xs font-semibold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]">{t('warehouse.driverHub.delivering')}</p>
+                                <p className="text-xs font-semibold text-[var(--theme-status-warning-text)]">{t('warehouse.driverHub.delivering')}</p>
                                 <p className="text-base sm:text-lg font-bold text-[var(--theme-text-primary)] font-mono tabular-nums">{totalDelivered} <span className="text-xs text-[var(--theme-text-muted)] font-normal">/ {totalDispatched}</span></p>
                             </div>
                             <div className="text-right min-w-0">
                                 <p className="text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.driverHub.to')}</p>
-                                <p className="text-xs sm:text-sm font-semibold text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] break-words">{destSite?.name || t('warehouse.driverHub.localHub')}</p>
+                                <p className="text-xs sm:text-sm font-semibold text-[var(--theme-status-warning-text)] break-words">{destSite?.name || t('warehouse.driverHub.localHub')}</p>
                             </div>
                         </div>
 
@@ -254,7 +254,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                                         title={t('warehouse.driverHub.deliveredQuantities')}
                                                         onChange={e => setLineDelivered(i, e.target.value)}
                                                         className={`w-16 min-h-[38px] text-center text-xs font-bold font-mono tabular-nums border rounded-xl px-2 py-1 focus:outline-none transition-colors ${isShort
-                                                            ? 'border-[var(--theme-status-warning-border)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border-[var(--theme-status-warning-border)]'
+                                                            ? 'border-[var(--theme-status-warning-border)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)]'
                                                             : 'border-[var(--theme-border)] bg-[var(--theme-bg-card)] text-[var(--theme-text-primary)] focus:border-[var(--theme-primary)]'
                                                         }`}
                                                     />
@@ -263,7 +263,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                         </div>
                                         {isShort && (
                                             <div className="mt-2 flex justify-end">
-                                                <span className="text-[11px] font-medium text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] bg-[var(--theme-status-warning-bg)] px-2.5 py-0.5 rounded-full border border-[var(--theme-status-warning-border)]">
+                                                <span className="text-[11px] font-medium text-[var(--theme-status-warning-text)] bg-[var(--theme-status-warning-bg)] px-2.5 py-0.5 rounded-full border border-[var(--theme-status-warning-border)]">
                                                     {t('warehouse.docks.undeliveredQuantity').replace('{count}', String(line.dispatched - deliveredVal))}
                                                 </span>
                                             </div>
@@ -290,7 +290,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                     }
                                 }}
                                 disabled={isSubmitting || !validCounts}
-                                className={`min-h-[44px] px-6 sm:px-8 py-2.5 ${hasUndelivered ? 'bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)]' : 'bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)]'} font-semibold text-xs rounded-xl transition-all shadow-sm flex items-center gap-2 active:scale-[0.98] touch-manipulation cursor-pointer`}
+                                className={`min-h-[44px] px-6 sm:px-8 py-2.5 ${hasUndelivered ? 'bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)]' : 'bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)]'} font-semibold text-xs rounded-xl transition-all shadow-sm flex items-center gap-2 active:scale-[0.98] touch-manipulation cursor-pointer`}
                             >
                                 {isSubmitting ? (
                                     <><Loader2 size={14} className="animate-spin" /> {t('warehouse.driverHub.saving')}</>
@@ -353,7 +353,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                             <button
                                 disabled={isSubmitting || !validCounts || !rejectReason}
                                 onClick={handleConfirm}
-                                className="min-h-[44px] px-6 sm:px-8 py-2.5 bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] disabled:opacity-50 text-[var(--theme-text-primary)] font-semibold text-xs rounded-xl transition-all shadow-sm flex items-center gap-2 active:scale-[0.98] touch-manipulation"
+                                className="min-h-[44px] px-6 sm:px-8 py-2.5 bg-[var(--theme-status-warning-bg)] disabled:opacity-50 text-[var(--theme-text-primary)] font-semibold text-xs rounded-xl transition-all shadow-sm flex items-center gap-2 active:scale-[0.98] touch-manipulation"
                             >
                                 {isSubmitting
                                     ? <><Loader2 size={14} className="animate-spin" /> {t('warehouse.driverHub.saving')}</>

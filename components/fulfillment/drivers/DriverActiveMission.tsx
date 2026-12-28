@@ -54,7 +54,10 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
             ) : (
                 <div className="space-y-2 sm:space-y-4">
                     {paginatedJobs.map((job, idx) => {
-                        const destSite = sites.find(s => s.id === job.destSiteId); const isPending = job.status === 'Pending'; const isFirst = idx === 0 && !isPending;
+                        const destSite = sites.find(s => s.id === job.destSiteId);
+                        const isPending = job.status === 'Pending';
+                        const stopNumber = (currentPage - 1) * ITEMS_PER_PAGE + idx + 1;
+                        const isFirst = stopNumber === 1 && !isPending;
                         return (
                             <div key={job.id} className={`group rounded-xl sm:rounded-2xl transition-colors border shadow-xs ${isPending ? 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] opacity-60' : isFirst ? 'bg-[var(--theme-bg-card)] border-[var(--theme-primary)]/40 ring-1 ring-[var(--theme-primary)]/20' : 'bg-[var(--theme-bg-card)] border-[var(--theme-border)]'}`}>
                                 <div className="p-2.5 sm:p-4 flex flex-col gap-2 sm:gap-3">
@@ -62,7 +65,7 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                                     <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                                             <span className="px-2 py-0.2 sm:px-2.5 sm:py-0.5 rounded-full bg-[var(--theme-primary)]/10 text-[var(--theme-primary)] text-[10px] sm:text-xs font-semibold border border-[var(--theme-primary)]/20">
-                                                {t('warehouse.driverHub.stop')} {idx + 1}
+                                                {t('warehouse.driverHub.stop')} {stopNumber}
                                             </span>
                                             <span className="text-[10px] sm:text-xs font-mono font-medium text-[var(--theme-text-secondary)] break-all">#{formatJobId(job)}</span>
                                         </div>
@@ -117,7 +120,7 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                                                 return (
                                                     <div className="flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs font-medium text-[var(--theme-text-secondary)] bg-[var(--theme-bg-subtle)] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-[var(--theme-border)] shrink-0">
                                                         <Truck size={12} className="text-[var(--theme-primary)] sm:w-3.5 sm:h-3.5" />
-                                                        <span>{t('warehouse.driverFallback')}: {assignedEmployee?.name || 'Self'}</span>
+                                                        <span>{t('warehouse.driverFallback')}: {assignedEmployee?.name || t('warehouse.driverFallback')}</span>
                                                     </div>
                                                 );
                                             }
@@ -133,7 +136,11 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                                             )}
                                             {(job.transferStatus === 'In-Transit' || job.transferStatus === 'Shipped') ? (
                                                 (() => {
-                                                    const currentEmp = employees.find(e => (user?.email && e.email === user.email) || (user?.name && e.name?.toLowerCase() === user.name.toLowerCase()) || ((user as any)?.employeeId && e.id === (user as any).employeeId) || e.id === user?.id);
+                                                    const currentEmp = employees.find(e =>
+                                                        (user?.employeeId && e.id === user.employeeId) ||
+                                                        e.id === user?.id ||
+                                                        (user?.email && e.email?.toLowerCase() === user.email.toLowerCase())
+                                                    );
                                                     const empId = user?.employeeId || currentEmp?.id || user?.id;
                                                     const isAssigned = Boolean(job.assignedTo) && (job.assignedTo === empId || job.assignedTo === user?.id);
                                                     const isManagerRole = canManageDispatch(user?.role);
@@ -145,7 +152,7 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                                                                 disabled
                                                                 onClick={(e) => e.stopPropagation()}
                                                                 className="px-3 sm:px-4 py-1.5 sm:py-2 min-h-[34px] sm:min-h-[44px] bg-[var(--theme-bg-subtle)] text-[var(--theme-text-muted)] border border-[var(--theme-border)] rounded-lg sm:rounded-xl text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 cursor-not-allowed opacity-60"
-                                                                title="Only the assigned driver can complete this mission"
+                                                                title={t('warehouse.driverHub.assignedDriverOnly')}
                                                             >
                                                                 <CheckCircle size={12} className="sm:w-3.5 sm:h-3.5" /> {t('warehouse.driverHub.assignedDriverOnly')}
                                                             </button>
@@ -162,8 +169,8 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                                                     );
                                                 })()
                                             ) : (
-                                                <div className="py-1.5 sm:py-2 px-2.5 sm:px-3.5 min-h-[34px] sm:min-h-[44px] bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] rounded-lg sm:rounded-xl text-xs font-semibold text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] flex items-center justify-center gap-1.5">
-                                                    <CheckCircle size={14} className="sm:w-[15px] sm:h-[15px]" /> {t('warehouse.driverHub.completedCaps') || 'Success'}
+                                                <div className="py-1.5 sm:py-2 px-2.5 sm:px-3.5 min-h-[34px] sm:min-h-[44px] bg-[var(--theme-status-success-bg)] border border-[var(--theme-status-success-border)] rounded-lg sm:rounded-xl text-xs font-semibold text-[var(--theme-status-success-text)] flex items-center justify-center gap-1.5">
+                                                    <CheckCircle size={14} className="sm:w-[15px] sm:h-[15px]" /> {t('warehouse.driverHub.completedCaps')}
                                                 </div>
                                             )}
                                         </div>
@@ -172,7 +179,7 @@ export const DriverActiveMission: React.FC<DriverActiveMissionProps> = ({
                             </div>
                         );
                     })}
-                    {myJobs.length > ITEMS_PER_PAGE && <div className="mt-4"><Pagination currentPage={currentPage} totalPages={totalPages} totalItems={myJobs.length} itemsPerPage={ITEMS_PER_PAGE} onPageChange={setCurrentPage} isLoading={false} itemName="Missions" /></div>}
+                    {myJobs.length > ITEMS_PER_PAGE && <div className="mt-4"><Pagination currentPage={currentPage} totalPages={totalPages} totalItems={myJobs.length} itemsPerPage={ITEMS_PER_PAGE} onPageChange={setCurrentPage} isLoading={false} itemName={t('warehouse.driverHub.missionsWord')} /></div>}
                 </div>
             )}
 

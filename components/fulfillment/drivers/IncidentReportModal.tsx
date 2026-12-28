@@ -176,7 +176,7 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
                         <button
                                 onClick={handleSubmit}
                                 disabled={isSubmitting || !description.trim()}
-                                className="w-full min-h-[44px] py-3 bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] disabled:opacity-50 text-[var(--theme-text-primary)] rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98] touch-manipulation shrink-0"
+                                className="w-full min-h-[44px] py-3 bg-[var(--theme-status-danger-bg)] disabled:opacity-50 text-[var(--theme-text-primary)] rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98] touch-manipulation shrink-0"
                             >
                                 <Send size={14} />
                                 {isSubmitting ? t('warehouse.driverHub.sending') : t('warehouse.driverHub.transmitReport')}

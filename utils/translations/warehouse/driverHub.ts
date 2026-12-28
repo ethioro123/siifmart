@@ -247,4 +247,11 @@ export const driverHub: TranslationBlock = {
     noShipmentMatch: { en: 'No authorized active shipment matches this code. Check your assignment with dispatch.', am: 'ይህን ኮድ የሚዛመድ የተፈቀደ ንቁ ጭነት የለም። ምደባዎን ከስርጭት ጋር ያረጋግጡ።', or: 'Koodii kanaan fe\'iinsi heyyamamee hojirra jiru hin jiru. Ramaddii kee dispatch wajjiin mirkaneeffadhu.' },
     shipmentOrTrackingCode: { en: 'Shipment or tracking code', am: 'የጭነት ወይም የመከታተያ ኮድ', or: 'Koodii fe\'iinsaa ykn faana bu\'iinsaa' },
     openManifest: { en: 'Open manifest', am: 'ማኒፌስቶ ክፈት', or: 'Manifeestoo Bani' },
+    endShiftConfirmPrompt: { en: 'Are you sure you want to end your shift and sign out?', am: 'ፈረቃዎን ጨርሰው መውጣት እንደሚፈልጉ እርግጠኛ ነዎት?', or: 'Hojii kee xumurtee bahuu akka barbaaddu mirkaneeffatteettaa?' },
+    confirmSignOut: { en: 'End Shift & Sign Out', am: 'ፈረቃ ጨርስ እና ውጣ', or: 'Hojii Xumurii Bahi' },
+    signOutFailed: { en: 'Unable to sign out right now. Please try again.', am: 'አሁን መውጣት አልተቻለም። እባክዎ እንደገና ይሞክሩ።', or: 'Amma bahuun hin danda\'amne. Maaloo irra deebi\'ii yaali.' },
+    stagingLabel: { en: 'Staging', am: 'ማዘጋጃ', or: 'Qophii' },
+    shipmentsWord: { en: 'shipments', am: 'ጭነቶች', or: 'fe\'iinsota' },
+    missionsWord: { en: 'missions', am: 'ተልዕኮዎች', or: 'ergawwan' },
+    recordsWord: { en: 'records', am: 'መዝገቦች', or: 'galmeewwan' },
 };
