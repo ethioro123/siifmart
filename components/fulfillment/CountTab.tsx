@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { Product, Site, StockMovement, User } from '../../types';
+import type { Product, Site, StockMovement, User, WMSJob } from '../../types';
 import { CountHeader } from './count/CountHeader';
 import { CountOperations } from './count/CountOperations';
 import { StoreInventoryClosing } from './count/StoreInventoryClosing';
@@ -14,7 +14,7 @@ interface CountTabProps {
     user: User | null;
     isSubmitting: boolean;
     setIsSubmitting: (v: boolean) => void;
-    setSelectedJob(job: StockMovement): void;
+    setSelectedJob: ((job: StockMovement) => void) | ((job: WMSJob | null) => void);
     setIsDetailsOpen: (open: boolean) => void;
     inventoryRequestsService?: unknown;
     addNotification: (type: 'alert' | 'success' | 'info', message: string) => void;
@@ -77,7 +77,7 @@ export const CountTab: React.FC<CountTabProps> = ({
                 <CountHistory
                     movements={movements}
                     products={products}
-                    setSelectedJob={setSelectedJob}
+                    setSelectedJob={(movement) => (setSelectedJob as (job: StockMovement) => void)(movement)}
                     setIsDetailsOpen={setIsDetailsOpen}
                 />
             )}

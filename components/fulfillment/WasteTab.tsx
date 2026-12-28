@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import type { StockMovement } from '../../types';
+import type { StockMovement, WMSJob } from '../../types';
 import { useData } from '../../contexts/DataContext';
 import { useStore } from '../../contexts/CentralStore';
 import { useFulfillment } from './FulfillmentContext';
@@ -9,7 +9,7 @@ import { WasteHistory } from './waste/WasteHistory';
 
 interface WasteTabProps {
     filteredMovements: StockMovement[];
-    setSelectedJob(job: StockMovement): void;
+    setSelectedJob: ((job: StockMovement) => void) | ((job: WMSJob | null) => void);
     setIsDetailsOpen: (open: boolean) => void;
 }
 
@@ -60,7 +60,7 @@ export const WasteTab: React.FC<WasteTabProps> = ({
                     movements={filteredMovements}
                     products={scopedProducts}
                     employees={employees}
-                    setSelectedJob={setSelectedJob}
+                    setSelectedJob={(movement) => (setSelectedJob as (job: StockMovement) => void)(movement)}
                     setIsDetailsOpen={setIsDetailsOpen}
                 />
             )}
