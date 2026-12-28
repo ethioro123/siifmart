@@ -16,10 +16,13 @@ it('renders safely without zones and enables configured bays after zones load',(
  const {rerender}=render(<LabelsTab/>);
  fireEvent.click(screen.getAllByRole('button',{name:'Bays'})[0]);
  expect((screen.getByRole('button',{name:/Generate location label/i}) as HTMLButtonElement).disabled).toBe(true);
+ expect(screen.queryByText(/Live Location Preview/i)).toBeNull();
+ expect(screen.queryByText('----')).toBeNull();
  expect(screen.getByTitle('Zone')).toBeTruthy();
  state.value={...state.value,zones:[{id:'zone',name:'Zone B',siteId:'wh'}]};
  rerender(<LabelsTab/>);
  expect((screen.getByTitle('Zone') as HTMLSelectElement).value).toBe('B');
+ expect(screen.getByText(/Live Location Preview/i)).toBeTruthy();
  expect((screen.getByRole('button',{name:/Generate location label/i}) as HTMLButtonElement).disabled).toBe(false);
 });
 it('shows the facility prompt while country switching has no active site',()=>{

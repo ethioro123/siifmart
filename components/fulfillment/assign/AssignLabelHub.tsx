@@ -61,33 +61,35 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
 
     // Bay Config State — single location (zone/aisle/bay)
     const [bayConfig, setBayConfig] = useState({
-        zone: zoneLetters[0] || 'A',
+        zone: zoneLetters[0] || '',
         aisle: '01',
         bay: '01'
     });
 
-    const prefix = activeSite?.barcodePrefix || extractSitePrefix(activeSite?.code);
+    const activeZone = zoneLetters.includes(bayConfig.zone) ? bayConfig.zone : (zoneLetters[0] || '');
+    const rawPrefix = activeSite?.barcodePrefix?.trim();
+    const prefix = rawPrefix && /^\d{4}$/.test(rawPrefix) ? rawPrefix : extractSitePrefix(activeSite?.code);
 
     const getBarcode = (zone: string, aisle: string, bay: string) => {
         const humanLabel = `${zone}-${aisle.padStart(2, '0')}-${bay.padStart(2, '0')}`;
-        return encodeLocation(humanLabel, prefix) || humanLabel;
+        return encodeLocation(humanLabel, prefix) || '';
     };
 
     const aislePad = bayConfig.aisle.padStart(2, '0');
-    const specialization = locationSpecializations(zones, activeSite?.id, bayConfig.zone, aislePad);
+    const specialization = locationSpecializations(zones, activeSite?.id, activeZone, aislePad);
     const hasSpecialization = !!(specialization.zoneSpecialization || specialization.aisleSpecialization);
     useEffect(() => { if (labelMode === 'BAY' && hasSpecialization && ['TINY', 'SMALL'].includes(labelSize)) setLabelSize('MEDIUM'); }, [labelMode, hasSpecialization, labelSize]);
     const bayPad = bayConfig.bay.padStart(2, '0');
-    const humanLocationLabel = `${bayConfig.zone}-${aislePad}-${bayPad}`;
-    const locationBarcode = zoneLetters.includes(bayConfig.zone) ? getBarcode(bayConfig.zone, bayConfig.aisle, bayConfig.bay) : '';
+    const humanLocationLabel = activeZone ? `${activeZone}-${aislePad}-${bayPad}` : '';
+    const locationBarcode = activeZone ? getBarcode(activeZone, bayConfig.aisle, bayConfig.bay) : '';
 
     const buildLocationLabel = useCallback(async () => {
-        if (!zoneLetters.includes(bayConfig.zone) || !activeSite?.id || !/^[A-Z]$/.test(bayConfig.zone) || !locationBarcode || !/^\d{15}$/.test(locationBarcode)) throw new Error(t('warehouse.selectConfiguredBayError'));
+        if (!activeZone || !zoneLetters.includes(activeZone) || !activeSite?.id || !/^[A-Z]$/.test(activeZone) || !locationBarcode || !/^\d{15}$/.test(locationBarcode)) throw new Error(t('warehouse.selectConfiguredBayError'));
         const labelHTML = await generateLocationLabelHTML([{
             ...specialization,
             humanLabel: humanLocationLabel,
             barcode: locationBarcode,
-            zone: bayConfig.zone,
+            zone: activeZone,
             aisle: aislePad,
             bay: bayPad,
             siteName: activeSite?.name,
@@ -100,7 +102,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
         });
 
         return labelHTML;
-    }, [specialization.zoneSpecialization, specialization.aisleSpecialization, t, zoneLetters, bayConfig.zone, bayConfig.aisle, bayConfig.bay, activeSite?.id, activeSite?.name, activeSite?.code, labelSize, labelFormat, humanLocationLabel, locationBarcode, aislePad, bayPad]);
+    }, [specialization.zoneSpecialization, specialization.aisleSpecialization, t, zoneLetters, activeZone, activeSite?.id, activeSite?.name, activeSite?.code, labelSize, labelFormat, humanLocationLabel, locationBarcode, aislePad, bayPad]);
 
     const buildProductLabel = useCallback(async () => {
         if (!matchedProduct || !activeSite?.id) throw new Error(t('warehouse.selectFacilityProductError'));
@@ -135,8 +137,10 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
     const handlePrintLocation = () => print(buildLocationLabel);
     const handlePrintProduct = () => print(buildProductLabel);
     useEffect(() => {
-        if (!zoneLetters.includes(bayConfig.zone)) setBayConfig({zone:zoneLetters[0] || 'A',aisle:'01',bay:'01'});
-    }, [zoneLetters.join('|'), bayConfig.zone]);
+        if (bayConfig.zone !== activeZone) {
+            setBayConfig(prev => ({ ...prev, zone: activeZone, aisle: '01', bay: '01' }));
+        }
+    }, [activeZone, bayConfig.zone]);
 
     const activePreviewData = labelMode === 'PRODUCT' ? {
         type: 'PRODUCT' as const,
@@ -156,7 +160,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
         size: labelSize,
         siteName: activeSite?.name,
         siteCode: activeSite?.code,
-        zone: bayConfig.zone,
+        zone: activeZone,
         aisle: aislePad,
         bay: bayPad
     };
@@ -229,7 +233,7 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                             /* BAY LOGIC — Location Label Printing */
                             <div className="space-y-6">
                                 <AssignBayLocationSelector
-                                    bayConfig={bayConfig}
+                                    bayConfig={{ ...bayConfig, zone: activeZone }}
                                     setBayConfig={setBayConfig}
                                     zoneLetters={zoneLetters}
                                     maxAisles={maxAisles}
@@ -238,52 +242,58 @@ export const AssignLabelHub: React.FC<AssignLabelHubProps> = ({
                                 />
 
                                 {!zoneLetters.length ? (
-                                    <p role="status" className="text-sm text-[var(--theme-text-secondary)]">{t(zoneLoadState === 'error' ? 'warehouse.zoneLayoutLoadFailed' : zoneLoadState === 'loading' ? 'warehouse.zoneLayoutLoading' : 'warehouse.noConfiguredZonesAvailable')}</p>
+                                    <div role="status" className="rounded-xl border border-dashed border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] p-4 text-sm text-[var(--theme-text-secondary)]">
+                                        {t(zoneLoadState === 'error' ? 'warehouse.zoneLayoutLoadFailed' : zoneLoadState === 'loading' ? 'warehouse.zoneLayoutLoading' : 'warehouse.noConfiguredZonesAvailable')}
+                                    </div>
                                 ) : (
-                                    <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl bg-[var(--theme-bg-subtle)] p-3 text-sm">
-                                        <CheckCircle size={16} className="shrink-0 text-[var(--theme-status-success-text)]" aria-hidden="true" />
-                                        <span className="min-w-0 break-words text-[var(--theme-text-primary)]">
-                                            {t('warehouse.facilityLayoutConfigured', { count: zoneLetters.length, facility: activeSite.name })}
-                                        </span>
-                                        <span className="break-words text-xs text-[var(--theme-text-secondary)]">
-                                            {t('warehouse.configuredZoneRange', { first: zoneLetters[0], last: zoneLetters[zoneLetters.length - 1] })}
-                                        </span>
-                                    </div>
-                                )}
-                                {hasSpecialization && <p className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.specializationLabelSizeHelp')}</p>}
-                                {/* LIVE PREVIEW */}
-                                <div className="relative min-w-0 space-y-3 rounded-xl bg-[var(--theme-bg-subtle)] p-4 sm:p-5">
-                                    <div className="flex flex-wrap items-center justify-between gap-3">
-                                        <div className="flex items-center gap-2 text-sm font-medium text-[var(--theme-text-secondary)]">
-                                            {t('warehouse.liveLocationPreview')}
-                                            <span className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.livePreviewStatus')}</span>
+                                    <>
+                                        <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl bg-[var(--theme-bg-subtle)] p-3 text-sm">
+                                            <CheckCircle size={16} className="shrink-0 text-[var(--theme-status-success-text)]" aria-hidden="true" />
+                                            <span className="min-w-0 break-words text-[var(--theme-text-primary)]">
+                                                {t('warehouse.facilityLayoutConfigured', { count: zoneLetters.length, facility: activeSite.name })}
+                                            </span>
+                                            <span className="break-words text-xs text-[var(--theme-text-secondary)]">
+                                                {t('warehouse.configuredZoneRange', { first: zoneLetters[0], last: zoneLetters[zoneLetters.length - 1] })}
+                                            </span>
                                         </div>
-                                        <button
-                                            type="button"
-                                            disabled={!zoneLetters.length || isPrinting}
-                                            onClick={() => setIsPreviewOpen(true)}
-                                            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-medium text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] disabled:opacity-50"
-                                        >
-                                            <Eye size={13} />
-                                            <span>{t('warehouse.expandPreviewButton')}</span>
-                                        </button>
-                                    </div>
+                                        {hasSpecialization && <p className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.specializationLabelSizeHelp')}</p>}
+                                        {/* LIVE PREVIEW */}
+                                        {locationBarcode && (
+                                            <div className="relative min-w-0 space-y-3 rounded-xl bg-[var(--theme-bg-subtle)] p-4 sm:p-5">
+                                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                                    <div className="flex items-center gap-2 text-sm font-medium text-[var(--theme-text-secondary)]">
+                                                        {t('warehouse.liveLocationPreview')}
+                                                        <span className="text-xs text-[var(--theme-text-secondary)]">{t('warehouse.livePreviewStatus')}</span>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        disabled={isPrinting}
+                                                        onClick={() => setIsPreviewOpen(true)}
+                                                        className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-medium text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)] disabled:opacity-50"
+                                                    >
+                                                        <Eye size={13} />
+                                                        <span>{t('warehouse.expandPreviewButton')}</span>
+                                                    </button>
+                                                </div>
 
-                                    <BarcodeLabelPreviewCard
-                                        type="BAY"
-                                        title={humanLocationLabel}
-                                        humanLabel={humanLocationLabel}
-                                        code={locationBarcode}
-                                        format={labelFormat}
-                                        size={labelSize}
-                                        siteName={activeSite?.name}
-                                        siteCode={activeSite?.code}
-                                        zone={bayConfig.zone}
-                                        aisle={aislePad}
-                                        {...specialization}
-                                        bay={bayPad}
-                                    />
-                                </div>
+                                                <BarcodeLabelPreviewCard
+                                                    type="BAY"
+                                                    title={humanLocationLabel}
+                                                    humanLabel={humanLocationLabel}
+                                                    code={locationBarcode}
+                                                    format={labelFormat}
+                                                    size={labelSize}
+                                                    siteName={activeSite?.name}
+                                                    siteCode={activeSite?.code}
+                                                    zone={activeZone}
+                                                    aisle={aislePad}
+                                                    {...specialization}
+                                                    bay={bayPad}
+                                                />
+                                            </div>
+                                        )}
+                                    </>
+                                )}
 
                                 {/* ACTION BUTTONS */}
                                 <div className="flex flex-col sm:flex-row gap-3">
