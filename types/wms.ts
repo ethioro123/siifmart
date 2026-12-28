@@ -58,6 +58,7 @@ export interface WMSJob {
   items_count?: number;
   lineItems: JobItem[];
   line_items?: JobItem[];
+  packSummary?: { productNames: string[]; productSearch: string; hasReturns: boolean };
   pickSummary?: { productName: string | null; productSearch: string };
   putawaySummary?: { placedCount: number | null; bins: string[]; productName: string | null; productSearch: string };
   assignedTo?: string;
@@ -101,6 +102,8 @@ export interface WMSJob {
   assignedBy?: string;
   assigned_by?: string;
   packSecuritySealSerial?: string;
+  packCartonGrossKg?: number;
+  packCartonType?: string;
 }
 
 export type JobAssignmentStatus = 'Assigned' | 'Accepted' | 'In-Progress' | 'Paused' | 'Completed' | 'Cancelled';
@@ -129,4 +132,10 @@ export interface JobAssignment {
   units_processed?: number;
   accuracyRate?: number;
   accuracy_rate?: number;
+}
+
+export interface PackParcelEvidence {
+  carton: string;
+  grossKg?: number;
+  seal?: string;
 }

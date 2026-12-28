@@ -4,6 +4,7 @@ import { Pagination } from '../../shared';
 import { WMSJob, Site, Product } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { formatDateTime } from '../../../utils/formatting';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 import { resolveFulfillmentWorker } from '../../../utils/fulfillmentUserResolver';
 
 interface PackHistoryProps {
@@ -21,6 +22,11 @@ interface PackHistoryProps {
     onJobSelect?: (job: WMSJob) => void;
     formatJobIdFn?: (job: WMSJob) => string;
     onReturn?: (job: WMSJob) => void;
+    loading?: boolean;
+    error?: boolean;
+    hasMore?: boolean;
+    onRetry?: () => void;
+    onLoadMore?: () => void;
     t: (key: string) => string;
 }
 
@@ -37,18 +43,22 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
     onJobSelect,
     formatJobIdFn = formatJobId,
     onReturn,
+    loading, error, hasMore, onRetry, onLoadMore,
     t
 }) => {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'returned'>('all');
     const [currentPage, setCurrentPage] = useState(1);
     const [openPrintJob, setOpenPrintJob] = useState<WMSJob | null>(null);
+    const printDialog = useFulfillmentDialogFocus(Boolean(openPrintJob), () => setOpenPrintJob(null));
 
     const filteredHistory = useMemo(() => {
         const mapped = historicalJobs.filter((j: WMSJob) => j.type === 'PACK').map(j => {
-            const rawUserId = j.completedBy || (j as any).completed_by || j.assignedTo || (j as any).assigned_to;
+            const rawUserId = j.status === 'Completed' ? j.completedBy : j.assignedTo;
             const resolvedWorker = resolveFulfillmentWorker({
                 userId: rawUserId,
+                recordedOnly: j.status === 'Completed',
+                missingLabel: t('warehouse.unknownWorker'),
                 job: j,
                 employees,
                 sites,
@@ -63,7 +73,7 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
                 try { itemsArr = JSON.parse(rawItems); } catch { itemsArr = []; }
             }
 
-            const hasReturns = itemsArr.some((li: any) => (li.returnedQty || 0) > 0);
+            const hasReturns = j.packSummary?.hasReturns || itemsArr.some((li: any) => (li.returnedQty || 0) > 0);
             const destSite = sites.find(s => s.id === (j.destSiteId || (j as any).dest_site_id));
             const customerName = (j as any).customerName || (j as any).customer_name;
             const destName = destSite?.name || customerName || '';
@@ -98,7 +108,7 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
         return statusFiltered.filter(j => {
             const cleanJobId = formatJobId(j).toLowerCase();
             const orderRefStr = (j.orderRef || '').toLowerCase();
-            const orderRefResolvedStr = resolveOrderRef ? resolveOrderRef(j.orderRef).toLowerCase() : '';
+            const orderRefResolvedStr = resolveOrderRef ? (resolveOrderRef(j.orderRef) || '').toLowerCase() : '';
             const workerName = (j.resolvedUser?.name || '').toLowerCase();
             const workerId = (j.resolvedUser?.displayId || '').toLowerCase();
             const noteStr = (j.notes || '').toLowerCase();
@@ -107,7 +117,7 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
             const destStr = j.destName.toLowerCase();
             const trackingStr = (j.trackingNumber || '').toLowerCase();
 
-            const matchesItems = j.parsedLineItems.some((item: any) =>
+            const matchesItems = j.packSummary?.productSearch.toLowerCase().includes(q) || j.parsedLineItems.some((item: any) =>
                 (item.name || '').toLowerCase().includes(q) ||
                 (item.productName || '').toLowerCase().includes(q) ||
                 (item.sku || '').toLowerCase().includes(q)
@@ -132,13 +142,13 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
             const dateB = new Date(b.completedAt || b.updatedAt || b.createdAt || 0).getTime();
             return dateB - dateA;
         });
-    }, [historicalJobs, search, statusFilter, resolveOrderRef, employees, user, sites]);
+    }, [historicalJobs, search, statusFilter, resolveOrderRef, employees, user, sites, t]);
 
     const totalPages = Math.ceil(filteredHistory.length / ITEMS_PER_PAGE);
     const paginatedHistory = useMemo(() => {
-        const start = (currentPage - 1) * ITEMS_PER_PAGE;
+        const start = (Math.min(currentPage, Math.max(1, totalPages)) - 1) * ITEMS_PER_PAGE;
         return filteredHistory.slice(start, start + ITEMS_PER_PAGE);
-    }, [filteredHistory, currentPage]);
+    }, [filteredHistory, currentPage, totalPages]);
 
     const completedCount = useMemo(() =>
         historicalJobs.filter((j: WMSJob) => j.type === 'PACK' && j.status === 'Completed').length,
@@ -149,7 +159,7 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
         historicalJobs.filter((j: WMSJob) => {
             if (j.type !== 'PACK') return false;
             const items = j.lineItems || (j as any).line_items || [];
-            return Array.isArray(items) && items.some((li: any) => (li.returnedQty || 0) > 0);
+            return j.packSummary?.hasReturns || Array.isArray(items) && items.some((li: any) => (li.returnedQty || 0) > 0);
         }).length,
         [historicalJobs]
     );
@@ -242,20 +252,24 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
 
             {/* Scrollable History List */}
             <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-2 sm:p-4">
+                {loading && <p role="status">{t('warehouse.recoveryLoading')}</p>}
+                {error && <div role="alert" className="ui-panel p-3">
+                    {t('warehouse.packing.packHistoryUnavailable')}
+                    <button type="button" className="ui-btn ui-btn-secondary min-h-11" onClick={onRetry}>{t('warehouse.recoveryRetry')}</button>
+                </div>}
                 {paginatedHistory.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 pb-6">
                         {paginatedHistory.map((job) => {
                             const formattedId = formatJobIdFn(job);
                             const itemsArr = job.parsedLineItems || [];
                             const totalItems = job.items || itemsArr.length || 0;
-                            const productNames = itemsArr.map((li: any) => li.name || li.product?.name || li.sku).filter(Boolean);
+                            const productNames = job.packSummary?.productNames || itemsArr.map((li: any) => li.name || li.product?.name || li.sku).filter(Boolean);
                             const isCompleted = (job.status || '').toLowerCase() === 'completed';
                             const orderRef = resolveOrderRef ? resolveOrderRef(job.orderRef) : job.orderRef;
 
                             return (
                                 <div
                                     key={job.id}
-                                    onClick={() => onJobSelect && onJobSelect(job)}
                                     className="bg-[var(--theme-bg-card)] hover:border-[var(--theme-accent)]/50 border border-[var(--theme-border)] rounded-2xl p-3 sm:p-4 transition-all overflow-hidden cursor-pointer active:scale-[0.99] shadow-xs touch-manipulation flex flex-col justify-between gap-2.5"
                                 >
                                     {/* Top Row: Icon, Job ID, Statuses, Chevron */}
@@ -265,9 +279,10 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
                                                 <Package size={16} />
                                             </div>
                                             <div className="min-w-0">
-                                                <span className="text-xs sm:text-sm font-bold font-mono text-[var(--theme-text-primary)] uppercase tracking-wide truncate block">
+                                                <button type="button" onClick={() => onJobSelect?.(job)}
+                                                    className="min-h-11 break-all rounded-md text-start text-sm font-bold font-mono text-[var(--theme-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]">
                                                     {formattedId}
-                                                </span>
+                                                </button>
                                                 {orderRef && (
                                                     <span className="text-[10px] text-[var(--theme-text-secondary)] font-mono truncate block">
                                                         Ref: {orderRef}
@@ -305,7 +320,10 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
                                         <div className="flex items-center flex-wrap gap-2 text-[11px] font-mono">
                                             <span className="flex items-center gap-1">
                                                 <Calendar size={11} className="text-[var(--theme-accent)]" />
-                                                {formatDateTime(job.completedAt || job.updatedAt || job.createdAt || '', { showTime: true })}
+                                                {isCompleted ? (job.completedAt
+                                                    ? <time dateTime={job.completedAt}>{formatDateTime(job.completedAt, { showTime: true, includeYear: true })}</time>
+                                                    : t('warehouse.completionTimeUnrecorded'))
+                                                    : formatDateTime(job.updatedAt || job.createdAt || '', { showTime: true })}
                                             </span>
                                             <span className="opacity-40">•</span>
                                             <span className="flex items-center gap-1">
@@ -338,7 +356,7 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
                                                 {(job.resolvedUser?.name || 'S').charAt(0).toUpperCase()}
                                             </div>
                                             <span className="text-[11px] text-[var(--theme-text-secondary)] font-medium truncate">
-                                                {job.resolvedUser?.name || 'Staff'} {job.resolvedUser?.displayId && <span className="font-mono opacity-80">({job.resolvedUser.displayId})</span>}
+                                                {isCompleted && <span>{t('warehouse.completedBy')} </span>}{job.resolvedUser?.name || t('warehouse.unknownWorker')} {job.resolvedUser?.displayId && <span className="font-mono opacity-80">({job.resolvedUser.displayId})</span>}
                                             </span>
                                         </div>
 
@@ -358,6 +376,7 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
 
                                             <button
                                                 type="button"
+                                                disabled={!isCompleted || !job.trackingNumber || !onReprintLabel}
                                                 onClick={() => setOpenPrintJob(job)}
                                                 className="px-2.5 py-1.5 rounded-xl bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-card)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] border border-[var(--theme-border)] text-xs font-semibold uppercase tracking-wider flex items-center gap-1 min-h-[36px] transition-colors active:scale-95 touch-manipulation"
                                                 title={t('warehouse.packing.reprintPackLabel') || 'Reprint Shipping Label'}
@@ -371,7 +390,7 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
                             );
                         })}
                     </div>
-                ) : (
+                ) : !loading && !error && (
                     <div className="flex flex-col items-center justify-center py-16 text-[var(--theme-text-secondary)] bg-[var(--theme-bg-card)] rounded-2xl border border-[var(--theme-border)] p-6 text-center space-y-2">
                         <HistoryIcon size={32} className="opacity-40 text-[var(--theme-accent)]" />
                         <p className="font-bold tracking-wider uppercase text-xs">{t('warehouse.noHistoryFound') || 'No Pack History Found'}</p>
@@ -387,6 +406,9 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
                 )}
             </div>
 
+            {hasMore && !error && <button type="button" className="ui-btn ui-btn-secondary min-h-11" disabled={loading} onClick={onLoadMore}>
+                {t('warehouse.historyMore')}
+            </button>}
             {/* Pagination Controls */}
             {filteredHistory.length > ITEMS_PER_PAGE && (
                 <div className="shrink-0 p-2 sm:p-3 bg-[var(--theme-bg-card)] border-t border-[var(--theme-border)]">
@@ -408,7 +430,7 @@ export const PackHistory: React.FC<PackHistoryProps> = ({
                     className="fixed inset-0 z-[300] bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
                     onClick={() => setOpenPrintJob(null)}
                 >
-                    <div
+                    <div ref={printDialog} role="dialog" aria-modal="true" tabIndex={-1} aria-label={t('warehouse.reprintPackLabel')}
                         className="w-full sm:max-w-xs bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-t-3xl sm:rounded-2xl p-4 shadow-2xl flex flex-col gap-2.5 pb-[max(env(safe-area-inset-bottom),1rem)]"
                         onClick={(e) => e.stopPropagation()}
                     >

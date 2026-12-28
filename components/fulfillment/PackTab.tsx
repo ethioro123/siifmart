@@ -1,10 +1,12 @@
 import { PackRecoveryLookup } from './pack/components/PackRecoveryLookup';
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useFulfillment } from './FulfillmentContext';
 import { PackHeader } from './pack/PackHeader';
 import { PackList } from './pack/PackList';
 import { PackHistory } from './pack/PackHistory';
 import { WMSJob } from '../../types';
+import { useScopedJobHistory } from '../../hooks/useScopedJobHistory';
+import { findPackJobsForScan } from '../../utils/packJobScan';
 import { playBeep } from '../../utils/audioUtils';
 
 // --- Subcomponents ---
@@ -12,23 +14,24 @@ import { PackModalsContainer } from './pack/components/PackModalsContainer';
 import { usePackLabelPrint } from './pack/hooks/usePackLabelPrint';
 
 export const PackTab: React.FC = () => {
+    const { activeSite, user } = useFulfillment();
+    return <PackWorkbench key={JSON.stringify([activeSite?.id, activeSite?.country, user?.id, user?.role])} />;
+};
+
+const PackWorkbench: React.FC = () => {
     const {
         activeSite,
         filteredJobs,
-        historicalJobs,
         sites,
         filteredProducts,
         products,
         user,
         employees,
         wmsJobsService,
-        jobs,
         addNotification,
         formatJobId,
         resolveOrderRef,
-        generateTrackingNumber,
-        t,
-        loadHistoricalJobs
+        t
     } = useFulfillment();
 
     // --- LOCAL STATE ---
@@ -52,13 +55,15 @@ export const PackTab: React.FC = () => {
         products,
         sites,
         resolveOrderRef,
-        generateTrackingNumber,
+        employees,
         addNotification
     });
 
-    // RULE 10: Fetch history on demand when user switches to History view
+    const history = useScopedJobHistory(activeSite?.id, activeSite?.country || '', user, employees, 'PACK');
+    const historyLoad = useRef(history.loadHistoricalJobs);
+    historyLoad.current = history.loadHistoricalJobs;
     useEffect(() => {
-        if (viewMode === 'History') loadHistoricalJobs();
+        if (viewMode === 'History') void historyLoad.current();
     }, [viewMode]);
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
@@ -69,14 +74,16 @@ export const PackTab: React.FC = () => {
     // Scan feedback state
     const [scanError, setScanError] = useState('');
     const [scanSuccess, setScanSuccess] = useState('');
-    const [isScanning, setIsScanning] = useState(false);
+    const [scanChoices, setScanChoices] = useState<WMSJob[]>([]);
+    const visibleJobs = useMemo(() => filteredJobs.filter(job => job.siteId === activeSite?.id &&
+        (job.countryCode || job.country_code) === activeSite?.country), [filteredJobs, activeSite?.id, activeSite?.country]);
 
     // --- DERIVED STATE ---
     const PACK_ITEMS_PER_PAGE = 25;
 
     // Active Jobs Logic
     const filteredPackJobs = useMemo(() => {
-        return filteredJobs.filter(j => {
+        return visibleJobs.filter(j => {
             if (j.type !== 'PACK') return false;
             if (packSearch) {
                 const q = packSearch.toLowerCase();
@@ -150,13 +157,13 @@ export const PackTab: React.FC = () => {
             }
             return 0;
         });
-    }, [filteredJobs, packSearch, packJobFilter, packSortBy, employees]);
+    }, [visibleJobs, packSearch, packJobFilter, packSortBy, employees, products, formatJobId]);
 
     const packJobsTotalPages = Math.ceil(filteredPackJobs.length / PACK_ITEMS_PER_PAGE);
 
     const packStats = useMemo(() => {
         let pending = 0, active = 0, completed = 0;
-        filteredJobs.forEach(j => {
+        visibleJobs.forEach(j => {
             if (j.type === 'PACK') {
                 if (j.status === 'Pending') pending++;
                 else if (j.status === 'In-Progress') active++;
@@ -164,7 +171,7 @@ export const PackTab: React.FC = () => {
             }
         });
         return { pending, active, completed };
-    }, [filteredJobs]);
+    }, [visibleJobs]);
 
     const paginatedPackJobs = useMemo(() => {
         const start = (packCurrentPage - 1) * PACK_ITEMS_PER_PAGE;
@@ -178,126 +185,40 @@ export const PackTab: React.FC = () => {
 
     // --- HANDLERS ---
 
-    // GLOBAL SCAN: Scan an Order Ref, Job Number, Tracking Number, or Item Barcode → launch scanning mode
-    const handleGlobalScan = async (rawCode?: string | React.FormEvent) => {
-        if (rawCode && typeof rawCode !== 'string' && 'preventDefault' in rawCode) {
-            rawCode.preventDefault();
-        }
-        const codeToScan = typeof rawCode === 'string' ? rawCode : packSearch;
-        const scanCode = codeToScan.trim().toUpperCase();
-        if (!scanCode || isScanning) return;
+    const openJob = (job: WMSJob) => {
+        setSelectedPackJob(job);
+        setIsPackModalOpen(true);
+        setIsScannerOpen(false);
+        setScanChoices([]);
+    };
 
-        setScanError('');
-        setScanSuccess('');
-        setIsScanning(true);
-
-        try {
-            const pendingPackJobs = filteredJobs.filter(j =>
-                j.type === 'PACK' && (j.status === 'Pending' || j.status === 'In-Progress')
-            );
-
-            const cleanCode = scanCode.replace(/[-\s]/g, '');
-
-            // 1. Priority match: Order Reference, Job Number, Tracking Number, or Job ID
-            let matchedJob = pendingPackJobs.find(j => {
-                const cleanJobId = formatJobId(j).toUpperCase().replace(/[-\s]/g, '');
-                const rawJobId = (j.id || '').toUpperCase().replace(/[-\s]/g, '');
-                const jobNum = (j.jobNumber || (j as any).job_number || '').toUpperCase().replace(/[-\s]/g, '');
-                const orderRef = (j.orderRef || '').toUpperCase().replace(/[-\s]/g, '');
-                const tracking = (j.trackingNumber || '').toUpperCase().replace(/[-\s]/g, '');
-
-                return (
-                    (cleanJobId && cleanJobId === cleanCode) ||
-                    (rawJobId && rawJobId === cleanCode) ||
-                    (jobNum && jobNum === cleanCode) ||
-                    (orderRef && orderRef === cleanCode) ||
-                    (tracking && tracking === cleanCode) ||
-                    (j.orderRef && j.orderRef.toUpperCase() === scanCode) ||
-                    (j.jobNumber && j.jobNumber.toUpperCase() === scanCode)
-                );
-            });
-
-            // 2. Secondary match: Item SKU or item product barcode inside the job
-            if (!matchedJob) {
-                for (const job of pendingPackJobs) {
-                    const hasMatch = job.lineItems?.some((item: any) => {
-                        if (item.sku?.toUpperCase() === scanCode) return true;
-                        const product = filteredProducts.find(p =>
-                            (p.id === item.productId || p.sku === item.sku) &&
-                            (p.siteId === job.siteId || p.site_id === (job as any).site_id)
-                        );
-                        if (product && (product.barcode?.toUpperCase() === scanCode || product.sku?.toUpperCase() === scanCode)) return true;
-                        return false;
-                    });
-
-                    if (hasMatch) {
-                        matchedJob = job;
-                        break;
-                    }
-                }
-            }
-
-            if (!matchedJob) {
-                playBeep('error');
-                setScanError(`No Pack job found for scan: ${scanCode}`);
-                setTimeout(() => setScanError(''), 3000);
-                setIsScanning(false);
-                return;
-            }
-
-            // 2. Open Job & Assign tracking number
-            if (matchedJob.status === 'Pending') {
-                await wmsJobsService.update(matchedJob.id, { status: 'In-Progress' });
-            }
-
-            let trackingNum = matchedJob.trackingNumber;
-            if (!trackingNum) {
-                trackingNum = generateTrackingNumber();
-                await wmsJobsService.update(matchedJob.id, { trackingNumber: trackingNum });
-            }
-
-            const refreshedJob = filteredJobs.find(j => j.id === matchedJob!.id);
-            const jobForScanner = {
-                ...(refreshedJob || matchedJob),
-                trackingNumber: trackingNum,
-                status: 'In-Progress' as const
-            };
-
+    const handleGlobalScan = async (rawCode?: string) => {
+        const code = rawCode?.trim() || packSearch.trim();
+        if (!code) return;
+        const matches = findPackJobsForScan(visibleJobs, filteredProducts, code);
+        setScanChoices(matches.length > 1 ? matches : []);
+        setScanError(matches.length === 0 ? t('warehouse.packing.packScanNotFound') : '');
+        setScanSuccess(matches.length === 1 ? t('warehouse.packing.packScanMatched', { reference: formatJobId(matches[0]) }) : '');
+        if (matches.length === 1) {
             playBeep('success');
-            setScanSuccess(`Matched: ${formatJobId(matchedJob)}`);
             setPackSearch('');
-
-            // Open in Job Modal (starts on Job Details overview)
-            setSelectedPackJob(jobForScanner as WMSJob);
-            setIsPackModalOpen(true);
-            setIsScannerOpen(false);
-
-            setTimeout(() => setScanSuccess(''), 3000);
-        } catch (err: any) {
+            openJob(matches[0]);
+        } else if (matches.length === 0) {
             playBeep('error');
-            setScanError(err?.message || 'Error processing scan');
-            setTimeout(() => setScanError(''), 3000);
-        } finally {
-            setIsScanning(false);
         }
     };
 
-    // Open Job Modal on Details step
-    const handleStartJob = async (job: WMSJob) => {
-        let trackingNum = job.trackingNumber;
-        if (!trackingNum) {
-            trackingNum = generateTrackingNumber();
-            await wmsJobsService.update(job.id, { trackingNumber: trackingNum });
+    const loadDetail = async (job: WMSJob) => {
+        try {
+            const country = job.countryCode || job.country_code;
+            if (!country || job.siteId !== activeSite?.id || country !== activeSite.country) return null;
+            const detail = await wmsJobsService.getById(job.id, {siteId: job.siteId, country, type: 'PACK'});
+            if (detail) return detail;
+        } catch {
+            // A failed detail read must never use a summary for a stock or print action.
         }
-
-        const jobData = {
-            ...job,
-            trackingNumber: trackingNum,
-        };
-
-        setSelectedPackJob(jobData as WMSJob);
-        setIsPackModalOpen(true);
-        setIsScannerOpen(false);
+        addNotification('alert', t('warehouse.packing.packHistoryUnavailable'));
+        return null;
     };
 
     return (
@@ -315,15 +236,24 @@ export const PackTab: React.FC = () => {
                     isPackSortDropdownOpen={isPackSortDropdownOpen}
                     setIsPackSortDropdownOpen={setIsPackSortDropdownOpen}
                     packSearch={packSearch}
-                    setPackSearch={setPackSearch}
+                    setPackSearch={value => { setPackSearch(value); setScanChoices([]); setScanError(''); setScanSuccess(''); }}
                     filteredJobsCount={packStats}
                     t={t}
-                    isScanning={isScanning}
                     scanSuccess={scanSuccess}
                     scanError={scanError}
                     onGlobalScan={handleGlobalScan}
                 />
 
+                {viewMode === 'Process' && scanChoices.length > 1 && <section className="ui-panel space-y-2 p-3" aria-label={t('warehouse.packing.choosePackJob')}>
+                    <p role="status">{t('warehouse.packing.choosePackJob')}</p>
+                    <ul className="space-y-2">{scanChoices.map(job => <li key={job.id}>
+                        <button type="button" className="ui-btn ui-btn-secondary min-h-11 break-all" onClick={() => {
+                            const current = visibleJobs.find(visible => visible.id === job.id && ['Pending','In-Progress'].includes(visible.status));
+                            if (current) { setPackSearch(''); openJob(current); }
+                            else { setScanChoices([]); setScanError(t('warehouse.packing.packScanNotFound')); }
+                        }}>{formatJobId(job)} · {resolveOrderRef(job.orderRef)}</button>
+                    </li>)}</ul>
+                </section>}
                 <div className="flex flex-col min-w-0">
                     <PackRecoveryLookup siteId={activeSite?.id} country={activeSite?.country}/>
                     {viewMode === 'Process' ? (
@@ -332,7 +262,7 @@ export const PackTab: React.FC = () => {
                                     filteredPackJobs={filteredPackJobs}
                                     paginatedPackJobs={paginatedPackJobs}
                                     sites={sites}
-                                    setSelectedPackJob={handleStartJob}
+                                    setSelectedPackJob={openJob}
                                     packCurrentPage={packCurrentPage}
                                     setPackCurrentPage={setPackCurrentPage}
                                     packJobsTotalPages={packJobsTotalPages}
@@ -346,22 +276,25 @@ export const PackTab: React.FC = () => {
                             </div>
                     ) : (
                         <PackHistory
-                            historicalJobs={historicalJobs}
+                            historicalJobs={history.historicalJobs}
+                            loading={history.historyLoading}
+                            error={history.historyError}
+                            hasMore={history.historyHasMore}
+                            onRetry={() => void history.loadHistoricalJobs()}
+                            onLoadMore={() => void history.loadMoreHistory()}
                             resolveOrderRef={resolveOrderRef}
                             sites={sites}
                             employees={employees}
                             products={products}
                             user={user}
                             addNotification={addNotification}
-                            wmsJobsService={wmsJobsService}
-                            jobs={jobs}
                             formatJobIdFn={formatJobId}
-                            onReprintLabel={handleReprintLabel}
+                            onReprintLabel={(job, size) => { void loadDetail(job).then(detail => detail && handleReprintLabel(detail, size)); }}
                             onJobSelect={(job) => {
                                 setSelectedPackJob(job);
                                 setIsDetailsOpen(true);
                             }}
-                            onReturn={(job) => setReturnJob(job)}
+                            onReturn={job => { void loadDetail(job).then(detail => { if (detail) setReturnJob(detail); }); }}
                             t={t}
                         />
                     )}
@@ -385,6 +318,7 @@ export const PackTab: React.FC = () => {
                     completedJobInfo={completedJobInfo}
                     setCompletedJobInfo={setCompletedJobInfo}
                     setViewMode={setViewMode}
+                    onReturnSubmitted={() => void history.loadHistoricalJobs()}
                 />
             </div>
         </>

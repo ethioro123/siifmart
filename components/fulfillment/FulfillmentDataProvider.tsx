@@ -59,7 +59,7 @@ interface FulfillmentDataContextType {
     updateJob: (id: string, updates: Partial<WMSJob>) => Promise<void>;
     autoAssignJobs: () => Promise<void>;
     autoUnassignJobs: () => Promise<void>;
-    completeJob: (jobId: string, user: string, skipValidation?: boolean, optimisticLineItems?: any[]) => Promise<any>;
+    completeJob: ReturnType<typeof useJobCompletion>['completeJob'];
     resetJob: (jobId: string) => Promise<void>;
     fixBrokenJobs: () => Promise<void>;
     createPutawayJob: (product: Product, quantity: number, user: string, source?: string) => Promise<WMSJob | undefined>;

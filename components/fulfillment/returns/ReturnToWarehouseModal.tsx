@@ -1,4 +1,5 @@
 import { useSubmitPickAdjustments } from '../../../hooks/useSubmitPickAdjustments';
+import { remainingPackedReturnQuantity } from '../../../utils/packRecordedQuantity';
 import { remainingPickedReturnQuantity } from '../../../utils/pickRecordedQuantity';
 import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 import React, { useRef, useState } from 'react';
@@ -20,6 +21,7 @@ interface ReturnToWarehouseModalProps {
     jobs?: WMSJob[];
     fromReceiving?: boolean;
     returnType?: 'warehouse' | 'procurement';
+    onSubmitted?: () => void;
 }
 
 const RETURN_REASONS = [
@@ -75,11 +77,14 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
     wmsJobsService,
     jobs = [],
     fromReceiving = false,
-    returnType = 'warehouse'
+    returnType = 'warehouse',
+    onSubmitted
 }) => {
     const { t } = useLanguage();
     const fromPick = job.type === 'PICK';
-    const scopedBatch = fromReceiving || fromPick;
+    const fromPack = job.type === 'PACK';
+    const fromCompletedJob = fromPick || fromPack;
+    const scopedBatch = fromReceiving || fromCompletedJob;
     const createRequestMutation = useCreateInventoryRequestMutation();
     const submitPickAdjustments = useSubmitPickAdjustments();
     const pickAttempt = useRef<{ requestId: string; signature: string } | null>(null);
@@ -94,8 +99,9 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
     const [returnItems, setReturnItems] = useState<ReturnItem[]>(() =>
         (job.lineItems || []).flatMap((item, lineIndex) => {
             const recorded = Number(item.receivedQty ?? item.pickedQty ?? 0);
-            const quantity = fromPick
-                ? job.status === 'Completed' ? remainingPickedReturnQuantity(item) : 0
+            const available = fromPack ? remainingPackedReturnQuantity(item) : remainingPickedReturnQuantity(item);
+            const quantity = fromCompletedJob
+                ? job.status === 'Completed' ? available : 0
                 : fromReceiving
                 ? recorded - Number(item.returnedQty ?? 0)
                 : item.pickedQty || item.receivedQty || item.expectedQty || item.quantity || 1;
@@ -130,22 +136,23 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
 
     const handleSubmit = async () => {
         if (selectedItems.length === 0 || returnLock.current) return;
-        if (fromPick && selectedItems.some(item => !Number.isFinite(item.returnQty) || item.returnQty <= 0 || item.returnQty > item.maxQty)) return;
+        if (fromCompletedJob && selectedItems.some(item => !Number.isFinite(item.returnQty) || item.returnQty <= 0 || item.returnQty > item.maxQty)) return;
         returnLock.current = true;
         setIsSubmitting(true);
 
         try {
-            if (fromPick) {
+            if (fromCompletedJob) {
                 const lines = selectedItems.map(item => ({
                     index: item.lineIndex, quantity: item.returnQty, reason: item.reason, condition: item.condition
                 }));
                 const signature = JSON.stringify([job.id, lines]);
                 if (pickAttempt.current?.signature !== signature) pickAttempt.current = { requestId: crypto.randomUUID(), signature };
                 await submitPickAdjustments.mutateAsync({
-                    requestId: pickAttempt.current.requestId, jobId: job.id, kind: 'return', reason: 'Pick stock return', lines
+                    requestId: pickAttempt.current.requestId, jobId: job.id, kind: 'return', reason: fromPack ? 'Pack stock return' : 'Pick stock return', lines
                 });
                 setStep('done');
                 addNotification('success', t('warehouse.itemsSubmittedForReturnApproval', { count: lines.length }));
+                onSubmitted?.();
                 return;
             }
 
@@ -176,7 +183,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
             if (fromReceiving) {
                 if (requests.some(request => !request.siteId || !request.countryCode ||
                     !Number.isFinite(request.adjustmentQty) || (request.adjustmentQty ?? 0) <= 0)) {
-                    throw new Error(t(fromPick ? 'warehouse.picking.noPickedStockToReturn' : 'warehouse.receivingReturnUnavailable'));
+                    throw new Error(t(fromPack ? 'warehouse.packing.noPackedStockToReturn' : fromPick ? 'warehouse.picking.noPickedStockToReturn' : 'warehouse.receivingReturnUnavailable'));
                 }
                 returnAttempt.current ??= requests.map(request => ({ ...request, id: crypto.randomUUID() }));
                 await createReturnBatch.mutateAsync(returnAttempt.current);
@@ -339,7 +346,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                             </div>
                         </>
                     ) : returnItems.length === 0 ? (
-                        <p role="status">{t(fromPick ? 'warehouse.picking.noPickedStockToReturn' : 'warehouse.receivingReturnUnavailable')}</p>
+                        <p role="status">{t(fromPack ? 'warehouse.packing.noPackedStockToReturn' : fromPick ? 'warehouse.picking.noPickedStockToReturn' : 'warehouse.receivingReturnUnavailable')}</p>
                     ) : (
                         <>
                             {/* Select Step */}
@@ -377,12 +384,12 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                                                     <label className="text-xs text-[var(--theme-text-secondary)] font-medium block mb-1">{t('warehouse.returnQtyLabel')}</label>
                                                     <input
                                                         type="number"
-                                                        min={fromPick ? 0 : 1}
-                                                        step={fromPick ? 'any' : 1}
+                                                        min={fromCompletedJob ? 0 : 1}
+                                                        step={fromCompletedJob ? 'any' : 1}
                                                         max={item.maxQty}
                                                         value={item.returnQty}
                                                         onChange={(e) => {
-                                                            const val = fromPick ? Number(e.target.value) : Math.min(Math.max(1, parseInt(e.target.value) || 1), item.maxQty);
+                                                            const val = fromCompletedJob ? Number(e.target.value) : Math.min(Math.max(1, parseInt(e.target.value) || 1), item.maxQty);
                                                             handleFieldChange(idx, 'returnQty', val);
                                                         }}
                                                         className="w-full min-h-[44px] bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-xl p-2.5 text-[var(--theme-text-primary)] text-sm font-mono font-bold focus:border-[var(--theme-primary)] focus:outline-none transition-colors touch-manipulation tabular-nums"
@@ -433,7 +440,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
 
                         {step === 'select' ? (
                             <button
-                                disabled={selectedItems.length === 0 || (fromPick && selectedItems.some(item => item.returnQty <= 0 || item.returnQty > item.maxQty))}
+                                disabled={selectedItems.length === 0 || (fromCompletedJob && selectedItems.some(item => item.returnQty <= 0 || item.returnQty > item.maxQty))}
                                 onClick={() => setStep('confirm')}
                                 className={`min-h-[44px] min-w-0 max-w-full px-6 py-2.5 rounded-xl font-semibold text-xs break-words transition-all flex items-center gap-2 touch-manipulation ${selectedItems.length > 0
                                     ? 'bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] shadow-sm active:scale-[0.98] cursor-pointer'

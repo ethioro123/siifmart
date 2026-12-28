@@ -9,6 +9,7 @@ interface PackStepIndicatorProps {
     isFullyPacked: boolean;
     hasBoxSelected: boolean;
     hasWeightEntered: boolean;
+    canFinish?: boolean;
     t: (key: string) => string;
 }
 
@@ -18,6 +19,7 @@ export const PackStepIndicator: React.FC<PackStepIndicatorProps> = ({
     isFullyPacked,
     hasBoxSelected,
     hasWeightEntered,
+    canFinish = hasWeightEntered,
     t,
 }) => {
     const isStepAccessible = (stepId: PackStep): boolean => {
@@ -25,7 +27,7 @@ export const PackStepIndicator: React.FC<PackStepIndicatorProps> = ({
         // Non-skippable: All items MUST be verified & scanned before unlocking Box, Weigh, or Finish
         if (stepId === 'BOX') return isFullyPacked;
         if (stepId === 'WEIGH') return isFullyPacked && hasBoxSelected;
-        if (stepId === 'FINISH') return isFullyPacked && hasBoxSelected && hasWeightEntered;
+        if (stepId === 'FINISH') return isFullyPacked && hasBoxSelected && canFinish;
         return false;
     };
 

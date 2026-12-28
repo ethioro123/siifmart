@@ -4,6 +4,7 @@ import { WMSJob, Product } from '../../../types';
 import { playBeep } from '../../../utils/audioUtils';
 import { formatJobId } from '../../../utils/jobIdFormatter';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 import { useScanOnly } from '../../../hooks/useScanOnly';
 import { getSellUnit } from '../../../utils/units';
 import { PackScannerStatusView } from './PackScannerStatusView';
@@ -41,6 +42,8 @@ export const PackScanner: React.FC<PackScannerProps> = ({
     const [matchedIndex, setMatchedIndex] = useState<number | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const saveLock = useRef(false);
+    const close = () => { if (!saveLock.current && !isProcessing) onClose(); };
+    const dialogRef = useFulfillmentDialogFocus(true, close, !isSubmitting && !isProcessing);
 
     // Overlays
     const [showSuccess, setShowSuccess] = useState(false);
@@ -210,9 +213,6 @@ export const PackScanner: React.FC<PackScannerProps> = ({
                 setShowError(true);
                 setTimeout(() => {
                     setShowError(false);
-                    setStep('SCAN');
-                    setMatchedIndex(null);
-                    scanOnlyHandlers.reset();
                 }, 2500);
             } finally {
                 saveLock.current = false;
@@ -232,13 +232,14 @@ export const PackScanner: React.FC<PackScannerProps> = ({
     }, [selectedUnit, matchedProduct, matchedItem]);
 
     return (
-        <div className="fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col overflow-hidden max-w-full h-[100dvh] max-h-[100dvh]">
+        <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.packing.packScannerTitle')} className="fixed inset-0 z-[200] bg-[var(--theme-bg-app)] flex flex-col overflow-hidden max-w-full h-[100dvh] max-h-[100dvh]">
             {/* Mobile-First Top Bar */}
             <div className="px-3 py-2.5 sm:p-4 bg-[var(--theme-bg-panel)] border-b border-[var(--theme-border-subtle)] text-[var(--theme-text-primary)] shrink-0">
                 <div className="flex justify-between items-center gap-2">
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                         <button
-                            onClick={onClose}
+                            onClick={close}
+                            disabled={isProcessing || isSubmitting}
                             className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0 touch-manipulation cursor-pointer"
                             aria-label={t('warehouse.dismiss')}
                         >

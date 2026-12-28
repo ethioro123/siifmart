@@ -12,6 +12,7 @@ interface PackJobFooterProps {
     isFullyPacked: boolean;
     handleFinalComplete: () => void;
     isSubmitting: boolean;
+    canAdvanceToFinish?: boolean;
     canDelete?: boolean;
     onDeleteJob?: (jobId: string) => void;
     t: (key: string) => string;
@@ -26,6 +27,7 @@ export const PackJobFooter: React.FC<PackJobFooterProps> = ({
     isFullyPacked,
     handleFinalComplete,
     isSubmitting,
+    canAdvanceToFinish = true,
     canDelete,
     onDeleteJob,
     t
@@ -37,6 +39,7 @@ export const PackJobFooter: React.FC<PackJobFooterProps> = ({
                 {step === 'DETAILS' ? (
                     <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={onClose}
                         className="min-h-[44px] px-4 md:px-5 rounded-xl bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] font-semibold text-xs uppercase tracking-wider transition-colors active:scale-95 cursor-pointer touch-manipulation"
                     >
@@ -45,6 +48,7 @@ export const PackJobFooter: React.FC<PackJobFooterProps> = ({
                 ) : (
                     <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => {
                             if (step === 'FINISH') setStep('WEIGH');
                             else if (step === 'WEIGH') setStep('BOX');
@@ -61,6 +65,7 @@ export const PackJobFooter: React.FC<PackJobFooterProps> = ({
                 {canDelete && onDeleteJob && (
                     <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => {
                             if (window.confirm(t('warehouse.confirmDeleteJob') || 'Are you sure you want to delete this job? This action cannot be undone.')) {
                                 onDeleteJob(job.id);
@@ -81,6 +86,7 @@ export const PackJobFooter: React.FC<PackJobFooterProps> = ({
                 {step === 'DETAILS' && (
                     <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => void onAdvanceToScanning()}
                         className="min-h-[48px] w-full sm:w-auto min-w-0 px-3 sm:px-5 md:px-7 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 font-bold text-[11px] sm:text-xs md:text-sm uppercase tracking-wide sm:tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm transition-all active:scale-95 cursor-pointer touch-manipulation whitespace-nowrap"
                     >
@@ -92,6 +98,7 @@ export const PackJobFooter: React.FC<PackJobFooterProps> = ({
                 {step === 'ITEMS' && (
                     <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => isFullyPacked ? setStep('BOX') : void onAdvanceToScanning()}
                         className="min-h-[44px] px-4 sm:px-5 md:px-7 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 font-semibold text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all active:scale-95 touch-manipulation cursor-pointer"
                     >
@@ -103,6 +110,7 @@ export const PackJobFooter: React.FC<PackJobFooterProps> = ({
                 {step === 'BOX' && (
                     <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => setStep('WEIGH')}
                         className="min-h-[44px] px-5 md:px-7 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 font-semibold text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer touch-manipulation"
                     >
@@ -114,6 +122,7 @@ export const PackJobFooter: React.FC<PackJobFooterProps> = ({
                 {step === 'WEIGH' && (
                     <button
                         type="button"
+                        disabled={isSubmitting || !canAdvanceToFinish}
                         onClick={() => setStep('FINISH')}
                         className="min-h-[44px] px-5 md:px-7 rounded-xl bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] hover:opacity-90 font-semibold text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer touch-manipulation"
                     >
@@ -125,8 +134,8 @@ export const PackJobFooter: React.FC<PackJobFooterProps> = ({
                 {step === 'FINISH' && (
                     <button
                         type="button"
-                        onClick={handleFinalComplete}
                         disabled={isSubmitting}
+                        onClick={handleFinalComplete}
                         className="min-h-[44px] px-6 md:px-8 rounded-xl bg-[var(--theme-status-success-bg)] bg-[var(--theme-status-success-bg)] text-[var(--theme-text-primary)] font-bold text-xs md:text-sm uppercase tracking-wider flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer touch-manipulation disabled:opacity-50"
                     >
                         {isSubmitting ? (

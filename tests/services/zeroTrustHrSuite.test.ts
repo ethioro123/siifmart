@@ -20,7 +20,8 @@ vi.mock('../../lib/supabase', () => {
     return docChainable;
   });
   docChainable.eq = vi.fn().mockReturnValue(docChainable);
-  docChainable.order = vi.fn().mockImplementation(() => Promise.resolve({ data: inMemoryDocs, error: null }));
+  docChainable.order = vi.fn().mockReturnValue(docChainable);
+  docChainable.limit = vi.fn().mockImplementation(() => Promise.resolve({ data: inMemoryDocs, error: null }));
   docChainable.single = vi.fn().mockImplementation(() => Promise.resolve({ data: inMemoryDocs[inMemoryDocs.length - 1] || null, error: null }));
 
   const leaveChainable: any = {};

@@ -58,6 +58,8 @@ export const mapWmsJobRow = (row: any): WMSJob => {
         externalCarrierName: row.external_carrier_name,
         assignedBy: row.assigned_by,
         packSecuritySealSerial: row.pack_security_seal_serial,
+        packCartonGrossKg: row.pack_carton_gross_kg,
+        packCartonType: row.pack_carton_type,
         notes: row.notes
     };
 };

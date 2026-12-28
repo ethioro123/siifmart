@@ -8,6 +8,7 @@ interface PackJobHeaderProps {
     job: WMSJob;
     destSite: Site | undefined;
     onClose: () => void;
+    disabled?: boolean;
     t: (key: string) => string;
 }
 
@@ -16,6 +17,7 @@ export const PackJobHeader: React.FC<PackJobHeaderProps> = ({
     job,
     destSite,
     onClose,
+    disabled,
     t,
 }) => {
     return (
@@ -65,6 +67,7 @@ export const PackJobHeader: React.FC<PackJobHeaderProps> = ({
                 </div>
                 <button
                     onClick={onClose}
+                    disabled={disabled}
                     aria-label={t('warehouse.dismiss')}
                     className="ui-action ui-action--ghost min-h-11 min-w-11 shrink-0"
                 >

@@ -1,7 +1,7 @@
 import { useCompletePackJob } from '../../hooks/useCompletePackJob';
 import { useCallback } from 'react';
 import {
-    WMSJob, JobItem, TransferRecord, PurchaseOrder,
+    WMSJob, JobItem, PackParcelEvidence, TransferRecord, PurchaseOrder,
     SaleRecord, Product
 } from '../../types';
 import {
@@ -60,7 +60,7 @@ export const useJobCompletion = (deps: UseJobCompletionDeps) => {
     const completePack = useCompletePackJob({ setJobs, queryClient, addNotification });
     const completePick = useCompletePickJob({ setJobs, queryClient, addNotification });
 
-    const completeJob = useCallback(async (jobId: string, employeeName: string, skipValidation = false, optimisticLineItems?: any[], timestamp?: string) => {
+    const completeJob = useCallback(async (jobId: string, employeeName: string, skipValidation = false, optimisticLineItems?: any[], timestamp?: string, parcel?: PackParcelEvidence) => {
         let pointsResult = null;
         let isPickCompletion = false;
         const stage = (name: string) => logger.debug('useJobCompletion', `[ST-PACK] 🕒 Stage: ${name} (Job: ${jobId})`);
@@ -91,7 +91,7 @@ export const useJobCompletion = (deps: UseJobCompletionDeps) => {
             }
 
             if (job.type === 'PICK') return await completePick(job.id);
-            if (job.type === 'PACK') return await completePack(job.id);
+            if (job.type === 'PACK') return await completePack(job.id, parcel);
 
             if (job.type === 'DISPATCH' || job.type === 'DRIVER') {
                 throw new Error('Release shipments from Outbound dispatch and record arrival from Driver deliveries.');

@@ -15,6 +15,20 @@ import { Step4PrintFinish } from './steps/Step4PrintFinish';
 import { PackJobFooter } from './components/PackJobFooter';
 import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 
+export interface PackBoxDetails {
+    boxSize: BoxSizeType;
+    packingMaterials: PackingMaterialsState;
+    sealSerialNumber?: string;
+    requirePackSecuritySeal: boolean;
+    scaleWeight?: number;
+    expectedWeightKg: number;
+    hasIcePack: boolean;
+    hasColdItems?: boolean;
+    hasFragileItems?: boolean;
+    destSiteName?: string;
+    destSite?: Site;
+}
+
 interface PackJobModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -23,8 +37,8 @@ interface PackJobModalProps {
     sites: Site[];
     products: Product[];
     onStartPack: (job: WMSJob) => void | Promise<void>;
-    onCompleteJob: (boxDetails: any) => void;
-    onPrintLabel: (boxDetails: any) => void;
+    onCompleteJob: (boxDetails: PackBoxDetails) => void;
+    onPrintLabel: (boxDetails: PackBoxDetails) => void;
     isSubmitting: boolean;
     resolveOrderRef: (ref?: string) => string;
     onOpenScanner?: () => void;
@@ -49,10 +63,9 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
     onDeleteJob,
 }) => {
     const { t } = useLanguage();
-    const dialogRef = useFulfillmentDialogFocus(isOpen, onClose, !isSubmitting);
     const { settings, effectiveCountry } = useData();
     const packPolicy = resolveCountAndPackPolicy(settings, effectiveCountry);
-    const canDelete = ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
+    const canDelete = job.status === 'Pending' && !job.lineItems?.some(item => item.packed || (item.packedQty ?? 0) > 0) && ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
 
     // Active wizard step - starts on Job Details overview
     const [step, setStep] = useState<PackStep>('DETAILS');
@@ -61,13 +74,24 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
         setStep('DETAILS');
     }, [job?.id]);
 
+    const startLock = useRef(false);
+    const [starting, setStarting] = useState(false);
+    const busy = starting || isSubmitting;
+    const close = () => { if (!startLock.current && !isSubmitting) onClose(); };
+    const dialogRef = useFulfillmentDialogFocus(isOpen, close, !busy);
     const handleStartScanning = async () => {
+        if (startLock.current || isSubmitting) return;
+        startLock.current = true;
+        setStarting(true);
         try {
-            if (job.status === 'Pending') await onStartPack(job);
+            if (job.status === 'Pending' || !job.trackingNumber) await onStartPack(job);
             setStep('ITEMS');
             if (onOpenScanner) onOpenScanner();
         } catch {
             // Keep the worker on job details when the status update fails.
+        } finally {
+            startLock.current = false;
+            setStarting(false);
         }
     };
 
@@ -140,7 +164,7 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
         prevOpenRef.current = isOpen;
     }, [isOpen, isFullyPacked, recommendedBoxSize, hasColdItems, hasFragileItems]);
 
-    const boxDetails = {
+    const boxDetails: PackBoxDetails = {
         boxSize,
         packingMaterials: {
             ...packingMaterials,
@@ -157,24 +181,30 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
         destSite,
     };
 
-    // Validation helper before completing order
-    const handleFinalComplete = () => {
+    const canFinish = isFullyPacked
+        && (!hasColdItems || hasIcePack || boxSize === 'Thermal Cool Box')
+        && (!packPolicy.requirePackSecuritySeal || Boolean(sealSerialNumber.trim()))
+        && (!packPolicy.requirePackCartonWeight || Number(scaleWeight) > 0);
+
+    // Validation helper before printing or completing the order
+    const validateParcel = () => {
+        if (busy || !isFullyPacked) return false;
         if (hasColdItems && !hasIcePack && boxSize !== 'Thermal Cool Box') {
             alert(t('warehouse.packing.icePacksRequired') || 'Ice Packs / Cool Box required for cold-chain goods.');
             setStep('BOX');
-            return;
+            return false;
         }
         if (packPolicy.requirePackSecuritySeal && !sealSerialNumber.trim()) {
             alert(t('warehouse.securityTamperSealRequired') || 'Security Tamper Seal serial number is required before completing packing.');
             setStep('WEIGH');
-            return;
+            return false;
         }
         if (packPolicy.requirePackCartonWeight) {
             const weightNum = parseFloat(scaleWeight);
             if (!weightNum || weightNum <= 0) {
                 alert(t('warehouse.cartonScaleWeightRequired') || 'Carton scale weight is required before completing packing.');
                 setStep('WEIGH');
-                return;
+                return false;
             }
             const variancePct = Math.abs(weightNum - expectedWeightKg) / (expectedWeightKg || 1) * 100;
             if (variancePct > packPolicy.packWeightTolerancePct) {
@@ -186,11 +216,15 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
                         .replace('{tolerance}', String(packPolicy.packWeightTolerancePct))
                     : `Warning: Scale weight (${weightNum}kg) varies by ${variancePct.toFixed(1)}% from expected (${expectedWeightKg}kg). Tolerance is ±${packPolicy.packWeightTolerancePct}%. Proceed anyway?`;
                 if (!confirm(warningMsg)) {
-                    return;
+                    return false;
                 }
             }
         }
-        onCompleteJob(boxDetails);
+        return true;
+    };
+
+    const handleFinalComplete = () => {
+        if (validateParcel()) onCompleteJob(boxDetails);
     };
 
     if (!isOpen) return null;
@@ -203,7 +237,8 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
                     isFullyPacked={isFullyPacked}
                     job={job}
                     destSite={destSite}
-                    onClose={onClose}
+                    onClose={close}
+                    disabled={busy}
                     t={t}
                 />
 
@@ -211,6 +246,7 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
                     <button
                         type="button"
                         onClick={onFlagDiscrepancy}
+                        disabled={busy}
                         className="min-h-[44px] border-b border-[var(--theme-border)] px-4 text-sm text-[var(--theme-text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                     >
                         {t('warehouse.physicalDiscrepancyReconciliation') || t('warehouse.physicalDiscrepancy') || 'Physical discrepancy / supervisor reconciliation'}
@@ -219,10 +255,11 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
                 {/* Step Indicator */}
                 <PackStepIndicator
                     currentStep={step}
-                    setStep={setStep}
+                    setStep={next => { if (!busy) setStep(next); }}
                     isFullyPacked={isFullyPacked}
                     hasBoxSelected={Boolean(boxSize)}
-                    hasWeightEntered={Boolean(parseFloat(scaleWeight) > 0)}
+                    hasWeightEntered={Boolean(Number(scaleWeight) > 0)}
+                    canFinish={canFinish && !busy}
                     t={t}
                 />
 
@@ -298,8 +335,8 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
                             hasIcePack={hasIcePack}
                             hasColdItems={hasColdItems}
                             hasFragileItems={hasFragileItems}
-                            isSubmitting={isSubmitting}
-                            onPrintLabel={() => onPrintLabel(boxDetails)}
+                            isSubmitting={busy}
+                            onPrintLabel={() => { if (validateParcel()) onPrintLabel(boxDetails); }}
                             onFlagDiscrepancy={onFlagDiscrepancy}
                             t={t}
                         />
@@ -310,12 +347,13 @@ export const PackJobModal: React.FC<PackJobModalProps> = ({
                 <PackJobFooter
                     step={step}
                     setStep={setStep}
-                    onClose={onClose}
+                    onClose={close}
                     job={job}
                     onAdvanceToScanning={handleStartScanning}
                     isFullyPacked={isFullyPacked}
                     handleFinalComplete={handleFinalComplete}
-                    isSubmitting={isSubmitting}
+                    isSubmitting={busy}
+                    canAdvanceToFinish={canFinish}
                     canDelete={canDelete}
                     onDeleteJob={onDeleteJob}
                     t={t}

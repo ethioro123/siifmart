@@ -1,7 +1,10 @@
 import { PackHandoffRecovery } from './components/PackHandoffRecovery';
+import { useQuery } from '@tanstack/react-query';
+import { wmsJobsService } from '../../../services/wms-jobs.service';
+import { remainingPackedReturnQuantity } from '../../../utils/packRecordedQuantity';
 import { FloorAuditTimeline } from '../discrepancies/FloorAuditTimeline';
 import React from 'react';
-import { X, Calendar, User, Package, Archive, Box, MapPin, Printer, ArrowRight, Undo2, Trash2 } from 'lucide-react';
+import { X, Calendar, User, Package, Archive, Box, MapPin, Printer, ArrowRight, Undo2 } from 'lucide-react';
 import { WMSJob, Product } from '../../../types';
 import { formatDateTime } from '../../../utils/formatting';
 import { formatJobId } from '../../../utils/jobIdFormatter';
@@ -20,7 +23,7 @@ interface PackDetailsModalProps {
     products: Product[];
     onReturn?: (job: WMSJob) => void;
     onReprintLabel?: (job: WMSJob, labelSize: string) => void;
-    onDeleteJob?: (jobId: string) => void;
+
 }
 
 export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
@@ -31,31 +34,36 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
     sites,
     products,
     onReturn,
-    onReprintLabel,
-    onDeleteJob
+    onReprintLabel
 }) => {
     const { t } = useLanguage();
     const dialogRef = useFulfillmentDialogFocus(true, onClose);
     const { user } = useStore();
-    const canDelete = ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
-
-    const handleDelete = () => {
-        if (!window.confirm(t('warehouse.confirmDeleteJob') || 'Are you sure you want to delete this job? This action cannot be undone.')) return;
-        onDeleteJob?.(selectedItem.id);
-        onClose();
-    };
+    const country = selectedItem.countryCode || selectedItem.country_code;
+    const details = useQuery({
+        queryKey: ['pack-history-detail', user?.id, user?.role, selectedItem.siteId, country, selectedItem.id],
+        enabled: Boolean(user?.id && country && selectedItem.packSummary),
+        queryFn: async () => {
+            const job = await wmsJobsService.getById(selectedItem.id, {siteId: selectedItem.siteId, country: country!, type: 'PACK'});
+            if (!job) throw new Error('Packing record unavailable');
+            return job;
+        }
+    });
+    const detailJob = selectedItem.packSummary ? details.data : selectedItem;
 
     // Resolve User Name: prioritize completion author for completed jobs
     const isCompleted = (selectedItem.status || '').toLowerCase() === 'completed';
     const completedUserId = selectedItem.completedBy || (selectedItem as any).completed_by;
     const assignedUserId = selectedItem.assignedTo || (selectedItem as any).assigned_to;
-    const rawTargetUserId = (isCompleted || completedUserId) ? (completedUserId || assignedUserId) : (assignedUserId || completedUserId);
+    const rawTargetUserId = isCompleted ? completedUserId : assignedUserId;
     const workerLabel = (isCompleted || Boolean(completedUserId))
         ? (t('warehouse.completedBy') || 'Completed By')
         : (t('warehouse.assignedTo') || 'Assigned To');
 
     const resolvedWorker = resolveFulfillmentWorker({
         userId: rawTargetUserId,
+        recordedOnly: isCompleted,
+        missingLabel: t('warehouse.unknownWorker'),
         job: selectedItem,
         employees,
         sites,
@@ -85,25 +93,14 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
         return null;
     };
 
-    // Prioritize array fields. If selectedItem.items is a number, ignore it for the array.
-    let rawItems = selectedItem.lineItems || (selectedItem as any).line_items ||
-        (Array.isArray(selectedItem.items) ? selectedItem.items : null) || [];
-
-    if (typeof rawItems === 'string') {
-        try {
-            rawItems = JSON.parse(rawItems);
-        } catch (e) {
-            rawItems = [];
-        }
-    }
-    const itemsArray = Array.isArray(rawItems) ? rawItems : [];
+    const itemsArray = detailJob?.lineItems || [];
 
     const data = {
         id: selectedItem.id,
         reference: formatJobId(selectedItem),
         title: t('warehouse.packJobTitle'),
         status: selectedItem.status,
-        date: isCompleted ? (selectedItem.completedAt || selectedItem.updatedAt || '') : (selectedItem.updatedAt || selectedItem.createdAt || ''),
+        date: isCompleted ? (selectedItem.completedAt || '') : (selectedItem.updatedAt || selectedItem.createdAt || ''),
         userName: resolvedWorker.name,
         userDisplayId: resolvedWorker.code || resolvedWorker.displayId,
         sourceSite: sourceSite,
@@ -159,7 +156,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                         </div>
                         <div className="min-w-0">
                             <p className="text-[10px] md:text-[11px] text-[var(--theme-text-secondary)] uppercase font-semibold tracking-wider leading-none mb-1">{t('warehouse.completed')}</p>
-                            <p className="text-xs text-[var(--theme-text-primary)] font-mono tabular-nums tracking-tight break-words leading-tight">{data.date ? formatDateTime(data.date, { showTime: true }) : t('warehouse.completionTimeUnrecorded')}</p>
+                            <p className="text-xs text-[var(--theme-text-primary)] font-mono tabular-nums tracking-tight break-words leading-tight">{data.date ? <time dateTime={data.date}>{formatDateTime(data.date, { showTime: true, includeYear: true })}</time> : t('warehouse.completionTimeUnrecorded')}</p>
                         </div>
                     </div>
 
@@ -221,6 +218,14 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                 {/* Line Items */}
                 <div className="flex-1 overflow-y-auto p-4 md:p-6 custom-scrollbar bg-[var(--theme-bg-app)]">
                     <PackHandoffRecovery job={selectedItem}/>
+                    {details.isFetching && <p role="status">{t('warehouse.recoveryLoading')}</p>}
+                    {details.isError && <div role="alert">
+                        {t('warehouse.packing.packHistoryUnavailable')}
+                        <button type="button" className="ui-btn ui-btn-secondary min-h-11" onClick={() => void details.refetch()}>{t('warehouse.recoveryRetry')}</button>
+                    </div>}
+                    {detailJob?.packCartonType && <p>{t('warehouse.packing.recordedCarton', { carton: detailJob.packCartonType })}</p>}
+                    {detailJob?.packCartonGrossKg != null && <p>{t('warehouse.packing.recordedGrossWeight', { weight: detailJob.packCartonGrossKg })}</p>}
+
                     <FloorAuditTimeline scope={{kind:'job',id:selectedItem.id,siteId:selectedItem.siteId,country:selectedItem.countryCode||selectedItem.country_code||sites.find(s=>s.id===selectedItem.siteId)?.country||''}}/>
                     <h4 className="text-[11px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-3">{t('warehouse.packing.itemsToPack') || 'Items to Pack'}</h4>
                     <div className="space-y-2.5">
@@ -328,9 +333,9 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                 {/* Footer */}
                 <div className="p-3 sm:p-4 md:p-6 pb-[max(env(safe-area-inset-bottom),0.75rem)] border-t border-[var(--theme-border)] bg-[var(--theme-bg-card)] flex justify-between items-center gap-2 sm:gap-3 shrink-0">
                     <div className="flex items-center gap-1.5 sm:gap-2">
-                        {data.status === 'Completed' && (
+                        {data.status === 'Completed' && detailJob && onReturn && itemsArray.some(item => remainingPackedReturnQuantity(item) > 0) && (
                             <button
-                                onClick={() => onReturn?.(selectedItem)}
+                                onClick={() => onReturn?.(detailJob)}
                                 className="flex items-center gap-1.5 px-3 md:px-4 py-2 min-h-[44px] bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] border border-[var(--theme-status-warning-border)] rounded-xl font-semibold uppercase tracking-wider text-xs transition-colors active:scale-95 touch-manipulation"
                             >
                                 <Undo2 size={14} />
@@ -340,6 +345,8 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                         )}
                         <div className="relative">
                             <button
+                                disabled={!detailJob || !detailJob.trackingNumber || !onReprintLabel}
+                                aria-expanded={isPrintMenuOpen}
                                 onClick={() => setIsPrintMenuOpen(!isPrintMenuOpen)}
                                 className="flex items-center gap-1.5 px-3 md:px-4 py-2 min-h-[44px] bg-[var(--theme-bg-subtle)] hover:bg-[var(--theme-bg-app)] text-[var(--theme-text-primary)] border border-[var(--theme-border)] rounded-xl font-semibold uppercase tracking-wider text-xs transition-colors active:scale-95 touch-manipulation"
                             >
@@ -357,7 +364,7 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                                         <button
                                             key={size}
                                             onClick={() => {
-                                                onReprintLabel?.(selectedItem, size);
+                                                if (detailJob) onReprintLabel?.(detailJob, size);
                                                 setIsPrintMenuOpen(false);
                                             }}
                                             className="w-full text-left px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary)] hover:bg-[var(--theme-bg-subtle)] hover:text-[var(--theme-text-primary)] rounded-lg transition-colors min-h-[36px] flex items-center justify-between"
@@ -369,16 +376,6 @@ export const PackDetailsModal: React.FC<PackDetailsModalProps> = ({
                                 </div>
                             )}
                         </div>
-                        {canDelete && onDeleteJob && (
-                            <button
-                                onClick={handleDelete}
-                                className="flex items-center gap-1.5 px-3 md:px-4 py-2 min-h-[44px] bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] rounded-xl font-semibold uppercase tracking-wider text-xs transition-colors active:scale-95 touch-manipulation"
-                                title={t('common.delete') || 'Delete Job'}
-                            >
-                                <Trash2 size={14} />
-                                <span className="hidden sm:inline">{t('common.delete') || 'Delete'}</span>
-                            </button>
-                        )}
                     </div>
 
                     <button
