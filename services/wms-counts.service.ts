@@ -27,14 +27,20 @@ const unwrap = <T>(data: unknown): T => {
 };
 
 export const wmsCountsService = {
-    async getActiveSession(): Promise<WMSCountSession | null> {
-        const { data, error } = await supabase.rpc('get_wms_count_session', { p_session_id: null });
+    async getActiveSession(siteId?: string | null): Promise<WMSCountSession | null> {
+        const { data, error } = await supabase.rpc('get_wms_count_session', {
+            p_session_id: null,
+            p_site_id: siteId ?? null,
+        });
         if (error) throw error;
         return data ? data as WMSCountSession : null;
     },
 
     async getSession(id: string): Promise<WMSCountSession> {
-        const { data, error } = await supabase.rpc('get_wms_count_session', { p_session_id: id });
+        const { data, error } = await supabase.rpc('get_wms_count_session', {
+            p_session_id: id,
+            p_site_id: null,
+        });
         if (error) throw error;
         return unwrap<WMSCountSession>(data);
     },
@@ -49,6 +55,9 @@ export const wmsCountsService = {
     },
 
     async recordCount(sessionId: string, productId: string, quantity: number) {
+        if (!Number.isInteger(quantity) || quantity < 0) {
+            throw new Error('Stock counts must be whole units');
+        }
         const { data, error } = await supabase.rpc('record_wms_count', {
             p_session_id: sessionId,
             p_product_id: productId,

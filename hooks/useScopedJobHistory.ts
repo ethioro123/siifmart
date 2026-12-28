@@ -20,7 +20,7 @@ export function useScopedJobHistory(siteId:string|undefined,country:string,user:
   setState({scope,error:false,loading:true,hasMore:false});
   const requestScope=scope;
   const employeeId=user.employeeId||employees.find(e=>e.id===user.id||(user.email&&e.email===user.email))?.id||user.id;
-  try{const jobs=await wmsJobsService.getHistory(siteId,Math.min(25,Math.max(1,limit)),(type==='DISPATCH'?canManageDispatch(user.role):managers.has(user.role))?undefined:employeeId,country,type,nextPage);
+  try{const jobs=await wmsJobsService.getHistory(siteId,Math.min(25,Math.max(1,limit)),((type==='DISPATCH'||type==='DRIVER')?canManageDispatch(user.role):managers.has(user.role))?undefined:employeeId,country,type,nextPage);
    if(requestState.current===request){pagination.current={scope,page:nextPage};setResult(prev=>({scope:requestScope,jobs:append&&prev?.scope===scope?[...new Map([...prev.jobs,...jobs].map(j=>[j.id,j])).values()]:jobs}));setState({scope,error:false,loading:false,hasMore:jobs.length===25});}
   }catch(error){if(requestState.current===request)setState({scope,error:true,loading:false,hasMore:true});logger.error('JobHistory','History read failed',error);}finally{request.loading=false;}
  },[siteId,country,user,employees,scope,type]);

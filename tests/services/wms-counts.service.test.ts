@@ -31,4 +31,21 @@ describe('wmsCountsService', () => {
         await expect(wmsCountsService.recordCount('session-1', 'product-1', 7))
             .rejects.toThrow('A different authenticated employee must perform the recount');
     });
+
+    it('passes p_site_id when restoring an active count session for a selected branch', async () => {
+        vi.mocked(supabase.rpc).mockResolvedValue({ data: null, error: null } as never);
+
+        await wmsCountsService.getActiveSession('site-ke-2');
+
+        expect(supabase.rpc).toHaveBeenCalledWith('get_wms_count_session', {
+            p_session_id: null,
+            p_site_id: 'site-ke-2',
+        });
+    });
+
+    it('rejects fractional quantities before calling record_wms_count', async () => {
+        await expect(wmsCountsService.recordCount('session-1', 'product-1', 4.5))
+            .rejects.toThrow('Stock counts must be whole units');
+        expect(supabase.rpc).not.toHaveBeenCalled();
+    });
 });

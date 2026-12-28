@@ -36,6 +36,10 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
             addNotification('alert', t('warehouse.enterPhysicalQtyCounted'));
             return;
         }
+        if (!Number.isInteger(quantity)) {
+            addNotification('alert', t('warehouse.wholeUnitsRequired'));
+            return;
+        }
         setSavingId(item.productId);
         try {
             await onRecordCount(item.productId, quantity);
@@ -126,7 +130,7 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
                         {mayEnterCount ? (
                             <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
                                 <input
-                                    type="number" min="0" step="any" inputMode="decimal"
+                                    type="number" min="0" step="1" inputMode="numeric"
                                     aria-label={t('warehouse.physicalCountForSku', { sku: item.sku })}
                                     value={quantities[item.productId] ?? ''}
                                     onChange={(event) => setQuantities((current) => ({ ...current, [item.productId]: event.target.value }))}
@@ -142,7 +146,7 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
                                 <button
                                     type="button" disabled={savingId === item.productId || isLoading}
                                     onClick={() => void saveCount(item)}
-                                    className="min-h-[44px] min-w-0 max-w-full rounded-xl bg-[var(--theme-accent)] px-3 text-sm font-semibold text-[var(--theme-text-primary)] break-words disabled:opacity-60"
+                                    className="ui-btn ui-btn-primary min-h-[44px] min-w-0 max-w-full rounded-xl px-3 text-sm font-semibold break-words disabled:opacity-60"
                                 >
                                     {savingId === item.productId
                                         ? t('warehouse.savingProgress')
@@ -163,7 +167,7 @@ export const CountOperations: React.FC<CountOperationsProps> = ({
 
             <div className="flex justify-end border-t border-[var(--theme-border)] pt-3">
                 <button type="button" disabled={!canFinish || isFinishing || isLoading} onClick={() => void finish()}
-                    className="flex min-h-[44px] min-w-0 max-w-full items-center gap-2 rounded-xl bg-[var(--theme-accent)] px-5 font-semibold text-[var(--theme-text-primary)] break-words disabled:cursor-not-allowed disabled:opacity-50">
+                    className="ui-btn ui-btn-primary flex min-h-[44px] min-w-0 max-w-full items-center gap-2 rounded-xl px-5 font-semibold break-words disabled:cursor-not-allowed disabled:opacity-50">
                     <Send size={16} />{isFinishing ? t('warehouse.submittingProgress') : t('warehouse.completeAndSubmitVariances')}
                 </button>
             </div>

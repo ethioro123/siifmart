@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ClipboardCheck } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
@@ -15,6 +15,14 @@ export const CountHeader: React.FC<CountHeaderProps> = ({
     countViewMode, setCountViewMode, countSessionStatus, onCancelSession, isSubmitting, closingAvailable,
 }) => {
     const { t } = useLanguage();
+    const [confirmCancel, setConfirmCancel] = useState(false);
+
+    useEffect(() => {
+        if (countSessionStatus === 'Idle' || countViewMode !== 'Operations') {
+            setConfirmCancel(false);
+        }
+    }, [countSessionStatus, countViewMode]);
+
     const description = countViewMode === 'Closing' ? null : countViewMode === 'Reports' ? t('warehouse.historicalAccuracyReports') :
         countSessionStatus === 'Idle' ? t('warehouse.startCountSession') :
         countSessionStatus === 'Active' ? t('warehouse.blindCountInProgress') : t('warehouse.reviewApproveVariances');
@@ -34,11 +42,40 @@ export const CountHeader: React.FC<CountHeaderProps> = ({
                     <button type="button" onClick={() => setCountViewMode('Reports')} aria-pressed={countViewMode === 'Reports'} className="ui-segment min-w-0 whitespace-normal">{t('warehouse.reports')}</button>
                     {closingAvailable && <button type="button" onClick={() => setCountViewMode('Closing')} aria-pressed={countViewMode === 'Closing'} className="ui-segment min-w-0 whitespace-normal">{t('warehouse.storeClosing')}</button>}
                 </div>
-                {countSessionStatus !== 'Idle' && countViewMode === 'Operations' && <button type="button" onClick={() => {
-                    if (confirm(t('warehouse.cancelCurrentSessionPrompt'))) onCancelSession();
-                }} disabled={isSubmitting} className="ui-action min-h-11 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] disabled:opacity-50">
-                    {t('warehouse.cancelSession')}
-                </button>}
+                {countSessionStatus !== 'Idle' && countViewMode === 'Operations' && (
+                    confirmCancel ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setConfirmCancel(false);
+                                    onCancelSession();
+                                }}
+                                disabled={isSubmitting}
+                                className="ui-action min-h-11 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] disabled:opacity-50"
+                            >
+                                {t('warehouse.confirmCancelShort')}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setConfirmCancel(false)}
+                                disabled={isSubmitting}
+                                className="ui-action ui-action--secondary min-h-11 disabled:opacity-50"
+                            >
+                                {t('warehouse.keepSessionShort')}
+                            </button>
+                        </div>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={() => setConfirmCancel(true)}
+                            disabled={isSubmitting}
+                            className="ui-action min-h-11 bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] disabled:opacity-50"
+                        >
+                            {t('warehouse.cancelSession')}
+                        </button>
+                    )
+                )}
             </div>
         </div>
     </header>;

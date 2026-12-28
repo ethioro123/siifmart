@@ -115,14 +115,14 @@ export const wmsJobsService = {
      * Never call on module mount/login. Returns latest 25 completed/cancelled jobs by default.
      */
     async getHistory(siteId?: string, limit: number = 25, employeeId?: string, countryCode?: string, type?: WMSJob['type'], page=0) {
-        if (type === 'DISPATCH') {
+        if (type === 'DISPATCH' || type === 'DRIVER') {
             if (!siteId || !countryCode) return [];
-            const { data, error } = await supabase.rpc('dispatch_history_summary', {
+            const { data, error } = await supabase.rpc(type === 'DRIVER' ? 'driver_history_summary' : 'dispatch_history_summary', {
                 p_site: siteId, p_country: countryCode, p_employee: employeeId ?? null, p_page: page, p_limit: limit
             });
             if (error) throw error;
-            return z.array(z.object({ product_search: z.string() }).passthrough()).parse(data).map(row => ({
-                ...mapWmsJobRow(row), dispatchSummary: { productSearch: row.product_search }
+            return z.array(z.object({ product_search: z.string(), has_undelivered: z.boolean().optional() }).passthrough()).parse(data).map(row => ({
+                ...mapWmsJobRow(row), dispatchSummary: { productSearch: row.product_search, hasUndelivered: row.has_undelivered }
             }));
         }
         if (type === 'PUTAWAY') {

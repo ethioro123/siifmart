@@ -4,8 +4,8 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 import { useStoreInventoryClosing } from '../../../hooks/useStoreInventoryClosing';
 import type { ClosingCommand, ClosingItem, ClosingResult } from '../../../types/store-inventory-closing';
 
-const localDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Nairobi' });
-const closingTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit' });
+const getCountryTimeZone = (country: string) =>
+    country === 'ET' ? 'Africa/Addis_Ababa' : 'Africa/Nairobi';
 const actionClass = 'ui-action min-h-11 disabled:opacity-50';
 
 function CountEntry({ item, pending, onSave }: { item: ClosingItem; pending: boolean; onSave: (quantity: number) => void }) {
@@ -60,6 +60,9 @@ function ClosingTable({ items }: { items: ClosingItem[] }) {
 
 export function StoreInventoryClosing({ siteId, country, viewerId }: { siteId: string; country: string; viewerId: string }) {
     const { t } = useLanguage();
+    const timeZone = getCountryTimeZone(country);
+    const localDay = new Intl.DateTimeFormat('sv-SE', { timeZone });
+    const closingTime = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' });
     const today = localDay.format(new Date());
     const [date, setDate] = useState(today);
     const [page, setPage] = useState(0);

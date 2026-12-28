@@ -40,13 +40,22 @@ export function getShipmentUnits(job: WMSJob): number {
     return job.lineItems?.length ? job.lineItems.reduce((sum, item) => sum + getShipmentQuantity(item), 0) : job.items || 0;
 }
 
-export function getDriverMissions(jobs: WMSJob[], user: User | null, employeeId?: string, originSiteId?: string): WMSJob[] {
+export function remainingUndeliveredReturnQuantity(item: JobItem): number {
+    const undelivered = item.undeliveredQty;
+    const returned = item.returnedQty ?? 0;
+    if (typeof undelivered !== 'number' || !Number.isFinite(undelivered) || !Number.isFinite(returned) || returned < 0) return 0;
+    return Math.max(0, undelivered - returned);
+}
+
+export function getDriverMissions(jobs: WMSJob[], user: User | null, employeeId?: string, originSiteId?: string, country?: string): WMSJob[] {
     if (!user) return [];
     const supervisor = canManageDispatch(user.role);
+    if (!supervisor && user.role !== 'driver') return [];
     return jobs.filter(job => isShipment(job) && job.deliveryMethod !== 'External' &&
-        (!supervisor || !originSiteId || (job.sourceSiteId || job.siteId) === originSiteId) &&
+        (!originSiteId || (job.sourceSiteId || job.siteId) === originSiteId) &&
+        (!country || (job.countryCode || job.country_code) === country) &&
         ['ready', 'in-transit'].includes(getShipmentPhase(job)) &&
-        (supervisor || (Boolean(job.assignedTo) && [user.id, employeeId].includes(job.assignedTo))));
+        (supervisor || (Boolean(job.assignedTo) && [user.id, user.employeeId, employeeId].includes(job.assignedTo))));
 }
 
 export function getShipmentDepartureError(job: WMSJob): string | null {

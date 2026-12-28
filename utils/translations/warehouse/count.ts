@@ -350,5 +350,25 @@ export const count: any = {
         en: 'Physical count for {sku}',
         am: 'ለ {sku} በአካል የተቆጠረ',
         or: 'Lakkoofsa qabatamaa {sku}\'f'
+    },
+    wholeUnitsRequired: {
+        en: 'Enter a whole number (0 or greater).',
+        am: 'ሙሉ ቁጥር ያስገቡ (0 ወይም ከዚያ በላይ)።',
+        or: 'Lakkoofsa guutuu (0 ykn isaa ol) galchi.'
+    },
+    confirmCancelShort: {
+        en: 'Confirm Cancel',
+        am: 'መሰረዝን ያረጋግጡ',
+        or: 'Haquu Mirkaneessi'
+    },
+    keepSessionShort: {
+        en: 'Keep',
+        am: 'አቆይ',
+        or: 'Tursiisi'
+    },
+    selectActiveSiteForCount: {
+        en: 'Select an active branch before starting a count session.',
+        am: 'የቆጠራ ክፍለ ጊዜ ከመጀመርዎ በፊት ንቁ ቅርንጫፍ ይምረጡ።',
+        or: 'Yeroo lakkoofsaa jalqabuu dura damee hojii filadhu.'
     }
 };

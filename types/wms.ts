@@ -58,7 +58,7 @@ export interface WMSJob {
   items_count?: number;
   lineItems: JobItem[];
   line_items?: JobItem[];
-  dispatchSummary?: { productSearch: string };
+  dispatchSummary?: { productSearch: string; hasUndelivered?: boolean };
   releasedBy?: string;
   packSummary?: { productNames: string[]; productSearch: string; hasReturns: boolean };
   pickSummary?: { productName: string | null; productSearch: string };

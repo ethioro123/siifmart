@@ -1,3 +1,4 @@
+import { isShipment, remainingUndeliveredReturnQuantity } from '../../../utils/shipmentWorkflow';
 import { useSubmitPickAdjustments } from '../../../hooks/useSubmitPickAdjustments';
 import { remainingPackedReturnQuantity } from '../../../utils/packRecordedQuantity';
 import { remainingPickedReturnQuantity } from '../../../utils/pickRecordedQuantity';
@@ -83,7 +84,9 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
     const { t } = useLanguage();
     const fromPick = job.type === 'PICK';
     const fromPack = job.type === 'PACK';
-    const fromCompletedJob = fromPick || fromPack;
+    const fromShipment = isShipment(job);
+    const fromCompletedJob = fromPick || fromPack || fromShipment;
+    const returnUnavailableKey = fromShipment ? 'warehouse.driverHub.noUndeliveredReturn' : fromPack ? 'warehouse.packing.noPackedStockToReturn' : fromPick ? 'warehouse.picking.noPickedStockToReturn' : 'warehouse.receivingReturnUnavailable';
     const scopedBatch = fromReceiving || fromCompletedJob;
     const createRequestMutation = useCreateInventoryRequestMutation();
     const submitPickAdjustments = useSubmitPickAdjustments();
@@ -99,9 +102,9 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
     const [returnItems, setReturnItems] = useState<ReturnItem[]>(() =>
         (job.lineItems || []).flatMap((item, lineIndex) => {
             const recorded = Number(item.receivedQty ?? item.pickedQty ?? 0);
-            const available = fromPack ? remainingPackedReturnQuantity(item) : remainingPickedReturnQuantity(item);
+            const available = fromShipment ? remainingUndeliveredReturnQuantity(item) : fromPack ? remainingPackedReturnQuantity(item) : remainingPickedReturnQuantity(item);
             const quantity = fromCompletedJob
-                ? job.status === 'Completed' ? available : 0
+                ? job.status === 'Completed' && (!fromShipment || (job.transferStatus === 'Partially Delivered' && job.deliveryMethod !== 'External' && job.completedBy && job.completedAt)) ? available : 0
                 : fromReceiving
                 ? recorded - Number(item.returnedQty ?? 0)
                 : item.pickedQty || item.receivedQty || item.expectedQty || item.quantity || 1;
@@ -148,7 +151,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                 const signature = JSON.stringify([job.id, lines]);
                 if (pickAttempt.current?.signature !== signature) pickAttempt.current = { requestId: crypto.randomUUID(), signature };
                 await submitPickAdjustments.mutateAsync({
-                    requestId: pickAttempt.current.requestId, jobId: job.id, kind: 'return', reason: fromPack ? 'Pack stock return' : 'Pick stock return', lines
+                    requestId: pickAttempt.current.requestId, jobId: job.id, kind: 'return', reason: fromShipment ? 'Undelivered stock return' : fromPack ? 'Pack stock return' : 'Pick stock return', lines
                 });
                 setStep('done');
                 addNotification('success', t('warehouse.itemsSubmittedForReturnApproval', { count: lines.length }));
@@ -183,7 +186,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
             if (fromReceiving) {
                 if (requests.some(request => !request.siteId || !request.countryCode ||
                     !Number.isFinite(request.adjustmentQty) || (request.adjustmentQty ?? 0) <= 0)) {
-                    throw new Error(t(fromPack ? 'warehouse.packing.noPackedStockToReturn' : fromPick ? 'warehouse.picking.noPickedStockToReturn' : 'warehouse.receivingReturnUnavailable'));
+                    throw new Error(t(returnUnavailableKey));
                 }
                 returnAttempt.current ??= requests.map(request => ({ ...request, id: crypto.randomUUID() }));
                 await createReturnBatch.mutateAsync(returnAttempt.current);
@@ -346,7 +349,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                             </div>
                         </>
                     ) : returnItems.length === 0 ? (
-                        <p role="status">{t(fromPack ? 'warehouse.packing.noPackedStockToReturn' : fromPick ? 'warehouse.picking.noPickedStockToReturn' : 'warehouse.receivingReturnUnavailable')}</p>
+                        <p role="status">{t(returnUnavailableKey)}</p>
                     ) : (
                         <>
                             {/* Select Step */}
@@ -374,7 +377,7 @@ export const ReturnToWarehouseModal: React.FC<ReturnToWarehouseModalProps> = ({
                                                 <p className="text-[var(--theme-text-secondary)] text-[11px] font-mono break-all">{item.sku}</p>
                                             </div>
                                             <span className="text-[11px] text-[var(--theme-text-secondary)] font-mono tabular-nums break-words ml-auto">
-                                                {returnType === 'procurement' ? t('warehouse.receivedQtyPrefix', { qty: item.maxQty }) : t('warehouse.pickedQtyPrefix', { qty: item.maxQty })}
+                                                {fromShipment ? t('warehouse.driverHub.undeliveredReturnQty', { qty: item.maxQty }) : returnType === 'procurement' ? t('warehouse.receivedQtyPrefix', { qty: item.maxQty }) : t('warehouse.pickedQtyPrefix', { qty: item.maxQty })}
                                             </span>
                                         </div>
 
