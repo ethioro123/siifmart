@@ -16,9 +16,10 @@ interface AssignHeaderProps {
     setIsAssignFilterDropdownOpen: (val: boolean) => void;
     isAssignSortDropdownOpen: boolean;
     setIsAssignSortDropdownOpen: (val: boolean) => void;
+    onWorkloadsChanged?: () => void;
 }
 
-export const AssignHeader: React.FC<AssignHeaderProps> = ({ assignJobFilter, setAssignJobFilter, dispatchPriorityFilter, setDispatchPriorityFilter, assignSortBy, setAssignSortBy, dispatchSearch, setDispatchSearch }) => {
+export const AssignHeader: React.FC<AssignHeaderProps> = ({ assignJobFilter, setAssignJobFilter, dispatchPriorityFilter, setDispatchPriorityFilter, assignSortBy, setAssignSortBy, dispatchSearch, setDispatchSearch, onWorkloadsChanged }) => {
     const { t } = useLanguage();
     const { autoAssignJobs, autoUnassignJobs } = useFulfillmentData();
     const [busy, setBusy] = useState(false);
@@ -26,7 +27,10 @@ export const AssignHeader: React.FC<AssignHeaderProps> = ({ assignJobFilter, set
     const run = async (undo: boolean) => {
         if (busy) return;
         setBusy(true); setError('');
-        try { await (undo ? autoUnassignJobs() : autoAssignJobs()); }
+        try {
+            await (undo ? autoUnassignJobs() : autoAssignJobs());
+            onWorkloadsChanged?.();
+        }
         catch (cause) { logger.error('AssignHeader', 'Automatic assignment action failed', cause); setError(t('warehouse.assignmentActionFailed')); }
         finally { setBusy(false); }
     };

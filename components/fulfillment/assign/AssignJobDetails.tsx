@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Truck,
     ArrowRight,
@@ -21,6 +21,7 @@ import { formatDateTime } from '../../../utils/formatting';
 import { useFulfillment } from '../FulfillmentContext';
 import { useStore } from '../../../contexts/CentralStore';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { logger } from '../../../utils/logger';
 
 interface AssignJobDetailsProps {
     selectedJob: WMSJob | null;
@@ -39,13 +40,30 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
     const { t } = useLanguage();
     const { deleteJob } = useFulfillment();
     const { user } = useStore();
-    const canDelete = ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes(user?.role || '');
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
+    const canDelete = ['group_ceo', 'country_managing_director', 'warehouse_manager', 'country_operations_director', 'regional_operations_manager'].includes((user?.role || '').toLowerCase());
+
+    useEffect(() => {
+        setConfirmDelete(false);
+        setDeleteError('');
+    }, [selectedJob?.id, isDetailsOpen]);
 
     const handleDelete = async () => {
-        if (!selectedJob) return;
-        if (!window.confirm(t('warehouse.confirmDeleteJob'))) return;
-        await deleteJob(selectedJob.id);
-        setIsDetailsOpen(false);
+        if (!selectedJob || isDeleting) return;
+        setIsDeleting(true);
+        setDeleteError('');
+        try {
+            await deleteJob(selectedJob.id);
+            setConfirmDelete(false);
+            setIsDetailsOpen(false);
+        } catch (err) {
+            logger.error('AssignJobDetails', 'Failed to delete job', err);
+            setDeleteError(t('warehouse.deleteJobFailed'));
+        } finally {
+            setIsDeleting(false);
+        }
     };
 
     if (!selectedJob || !isDetailsOpen) return null;
@@ -122,8 +140,9 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                         </div>
                     </div>
                     <button
+                        type="button"
                         onClick={() => setIsDetailsOpen(false)}
-                        aria-label="Close"
+                        aria-label={t('warehouse.dismissButton')}
                         className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors touch-manipulation cursor-pointer"
                     >
                         <X size={18} />
@@ -172,13 +191,13 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                                     <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5 min-w-0 break-words">
                                         <User size={12} className="text-primary" /> {t('warehouse.requestedByLabel')}
                                     </span>
-                                    <span className="text-[var(--theme-text-primary)] font-semibold text-xs min-w-0 break-all">{selectedJob.requestedBy || 'System Terminal'}</span>
+                                    <span className="text-[var(--theme-text-primary)] font-semibold text-xs min-w-0 break-all">{selectedJob.requestedBy || t('warehouse.systemTerminalLabel')}</span>
                                 </div>
                                 <div className="flex flex-wrap justify-between items-center gap-2 bg-[var(--theme-bg-card)] px-3 py-2 rounded-xl border border-[var(--theme-border)]">
                                     <span className="text-[11px] text-[var(--theme-text-muted)] font-medium uppercase flex items-center gap-1.5 min-w-0 break-words">
                                         <ShieldCheck size={12} className="text-primary" /> {t('warehouse.authAuthorityLabel')}
                                     </span>
-                                    <span className={`font-semibold text-xs min-w-0 break-all ${selectedJob.approvedBy ? 'text-[var(--theme-text-primary)]' : 'text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)]'}`}>
+                                    <span className={`font-semibold text-xs min-w-0 break-all ${selectedJob.approvedBy ? 'text-[var(--theme-text-primary)]' : 'text-[var(--theme-status-warning-text)]'}`}>
                                         {selectedJob.approvedBy || t('warehouse.pendingAuthLabel')}
                                     </span>
                                 </div>
@@ -244,7 +263,7 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                                             <td className="px-4 py-3 text-center">
                                                 {item.orderedQty && item.orderedQty > (item.expectedQty || item.quantity || item.pickedQty || 0) ? (
                                                     <div className="flex flex-col items-center">
-                                                        <span className="text-[11px] font-mono font-medium text-[var(--theme-status-danger-text)] line-through tabular-nums" title="Short Picked">{item.orderedQty}</span>
+                                                        <span className="text-[11px] font-mono font-medium text-[var(--theme-status-danger-text)] line-through tabular-nums" title={t('warehouse.shortPickedLabel')}>{item.orderedQty}</span>
                                                         <span className="font-bold font-mono tabular-nums text-[var(--theme-text-primary)] bg-[var(--theme-bg-card)] px-2 py-0.5 rounded-lg border border-[var(--theme-border)]">
                                                             {item.expectedQty || item.quantity || item.pickedQty || 0}
                                                         </span>
@@ -257,11 +276,11 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                                             </td>
                                             <td className="px-4 py-3 text-right">
                                                 <span className={`inline-flex text-[11px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider border ${
-                                                    item.status === 'Completed' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]' :
-                                                    item.status === 'Discrepancy' ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]' :
-                                                    'bg-[var(--theme-bg-card)] text-[var(--theme-text-muted)] border border-[var(--theme-border)]'
+                                                    item.status === 'Completed' ? 'bg-[var(--theme-status-success-bg)] text-[var(--theme-status-success-text)] border-[var(--theme-status-success-border)]' :
+                                                    item.status === 'Discrepancy' ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border-[var(--theme-status-danger-border)]' :
+                                                    'bg-[var(--theme-bg-card)] text-[var(--theme-text-muted)] border-[var(--theme-border)]'
                                                 }`}>
-                                                    {item.status || 'Verified'}
+                                                    {item.status || t('warehouse.verifiedLabel')}
                                                 </span>
                                             </td>
                                         </tr>
@@ -275,25 +294,53 @@ export const AssignJobDetails: React.FC<AssignJobDetailsProps> = ({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex justify-between items-center gap-3 shrink-0">
-                    <div>
-                        {canDelete && (
-                            <button
-                                onClick={handleDelete}
-                                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--theme-status-danger-bg)] bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
-                                title="Delete Job"
-                            >
-                                <Trash2 size={14} />
-                                <span>{t('common.delete') || 'Delete'}</span>
-                            </button>
-                        )}
+                <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] space-y-2 shrink-0">
+                    {deleteError && <p role="alert" className="text-xs font-medium text-[var(--theme-status-danger-text)]">{deleteError}</p>}
+                    <div className="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            {canDelete && (
+                                confirmDelete ? (
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="text-xs font-medium text-[var(--theme-status-danger-text)]">{t('warehouse.confirmDeleteJob')}</span>
+                                        <button
+                                            type="button"
+                                            disabled={isDeleting}
+                                            onClick={() => void handleDelete()}
+                                            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation disabled:opacity-50"
+                                        >
+                                            <Trash2 size={14} />
+                                            <span>{t('warehouse.confirmDeleteAction')}</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={isDeleting}
+                                            onClick={() => setConfirmDelete(false)}
+                                            className="min-h-[44px] px-3 py-2.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] text-xs font-semibold text-[var(--theme-text-secondary)] cursor-pointer disabled:opacity-50"
+                                        >
+                                            {t('warehouse.dismissButton')}
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setConfirmDelete(true)}
+                                        className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)] text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
+                                        title={t('warehouse.deleteJobAction')}
+                                    >
+                                        <Trash2 size={14} />
+                                        <span>{t('warehouse.deleteJobAction')}</span>
+                                    </button>
+                                )
+                            )}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setIsDetailsOpen(false)}
+                            className="min-h-[44px] px-6 py-2.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-primary)] transition-colors active:scale-[0.98] touch-manipulation cursor-pointer"
+                        >
+                            {t('warehouse.dismissButton')}
+                        </button>
                     </div>
-                    <button
-                        onClick={() => setIsDetailsOpen(false)}
-                        className="min-h-[44px] px-6 py-2.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-primary)] transition-colors active:scale-[0.98] touch-manipulation cursor-pointer"
-                    >
-                        {t('warehouse.dismissButton')}
-                    </button>
                 </div>
             </div>
         </div>

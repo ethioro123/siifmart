@@ -438,5 +438,40 @@ export const assign: any = {
         en: 'No active assignments',
         am: 'ምንም ንቁ ምደባዎች የሉም',
         or: 'Ramaddiin socho\'aa hin jiru'
+    },
+    deleteJobAction: {
+        en: 'Delete Job',
+        am: 'ስራ ሰርዝ',
+        or: 'Hojii Haqi'
+    },
+    confirmDeleteAction: {
+        en: 'Confirm Delete',
+        am: 'መሰረዝን አረጋግጥ',
+        or: 'Haquu Mirkaneessi'
+    },
+    deleteJobFailed: {
+        en: 'Failed to delete job.',
+        am: 'ስራውን መሰረዝ አልተቻለም።',
+        or: 'Hojicha haquun hin milkoofne.'
+    },
+    unassignFailed: {
+        en: 'Failed to unassign job.',
+        am: 'የስራ ምደባውን ማንሳት አልተቻለም።',
+        or: 'Ramaddii hojichaa kaasuun hin milkoofne.'
+    },
+    systemTerminalLabel: {
+        en: 'System Terminal',
+        am: 'የስርዓት ተርሚናል',
+        or: 'Teerminaalii Sirnaa'
+    },
+    shortPickedLabel: {
+        en: 'Short Picked',
+        am: 'በቂ ያልተመረጠ',
+        or: 'Hir\'atee Buqqifame'
+    },
+    verifiedLabel: {
+        en: 'Verified',
+        am: 'የተረጋገጠ',
+        or: 'Mirkanaa\'e'
     }
 };

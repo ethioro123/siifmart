@@ -31,6 +31,9 @@ export const mapJobAssignmentRow = (row: any): JobAssignment => {
     };
 };
 
+const JOB_ASSIGNMENT_COLUMNS = 'id,job_id,employee_id,employee_name,assigned_at,started_at,completed_at,status,notes,estimated_duration,actual_duration,units_processed,accuracy_rate';
+const EMPLOYEE_METRICS_COLUMNS = 'employee_id,employee_name,total_jobs,completed_jobs,avg_duration_minutes,avg_accuracy_rate,total_units_processed,last_completed_at';
+
 export const jobAssignmentsService = {
     async assignAtomic(jobId: string, employeeId: string, minutes: number) {
         const { data, error } = await supabase.rpc('assign_warehouse_job_atomic', { p_job: jobId, p_employee: employeeId, p_minutes: minutes });
@@ -43,7 +46,7 @@ export const jobAssignmentsService = {
         if (!siteId) return [];
         const ids = [...new Set(jobs.filter(job => job.siteId === siteId).map(job => job.id))];
         const assignments: JobAssignment[] = [];
-        const projection = 'id,job_id,employee_id,employee_name,assigned_at,started_at,completed_at,status,notes,estimated_duration,actual_duration,units_processed,accuracy_rate';
+        const projection = JOB_ASSIGNMENT_COLUMNS;
         for (let start = 0; start < ids.length; start += 50) {
             const batch = ids.slice(start, start + 50);
             for (let offset = 0; ; offset += 100) {
@@ -57,14 +60,15 @@ export const jobAssignmentsService = {
         }
         return assignments;
     },
-    async getAll(siteId?: string, employeeId?: string, limit?: number): Promise<JobAssignment[]> {
+    async getAll(siteId?: string, employeeId?: string, limit: number = 100): Promise<JobAssignment[]> {
         let query = supabase
             .from('job_assignments')
             .select(`
-                *,
+                ${JOB_ASSIGNMENT_COLUMNS},
                 wms_jobs!inner(site_id, type, priority, status, location, order_ref)
             `)
-            .order('assigned_at', { ascending: false });
+            .order('assigned_at', { ascending: false })
+            .limit(limit);
 
         if (siteId) {
             query = query.eq('wms_jobs.site_id', siteId);
@@ -72,10 +76,6 @@ export const jobAssignmentsService = {
 
         if (employeeId) {
             query = query.eq('employee_id', employeeId);
-        }
-
-        if (limit) {
-            query = query.limit(limit);
         }
 
         const { data, error } = await query;
@@ -87,7 +87,7 @@ export const jobAssignmentsService = {
     async getById(id: string): Promise<JobAssignment | null> {
         const { data, error } = await supabase
             .from('job_assignments')
-            .select('*')
+            .select(JOB_ASSIGNMENT_COLUMNS)
             .eq('id', id)
             .maybeSingle();
 
@@ -98,9 +98,10 @@ export const jobAssignmentsService = {
     async getByJobId(jobId: string): Promise<JobAssignment[]> {
         const { data, error } = await supabase
             .from('job_assignments')
-            .select('*')
+            .select(JOB_ASSIGNMENT_COLUMNS)
             .eq('job_id', jobId)
-            .order('assigned_at', { ascending: false });
+            .order('assigned_at', { ascending: false })
+            .limit(50);
 
         if (error) throw error;
         return data.map(mapJobAssignmentRow);
@@ -109,9 +110,10 @@ export const jobAssignmentsService = {
     async getByEmployeeId(employeeId: string, status?: string): Promise<JobAssignment[]> {
         let query = supabase
             .from('job_assignments')
-            .select('*')
+            .select(JOB_ASSIGNMENT_COLUMNS)
             .eq('employee_id', employeeId)
-            .order('assigned_at', { ascending: false });
+            .order('assigned_at', { ascending: false })
+            .limit(100);
 
         if (status) {
             query = query.eq('status', status);
@@ -207,7 +209,7 @@ export const jobAssignmentsService = {
     async getEmployeeMetrics(employeeId: string) {
         const { data, error } = await supabase
             .from('employee_performance_metrics')
-            .select('*')
+            .select(EMPLOYEE_METRICS_COLUMNS)
             .eq('employee_id', employeeId)
             .single();
 

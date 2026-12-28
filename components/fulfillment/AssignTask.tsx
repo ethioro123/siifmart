@@ -1,5 +1,5 @@
 import { useAssignmentWorkloads } from '../../hooks/useAssignmentWorkloads';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { WMSJob, Site, Product, Employee } from '../../types';
 import { AssignHeader } from './assign/AssignHeader';
 import { AssignPendingJobs } from './assign/AssignPendingJobs';
@@ -71,6 +71,12 @@ export const AssignTask: React.FC<AssignTaskProps> = ({
     const [isAssignSortDropdownOpen, setIsAssignSortDropdownOpen] = useState(false);
     const [isEmployeeRoleDropdownOpen, setIsEmployeeRoleDropdownOpen] = useState(false);
 
+    useEffect(() => {
+        setAssignCurrentPage(1);
+    }, [activeSite?.id]);
+
+    const scopedEmployees = filteredEmployees.length > 0 ? filteredEmployees : employees;
+
     return (
         <div className="min-w-0 w-full flex-1 overflow-y-auto space-y-4 sm:space-y-5">
 
@@ -88,6 +94,7 @@ export const AssignTask: React.FC<AssignTaskProps> = ({
                 setIsAssignFilterDropdownOpen={setIsAssignFilterDropdownOpen}
                 isAssignSortDropdownOpen={isAssignSortDropdownOpen}
                 setIsAssignSortDropdownOpen={setIsAssignSortDropdownOpen}
+                onWorkloadsChanged={() => void workloads.refetch()}
             />
 
             <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4 items-start">
@@ -104,9 +111,10 @@ export const AssignTask: React.FC<AssignTaskProps> = ({
                     setDispatchSearch={setDispatchSearch}
                     assignSortBy={assignSortBy}
                     setAssignSortBy={setAssignSortBy}
-                    employees={employees}
+                    employees={scopedEmployees}
                     jobAssignments={jobAssignments}
                     sites={sites}
+                    activeSite={activeSite}
                     selectedJob={selectedJob}
                     setSelectedJob={setSelectedJob}
                     setIsDetailsOpen={setIsDetailsOpen}
@@ -155,11 +163,13 @@ export const AssignTask: React.FC<AssignTaskProps> = ({
                     {t('warehouse.workloadOverviewSummary')}
                 </summary>
                 <AssignActiveMatrix
-                    employees={employees}
+                    employees={scopedEmployees}
                     jobAssignments={jobAssignments}
                     filteredJobs={filteredJobs}
                     selectedJob={selectedJob}
                     setSelectedJob={setSelectedJob}
+                    addNotification={addNotification}
+                    onWorkloadsChanged={() => void workloads.refetch()}
                 />
             </details>
 
