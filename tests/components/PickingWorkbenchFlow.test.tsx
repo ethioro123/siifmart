@@ -201,7 +201,7 @@ it('submits a partial decimal return against the original positive line index', 
     mocks.rpc.mockResolvedValue({ data: { saved: true, requestIds: [id] }, error: null });
     render(<QueryClientProvider client={new QueryClient()}><ReturnToWarehouseModal job={completed}
         user={user} products={[product]} addNotification={notify} onClose={vi.fn()} /></QueryClientProvider>);
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Coffee' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'warehouse.selectItem: Coffee' }));
     const quantity = screen.getByRole('spinbutton', { name: 'warehouse.returnQtyLabel' });
     fireEvent.change(quantity, { target: { value: '1.75' } });
     const review = screen.getByRole<HTMLButtonElement>('button', { name: 'warehouse.reviewCountButton 1' });

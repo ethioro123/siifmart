@@ -139,7 +139,7 @@ it('offers only the undelivered stock and uses the pending return RPC',async()=>
  m.rpc.mockResolvedValue({data:{saved:true,requestIds:['70000000-0000-4000-8000-000000000010']},error:null});
  wrap(history({...arrived,id:'70000000-0000-4000-8000-000000000011'}));
  click('warehouse.driverHub.return');
- fireEvent.click(await screen.findByRole('checkbox',{name:'Select Coffee'}));
+ fireEvent.click(await screen.findByRole('checkbox',{name:'warehouse.selectItem: Coffee'}));
  const quantity=screen.getByRole<HTMLInputElement>('spinbutton');
  expect(quantity.value).toBe('4');
  fireEvent.change(quantity,{target:{value:'4.25'}});

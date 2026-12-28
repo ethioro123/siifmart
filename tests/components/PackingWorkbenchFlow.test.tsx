@@ -265,7 +265,7 @@ it('requests a decimal return through the scoped RPC and leaves dispatch and pac
  m.rpc.mockResolvedValue({error:null,data:{saved:true,requestIds:[id]}});
  wrap(<ReturnToWarehouseModal job={finished} products={[product]} user={worker} onClose={vi.fn()} addNotification={m.notify}
   wmsJobsService={{update:m.update}} jobs={[finished,dispatch]} />);
- fireEvent.click(screen.getByRole('checkbox',{name:'Select Coffee'}));
+ fireEvent.click(screen.getByRole('checkbox',{name:'warehouse.selectItem: Coffee'}));
  fireEvent.change(screen.getByRole('spinbutton',{name:'warehouse.returnQtyLabel'}),{target:{value:'0.25'}});
  pickButton('warehouse.reviewCountButton 1');
  pickButton('warehouse.submitForApprovalButton');
