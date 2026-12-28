@@ -1,50 +1,65 @@
-import React, { useState } from 'react';
-import { StockMovement } from '../../types';
+import React, { useMemo, useState } from 'react';
+import type { StockMovement } from '../../types';
 import { useData } from '../../contexts/DataContext';
 import { useStore } from '../../contexts/CentralStore';
-import { inventoryRequestsService } from '../../services/supabase.service';
+import { useFulfillment } from './FulfillmentContext';
 import { WasteHeader } from './waste/WasteHeader';
 import { WasteLog } from './waste/WasteLog';
 import { WasteHistory } from './waste/WasteHistory';
 
 interface WasteTabProps {
     filteredMovements: StockMovement[];
-    setSelectedJob: (job: any) => void;
+    setSelectedJob(job: StockMovement): void;
     setIsDetailsOpen: (open: boolean) => void;
 }
 
 export const WasteTab: React.FC<WasteTabProps> = ({
     filteredMovements, setSelectedJob, setIsDetailsOpen
 }) => {
-    const { products, addNotification } = useData();
+    const { products, addNotification, activeSite: dataActiveSite } = useData();
     const { user } = useStore();
 
-    // --- WASTE-SPECIFIC STATE ---
+    let fulfillmentContext: ReturnType<typeof useFulfillment> | null = null;
+    try {
+        fulfillmentContext = useFulfillment();
+    } catch {
+        // Fallback when rendered outside FulfillmentProvider
+    }
+
+    const activeSite = fulfillmentContext?.activeSite ?? dataActiveSite ?? null;
+    const employees = fulfillmentContext?.employees ?? [];
+
+    const scopedProducts = useMemo(() => {
+        if (fulfillmentContext?.filteredProducts) {
+            return fulfillmentContext.filteredProducts;
+        }
+        if (!activeSite?.id) return products;
+        return products.filter(p => p.siteId === activeSite.id);
+    }, [fulfillmentContext?.filteredProducts, products, activeSite?.id]);
+
     const [wasteViewMode, setWasteViewMode] = useState<'Log' | 'History'>('Log');
 
     return (
         <div className="min-w-0 w-full space-y-4 sm:space-y-5">
-            {/* Header */}
             <WasteHeader
                 wasteViewMode={wasteViewMode}
                 setWasteViewMode={setWasteViewMode}
             />
 
-            {/* LOG WASTE VIEW */}
             {wasteViewMode === 'Log' && (
                 <WasteLog
-                    products={products}
+                    products={scopedProducts}
+                    activeSite={activeSite}
                     user={user}
                     addNotification={addNotification}
-                    inventoryRequestsService={inventoryRequestsService}
                 />
             )}
 
-            {/* HISTORY VIEW */}
             {wasteViewMode === 'History' && (
                 <WasteHistory
                     movements={filteredMovements}
-                    products={products}
+                    products={scopedProducts}
+                    employees={employees}
                     setSelectedJob={setSelectedJob}
                     setIsDetailsOpen={setIsDetailsOpen}
                 />

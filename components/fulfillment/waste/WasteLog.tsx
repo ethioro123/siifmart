@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, Package, X, RefreshCw, AlertTriangle } from 'lucide-react';
-import { Product, PendingInventoryChange, User } from '../../../types';
+import type { Product, PendingInventoryChange, Site, User } from '../../../types';
 import { formatCompactNumber } from '../../../utils/formatting';
 import { getCountryProfile } from '../../../utils/localization';
 import { useCreateInventoryRequestMutation } from '../../../hooks/useInventoryRequestMutations';
@@ -9,22 +9,32 @@ import { resolveReceivingPolicy } from '../../../utils/receivingPolicy';
 import { logger } from '../../../utils/logger';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
+interface WasteBasketItem {
+    productId: string;
+    quantity: number;
+    reason: string;
+    notes?: string;
+}
+
 interface WasteLogProps {
     products: Product[];
+    activeSite?: Partial<Site> | null;
     user: User | null;
     addNotification: (type: 'alert' | 'success' | 'info', message: string) => void;
-    inventoryRequestsService?: any;
+    inventoryRequestsService?: unknown;
 }
 
 export const WasteLog: React.FC<WasteLogProps> = ({
     products,
+    activeSite,
     user,
     addNotification,
 }) => {
     const { t } = useLanguage();
     const { settings, effectiveCountry } = useData();
-    const currencySymbol = getCountryProfile(effectiveCountry).currencySymbol;
-    const isBlindMode = resolveReceivingPolicy(settings, effectiveCountry).blind;
+    const activeCountry = activeSite?.country || effectiveCountry || settings?.country || 'ET';
+    const currencySymbol = getCountryProfile(activeCountry).currencySymbol;
+    const isBlindMode = resolveReceivingPolicy(settings, activeCountry).blind;
     const isManagerOrHQ = ['group_ceo', 'country_managing_director', 'regional_operations_manager', 'country_operations_director', 'country_supply_chain_director', 'warehouse_manager', 'store_manager', 'inventory_manager'].includes((user?.role || '').toLowerCase());
     const hideSystemStock = isBlindMode && !isManagerOrHQ;
     const reasonLabels: Record<string, string> = {
@@ -33,13 +43,9 @@ export const WasteLog: React.FC<WasteLogProps> = ({
     };
 
     const createRequestMutation = useCreateInventoryRequestMutation();
-    const [wasteBasket, setWasteBasket] = useState<{
-        productId: string;
-        quantity: number;
-        reason: string;
-        notes?: string;
-    }[]>([]);
+    const [wasteBasket, setWasteBasket] = useState<WasteBasketItem[]>([]);
     const [isDisposingWaste, setIsDisposingWaste] = useState(false);
+    const [confirmDisposalOpen, setConfirmDisposalOpen] = useState(false);
 
     // Controlled Form State
     const [selectedProductId, setSelectedProductId] = useState('');
@@ -47,15 +53,31 @@ export const WasteLog: React.FC<WasteLogProps> = ({
     const [wasteReason, setWasteReason] = useState('Expired');
     const [wasteNotes, setWasteNotes] = useState('');
 
+    // Clear basket & form selection when switching active branch
+    useEffect(() => {
+        setWasteBasket([]);
+        setSelectedProductId('');
+        setConfirmDisposalOpen(false);
+    }, [activeSite?.id]);
+
+    const totalValue = wasteBasket.reduce((sum, item) => {
+        const product = products.find(p => p.id === item.productId);
+        return sum + ((product?.price || 0) * item.quantity);
+    }, 0);
+
     const handleAddToBasket = () => {
-        if (!selectedProductId || !wasteQuantity) {
+        if (!selectedProductId || !wasteQuantity.trim()) {
             addNotification('alert', t('warehouse.selectProductAndQuantityPrompt'));
             return;
         }
 
-        const qty = parseInt(wasteQuantity, 10);
-        if (isNaN(qty) || qty <= 0) {
+        const qty = Number(wasteQuantity);
+        if (!Number.isFinite(qty) || qty <= 0) {
             addNotification('alert', t('warehouse.validQuantityPrompt'));
+            return;
+        }
+        if (!Number.isInteger(qty)) {
+            addNotification('alert', t('warehouse.wasteWholeQuantityPrompt'));
             return;
         }
 
@@ -65,6 +87,7 @@ export const WasteLog: React.FC<WasteLogProps> = ({
             reason: wasteReason,
             notes: wasteNotes.trim() || undefined
         }]);
+        setConfirmDisposalOpen(false);
 
         // Reset form
         setSelectedProductId('');
@@ -72,6 +95,72 @@ export const WasteLog: React.FC<WasteLogProps> = ({
         setWasteNotes('');
         setWasteReason('Expired');
         addNotification('success', t('warehouse.itemAddedToBasket'));
+    };
+
+    const handleConfirmDisposal = async () => {
+        if (wasteBasket.length === 0) return;
+
+        const fallbackSiteId = activeSite?.id || user?.siteId || '';
+        const missingSite = wasteBasket.some(item => {
+            const product = products.find(p => p.id === item.productId);
+            return !(product?.siteId || fallbackSiteId);
+        });
+        if (missingSite) {
+            addNotification('alert', t('warehouse.wasteSelectActiveSite'));
+            setConfirmDisposalOpen(false);
+            return;
+        }
+
+        setIsDisposingWaste(true);
+        let submittedCount = 0;
+        const remaining: WasteBasketItem[] = [...wasteBasket];
+
+        try {
+            while (remaining.length > 0) {
+                const item = remaining[0];
+                const product = products.find(p => p.id === item.productId);
+                const resolvedSiteId = product?.siteId || fallbackSiteId;
+                const productCountry = (product as (Product & { countryCode?: string; country_code?: string }) | undefined)?.countryCode
+                    || (product as (Product & { country_code?: string }) | undefined)?.country_code;
+                const resolvedCountry = productCountry || activeCountry;
+
+                const request: Omit<PendingInventoryChange, 'id'> = {
+                    productId: item.productId,
+                    productName: product?.name || 'Unknown',
+                    productSku: product?.sku || 'Unknown',
+                    siteId: resolvedSiteId,
+                    countryCode: resolvedCountry,
+                    changeType: 'stock_adjustment',
+                    requestedBy: user?.name || 'WMS',
+                    requestedAt: new Date().toISOString(),
+                    status: 'pending',
+                    adjustmentType: 'OUT',
+                    adjustmentQty: item.quantity,
+                    adjustmentReason: `Waste: ${item.reason}${item.notes ? ` (${item.notes})` : ''}`
+                };
+                await createRequestMutation.mutateAsync(request);
+                remaining.shift();
+                submittedCount++;
+            }
+
+            setWasteBasket([]);
+            setConfirmDisposalOpen(false);
+            addNotification('success', t('warehouse.wasteRequestsSubmitted'));
+        } catch (e) {
+            setWasteBasket(remaining);
+            setConfirmDisposalOpen(false);
+            logger.error('WasteLog', 'Failed to submit waste disposal:', e);
+            if (submittedCount > 0) {
+                addNotification('alert', t('warehouse.wastePartialSubmitAlert', {
+                    submitted: submittedCount,
+                    remaining: remaining.length
+                }));
+            } else {
+                addNotification('alert', t('warehouse.failedWasteSubmit'));
+            }
+        } finally {
+            setIsDisposingWaste(false);
+        }
     };
 
     return (
@@ -111,6 +200,8 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                 title={t('warehouse.quantityLabel')}
                                 type="number"
                                 min="1"
+                                step="1"
+                                inputMode="numeric"
                                 value={wasteQuantity}
                                 onChange={(e) => setWasteQuantity(e.target.value)}
                                 className="ui-input min-h-11 w-full min-w-0 font-mono tabular-nums"
@@ -149,6 +240,7 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                     </div>
 
                     <button
+                        type="button"
                         onClick={handleAddToBasket}
                         className="ui-btn ui-btn-primary flex min-h-11 w-full items-center justify-center gap-2 text-sm"
                     >
@@ -166,7 +258,11 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                         </h4>
                         {wasteBasket.length > 0 && (
                             <button
-                                onClick={() => setWasteBasket([])}
+                                type="button"
+                                onClick={() => {
+                                    setWasteBasket([]);
+                                    setConfirmDisposalOpen(false);
+                                }}
                                 className="min-h-11 rounded-xl px-3 text-sm font-medium text-[var(--theme-status-danger-text)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
                             >
                                 {t('warehouse.clearAll')}
@@ -209,7 +305,11 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                         <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
                                             <p className="break-all font-mono text-sm font-semibold tabular-nums text-[var(--theme-text-primary)]">{formatCompactNumber(cost, { currency: currencySymbol })}</p>
                                             <button
-                                                onClick={() => setWasteBasket(prev => prev.filter((_, i) => i !== idx))}
+                                                type="button"
+                                                onClick={() => {
+                                                    setWasteBasket(prev => prev.filter((_, i) => i !== idx));
+                                                    setConfirmDisposalOpen(false);
+                                                }}
                                                 className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-[var(--theme-status-danger-text)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
                                                 aria-label={t('warehouse.removeItemAria')}
                                             >
@@ -228,72 +328,47 @@ export const WasteLog: React.FC<WasteLogProps> = ({
                                 {t('warehouse.estimatedRetailWasteValue')}
                             </span>
                             <span className="text-xl font-bold font-mono text-[var(--theme-text-primary)] tabular-nums break-all">
-                                {formatCompactNumber(wasteBasket.reduce((sum, item) => {
-                                    const product = products.find(p => p.id === item.productId);
-                                    return sum + ((product?.price || 0) * item.quantity);
-                                }, 0), { currency: currencySymbol })}
+                                {formatCompactNumber(totalValue, { currency: currencySymbol })}
                             </span>
                         </div>
-                        <button
-                            disabled={isDisposingWaste || wasteBasket.length === 0}
-                            onClick={async () => {
-                                if (wasteBasket.length === 0) return;
-
-                                const totalValue = wasteBasket.reduce((sum, item) => {
-                                    const product = products.find(p => p.id === item.productId);
-                                    return sum + ((product?.price || 0) * item.quantity);
-                                }, 0);
-
-                                if (totalValue > 100) {
-                                    if (!confirm(t('warehouse.highValueWasteConfirm', { formattedValue: `${currencySymbol} ${totalValue.toFixed(2)}` }))) return;
-                                } else {
-                                    if (!confirm(t('warehouse.confirmDisposalPrompt'))) return;
-                                }
-
-                                setIsDisposingWaste(true);
-                                try {
-                                    for (const item of wasteBasket) {
-                                        const product = products.find(p => p.id === item.productId);
-                                        const request: Omit<PendingInventoryChange, 'id'> = {
-                                            productId: item.productId,
-                                            productName: product?.name || 'Unknown',
-                                            productSku: product?.sku || 'Unknown',
-                                            siteId: product?.siteId || user?.siteId || '',
-                                            countryCode: (product as any)?.countryCode || (product as any)?.country_code || (user as any)?.country || 'ET',
-                                            changeType: 'stock_adjustment',
-                                            requestedBy: user?.name || 'WMS',
-                                            requestedAt: new Date().toISOString(),
-                                            status: 'pending',
-                                            adjustmentType: 'OUT',
-                                            adjustmentQty: item.quantity,
-                                            adjustmentReason: `Waste: ${item.reason}${item.notes ? ` (${item.notes})` : ''}`
-                                        };
-                                        await createRequestMutation.mutateAsync(request);
-                                    }
-
-                                    setWasteBasket([]);
-                                    addNotification('success', t('warehouse.wasteRequestsSubmitted'));
-                                } catch (e) {
-                                    logger.error('WasteLog', 'Failed to submit waste disposal:', e);
-                                    addNotification('alert', t('warehouse.failedWasteSubmit'));
-                                } finally {
-                                    setIsDisposingWaste(false);
-                                }
-                            }}
-                            className="ui-btn ui-btn-primary flex min-h-11 w-full items-center justify-center gap-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {isDisposingWaste ? (
-                                <>
-                                    <RefreshCw size={18} className="animate-spin" />
-                                    {t('warehouse.processingProgress')}
-                                </>
-                            ) : (
-                                <>
-                                    <AlertTriangle size={18} />
-                                    {t('warehouse.confirmDisposal')}
-                                </>
-                            )}
-                        </button>
+                        {confirmDisposalOpen ? (
+                            <div className="space-y-3 rounded-xl border border-[var(--theme-status-warning-border)] bg-[var(--theme-status-warning-bg)] p-3.5">
+                                <p className="text-sm font-medium text-[var(--theme-text-primary)]">
+                                    {totalValue > 100
+                                        ? t('warehouse.highValueWasteConfirm', { formattedValue: `${currencySymbol} ${totalValue.toFixed(2)}` })
+                                        : t('warehouse.confirmDisposalPrompt')}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={isDisposingWaste || wasteBasket.length === 0}
+                                        onClick={() => void handleConfirmDisposal()}
+                                        className="ui-btn ui-btn-primary flex min-h-11 flex-1 items-center justify-center gap-2 text-sm disabled:opacity-50"
+                                    >
+                                        {isDisposingWaste ? <RefreshCw size={16} className="animate-spin" /> : <AlertTriangle size={16} />}
+                                        {isDisposingWaste ? t('warehouse.processingProgress') : t('warehouse.confirmDisposal')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={isDisposingWaste}
+                                        onClick={() => setConfirmDisposalOpen(false)}
+                                        className="ui-action ui-action--secondary min-h-11 px-4 text-sm disabled:opacity-50"
+                                    >
+                                        {t('warehouse.wasteCancelConfirm')}
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                disabled={isDisposingWaste || wasteBasket.length === 0}
+                                onClick={() => setConfirmDisposalOpen(true)}
+                                className="ui-btn ui-btn-primary flex min-h-11 w-full items-center justify-center gap-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <AlertTriangle size={18} />
+                                {t('warehouse.confirmDisposal')}
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>

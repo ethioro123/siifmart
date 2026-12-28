@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { History as HistoryIcon, Search, UserCheck } from 'lucide-react';
 import Pagination from '../../shared/Pagination';
-import { Product, StockMovement } from '../../../types';
+import type { Employee, Product, StockMovement } from '../../../types';
 import { formatDateTime } from '../../../utils/formatting';
 import { resolveFulfillmentWorker } from '../../../utils/fulfillmentUserResolver';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -9,7 +9,8 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 interface WasteHistoryProps {
     movements: StockMovement[];
     products: Product[];
-    setSelectedJob: (job: any) => void;
+    employees?: Employee[];
+    setSelectedJob(job: StockMovement): void;
     setIsDetailsOpen: (isOpen: boolean) => void;
 }
 
@@ -18,6 +19,7 @@ const WASTE_HISTORY_PER_PAGE = 12;
 export const WasteHistory: React.FC<WasteHistoryProps> = ({
     movements,
     products,
+    employees = [],
     setSelectedJob,
     setIsDetailsOpen
 }) => {
@@ -25,11 +27,18 @@ export const WasteHistory: React.FC<WasteHistoryProps> = ({
     const [search, setSearch] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
 
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [search]);
+
     const filteredHistory = useMemo(() => {
-        const wasteMoves = movements.filter(m => m.reason.toLowerCase().includes('waste') || m.reason.toLowerCase().includes('spoilage'));
+        const q = search.trim().toLowerCase();
+        const wasteMoves = movements.filter(m => {
+            const reason = (m.reason || '').toLowerCase();
+            return reason.includes('waste') || reason.includes('spoilage');
+        });
         return wasteMoves.filter(m => {
-            if (!search) return true;
-            const q = search.toLowerCase();
+            if (!q) return true;
             const product = products.find(p => p.id === m.productId);
 
             return (
@@ -43,10 +52,12 @@ export const WasteHistory: React.FC<WasteHistoryProps> = ({
     }, [movements, products, search]);
 
     const totalPages = Math.ceil(filteredHistory.length / WASTE_HISTORY_PER_PAGE);
+    const safePage = Math.min(Math.max(1, currentPage), Math.max(1, totalPages));
+
     const paginatedHistory = useMemo(() => {
-        const start = (currentPage - 1) * WASTE_HISTORY_PER_PAGE;
+        const start = (safePage - 1) * WASTE_HISTORY_PER_PAGE;
         return filteredHistory.slice(start, start + WASTE_HISTORY_PER_PAGE);
-    }, [filteredHistory, currentPage]);
+    }, [filteredHistory, safePage]);
 
     return (
         <div className="min-w-0 space-y-4 pb-8">
@@ -78,19 +89,20 @@ export const WasteHistory: React.FC<WasteHistoryProps> = ({
             {paginatedHistory.length > 0 ? (
                 <>
                     <div className="grid min-w-0 grid-cols-1 gap-2 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
-                        {paginatedHistory.map((m: any) => {
+                        {paginatedHistory.map((m) => {
                             const product = products.find(p => p.id === m.productId);
                             const rawReason = String(m.reason || '').replace(/^Waste:\s*/i, '');
                             const reasonName = /^(Expired|Damaged|Spoiled|Theft|Other)\b/i.exec(rawReason)?.[1];
                             const reasonKey = reasonName ? `warehouse.reason${reasonName[0].toUpperCase()}${reasonName.slice(1).toLowerCase()}` : '';
                             const reasonLabel = reasonKey ? `${t(reasonKey)}${rawReason.slice(reasonName?.length || 0)}` : rawReason;
-                            const rawUser = m.userId || m.user_id || m.userName || m.user;
+                            const legacyMovement = m as StockMovement & { userId?: string; user_id?: string; userName?: string; user?: string; site_id?: string };
+                            const rawUser = legacyMovement.userId || legacyMovement.user_id || legacyMovement.userName || legacyMovement.user || m.performedBy;
                             const resolved = resolveFulfillmentWorker({
                                 userId: rawUser,
                                 job: null,
-                                employees: [],
+                                employees,
                                 sites: [],
-                                siteId: m.siteId || m.site_id
+                                siteId: m.siteId || legacyMovement.site_id
                             });
                             const workerName = resolved.code ? `${resolved.name} (${resolved.code})` : resolved.name;
 
@@ -129,7 +141,7 @@ export const WasteHistory: React.FC<WasteHistoryProps> = ({
                         })}
                     </div>
                     <Pagination
-                        currentPage={currentPage}
+                        currentPage={safePage}
                         totalPages={totalPages}
                         totalItems={filteredHistory.length}
                         itemsPerPage={WASTE_HISTORY_PER_PAGE}

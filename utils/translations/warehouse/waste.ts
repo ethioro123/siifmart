@@ -223,5 +223,25 @@ export const waste: any = {
         en: 'history',
         am: 'ታሪክ',
         or: 'seenaa'
+    },
+    wasteSelectActiveSite: {
+        en: 'Select an active branch before submitting waste disposal.',
+        am: 'የብክነት ማስወገድን ከማቅረብዎ በፊት ንቁ ቅርንጫፍ ይምረጡ።',
+        or: 'Balleessa erguun dura damee hojii filadhu.'
+    },
+    wasteWholeQuantityPrompt: {
+        en: 'Enter a whole number greater than zero.',
+        am: 'ከዜሮ በላይ የሆነ ሙሉ ቁጥር ያስገቡ።',
+        or: 'Lakkoofsa guutuu zeeroo ol ta\'e galchi.'
+    },
+    wasteCancelConfirm: {
+        en: 'Cancel',
+        am: 'ሰርዝ',
+        or: 'Haqi'
+    },
+    wastePartialSubmitAlert: {
+        en: 'Submitted {submitted} item(s); {remaining} item(s) remain in the basket.',
+        am: '{submitted} ዕቃዎች ቀርበዋል፤ {remaining} ዕቃዎች በቅርጫቱ ውስጥ ቀርተዋል።',
+        or: 'Meeshaaleen {submitted} ergamaniiru; meeshaaleen {remaining} qodaa keessatti hafaniiru.'
     }
 };
