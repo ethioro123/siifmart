@@ -19,7 +19,7 @@ import { IncidentReportModal } from './drivers/IncidentReportModal';
 import { authService } from '../../services/auth.service';
 import { useDriverIncident } from '../../hooks/useDriverIncident';
 import { logger } from '../../utils/logger';
-import { canManageDispatch, getDriverMissions } from '../../utils/shipmentWorkflow';
+import { canManageDispatch, getDriverMissions, isShipment } from '../../utils/shipmentWorkflow';
 
 
 interface DriverTabProps {
@@ -111,10 +111,12 @@ export const DriverTab: React.FC<DriverTabProps> = ({
         else if (filteredJobs.length > 1) { setChooseFromDocs(true); setDriverScannerOpen(true); }
         else addNotification('info', t('warehouse.driverHub.noActiveJob'));
     };
-    const visibleDetails = selectedJob && [ ...allFilteredJobs, ...history.historicalJobs ].find(job =>
-        job.id === selectedJob.id && (job.sourceSiteId || job.siteId) === origin && (job.countryCode || job.country_code) === country &&
-        (canManageDispatch(user?.role) || [user?.employeeId, currentEmployee?.id, user?.id].some(id => id && (id === job.assignedTo || id === job.completedBy)))
-    );
+    const detailCandidate = selectedJob && (allFilteredJobs.find(job => job.id === selectedJob.id)
+        || history.historicalJobs.find(job => job.id === selectedJob.id) || selectedJob);
+    const visibleDetails = detailCandidate && isShipment(detailCandidate) && (detailCandidate.sourceSiteId || detailCandidate.siteId) === origin &&
+        (detailCandidate.countryCode || detailCandidate.country_code) === country &&
+        (canManageDispatch(user?.role) || [user?.employeeId, currentEmployee?.id, user?.id]
+            .some(id => id && (id === detailCandidate.assignedTo || id === detailCandidate.completedBy))) ? detailCandidate : null;
 
     const handleEndShift = async () => {
         if (window.confirm("Are you sure you want to end your shift and sign out?")) {

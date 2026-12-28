@@ -1,9 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
     X, AlertTriangle, Clock, Truck, ShieldAlert,
     MessageSquare, Send, CheckCircle, Navigation
 } from 'lucide-react';
 import { User, WMSJob } from '../../../types';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
+import { formatJobId } from '../../../utils/jobIdFormatter';
 import { logger } from '../../../utils/logger';
 
 interface IncidentReportModalProps {
@@ -12,10 +14,10 @@ interface IncidentReportModalProps {
     onClose: () => void;
     user: User | null;
     activeJob?: WMSJob | null;
+    shipments?: WMSJob[];
     onReport: (data: {
         type: string;
         description: string;
-        priority: 'High' | 'Critical';
         jobId?: string;
     }) => Promise<void>;
 }
@@ -26,6 +28,7 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
     onClose,
     user,
     activeJob,
+    shipments = [],
     onReport
 }) => {
     const [issueType, setIssueType] = useState('Traffic / Delay');
@@ -35,6 +38,18 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
 
+    const [jobId, setJobId] = useState('');
+    const close = () => { if (!saveLock.current) onClose(); };
+    const dialogRef = useFulfillmentDialogFocus(isOpen, close, !isSubmitting);
+    useEffect(() => {
+        if (!isOpen) return;
+        setDescription('');
+        setIssueType('Traffic / Delay');
+        setError('');
+        setIsSuccess(false);
+        setJobId(activeJob?.id || '');
+    }, [isOpen]);
+    const reportJob = shipments.find(job => job.id === jobId) || (activeJob?.id === jobId ? activeJob : null);
     if (!isOpen) return null;
 
     const issueTypes = [
@@ -55,18 +70,12 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
             await onReport({
                 type: issueType,
                 description: description.trim(),
-                priority: issueType.includes('Security') || issueType.includes('Damage') ? 'Critical' : 'High',
-                jobId: activeJob?.id
+                jobId: reportJob?.id
             });
             setIsSuccess(true);
-            setTimeout(() => {
-                onClose();
-                setIsSuccess(false);
-                setDescription('');
-            }, 2000);
         } catch (err) {
             logger.error('IncidentReportModal', 'caught error', err as Error);
-            setError(err instanceof Error ? err.message : 'Incident save was not confirmed.');
+            setError(t('warehouse.driverHub.incidentUnconfirmed'));
         } finally {
             saveLock.current = false;
             setIsSubmitting(false);
@@ -75,7 +84,7 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] overflow-x-hidden animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] w-full max-w-md rounded-3xl border border-[var(--theme-border)] shadow-xl flex flex-col isolate overflow-hidden max-h-[90dvh] relative">
+            <div ref={dialogRef} role="dialog" aria-modal="true" tabIndex={-1} aria-label={t('warehouse.driverHub.report')} className="bg-[var(--theme-bg-card)] w-full max-w-md rounded-3xl border border-[var(--theme-border)] shadow-xl flex flex-col isolate overflow-hidden max-h-[90dvh] relative">
 
                 {/* Header */}
                 <div className="p-4 sm:p-5 border-b border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-subtle)] shrink-0">
@@ -88,12 +97,13 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
                                 {t('warehouse.driverHub.reportIncident')}
                             </h2>
                             <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
-                                {t('warehouse.driverHub.immediateAlert')}
+                                {t('warehouse.driverHub.incidentInstructions')}
                             </p>
                         </div>
                     </div>
                     <button
-                        onClick={onClose}
+                        onClick={close}
+                        disabled={isSubmitting}
                         aria-label={t('warehouse.driverHub.close')}
                         className="w-10 h-10 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-[var(--theme-bg-card)] rounded-full text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors shrink-0 touch-manipulation"
                     >
@@ -110,17 +120,24 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
                             <h3 className="text-[var(--theme-text-primary)] font-semibold text-sm mb-1">
                                 {t('warehouse.driverHub.reportLogged')}
                             </h3>
-                            <p className="text-[var(--theme-text-secondary)] text-xs">
-                                {t('warehouse.driverHub.mgmtNotified')}
-                            </p>
+                            <button type="button" className="ui-action ui-action--secondary min-h-11" onClick={close}>{t('warehouse.driverHub.done')}</button>
                         </div>
                     ) : (
                         <>
+                            {shipments.length > 0 && <label className="block text-sm">
+                                {t('warehouse.driverHub.incidentShipment')}
+                                <select className="ui-input min-h-11 w-full" value={jobId} disabled={isSubmitting} onChange={event => setJobId(event.target.value)}>
+                                    <option value="">{t('warehouse.driverHub.incidentNoShipment')}</option>
+                                    {shipments.map(job => <option key={job.id} value={job.id}>{formatJobId(job)}</option>)}
+                                </select>
+                            </label>}
                             {/* Type Selection */}
                             <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 min-w-0">
                                 {issueTypes.map((type) => (
                                     <button
                                         key={type.id}
+                                        disabled={isSubmitting}
+                                        aria-pressed={issueType===type.id}
                                         onClick={() => setIssueType(type.id)}
                                         className={`flex items-center gap-2.5 p-2.5 min-h-[44px] min-w-0 rounded-xl border transition-all active:scale-[0.98] touch-manipulation ${
                                             issueType === type.id
@@ -143,6 +160,8 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
                                 </label>
                                 <textarea
                                     value={description}
+                                    disabled={isSubmitting}
+                                    maxLength={1500}
                                     onChange={(e) => setDescription(e.target.value)}
                                     placeholder={t('warehouse.driverHub.describeSituation')}
                                     aria-label={t('warehouse.driverHub.incidentIntel')}
@@ -167,10 +186,10 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
                 </div>
 
                 {/* Footer Context */}
-                {!isSuccess && activeJob && (
+                {!isSuccess && reportJob && (
                     <div className="p-3 bg-[var(--theme-bg-subtle)] border-t border-[var(--theme-border)] flex items-center justify-center shrink-0">
                         <span className="text-xs text-[var(--theme-text-secondary)]">
-                            {t('warehouse.driverHub.linkedToJob')}: <span className="text-[var(--theme-text-primary)] font-mono font-medium">#{activeJob.id.toUpperCase().slice(0,8)}</span>
+                            {t('warehouse.driverHub.linkedToJob')}: <span className="text-[var(--theme-text-primary)] font-mono font-medium">#{formatJobId(reportJob)}</span>
                         </span>
                     </div>
                 )}
