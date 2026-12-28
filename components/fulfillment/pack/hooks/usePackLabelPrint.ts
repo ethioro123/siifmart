@@ -138,10 +138,9 @@ export const usePackLabelPrint = (deps: UsePackLabelPrintDeps) => {
                 shippingAddress: onlineRecipient?.delivery_address || (job as any).shippingAddress || destSite?.address,
                 city: (job as any).city,
                 packDate: job.completedAt,
+                showRecordedDateOnly: true,
                 packerName: employees.find(employee => employee.id === job.completedBy)?.name,
-                boxSize: job.packCartonType,
                 weight: job.packCartonGrossKg == null ? undefined : String(job.packCartonGrossKg),
-                securitySealSerial: job.packSecuritySealSerial,
                 specialHandling: {
                     securitySeal: Boolean(job.packSecuritySealSerial),
                     fragile: job.lineItems?.some((i: any) => i.name?.toLowerCase().includes('fragile')),

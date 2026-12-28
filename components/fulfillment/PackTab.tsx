@@ -5,7 +5,9 @@ import { PackHeader } from './pack/PackHeader';
 import { PackList } from './pack/PackList';
 import { PackHistory } from './pack/PackHistory';
 import { WMSJob } from '../../types';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { useScopedJobHistory } from '../../hooks/useScopedJobHistory';
+import { wmsJobsService } from '../../services/wms-jobs.service';
 import { findPackJobsForScan } from '../../utils/packJobScan';
 import { playBeep } from '../../utils/audioUtils';
 
@@ -19,6 +21,7 @@ export const PackTab: React.FC = () => {
 };
 
 const PackWorkbench: React.FC = () => {
+    const { t } = useLanguage();
     const {
         activeSite,
         filteredJobs,
@@ -27,11 +30,9 @@ const PackWorkbench: React.FC = () => {
         products,
         user,
         employees,
-        wmsJobsService,
         addNotification,
         formatJobId,
-        resolveOrderRef,
-        t
+        resolveOrderRef
     } = useFulfillment();
 
     // --- LOCAL STATE ---
@@ -60,6 +61,11 @@ const PackWorkbench: React.FC = () => {
     });
 
     const history = useScopedJobHistory(activeSite?.id, activeSite?.country || '', user, employees, 'PACK');
+    const openScope = useRef(true);
+    useEffect(() => {
+        openScope.current = true;
+        return () => { openScope.current = false; };
+    }, []);
     const historyLoad = useRef(history.loadHistoricalJobs);
     historyLoad.current = history.loadHistoricalJobs;
     useEffect(() => {
@@ -195,11 +201,12 @@ const PackWorkbench: React.FC = () => {
     const handleGlobalScan = async (rawCode?: string) => {
         const code = rawCode?.trim() || packSearch.trim();
         if (!code) return;
-        const matches = findPackJobsForScan(visibleJobs, filteredProducts, code);
-        setScanChoices(matches.length > 1 ? matches : []);
+        const { matches, exactReference } = findPackJobsForScan(visibleJobs, filteredProducts, code, resolveOrderRef);
+        const openMatch = exactReference && matches.length === 1;
+        setScanChoices(openMatch ? [] : matches);
         setScanError(matches.length === 0 ? t('warehouse.packing.packScanNotFound') : '');
-        setScanSuccess(matches.length === 1 ? t('warehouse.packing.packScanMatched', { reference: formatJobId(matches[0]) }) : '');
-        if (matches.length === 1) {
+        setScanSuccess(openMatch ? t('warehouse.packing.packScanMatched', { reference: formatJobId(matches[0]) }) : '');
+        if (openMatch) {
             playBeep('success');
             setPackSearch('');
             openJob(matches[0]);
@@ -213,11 +220,11 @@ const PackWorkbench: React.FC = () => {
             const country = job.countryCode || job.country_code;
             if (!country || job.siteId !== activeSite?.id || country !== activeSite.country) return null;
             const detail = await wmsJobsService.getById(job.id, {siteId: job.siteId, country, type: 'PACK'});
-            if (detail) return detail;
+            if (detail && openScope.current) return detail;
         } catch {
             // A failed detail read must never use a summary for a stock or print action.
         }
-        addNotification('alert', t('warehouse.packing.packHistoryUnavailable'));
+        if (openScope.current) addNotification('alert', t('warehouse.packing.packHistoryUnavailable'));
         return null;
     };
 
@@ -244,7 +251,7 @@ const PackWorkbench: React.FC = () => {
                     onGlobalScan={handleGlobalScan}
                 />
 
-                {viewMode === 'Process' && scanChoices.length > 1 && <section className="ui-panel space-y-2 p-3" aria-label={t('warehouse.packing.choosePackJob')}>
+                {viewMode === 'Process' && scanChoices.length > 0 && <section className="ui-panel space-y-2 p-3" aria-label={t('warehouse.packing.choosePackJob')}>
                     <p role="status">{t('warehouse.packing.choosePackJob')}</p>
                     <ul className="space-y-2">{scanChoices.map(job => <li key={job.id}>
                         <button type="button" className="ui-btn ui-btn-secondary min-h-11 break-all" onClick={() => {

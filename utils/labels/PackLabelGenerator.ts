@@ -11,6 +11,7 @@ export interface PackLabelData {
     shippingAddress?: string;
     city?: string;
     packDate?: string;
+    showRecordedDateOnly?: boolean;
     packerName?: string;
     itemCount: number;
     packageNumber?: number;
@@ -76,11 +77,13 @@ export const generatePackLabelHTML = async (
     }));
 
     // Create QR data with all order info (use formatted ref)
+    const printedDate = data.packDate || (data.showRecordedDateOnly ? undefined : new Date().toISOString());
+    const displayDate = printedDate ? new Date(printedDate).toLocaleDateString('en-GB') : '';
     const qrData = JSON.stringify({
         order: formattedOrderRef,
         customer: data.customerName,
         items: data.itemCount,
-        date: data.packDate || new Date().toISOString().split('T')[0],
+        date: printedDate,
         pkg: data.packageNumber ? `${data.packageNumber}/${data.totalPackages || 1}` : '1/1'
     });
 
@@ -169,7 +172,6 @@ export const generatePackLabelHTML = async (
 
     if (validSize === 'Small') {
         const compactOrderRef = safeOrderRef.slice(-6).toUpperCase() || 'N/A';
-        const displayDate = data.packDate ? new Date(data.packDate).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
 
         // SMALL LABEL (50.8mm x 25.4mm): Compact 2 x 1 inch thermal label
         contentHTML = `
@@ -213,7 +215,6 @@ export const generatePackLabelHTML = async (
             </div>
         `;
     } else if (validSize === 'Medium') {
-        const displayDate = data.packDate ? new Date(data.packDate).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
 
         // MEDIUM LABEL (76.2mm x 50.8mm): Standard 3 x 2 inch parcel format
         contentHTML = `
@@ -262,7 +263,6 @@ export const generatePackLabelHTML = async (
             </div>
         `;
     } else if (validSize === 'Large') {
-        const displayDate = data.packDate ? new Date(data.packDate).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
 
         // LARGE LABEL (101.6mm x 76.2mm): 4 x 3 inch courier format
         contentHTML = `
@@ -327,7 +327,7 @@ export const generatePackLabelHTML = async (
             city: safeCity,
             orderRef: safeOrderRef,
             trackingNumber: displayTrackingNumber,
-            packDate: data.packDate ? new Date(data.packDate).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB'),
+            packDate: displayDate,
             itemCount: data.itemCount,
             packageNumber: data.packageNumber || 1,
             totalPackages: data.totalPackages || 1,

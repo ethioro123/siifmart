@@ -64,7 +64,7 @@ export const buildPackShippingLabel = (data: PackShippingLabelTemplateData): str
         </div>
 
         <footer class="shipping-footer">
-            <span>PACKED ${data.packDate}</span>
+            ${data.packDate ? `<span>PACKED ${data.packDate}</span>` : ''}
             <span>SIIFMART LOGISTICS</span>
         </footer>
     </article>

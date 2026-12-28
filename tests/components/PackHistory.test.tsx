@@ -173,7 +173,7 @@ describe('PackHistory mobile UX and interaction', () => {
             />
         );
 
-        const card = screen.getByText('TRK-987654').closest('div[class*="rounded-2xl"]');
+        const card = screen.getByRole('button', { name: 'PK-001' });
         expect(card).toBeTruthy();
         if (card) {
             fireEvent.click(card);

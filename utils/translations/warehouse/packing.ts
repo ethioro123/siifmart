@@ -7,7 +7,7 @@ export const packing: any = {
     or: 'Saamsuu Meeshaa',
 
     // Pack
-    choosePackJob: { en: "This code matches multiple pack jobs. Choose the order on the carton.", am: "ይህ ኮድ ከብዙ የማሸጊያ ሥራዎች ጋር ይዛመዳል። በካርቶኑ ላይ ያለውን ትዕዛዝ ይምረጡ።", or: "Koodiin kun hojii saamsaa hedduu wajjin wal sima. Ajaja kaartonii irra jiru filadhu." },
+    choosePackJob: { en: "Choose the pack job that matches the order on the carton.", am: "በካርቶኑ ላይ ካለው ትዕዛዝ ጋር የሚዛመደውን የማሸጊያ ሥራ ይምረጡ።", or: "Hojii saamsaa ajaja kaartonii irra jiruun wal simu filadhu." },
     packScanNotFound: { en: "No open pack job matches this code at this facility.", am: "በዚህ ተቋም ከዚህ ኮድ ጋር የሚዛመድ ክፍት የማሸጊያ ሥራ የለም።", or: "Bakka kanatti hojiin saamsaa banaa koodii kanaan wal simu hin jiru." },
     packScanMatched: { en: "Opened {reference}", am: "{reference} ተከፍቷል", or: "{reference} banameera" },
     packHistoryUnavailable: { en: "Could not load the packing record.", am: "የማሸጊያ መዝገቡን መጫን አልተቻለም።", or: "Galmeen saamsaa feʼamuu hin dandeenye." },
