@@ -13,16 +13,17 @@ interface Props {
     onArrival: () => void;
     onNavigate: () => void;
     onDeparted: () => void;
+    onBusyChange?: (busy: boolean) => void;
 }
 
-export function ShipmentActions({ job, user, onRefresh, onArrival, onNavigate, onDeparted }: Props) {
+export function ShipmentActions({ job, user, onRefresh, onArrival, onNavigate, onDeparted, onBusyChange }: Props) {
     const { addNotification, employees } = useData();
     const workflow = useShipmentWorkflow(onRefresh);
     if (!isShipment(job)) return null;
     const phase = getShipmentPhase(job);
     const manager = canManageDispatch(user?.role);
     const employee = employees.find(candidate => candidate.id === user?.id ||
-        (user?.email && candidate.email.toLowerCase() === user.email.toLowerCase()));
+        (user?.email && candidate.email?.toLowerCase() === user.email.toLowerCase()));
     const assigned = Boolean(job.assignedTo && [user?.id, employee?.id].includes(job.assignedTo));
     const canArrive = manager || (user?.role === 'driver' && assigned);
     if (phase === 'ready') {
@@ -31,11 +32,14 @@ export function ShipmentActions({ job, user, onRefresh, onArrival, onNavigate, o
             <p className="text-xs text-[var(--theme-text-secondary)]">{manager ? error || 'Ready for dispatch release.' : 'Awaiting dispatch release from the outbound dock.'}</p>
             {manager && <button type="button" disabled={workflow.isPending || Boolean(error)} onClick={async () => {
                 try {
+                    onBusyChange?.(true);
                     await workflow.mutateAsync({ job, action: { type: 'depart' } });
                     addNotification('success', 'Shipment released. The driver can now record arrival.');
                     onDeparted();
                 } catch (cause) {
                     addNotification('alert', cause instanceof Error ? cause.message : 'Could not release shipment.');
+                } finally {
+                    onBusyChange?.(false);
                 }
             }} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--theme-primary)] px-4 text-xs font-semibold text-[var(--theme-primary-text)] disabled:opacity-40"><Truck size={16} /> Release shipment</button>}
         </div>;

@@ -4,7 +4,10 @@ import {
     Calendar, User as UserIcon, AlertTriangle, ArrowRight, Info, Phone,
     Clock, ExternalLink, ShieldCheck, ClipboardList, TrendingUp, ChevronDown, ChevronUp
 } from 'lucide-react';
-import { WMSJob, User, Site, Product } from '../types';
+import { WMSJob, User, Site, Product, JobItem } from '../types';
+import { useFulfillmentDialogFocus } from '../hooks/useFulfillmentDialogFocus';
+import { getShipmentQuantity, getShipmentUnits } from '../utils/shipmentWorkflow';
+import { wmsJobsService } from '../services/wms-jobs.service';
 import { formatJobId } from '../utils/jobIdFormatter';
 import { generatePackLabelHTML } from '../utils/labels/PackLabelGenerator';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -35,7 +38,7 @@ interface OutboundJobModalProps {
 export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
     isOpen,
     onClose,
-    job,
+    job: selectedJob,
     user,
     sites,
     products,
@@ -50,6 +53,24 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
     const [arrivalOpen, setArrivalOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isManifestExpanded, setIsManifestExpanded] = useState(false);
+    const [releasing, setReleasing] = useState(false);
+    const busy = isSubmitting || releasing;
+    const close = () => { if (!busy) onClose(); };
+    const dialogRef = useFulfillmentDialogFocus(isOpen && !arrivalOpen, close, !busy);
+    const scopeCountry = selectedJob.countryCode || selectedJob.country_code;
+    const details = useQuery({
+        queryKey: ['dispatch-detail', user?.id, user?.role, selectedJob.sourceSiteId || selectedJob.siteId, scopeCountry, selectedJob.id],
+        enabled: Boolean(isOpen && user?.id && selectedJob.dispatchSummary && scopeCountry),
+        queryFn: async () => {
+            const result = await wmsJobsService.getById(selectedJob.id, {
+                siteId: selectedJob.sourceSiteId || selectedJob.siteId, country: scopeCountry!, type: selectedJob.type, origin: true
+            });
+            if (!result) throw new Error('Shipment detail unavailable');
+            return result;
+        }
+    });
+    const job = details.data ?? selectedJob;
+    const detailReady = !selectedJob.dispatchSummary || Boolean(details.data);
 
     const destSite = useMemo(() => sites.find(s => s.id === job.destSiteId), [sites, job.destSiteId]);
     const isDriverView = user?.role === 'driver' || activeTab.includes('driver');
@@ -63,7 +84,7 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
 
     if (!isOpen) return null;
     if (arrivalOpen) return <PartialDeliveryModal t={t} isOpen job={job} user={user} products={products} sites={sites}
-        onClose={() => { setArrivalOpen(false); onClose(); }} addNotification={addNotification} refreshData={onRefresh} />;
+        onClose={() => setArrivalOpen(false)} onRecordedClose={onClose} addNotification={addNotification} refreshData={onRefresh} />;
 
 
     // --- LOGIC: STATUS MAPPING (2-step: PICKUP → DELIVERED) ---
@@ -87,8 +108,8 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
     };
 
     // Helper: Get Product Details
-    const getProduct = (item: any) => {
-        return products.find(p => p.id === item.productId) || products.find(p => p.sku === item.sku);
+    const getProduct = (item: JobItem) => {
+        return products.find(p => p.id === item.productId);
     };
 
     const getLabelQtyAndUnit = (item: any, product?: any) => {
@@ -99,28 +120,31 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
                 unit: prod?.unit || item.unit || 'KG'
             };
         }
-        const expected = item.expectedQty || (item as any).quantity || 0;
-        const picked = item.pickedQty !== undefined && item.pickedQty !== null ? item.pickedQty : expected;
-        const packDesc = formatPackagingDescription(prod, picked);
+        const shipped = getShipmentQuantity(item);
+        const packDesc = formatPackagingDescription(prod, shipped);
         const unitDef = getSellUnit(prod?.unit || item.unit);
         const unitLabel = unitDef.category === 'count' && unitDef.code !== 'UNIT' ? unitDef.shortLabel : 'pk';
 
         return {
-            quantity: packDesc ? `${picked} ${unitLabel} (${packDesc})` : `${picked} ${unitLabel}`,
+            quantity: packDesc ? `${shipped} ${unitLabel} (${packDesc})` : `${shipped} ${unitLabel}`,
             unit: unitLabel
         };
     };
 
     // Helper: Handle Reprint Label (XL)
     const handleReprintLabel = async () => {
+        if (busy || !detailReady || !job.trackingNumber) return;
         setIsSubmitting(true);
         try {
             const html = await generatePackLabelHTML({
-                orderRef: job.id,
+                orderRef: job.jobNumber || job.orderRef || job.id,
+                customerName: onlineDelivery?.customer_name,
+                shippingAddress: onlineDelivery?.delivery_address || destSite?.address,
                 destSiteName: destSite?.name,
                 itemCount: job.items || job.lineItems?.length || 0,
-                packDate: job.shippedAt || new Date().toISOString(),
-                trackingNumber: job.trackingNumber || job.id,
+                showRecordedDateOnly: true,
+                trackingNumber: job.trackingNumber,
+                specialHandling: { securitySeal: Boolean(job.packSecuritySealSerial) },
                 lineItems: job.lineItems?.map(li => {
                     const product = getProduct(li);
                     const qtyInfo = getLabelQtyAndUnit(li, product);
@@ -135,7 +159,8 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
 
             printHtmlContent(html);
         } catch (error) {
-            logger.error('OutboundJobModal', "Label generation failed", error);
+            logger.error('OutboundJobModal', 'Label generation failed', error);
+            addNotification('alert', t('warehouse.packing.labelUnavailable'));
         } finally {
             setIsSubmitting(false);
         }
@@ -145,9 +170,9 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
     const handleNavigate = () => {
         const address = onlineDelivery?.delivery_address || destSite?.address;
         if (address) {
-            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`, '_blank');
+            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`, '_blank', 'noopener,noreferrer');
         } else {
-            alert('No address found for destination');
+            addNotification('alert', t('warehouse.docks.destinationAddressMissing'));
         }
     };
 
@@ -155,7 +180,7 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] overflow-hidden animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] w-full max-w-4xl max-h-[92vh] rounded-3xl border border-[var(--theme-border)] shadow-2xl flex flex-col isolate overflow-hidden relative">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={formatJobId(job)} className="bg-[var(--theme-bg-card)] w-full max-w-4xl max-h-[92vh] rounded-3xl border border-[var(--theme-border)] shadow-2xl flex flex-col isolate overflow-hidden relative">
 
                 {/* --- TOP NAVIGATION BAR --- */}
                 <div className="px-4 sm:px-6 py-4 border-b border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] flex justify-between items-center shrink-0">
@@ -190,14 +215,19 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
                         </div>
                     </div>
                     <button
-                        onClick={onClose}
-                        aria-label="Close"
+                        onClick={close}
+                            disabled={busy}
+                        aria-label={t('warehouse.dismiss')}
                         className="w-10 h-10 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-[var(--theme-bg-card)] rounded-full text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors shrink-0 touch-manipulation"
                     >
                         <X size={18} />
                     </button>
                 </div>
 
+                {details.isFetching && <p role="status" className="p-3">{t('warehouse.recoveryLoading')}</p>}
+                {details.isError && <div role="alert" className="p-3">{t('warehouse.docks.historyUnavailable')}
+                    <button type="button" className="ui-action ui-action--secondary min-h-11" onClick={() => void details.refetch()}>{t('warehouse.recoveryRetry')}</button>
+                </div>}
                 {/* --- MAIN SCROLLABLE BODY --- */}
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-5">
 
@@ -281,6 +311,9 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
                                 </div>
                             </div>
 
+                            {job.packSecuritySealSerial && <p className="text-sm break-words">{t('warehouse.packing.sealSerialNumber')} {job.packSecuritySealSerial}</p>}
+                            {job.transferStatus === 'Partially Delivered' && <p role="status" className="text-sm">{t('warehouse.docks.statusPartialArrival')}</p>}
+
                             {/* LOGISTICS METADATA */}
                             <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl p-4 flex flex-row items-center justify-between sm:flex-col sm:items-stretch sm:gap-2">
                                 <div className="flex items-center gap-2">
@@ -294,7 +327,7 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
                                     </div>
                                     <div className="flex items-center gap-1.5">
                                         <span className="text-[11px] text-[var(--theme-text-muted)]">Items:</span>
-                                        <span className="font-mono text-xs font-semibold text-[var(--theme-text-primary)]">{job.lineItems?.length || 0} Units</span>
+                                        <span className="font-mono text-xs font-semibold text-[var(--theme-text-primary)]">{detailReady ? getShipmentUnits(job) : '—'} {t('warehouse.driverHub.units')}</span>
                                     </div>
                                 </div>
                             </div>
@@ -303,31 +336,31 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
                         {/* RIGHT: MANIFEST */}
                         <div className="md:col-span-7 flex flex-col gap-3">
                             <div className="bg-[var(--theme-bg-subtle)] border border-[var(--theme-border)] rounded-2xl p-4 sm:p-5 flex flex-col">
-                                <div
+                                <button type="button" aria-expanded={isManifestExpanded}
                                     onClick={() => setIsManifestExpanded(!isManifestExpanded)}
-                                    className="flex items-center justify-between cursor-pointer md:cursor-default"
+                                    className="flex min-h-11 w-full items-center justify-between text-start"
                                 >
                                     <h3 className="text-xs font-semibold text-[var(--theme-text-secondary)] flex items-center gap-2">
                                         <ClipboardList size={14} className="text-[var(--theme-primary)]" />
-                                        Shipment Manifest
+                                        {t('warehouse.docks.shipmentManifest')}
                                     </h3>
                                     <div className="flex items-center gap-2">
                                         <span className="px-2.5 py-0.5 bg-[var(--theme-primary)]/10 border border-[var(--theme-primary)]/20 rounded-full text-xs font-semibold text-[var(--theme-primary)]">
-                                            {job.lineItems?.length || 0} Units
+                                            {detailReady ? getShipmentUnits(job) : '—'} {t('warehouse.driverHub.units')}
                                         </span>
                                         <div className="md:hidden text-[var(--theme-text-muted)]">
                                             {isManifestExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                                         </div>
                                     </div>
-                                </div>
+                                </button>
 
-                                {(isManifestExpanded || window.innerWidth > 768) && (
+                                {(isManifestExpanded && detailReady) && (
                                     <div className="mt-3 space-y-2 max-h-[35vh] md:max-h-[40vh] overflow-y-auto custom-scrollbar pr-1">
                                         {job.lineItems && job.lineItems.length > 0 ? job.lineItems.map((item, idx) => {
                                             const product = getProduct(item);
                                             const itemName = item.name || product?.name || 'Unknown Item';
                                             const itemSku = item.sku || product?.sku || 'N/A';
-                                            const qty = item.pickedQty || item.expectedQty || (item as any).quantity || 0;
+                                            const qty = getShipmentQuantity(item);
 
                                             return (
                                                 <div key={idx} className="bg-[var(--theme-bg-card)] rounded-xl p-3 border border-[var(--theme-border)] flex items-center justify-between">
@@ -344,6 +377,8 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
                                                     <div className="flex flex-col items-end shrink-0 pl-2">
                                                         <span className="text-[11px] text-[var(--theme-text-muted)] font-medium">Units</span>
                                                         <span className="text-sm font-bold font-mono text-[var(--theme-text-primary)] tabular-nums">{qty}</span>
+                                                        {item.deliveredQty != null && <span className="text-xs">{t('warehouse.driverHub.delivered')} {item.deliveredQty}</span>}
+                                                        {item.undeliveredQty != null && item.undeliveredQty > 0 && <span className="text-xs">{t('warehouse.docks.undeliveredQuantity', { count: item.undeliveredQty })}</span>}
                                                     </div>
                                                 </div>
                                             );
@@ -359,16 +394,20 @@ export const OutboundJobModal: React.FC<OutboundJobModalProps> = ({
 
                 {/* --- FOOTER ACTION BAR --- */}
                 <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] bg-[var(--theme-bg-subtle)] shrink-0">
-                    <div className="flex flex-row items-center justify-center gap-3 w-full">
-                        <ShipmentActions job={job} user={user} onRefresh={onRefresh} onArrival={() => setArrivalOpen(true)}
-                            onNavigate={handleNavigate} onDeparted={onClose} />
+                    <div className="flex flex-wrap items-center justify-center gap-3 w-full">
+                        {detailReady && job.trackingNumber && <button type="button" disabled={busy} className="ui-action ui-action--secondary min-h-11" onClick={() => void handleReprintLabel()}>
+                            <Printer size={16} aria-hidden="true" /> {t('warehouse.reprintPackLabel')}
+                        </button>}
+                        {detailReady && <ShipmentActions job={job} user={user} onRefresh={onRefresh} onArrival={() => setArrivalOpen(true)}
+                            onNavigate={handleNavigate} onDeparted={onClose} onBusyChange={setReleasing} />}
 
                         {/* CLOSE */}
                         <button
-                            onClick={onClose}
+                            onClick={close}
+                            disabled={busy}
                             className="min-h-[44px] h-11 px-6 border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:bg-[var(--theme-bg-subtle)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] rounded-xl font-semibold text-xs transition-all active:scale-[0.98] touch-manipulation"
                         >
-                            Close
+                            {t('warehouse.dismiss')}
                         </button>
                     </div>
                 </div>

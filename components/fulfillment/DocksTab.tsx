@@ -165,8 +165,10 @@ export const DocksTab: React.FC<DocksTabProps> = ({
                     viewMode={viewMode}
                 />
             )}
-            {dockCategory === 'OUTBOUND' && selectedJob && isDetailsOpen && (
-                <OutboundJobModal isOpen={isDetailsOpen} job={selectedJob} user={user} sites={sites} products={products}
+            {dockCategory === 'OUTBOUND' && selectedJob && isDetailsOpen &&
+                ['DISPATCH','DRIVER'].includes(selectedJob.type) && (selectedJob.sourceSiteId || selectedJob.siteId) === activeSite?.id &&
+                (selectedJob.countryCode || selectedJob.country_code) === activeSite?.country && (
+                <OutboundJobModal key={selectedJob.id} isOpen={isDetailsOpen} job={jobs.find(job => job.id === selectedJob.id) || selectedJob} user={user} sites={sites} products={products}
                     onClose={() => { setIsDetailsOpen(false); setSelectedJob(null); }} onRefresh={refreshData} activeTab="docks" />
             )}
         </div>

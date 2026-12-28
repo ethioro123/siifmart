@@ -1,6 +1,14 @@
 import { TranslationBlock } from '../types';
 
 export const docks: TranslationBlock = {
+    shipmentManifest: { en: "Shipment manifest", am: "የጭነት ዝርዝር", or: "Tarree ergaa" },
+    historyUnavailable: { en: "Dispatch history is unavailable.", am: "የመላኪያ ታሪክ አይገኝም።", or: "Seenaa ergaa argachuun hin dandaʼamne." },
+    completedEvidence: { en: "Arrival recorded by and at", am: "መድረሱን የመዘገበው ሰው እና ሰዓት", or: "Nama dhufaatii galmeesse fi yeroo" },
+    releasedEvidence: { en: "Released by and at", am: "የላከው ሰው እና ሰዓት", or: "Nama erge fi yeroo" },
+    statusPartialArrival: { en: "Partial arrival", am: "በከፊል ደርሷል", or: "Gartokkeen gaʼe" },
+    statusFullArrival: { en: "Full arrival", am: "ሙሉ በሙሉ ደርሷል", or: "Guutummaatti gaʼe" },
+    destinationAddressMissing: { en: "No destination address is recorded.", am: "የመድረሻ አድራሻ አልተመዘገበም።", or: "Teessoon bakka geessituu hin galmoofne." },
+    undeliveredQuantity: { en: "Undelivered {count}", am: "ያልደረሰ {count}", or: "Kan hin geenye {count}" },
     direction: { en: 'Dock direction', am: 'የመቆሚያ አቅጣጫ', or: 'Kallattii buufataa' },
     inboundAction: { en: 'Inbound', am: 'ገቢ', or: 'Seensaa' },
     dispatchAction: { en: 'Dispatch', am: 'መላክ', or: 'Erguu' },

@@ -37,7 +37,7 @@ export function useShipmentWorkflow(onRefresh: () => Promise<void>) {
                 const partial = lineItems.some(item => (item.undeliveredQty || 0) > 0);
                 if (partial && !action.note.trim()) throw new Error('Explain the undelivered goods before recording arrival.');
                 Object.assign(updates, { status: 'Completed', transferStatus: partial ? 'Partially Delivered' : 'Delivered',
-                    deliveredAt: new Date().toISOString(), lineItems, hasDiscrepancy: partial,
+                    lineItems, hasDiscrepancy: partial,
                     notes: [job.notes, action.note.trim()].filter(Boolean).join('\n') });
             } else {
                 if (phase !== 'ready') throw new Error('Only staged, packed shipments can be changed.');
@@ -55,7 +55,7 @@ export function useShipmentWorkflow(onRefresh: () => Promise<void>) {
                 } else {
                     const error = getShipmentDepartureError(job);
                     if (error) throw new Error(error);
-                    Object.assign(updates, { status: 'In-Progress', transferStatus: 'Shipped', location: 'In-Transit', shippedAt: new Date().toISOString() });
+                    Object.assign(updates, { status: 'In-Progress', transferStatus: 'Shipped', location: 'In-Transit' });
                 }
             }
             // The database validates the actor/driver and synchronizes linked records in one transaction.

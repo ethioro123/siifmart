@@ -14,6 +14,11 @@ interface DocksOutboundHistoryProps {
     setSelectedJob: (job: WMSJob | null) => void;
     setIsDetailsOpen: (isOpen: boolean) => void;
     formatJobId: (job: WMSJob) => string;
+    loading?: boolean;
+    error?: boolean;
+    hasMore?: boolean;
+    onRetry?: () => void;
+    onLoadMore?: () => void;
 }
 
 const HISTORY_PER_PAGE = 12;
@@ -24,7 +29,7 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
     employees,
     setSelectedJob,
     setIsDetailsOpen,
-    formatJobId
+    formatJobId, loading, error, hasMore, onRetry, onLoadMore
 }) => {
     const { t } = useLanguage();
     const [search, setSearch] = useState('');
@@ -35,13 +40,15 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
         const historyJobs = jobs.filter(job => {
             if (!isShipment(job)) return false;
             // Consider "History" as Shipped, Completed, or Cancelled
-            return job.status === 'Completed' || job.status === 'Cancelled' || job.transferStatus === 'Received';
+            return job.status === 'Completed' || job.status === 'Cancelled' || ['Received','Shipped','In-Transit','Delivered','Partially Delivered'].includes(job.transferStatus || '');
         });
 
         const mapped = historyJobs.map(job => {
-            const rawUserId = job.completedBy || (job as any).completed_by || job.assignedTo || (job as any).assigned_to;
+            const rawUserId = job.completedBy;
             const resolvedWorker = resolveFulfillmentWorker({
                 userId: rawUserId,
+                recordedOnly: true,
+                missingLabel: t('warehouse.unknownWorker'),
                 job,
                 employees: employees as any[],
                 sites,
@@ -58,10 +65,10 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
         });
 
         if (!search) {
-            return mapped.sort((a, b) => new Date(b.updatedAt || b.createdAt || new Date()).getTime() - new Date(a.updatedAt || a.createdAt || new Date()).getTime());
+            return mapped.sort((a, b) => new Date(b.completedAt || b.shippedAt || b.updatedAt || 0).getTime() - new Date(a.completedAt || a.shippedAt || a.updatedAt || 0).getTime());
         }
 
-        const q = search.toLowerCase();
+        const q = search.trim().toLowerCase();
         return mapped.filter(job => {
             const destSite = sites.find(s => s.id === job.destSiteId)?.name || '';
             const cleanJobId = formatJobId(job).toLowerCase();
@@ -74,7 +81,7 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
 
             // Search product names and SKUs
             const items = job.lineItems || (job as any).line_items || [];
-            const matchesItems = items.some((item: any) =>
+            const matchesItems = job.dispatchSummary?.productSearch.toLowerCase().includes(q) || items.some((item: any) =>
                 (item.name || '').toLowerCase().includes(q) ||
                 (item.productName || '').toLowerCase().includes(q) ||
                 (item.sku || '').toLowerCase().includes(q)
@@ -90,16 +97,18 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                 noteStr.includes(q) ||
                 statusStr.includes(q) ||
                 jobNum.includes(q) ||
+                job.trackingNumber?.toLowerCase().includes(q) ||
+                resolveFulfillmentWorker({ userId: job.releasedBy, job, employees, sites, recordedOnly: true }).name.toLowerCase().includes(q) ||
                 matchesItems
             );
-        }).sort((a, b) => new Date(b.updatedAt || b.createdAt || new Date()).getTime() - new Date(a.updatedAt || a.createdAt || new Date()).getTime());
-    }, [jobs, sites, search, employees, formatJobId]);
+        }).sort((a, b) => new Date(b.completedAt || b.shippedAt || b.updatedAt || 0).getTime() - new Date(a.completedAt || a.shippedAt || a.updatedAt || 0).getTime());
+    }, [jobs, sites, search, employees, formatJobId, t]);
 
     const totalPages = Math.ceil(filteredHistory.length / HISTORY_PER_PAGE);
     const paginatedHistory = useMemo(() => {
-        const start = (currentPage - 1) * HISTORY_PER_PAGE;
+        const start = (Math.min(currentPage, Math.max(1, totalPages)) - 1) * HISTORY_PER_PAGE;
         return filteredHistory.slice(start, start + HISTORY_PER_PAGE);
-    }, [filteredHistory, currentPage]);
+    }, [filteredHistory, currentPage, totalPages]);
 
     return (
         <div className="ui-panel min-w-0 p-4 sm:p-5">
@@ -122,15 +131,17 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                 </div>
             </div>
 
+            {loading && <p role="status">{t('warehouse.recoveryLoading')}</p>}
+            {error && <div role="alert">{t('warehouse.docks.historyUnavailable')} <button type="button" className="ui-action ui-action--secondary min-h-11" onClick={onRetry}>{t('warehouse.recoveryRetry')}</button></div>}
             <div className="overflow-x-auto -mx-4 sm:mx-0" role="region" aria-label={t('warehouse.docks.outboundHistory')} tabIndex={0}>
                 <table className="w-full min-w-[700px]">
                     <thead>
                         <tr className="border-b border-[var(--theme-border)]">
-                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.lastUpdated')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.completedEvidence')}</th>
                             <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.jobId')}</th>
                             <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.destinationLabel')}</th>
                             <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.driverLabel')}</th>
-                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.dispatcherLabel')}</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.releasedEvidence')}</th>
                             <th className="px-4 py-3 text-left text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.items')}</th>
                             <th className="px-4 py-3 text-right text-xs font-medium text-[var(--theme-text-secondary)]">{t('warehouse.docks.status')}</th>
                         </tr>
@@ -139,7 +150,7 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                         {paginatedHistory.length === 0 ? (
                             <tr>
                                 <td colSpan={7} className="px-4 py-10 text-center text-[var(--theme-text-muted)] text-xs font-semibold">
-                                    {t('warehouse.noHistoryFound')}
+                                    {!loading && !error && t('warehouse.noHistoryFound')}
                                 </td>
                             </tr>
                         ) : (
@@ -153,7 +164,9 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                                     siteId: job.siteId || (job as any).site_id
                                 });
                                 const resolvedDispatcher = resolveFulfillmentWorker({
-                                    userId: job.assignedBy,
+                                    userId: job.releasedBy,
+                                    recordedOnly: true,
+                                    missingLabel: t('warehouse.unknownWorker'),
                                     job,
                                     employees: employees as any[],
                                     sites,
@@ -169,9 +182,12 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                                             <div className="flex items-center gap-1.5 text-[var(--theme-text-muted)]">
                                                 <Clock size={12} />
                                                 <span className="text-[11px] font-mono tabular-nums">
-                                                    {job.updatedAt ? new Date(job.updatedAt).toLocaleString() : '-'}
+                                                    {job.completedAt
+                                                        ? <time dateTime={job.completedAt}>{new Date(job.completedAt).toLocaleString()}</time>
+                                                        : t('warehouse.completionTimeUnrecorded')}
                                                 </span>
                                             </div>
+                                            {job.completedAt && <div className="text-xs">{job.resolvedUser.name}</div>}
                                         </td>
                                         <td className="px-4 py-3.5">
                                             <button type="button" onClick={() => { setSelectedJob(job); setIsDetailsOpen(true); }} className="min-h-11 text-left text-sm font-mono font-semibold text-[var(--theme-text-primary)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]">{formatJobId(job)}</button>
@@ -186,7 +202,10 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                                         </td>
                                         <td className="px-4 py-3.5">
                                             <span className="text-xs font-medium text-[var(--theme-text-primary)]">
-                                                {resolvedDispatcher.name} {resolvedDispatcher.code ? `(${resolvedDispatcher.code})` : ''}
+                                                {job.releasedBy ? resolvedDispatcher.name : t('warehouse.unknownWorker')}
+                                                <span className="block tabular-nums">{job.shippedAt
+                                                    ? <time dateTime={job.shippedAt}>{new Date(job.shippedAt).toLocaleString()}</time>
+                                                    : t('warehouse.completionTimeUnrecorded')}</span>
                                             </span>
                                         </td>
                                         <td className="px-4 py-3.5">
@@ -198,7 +217,7 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                                                 job.status === 'Cancelled' ? 'bg-[var(--theme-status-danger-bg)] text-[var(--theme-status-danger-text)] border border-[var(--theme-status-danger-border)]' :
                                                 'bg-[var(--theme-bg-subtle)] text-[var(--theme-text-muted)] border border-[var(--theme-border)]'
                                             }`}>
-                                                {job.transferStatus === 'Shipped' ? t('warehouse.docks.statusShipped') : job.status === 'Completed' ? t('warehouse.docks.statusCompleted') : job.status === 'Cancelled' ? t('warehouse.docks.statusCancelled') : job.transferStatus || job.status}
+                                                {job.transferStatus === 'Partially Delivered' ? t('warehouse.docks.statusPartialArrival') : job.transferStatus === 'Delivered' ? t('warehouse.docks.statusFullArrival') : job.transferStatus === 'Shipped' ? t('warehouse.docks.statusShipped') : job.status === 'Completed' ? t('warehouse.docks.statusCompleted') : job.status === 'Cancelled' ? t('warehouse.docks.statusCancelled') : job.transferStatus || job.status}
                                             </span>
                                         </td>
                                     </tr>
@@ -209,6 +228,7 @@ export const DocksOutboundHistory: React.FC<DocksOutboundHistoryProps> = ({
                 </table>
             </div>
 
+            {hasMore && !error && <button type="button" disabled={loading} className="ui-action ui-action--secondary min-h-11" onClick={onLoadMore}>{t('warehouse.historyMore')}</button>}
             {/* Pagination */}
             {totalPages > 1 && (
                 <div className="mt-4 flex justify-center">

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { WMSJob, User, Product, Site } from '../../../types';
 import { formatJobId } from '../../../utils/jobIdFormatter';
+import { useFulfillmentDialogFocus } from '../../../hooks/useFulfillmentDialogFocus';
 import { useShipmentWorkflow } from '../../../hooks/useShipmentWorkflow';
 import { resolvePickProduct } from '../../../utils/pickProgress';
 import { getShipmentQuantity } from '../../../utils/shipmentWorkflow';
@@ -25,6 +26,7 @@ interface PartialDeliveryModalProps {
     t: (key: string) => string;
     isOpen: boolean;
     onClose: () => void;
+    onRecordedClose?: () => void;
     job: WMSJob;
     user: User | null;
     products: Product[];
@@ -46,6 +48,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
     t,
     isOpen,
     onClose,
+    onRecordedClose = onClose,
     job,
     user,
     products,
@@ -66,11 +69,14 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
     ];
 
     const [lines, setLines] = useState<DeliveryLine[]>([]);
-    const [rejectReason, setRejectReason] = useState<RejectReason>('partial_acceptance');
+    const [rejectReason, setRejectReason] = useState<RejectReason | ''>('');
     const [notes, setNotes] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [saveError, setSaveError] = useState('');
     const [step, setStep] = useState<'QUANTITIES' | 'REASON' | 'DONE'>('QUANTITIES');
 
+    const close = () => { if (!saveLock.current) (step === 'DONE' ? onRecordedClose : onClose)(); };
+    const dialogRef = useFulfillmentDialogFocus(isOpen, close, !isSubmitting);
     const destSite = sites.find(s => s.id === (job?.destSiteId || (job as any)?.dest_site_id));
 
     useEffect(() => {
@@ -79,7 +85,8 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
         initializedJob.current = job.id;
         setStep('QUANTITIES');
         setNotes('');
-        setRejectReason('partial_acceptance');
+        setSaveError('');
+        setRejectReason('');
         setLines(
             (job.lineItems as any[]).map((item: any, idx: number) => {
                 const templateProduct = resolvePickProduct(products,item,job.sourceSiteId || job.siteId);
@@ -90,7 +97,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                     sku: item.sku || templateProduct?.sku || '',
                     productId: item.productId || templateProduct?.id || '',
                     dispatched: qty,
-                    delivered: String(qty),
+                    delivered: '',
                     unit: templateProduct?.unit || item.unit,
                 };
             })
@@ -99,10 +106,10 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
 
     if (!isOpen || !job) return null;
 
-    const hasUndelivered = lines.some(l => {
-        const v = Number(l.delivered);
-        return !isNaN(v) && v < l.dispatched;
-    });
+    const lineCountIsValid = (line: DeliveryLine) => line.delivered.trim() !== ''
+        && Number.isFinite(Number(line.delivered)) && Number(line.delivered) >= 0 && Number(line.delivered) <= line.dispatched;
+    const validCounts = lines.length > 0 && lines.every(lineCountIsValid);
+    const hasUndelivered = lines.some(line => lineCountIsValid(line) && Number(line.delivered) < line.dispatched);
 
     const totalDelivered = lines.reduce((sum, l) => sum + (Number(l.delivered) || 0), 0);
     const totalDispatched = lines.reduce((sum, l) => sum + l.dispatched, 0);
@@ -112,18 +119,13 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
     };
 
     const handleConfirm = async () => {
-        if (saveLock.current) return;
+        if (saveLock.current || !validCounts || (hasUndelivered && (step !== 'REASON' || !rejectReason))) return;
         saveLock.current = true;
         setIsSubmitting(true);
+        setSaveError('');
         try {
-            const hasUndelivered = lines.some(l => {
-                const v = Number(l.delivered);
-                return !isNaN(v) && v < l.dispatched;
-            });
-
-            const auditNote = hasUndelivered
-                ? `[PARTIAL DELIVERY by ${user?.name || 'Driver'} at ${new Date().toLocaleString()}] Reason: ${REJECT_REASONS.find(r => r.id === rejectReason)?.label || rejectReason}. ${notes}`
-                : `[DELIVERY by ${user?.name || 'Driver'} at ${new Date().toLocaleString()}] ${notes}`;
+            const reason = REJECT_REASONS.find(entry => entry.id === rejectReason)?.label;
+            const auditNote = hasUndelivered ? [reason, notes.trim()].filter(Boolean).join(' · ') : notes.trim();
 
             await workflow.mutateAsync({ job, action: {
                 type: 'arrive',
@@ -136,8 +138,11 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
             }
             setStep('DONE');
             addNotification('info', t('warehouse.driverHub.arrivalRecordedNotice'));
-        } catch (err: any) {
-            addNotification('alert', 'Delivery failed: ' + (err?.message || 'Unknown error'));
+        } catch (error) {
+            const message = error instanceof Error && error.message === t('warehouse.driverHub.shipmentChanged')
+                ? error.message : t('warehouse.driverHub.arrivalUnconfirmed');
+            setSaveError(message);
+            addNotification('alert', message);
         } finally {
             saveLock.current = false;
             setIsSubmitting(false);
@@ -146,7 +151,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
 
     return (
         <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--theme-overlay)_60%,transparent)] flex items-center justify-center z-[400] p-3 sm:p-4 overflow-x-hidden animate-in fade-in duration-200">
-            <div className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90dvh] isolate overflow-hidden relative">
+            <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('warehouse.driverHub.confirmArrival')} className="bg-[var(--theme-bg-card)] border border-[var(--theme-border)] rounded-3xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90dvh] isolate overflow-hidden relative">
 
                 {/* Header */}
                 <div className="p-4 sm:p-5 border-b border-[var(--theme-border)] flex justify-between items-center bg-[var(--theme-bg-subtle)] shrink-0">
@@ -164,7 +169,8 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                         </div>
                     </div>
                     <button
-                        onClick={onClose}
+                        onClick={close}
+                        disabled={isSubmitting}
                         aria-label={t('warehouse.driverHub.close')}
                         title={t('warehouse.driverHub.close')}
                         className="w-10 h-10 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-[var(--theme-bg-card)] rounded-full text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] transition-colors shrink-0 touch-manipulation"
@@ -173,6 +179,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                     </button>
                 </div>
 
+                {saveError && <p className="mx-4 mt-2 text-sm text-[var(--theme-status-danger-text)]" role="alert">{saveError}</p>}
                 {step === 'DONE' ? (
                     <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 text-center overflow-y-auto custom-scrollbar">
                         <div className="w-14 h-14 bg-[var(--theme-status-success-bg)] rounded-2xl flex items-center justify-center border border-[var(--theme-status-success-border)] mb-4">
@@ -186,7 +193,8 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                         </p>
                         <p className="text-[11px] text-[var(--theme-text-muted)] mt-2">{t('warehouse.driverHub.arrivalRecordedNotice')}</p>
                         <button
-                            onClick={onClose}
+                            onClick={close}
+                        disabled={isSubmitting}
                             className="mt-6 min-h-[44px] px-8 py-2.5 bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)] font-semibold text-xs rounded-xl transition-all active:scale-[0.98] touch-manipulation cursor-pointer"
                         >
                             {t('warehouse.driverHub.done')}
@@ -208,11 +216,11 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
 
                         {/* Line items */}
                         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 custom-scrollbar">
-                            <p className="text-xs font-semibold text-[var(--theme-text-secondary)] mb-1">{t('warehouse.driverHub.deliveredQuantities')}</p>
+                            <p className="text-xs font-semibold text-[var(--theme-text-secondary)] mb-1">{t('warehouse.driverHub.confirmEachQuantity')}</p>
                             {lines.map((line, i) => {
                                 const deliveredVal = Number(line.delivered);
-                                const isShort = !isNaN(deliveredVal) && deliveredVal < line.dispatched;
-                                const isFull = !isNaN(deliveredVal) && deliveredVal === line.dispatched;
+                                const isShort = lineCountIsValid(line) && deliveredVal < line.dispatched;
+                                const isFull = lineCountIsValid(line) && deliveredVal === line.dispatched;
                                 return (
                                     <div key={i} className={`p-3.5 sm:p-4 rounded-2xl border transition-colors ${isShort ? 'bg-[var(--theme-status-warning-bg)] border-[var(--theme-status-warning-border)]' : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)]'}`}>
                                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -236,11 +244,13 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                                     <input
                                                         type="number"
                                                         inputMode="decimal"
-                                                        pattern="[0-9]*"
+                                                        step="any"
+                                                        disabled={isSubmitting}
+                                                        aria-invalid={Boolean(line.delivered.trim()) && !lineCountIsValid(line)}
                                                         min={0}
                                                         max={line.dispatched}
                                                         value={line.delivered}
-                                                        aria-label={t('warehouse.driverHub.deliveredQuantities')}
+                                                        aria-label={`${t('warehouse.driverHub.deliveredQuantities')} · ${line.name} (${line.sku})`}
                                                         title={t('warehouse.driverHub.deliveredQuantities')}
                                                         onChange={e => setLineDelivered(i, e.target.value)}
                                                         className={`w-16 min-h-[38px] text-center text-xs font-bold font-mono tabular-nums border rounded-xl px-2 py-1 focus:outline-none transition-colors ${isShort
@@ -254,7 +264,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                         {isShort && (
                                             <div className="mt-2 flex justify-end">
                                                 <span className="text-[11px] font-medium text-[var(--theme-status-warning-text)] text-[var(--theme-status-warning-text)] bg-[var(--theme-status-warning-bg)] px-2.5 py-0.5 rounded-full border border-[var(--theme-status-warning-border)]">
-                                                    {line.dispatched - (deliveredVal || 0)} {t('warehouse.driverHub.undeliveredReturned')}
+                                                    {t('warehouse.docks.undeliveredQuantity').replace('{count}', String(line.dispatched - deliveredVal))}
                                                 </span>
                                             </div>
                                         )}
@@ -265,7 +275,8 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
 
                         <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] flex justify-between items-center shrink-0">
                             <button
-                                onClick={onClose}
+                                onClick={close}
+                        disabled={isSubmitting}
                                 className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] rounded-xl transition-colors touch-manipulation"
                             >
                                 {t('warehouse.driverHub.cancel')}
@@ -278,7 +289,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                         handleConfirm();
                                     }
                                 }}
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || !validCounts}
                                 className={`min-h-[44px] px-6 sm:px-8 py-2.5 ${hasUndelivered ? 'bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] text-[var(--theme-text-primary)]' : 'bg-[var(--theme-primary)] hover:opacity-90 text-[var(--theme-primary-text)]'} font-semibold text-xs rounded-xl transition-all shadow-sm flex items-center gap-2 active:scale-[0.98] touch-manipulation cursor-pointer`}
                             >
                                 {isSubmitting ? (
@@ -300,7 +311,9 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                 {dynamicReasons.map(r => (
                                     <button
                                         key={r.id}
-                                        onClick={() => setRejectReason(r.id as any)}
+                                        disabled={isSubmitting}
+                                        aria-pressed={rejectReason === r.id}
+                                        onClick={() => setRejectReason(r.id as RejectReason)}
                                         className={`w-full flex items-center gap-3 p-3 min-h-[44px] rounded-xl border text-left transition-all active:scale-[0.98] touch-manipulation ${rejectReason === r.id
                                             ? 'bg-[var(--theme-status-warning-bg)] border-[var(--theme-status-warning-border)]'
                                             : 'bg-[var(--theme-bg-subtle)] border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)]'
@@ -318,6 +331,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                 <label className="text-xs font-medium text-[var(--theme-text-secondary)] block mb-1.5">{t('warehouse.driverHub.driverNotes')}</label>
                                 <textarea
                                     value={notes}
+                                    disabled={isSubmitting}
                                     onChange={e => setNotes(e.target.value)}
                                     placeholder={t('warehouse.driverHub.driverNotes')}
                                     aria-label={t('warehouse.driverHub.driverNotes')}
@@ -329,6 +343,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                         </div>
                         <div className="p-4 sm:p-5 border-t border-[var(--theme-border)] flex justify-between items-center shrink-0">
                             <button
+                                disabled={isSubmitting}
                                 onClick={() => setStep('QUANTITIES')}
                                 className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[var(--theme-text-secondary)] hover:text-[var(--theme-text-primary)] rounded-xl transition-colors touch-manipulation flex items-center gap-1.5"
                             >
@@ -336,7 +351,7 @@ export const PartialDeliveryModal: React.FC<PartialDeliveryModalProps> = ({
                                 {t('warehouse.driverHub.back')}
                             </button>
                             <button
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || !validCounts || !rejectReason}
                                 onClick={handleConfirm}
                                 className="min-h-[44px] px-6 sm:px-8 py-2.5 bg-[var(--theme-status-warning-bg)] bg-[var(--theme-status-warning-bg)] disabled:opacity-50 text-[var(--theme-text-primary)] font-semibold text-xs rounded-xl transition-all shadow-sm flex items-center gap-2 active:scale-[0.98] touch-manipulation"
                             >

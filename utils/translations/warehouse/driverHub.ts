@@ -1,6 +1,8 @@
 import { TranslationBlock } from '../types';
 
 export const driverHub: TranslationBlock = {
+    confirmEachQuantity: { en: "Enter the quantity that actually arrived for every item. Enter zero if none arrived.", am: "ለእያንዳንዱ ዕቃ በእርግጥ የደረሰውን ብዛት ያስገቡ። ምንም ካልደረሰ ዜሮ ያስገቡ።", or: "Meeshaa hundaaf baayʼina dhugumaan gaʼe galchi. Yoo homtuu hin geenye zeeroo galchi." },
+    arrivalUnconfirmed: { en: "Arrival was not confirmed. Check the saved shipment before retrying.", am: "መድረሱ አልተረጋገጠም። ደግመው ከመሞከርዎ በፊት መዝገቡን ይመልከቱ።", or: "Dhufaatiin hin mirkanoofne. Irra deebiin dura ergaa galmaaʼe ilaali." },
     dashboard: { en: 'Driver Dashboard', am: 'የአሽከርካሪ ዳሽቦርድ', or: 'Daashboordii Konkolaachisaa' },
     activeDeliveries: { en: 'Active Deliveries', am: 'ንቁ ማድረሻዎች', or: 'Hojii Amma Jiru' },
     assignedJobs: { en: 'Assigned Jobs', am: 'የተመደቡ ስራዎች', or: 'Hojiiwwan Ramadaman' },

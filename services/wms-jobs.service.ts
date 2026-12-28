@@ -29,7 +29,7 @@ export const generateTransferId = (): string => {
     return `TR-${result}`;
 };
 
-const WMS_JOB_COLUMNS = 'id, country_code, site_id, type, priority, status, items_count, assigned_to, location, order_ref, completed_at, completed_by, created_at, updated_at, line_items, source_site_id, dest_site_id, transfer_status, requested_by, approved_by, job_number, delivery_method, tracking_number, external_carrier_name, assigned_by, notes, has_discrepancy, discrepancy_details, shipped_at, delivered_at, received_at, received_by, pack_security_seal_serial, pack_carton_gross_kg, pack_carton_type';
+const WMS_JOB_COLUMNS = 'id, country_code, site_id, type, priority, status, items_count, assigned_to, location, order_ref, completed_at, completed_by, created_at, updated_at, line_items, source_site_id, dest_site_id, transfer_status, requested_by, approved_by, job_number, delivery_method, tracking_number, external_carrier_name, assigned_by, notes, has_discrepancy, discrepancy_details, shipped_at, released_by, delivered_at, received_at, received_by, pack_security_seal_serial, pack_carton_gross_kg, pack_carton_type';
 
 const packSummaryRow = z.object({
     product_names: z.array(z.string()),
@@ -67,9 +67,14 @@ export const wmsJobsService = {
         return mapWmsJobRow(data);
     },
 
-    async getById(id: string, scope?: { siteId: string; country: string; type: WMSJob['type'] }) {
+    async getById(id: string, scope?: { siteId: string; country: string; type: WMSJob['type']; origin?: boolean }) {
         let query = supabase.from('wms_jobs').select(WMS_JOB_COLUMNS).eq('id', id);
-        if (scope) query = query.eq('site_id', scope.siteId).eq('country_code', scope.country).eq('type', scope.type);
+        if (scope) {
+            query = query.eq('country_code', scope.country).eq('type', scope.type);
+            query = scope.origin
+                ? query.or(`source_site_id.eq.${scope.siteId},and(source_site_id.is.null,site_id.eq.${scope.siteId})`)
+                : query.eq('site_id', scope.siteId);
+        }
         const { data, error } = await query.maybeSingle();
         if (error) throw error;
         const visible = data ?? (!scope ? await blindReceivingService.jobById(id) : null);
@@ -110,6 +115,16 @@ export const wmsJobsService = {
      * Never call on module mount/login. Returns latest 25 completed/cancelled jobs by default.
      */
     async getHistory(siteId?: string, limit: number = 25, employeeId?: string, countryCode?: string, type?: WMSJob['type'], page=0) {
+        if (type === 'DISPATCH') {
+            if (!siteId || !countryCode) return [];
+            const { data, error } = await supabase.rpc('dispatch_history_summary', {
+                p_site: siteId, p_country: countryCode, p_employee: employeeId ?? null, p_page: page, p_limit: limit
+            });
+            if (error) throw error;
+            return z.array(z.object({ product_search: z.string() }).passthrough()).parse(data).map(row => ({
+                ...mapWmsJobRow(row), dispatchSummary: { productSearch: row.product_search }
+            }));
+        }
         if (type === 'PUTAWAY') {
             if (!siteId || !countryCode) return [];
             const { data, error } = await supabase.rpc('putaway_history_summary', {

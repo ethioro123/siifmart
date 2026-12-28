@@ -44,6 +44,7 @@ export const mapWmsJobRow = (row: any): WMSJob => {
         requestedBy: row.requested_by,
         approvedBy: row.approved_by,
         shippedAt: row.shipped_at,
+        releasedBy: row.released_by,
         deliveredAt: row.delivered_at,
         receivedAt: row.received_at,
         receivedBy: row.received_by,

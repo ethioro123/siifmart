@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Truck, ArrowRight } from 'lucide-react';
 import type { WMSJob, Site, User } from '../../../types';
 import { DocksOutboundHistory } from './DocksOutboundHistory';
@@ -7,6 +7,7 @@ import { OutboundDockCard } from './components/OutboundDockCard';
 import { useShipmentWorkflow, type ShipmentAction } from '../../../hooks/useShipmentWorkflow';
 import { canManageDispatch, DOCK_BAYS, getShipmentPhase, getShipmentUnits, isShipment } from '../../../utils/shipmentWorkflow';
 import { getVisibleFulfillmentTabs } from '../../../utils/fulfillmentTabPermissions';
+import { useScopedJobHistory } from '../../../hooks/useScopedJobHistory';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface DocksOutboundViewProps {
@@ -27,16 +28,20 @@ export const DocksOutboundView: React.FC<DocksOutboundViewProps> = ({
     jobs, sites, activeSite, employees, user, setSelectedJob, setIsDetailsOpen,
     formatJobId, refreshData, addNotification, viewMode
 }) => {
-    const { historicalJobs, loadHistoricalJobs, setActiveTab } = useFulfillment();
+    const { setActiveTab } = useFulfillment();
     const { t } = useLanguage();
     const workflow = useShipmentWorkflow(refreshData);
     const canManage = canManageDispatch(user?.role);
     const origin = activeSite?.id;
-    const scoped = jobs.filter(job => isShipment(job) && Boolean(origin) && (job.sourceSiteId || job.siteId) === origin);
+    const country = activeSite?.country || '';
+    const history = useScopedJobHistory(origin, country, user, employees, 'DISPATCH');
+    const loadHistory = useRef(history.loadHistoricalJobs);
+    loadHistory.current = history.loadHistoricalJobs;
+    const scoped = jobs.filter(job => isShipment(job) && Boolean(origin) && (job.sourceSiteId || job.siteId) === origin && (job.countryCode || job.country_code) === country);
     const staged = scoped.filter(job => getShipmentPhase(job) === 'ready');
     const inTransit = scoped.filter(job => getShipmentPhase(job) === 'in-transit');
     const drivers = employees.filter(employee => employee.role === 'driver' && employee.siteId === origin && employee.status?.toLowerCase() === 'active');
-    useEffect(() => { if (viewMode === 'History') void loadHistoricalJobs(); }, [viewMode, loadHistoricalJobs]);
+    useEffect(() => { if (viewMode === 'History' && origin && country) void loadHistory.current(); }, [viewMode, origin, country, user?.id, user?.role]);
     const open = (job: WMSJob) => { setSelectedJob(job); setIsDetailsOpen(true); };
     const run = async (job: WMSJob, action: ShipmentAction) => {
         try {
@@ -47,7 +52,9 @@ export const DocksOutboundView: React.FC<DocksOutboundViewProps> = ({
         }
     };
 
-    if (viewMode === 'History') return <DocksOutboundHistory jobs={historicalJobs.filter(job => (job.sourceSiteId || job.siteId) === origin)} sites={sites} employees={employees}
+    if (viewMode === 'History') return <DocksOutboundHistory jobs={history.historicalJobs} sites={sites} employees={employees}
+        loading={history.historyLoading} error={history.historyError} hasMore={history.historyHasMore}
+        onRetry={() => void history.loadHistoricalJobs()} onLoadMore={() => void history.loadMoreHistory()}
         setSelectedJob={setSelectedJob} setIsDetailsOpen={setIsDetailsOpen} formatJobId={formatJobId} />;
 
     return <div className="min-w-0 space-y-5">
